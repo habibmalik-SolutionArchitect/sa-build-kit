@@ -814,3 +814,11 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
 - **One repair, by rule:** the pasted `rvw_estate.md` had a single space on each of its 11 blank lines and no final newline, where the project copy has empty lines and ends with a newline. The spaces were removed and the newline added; no other byte was changed.
 - **Same bytes in both places:** each file was uploaded back to the project from the repository, and the version hash the project returned was checked against the file's SHA-256.
 - **Still not in the project or the repository:** the P01 topic pages, question banks (except P01-T02's) and the other P01 outputs. They are added when the owner attaches them.
+
+## 2026-12-06 · Process change: a folder per phase in the repository · `project/pNN/`
+
+- **Decision (owner):** each phase gets its own folder in the repository to keep it organised.
+- **Layout:** every file named `pNN-…` lives in `project/pNN/`; the shared docs (`sa_curriculum.html`, `how_to_study.html`, `volatile_facts.html`, `topic_template.html`) and `project/claude/` stay where they were. `p01-t02-data-representation-and-units-questions.html` moved to `project/p01/`; `project/p02/` created for the P02 build.
+- **The claude.ai project stays flat:** phase outputs are uploaded under their bare file names, because pages link to each other by bare file name and folders would break those links. The project copies are unchanged by this move.
+- **New scripts:** `tools/check_layout.py` fails if a `pNN-` file is outside its phase folder, a non-phase file is inside one, or two files share a name (tested with one misplaced file of each kind: 2 problems, exit 1; real layout: 8 files, 0 problems). `tools/flatten.sh` copies `project/` into a git-ignored `flat/` folder so links work when the pages are opened locally.
+- **`CLAUDE.md`:** standing requirement 2 now gives the folder rule, the flat upload rule, and when to run the two scripts.
