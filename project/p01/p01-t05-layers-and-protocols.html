@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T05 Layers and protocols — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Topic page · P01-T05 Layers and protocols · template v1.3-SA">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T05</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a class="on" href="sa_curriculum.html#p01-t05"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t05-layers-and-protocols-questions.html"><span class="n">QB</span><span class="t">Question bank</span></a><a href="p01-t06-ip-addressing-subnets-and-address-planning.html"><span class="n">→</span><span class="t">P01-T06 IP addressing, subnets and address planning</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#concept" data-id="concept" style="--h:198"><span class="no">01</span>The concept</a><a href="#why" data-id="why" style="--h:198"><span class="no">02</span>Why it matters</a><a href="#experts" data-id="experts" style="--h:198"><span class="no">03</span>How experts think</a><a href="#examples" data-id="examples" style="--h:198"><span class="no">04</span>Worked examples</a><a href="#decision" data-id="decision" style="--h:198"><span class="no">05</span>Making the decision</a><a href="#fails" data-id="fails" style="--h:198"><span class="no">06</span>How it fails</a><a href="#antipatterns" data-id="antipatterns" style="--h:198"><span class="no">07</span>Anti-patterns</a><a href="#assess" data-id="assess" style="--h:198"><span class="no">08</span>Assess and investigate</a><a href="#security-cost" data-id="security-cost" style="--h:198"><span class="no">09</span>Security, cost, compliance</a><a href="#project" data-id="project" style="--h:198"><span class="no">10</span>Hands-on project</a><a href="#scenarios" data-id="scenarios" style="--h:198"><span class="no">11</span>Real-world scenarios</a><a href="#misconceptions" data-id="misconceptions" style="--h:198"><span class="no">12</span>Misconceptions</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"concept": {"h": 198, "label": "Section 01", "items": [["Why layers", "c-why-layers"], ["TCP/IP and OSI", "c-models"], ["Encapsulation", "c-encap"], ["Each layer's job", "c-each"], ["What devices see", "c-visibility"], ["Encryption", "c-tls"], ["L4 and L7 proxies", "c-proxies"], ["Cloud components", "c-cloud"], ["Artefacts table", "c-artefacts"], ["Key terms", "key-terms"], ["The layers", "build-up"], ["Compared", "compare"]]}, "why": {"h": 198, "label": "Section 02", "items": []}, "experts": {"h": 198, "label": "Section 03", "items": [["Expert frame", "expert-frame"]]}, "examples": {"h": 198, "label": "Section 04", "items": [["Placing components", "ex-place"], ["Rules at two layers", "ex-rules"], ["Where TLS ends", "ex-termination"]]}, "decision": {"h": 198, "label": "Section 05", "items": []}, "fails": {"h": 198, "label": "Section 06", "items": [["Path rule on L4", "f-l4-rule"], ["Lost client address", "f-sourceip"], ["Port-only probe", "f-health"], ["QUIC bypass", "f-quic"], ["Pinned apps", "f-pinning"]]}, "antipatterns": {"h": 198, "label": "Section 07", "items": []}, "assess": {"h": 198, "label": "Section 08", "items": [["Assessing a design", "as-design"], ["Reading a capture", "as-run"]]}, "security-cost": {"h": 198, "label": "Section 09", "items": []}, "project": {"h": 198, "label": "Section 10", "items": []}, "scenarios": {"h": 198, "label": "Section 11", "items": []}, "misconceptions": {"h": 198, "label": "Section 12", "items": []}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T05 · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">Layers and protocols</span></h1>
+  <div class="meta"><span class="pill"><span class="tier t-working">Working</span></span><span class="pill">Study time <b>≈ 2 h 45 min</b></span><span class="pill">File <b>p01-t05-layers-and-protocols.html</b></span></div>
+  <div class="tags"><span class="tl">Prerequisites</span><a class="chip" href="p01-t02-data-representation-and-units.html">P01-T02</a><a class="chip" href="p01-t04-virtualisation-and-containers.html">P01-T04</a></div>
+  <div class="tags"><span class="tl">Key concepts</span><span class="chip">TCP/IP model</span><span class="chip">OSI numbers</span><span class="chip">Encapsulation</span><span class="chip">Five-tuple</span><span class="chip">Layer 4 and layer 7</span><span class="chip">TLS termination</span></div>
+</div>
+<div class="content">
+
+<!-- 01 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 01</div><h2 id="concept">The concept from first principles</h2><p class="tagline">Envelopes inside envelopes, and who may open which</p></div>
+
+<h3 id="c-why-layers">Why networks are built in layers</h3>
+<p>Sending a meter reading from a customer's phone to a server of Ribble Vale Water (RVW), the fictional north-west water company this curriculum designs for, involves several separate jobs. Something must turn bits into radio waves or light. Something must get the data across the local network to the next device. Something must find a path across the internet to RVW's network. Something must make sure the data arrives complete and in order, and reaches the right program on the server. And the two programs must agree what the data means. No single protocol does all of that. A <dfn class="term">protocol</dfn> is an agreed set of rules for one job: the format of the messages and what each side does with them.</p>
+<p>Networks therefore split the work into <dfn class="term">layers</dfn>. Each layer does one job, uses the layer below it as a service and offers a service to the layer above, without needing to know how the others work. A web browser does not care whether the data crosses Wi-Fi, a mobile network or fibre; a fibre link does not care whether it is carrying a web page or a video call. That independence is why the internet can change one layer, say from copper to fibre or from IPv4 to IPv6, without rewriting every program.</p>
+<p>For an architect, the layers matter for a more practical reason. Every network device works at a particular layer, and <strong>a device can only read, filter or route on what exists at its layer and below</strong>. Whether a <dfn class="term">firewall</dfn>, a device that allows or blocks traffic by rules, can block a web address, whether a <dfn class="term">load balancer</dfn>, a device that spreads incoming connections across several servers, can route by URL (the full web address, such as <code>https://meter.rvw.example/readings</code>), whether a log can say which customer did what: each is decided by the layer the device works at. Placing a component on the right layer tells you what it can and cannot do before you buy it.</p>
+
+<h3 id="c-models">The TCP/IP model and the OSI numbers</h3>
+<p>Two models describe the layers, and engineers use both at once. The <dfn class="term">TCP/IP model</dfn> describes how the internet actually works, in four layers named after its main protocols: link, internet, transport and application. The older <dfn class="term">OSI model</dfn> (Open Systems Interconnection), published by the International Organization for Standardization (ISO) in 1984, has seven layers. Its protocols never caught on, but its <em>numbers</em> did: when an engineer says "layer 4" or "a layer 7 load balancer", they are using OSI numbers to name parts of the TCP/IP model.</p>
+<p>The table names protocols explained below: TCP and UDP carry data between programs, IP carries it between networks, and a MAC address is a network card's hardware address. DNS (Domain Name System) turns names into IP addresses, SMTP carries email, and MQTT is a lightweight messaging protocol used by telemetry devices.</p>
+<div class="tw"><table><thead><tr><th>OSI number and name</th><th>TCP/IP layer</th><th>Unit of data</th><th>Addresses it uses</th><th>Examples</th></tr></thead><tbody>
+<tr><td>7 Application</td><td rowspan="3">Application</td><td rowspan="3">Message</td><td rowspan="3">Names, URLs, headers</td><td>HTTP, DNS, SMTP (email), MQTT</td></tr>
+<tr><td>6 Presentation</td><td>Character encoding (P01-T02), compression</td></tr>
+<tr><td>5 Session</td><td>Rarely named separately</td></tr>
+<tr><td>4 Transport</td><td>Transport</td><td>Segment (TCP) or datagram (UDP)</td><td>Port numbers</td><td>TCP, UDP</td></tr>
+<tr><td>3 Network</td><td>Internet</td><td>Packet</td><td>IP addresses</td><td>IPv4, IPv6, ICMP (error and diagnostic messages)</td></tr>
+<tr><td>2 Data link</td><td rowspan="2">Link</td><td>Frame</td><td>MAC addresses</td><td>Ethernet, Wi-Fi</td></tr>
+<tr><td>1 Physical</td><td>Bits</td><td>None</td><td>Cable, fibre, radio</td></tr>
+</tbody></table></div>
+<p>The layers an architect names daily are 2, 3, 4 and 7. Layers 5 and 6 are folded into the application in practice; nobody buys a "layer 6 device". TLS (Transport Layer Security), the encryption behind HTTPS, sits awkwardly between 4 and 7 and is usually just called TLS; P01-T13 covers it in depth. Where the line between two layers is argued over, as it often is, describe what the device reads rather than quoting a number.</p>
+
+<h3 id="c-encap">Encapsulation: headers inside headers</h3>
+<p>Each layer adds its own <dfn class="term">header</dfn>, a short block of control information, in front of the data it is given from above, and passes the whole lot down. This is <dfn class="term">encapsulation</dfn>. The application's message becomes the payload of a TCP segment; the segment becomes the payload of an IP packet; the packet becomes the payload of an Ethernet frame. At the receiving end each layer strips its own header and hands the rest up. Each device along the way opens only as many envelopes as its job needs.</p>
+<p>A real capture shows it. In the lab, a client container sent one HTTP request to a server container, and <dfn class="term">tshark</dfn>, the command-line version of the Wireshark protocol analyser, decoded the packet that carried it. A <dfn class="term">capture</dfn> is a recording of the packets crossing a network interface, taken here with <code>tcpdump</code> into a file.</p>
+<div class="code"><div class="code-head"><span>One HTTP request, decoded layer by layer · tshark 4.6.4 in ubuntu:26.04 · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ tshark -r http.pcap -n -Y 'frame.number == 4' -O http</span>
+<span class="out hl">Frame 4: Packet, 165 bytes on wire (1320 bits), 165 bytes captured (1320 bits)<span class="mk">1</span></span>
+<span class="out hl">Ethernet II, Src: 3a:da:90:6a:85:d1, Dst: 26:f0:3a:97:fa:7b<span class="mk">2</span></span>
+<span class="out hl">Internet Protocol Version 4, Src: 172.28.0.30, Dst: 172.28.0.10<span class="mk">3</span></span>
+<span class="out hl">Transmission Control Protocol, Src Port: 39860, Dst Port: 8080, Seq: 1, Ack: 1, Len: 99<span class="mk">4</span></span>
+<span class="out hl">Hypertext Transfer Protocol<span class="mk">5</span></span>
+<span class="out">    GET /readings/MTR-000417 HTTP/1.1\r\n</span>
+<span class="out">        Request Method: GET</span>
+<span class="out">        Request URI: /readings/MTR-000417</span>
+<span class="out">        Request Version: HTTP/1.1</span>
+<span class="out">    Host: 172.28.0.10:8080\r\n</span>
+<span class="out">    User-Agent: curl/8.18.0\r\n</span>
+<span class="out">    Accept: */*\r\n</span>
+<span class="out">    \r\n</span>
+<span class="out">    [Full request URI: http://172.28.0.10:8080/readings/MTR-000417]</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>What this layer carries</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Frame</td><td>The whole thing as it crossed the wire: 165 bytes. <code>-r</code> reads a capture file, <code>-n</code> shows numbers instead of names, <code>-Y</code> picks one packet, and <code>-O http</code> expands only the HTTP layer.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Layer 2: Ethernet</td><td>Source and destination <dfn class="term">MAC addresses</dfn> (Media Access Control): hardware addresses that only mean something on this one local network. 14 bytes of header.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Layer 3: IP</td><td>Source and destination IP addresses, which identify the two machines anywhere on the connected networks (P01-T06). 20 bytes.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Layer 4: TCP</td><td>Source and destination <dfn class="term">ports</dfn>, which identify the program on each machine: 8080 is the server's listening port, 39860 a temporary port the client's OS picked. Sequence and acknowledgement numbers keep the bytes in order (P01-T08). 32 bytes here: 20 standard and 12 of options such as timestamps, and <code>Len: 99</code> bytes of payload.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Layer 7: HTTP</td><td>The application's own message: the method, the path <code>/readings/MTR-000417</code>, and <dfn class="term">headers</dfn> such as <code>Host</code> and <code>User-Agent</code> (P01-T12). Only a device that reads this far can act on a path or a header.</td></tr>
+</tbody></table></div>
+<p>The arithmetic is worth doing once. This frame's headers took 14 + 20 + 32 = 66 bytes, 40% of a 165-byte frame, to carry a 99-byte request. With the same TCP options, a full-sized segment on Ethernet carries 1,448 bytes of payload in a 1,514-byte frame (1,460 without them, the figure P01-T02 used), so the same 66 bytes are only 4.4%. Many small messages cost far more in headers than a few large ones, one reason chatty designs are slow (P01-T08).</p>
+
+<p>Headers also set a size limit. Each link has a <dfn class="term">maximum transmission unit</dfn> (MTU), the largest packet it carries: 1,500 bytes on ordinary Ethernet and in Azure virtual networks by default. Every header added on the way, such as an extra one for a VPN (virtual private network: an encrypted tunnel between networks, P01-T10) tunnel, leaves less room for data, and a packet too big for a link must be split or is dropped. That failure, and how to recognise it, belongs to P01-T09; here it is enough to see that each layer's header costs space in every packet.</p>
+<h3 id="c-each">What each layer is responsible for</h3>
+<p><strong>Layers 1 and 2</strong> move frames across one local network: one Ethernet segment, one Wi-Fi network, one cloud subnet. A <dfn class="term">switch</dfn> works at layer 2, forwarding frames by MAC address. In the cloud, layers 1 and 2 belong entirely to the provider; you never see a cable or a switch, and Azure virtual networks do not forward broadcast traffic as a physical LAN (local area network) would.</p>
+<p>On premises, layer 2 is where networks are divided into <dfn class="term">VLANs</dfn> (virtual LANs), separate broadcast domains on shared switches, and where some attacks work, such as pretending to own another machine's address on the local segment. In the cloud the provider enforces those boundaries for you, which is one reason cloud designs talk about subnets and security groups and almost never about layer 2.</p>
+<p><strong>Layer 3</strong> moves packets between networks. A <dfn class="term">router</dfn> reads the destination IP address and sends the packet one step closer, without looking at what is inside. Every IP packet carries a time-to-live count that each router reduces by one, so a looping packet eventually dies. Addressing and routing are P01-T06 and P01-T07.</p>
+<p><strong>Layer 4</strong> carries data between programs. <dfn class="term">TCP</dfn> (Transmission Control Protocol) sets up a connection, numbers every byte, resends what is lost and delivers it in order. <dfn class="term">UDP</dfn> (User Datagram Protocol) just sends individual datagrams with no connection or guarantee, which suits DNS lookups and real-time media. At this layer, one flow of traffic is identified by its <dfn class="term">five-tuple</dfn>: source IP, source port, destination IP, destination port and protocol. Most firewalls, cloud security groups and simple load balancers make every decision from those five values.</p>
+<p>The choice between TCP and UDP is made by the application's designers, not by the network, and it matters to an architect because it changes what layer 4 devices can do. A TCP connection has a clear beginning and end that a firewall can track; UDP has no connection at all, so firewalls and load balancers must guess when a "flow" of UDP datagrams has finished, usually by waiting for it to go quiet. P01-T08 compares the two in detail.</p>
+<p><strong>Layer 7</strong> is everything the application means: which page, which user, which API operation, which record. HTTP carries most of it for web systems; DNS (P01-T11), email, file transfer and industrial protocols such as MQTT, used by many telemetry devices, are others. One modern protocol blurs the lines. <dfn class="term">QUIC</dfn> runs over UDP, builds its own reliable connections and encrypts its own transport headers; HTTP/3, the newest version of HTTP, runs over QUIC and is used by about two in five websites. To a device that expects web traffic to be TCP on port 443, HTTP/3 looks like a different protocol entirely.</p>
+
+<figure class="diagram" id="dg-encap">
+<svg viewBox="0 0 900 320" role="img" aria-labelledby="dge-t dge-d"><title id="dge-t">Encapsulation of one HTTP request, with the device that reads each header</title><desc id="dge-d">A bar shows one 165-byte frame split into segments: Ethernet header 14 bytes, IP header 20 bytes, TCP header 32 bytes, and HTTP request 99 bytes. Under each segment a device is named: a switch reads the Ethernet header, a router reads the IP header, a firewall or layer 4 load balancer reads the TCP header and below, and a layer 7 proxy or web application firewall reads the HTTP request and everything below it. Brackets show that each device reads its own header and all those to its left.</desc>
+<rect class="svg-box" x="20" y="40" width="110" height="60" rx="6"/><text class="svg-tb" x="32" y="66">Ethernet</text><text class="svg-tm" x="32" y="86">14 B · MACs</text>
+<rect class="svg-alt" x="134" y="40" width="140" height="60" rx="6"/><text class="svg-tb" x="146" y="66">IP</text><text class="svg-tm" x="146" y="86">20 B · addresses</text>
+<rect class="svg-acc" x="278" y="40" width="190" height="60" rx="6"/><text class="svg-tb" x="290" y="66">TCP</text><text class="svg-tm" x="290" y="86">32 B · ports, sequence</text>
+<rect class="svg-box" x="472" y="40" width="408" height="60" rx="6"/><text class="svg-tb" x="484" y="66">HTTP request</text><text class="svg-tm" x="484" y="86">99 B · GET /readings/MTR-000417, Host, headers</text>
+<text class="svg-tm" x="20" y="28">one 165-byte frame, as captured</text>
+<path class="svg-line" d="M20 130 H130"/><text class="svg-t" x="20" y="150">Switch (L2)</text>
+<path class="svg-line" d="M20 180 H274"/><text class="svg-t" x="20" y="200">Router (L3)</text>
+<path class="svg-line" d="M20 230 H468"/><text class="svg-t" x="20" y="250">Firewall rules, NSG, layer 4 load balancer</text>
+<path class="svg-line" d="M20 280 H880"/><text class="svg-t" x="20" y="300">Layer 7 proxy, gateway, WAF</text>
+</svg>
+<figcaption>Each line shows how far into the frame a device reads. Notice that only the bottom line reaches the path and headers, and only when the request is not encrypted.</figcaption>
+</figure>
+
+<h3 id="c-visibility">What a device at each layer can see</h3>
+<p>A device that works at layer 4 sees the five-tuple, the TCP flags that open and close connections, and how many bytes flow each way. The next capture shows exactly that view of the same request: one row per packet, the layer 4 fields only, plus the HTTP method and status where tshark could decode them.</p>
+<div class="code"><div class="code-head"><span>The same exchange as a layer 4 device sees it · tshark 4.6.4 · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ tshark -r http.pcap -n -Y 'tcp.port == 8080' -T fields -E header=y -e frame.number -e ip.src -e tcp.srcport -e ip.dst -e tcp.dstport -e frame.len -e tcp.flags.str -e http.request.method -e http.response.code</span>
+<span class="out">frame.number	ip.src	tcp.srcport	ip.dst	tcp.dstport	frame.len	tcp.flags.str	http.request.method	http.response.code</span>
+<span class="out hl">1	172.28.0.30	39860	172.28.0.10	8080	74	··········S·		<span class="mk">1</span></span>
+<span class="out">2	172.28.0.10	8080	172.28.0.30	39860	74	·······A··S·		</span>
+<span class="out">3	172.28.0.30	39860	172.28.0.10	8080	66	·······A····		</span>
+<span class="out hl">4	172.28.0.30	39860	172.28.0.10	8080	165	·······AP···	GET	<span class="mk">2</span></span>
+<span class="out">5	172.28.0.10	8080	172.28.0.30	39860	66	·······A····		</span>
+<span class="out">6	172.28.0.10	8080	172.28.0.30	39860	211	·······AP···		</span>
+<span class="out">7	172.28.0.30	39860	172.28.0.10	8080	66	·······A····		</span>
+<span class="out hl">8	172.28.0.10	8080	172.28.0.30	39860	181	·······AP···		200<span class="mk">3</span></span>
+<span class="out">9	172.28.0.30	39860	172.28.0.10	8080	66	·······A····		</span>
+<span class="out hl">10	172.28.0.10	8080	172.28.0.30	39860	66	·······A···F		<span class="mk">4</span></span>
+<span class="out">11	172.28.0.30	39860	172.28.0.10	8080	66	·······A···F		</span>
+<span class="out">12	172.28.0.10	8080	172.28.0.30	39860	66	·······A····		</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Rows</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>1–3: the handshake</td><td>SYN, SYN-ACK, ACK: TCP opening a connection (the letters in <code>tcp.flags.str</code>; P01-T08 covers them). A layer 4 device sees this and nothing about why. <code>-T fields</code> prints chosen fields as columns.</td></tr>
+<tr><td><span class="mk">2</span></td><td>4: the request</td><td>To layer 4 this is 165 bytes from port 39860 to port 8080 with the push flag (P) set. The <code>GET</code> appears only because tshark decodes up to layer 7; a layer 4 device would see 99 bytes of payload and not know what they say.</td></tr>
+<tr><td><span class="mk">3</span></td><td>6–8: the response</td><td>The status line and headers, then the body. <code>200</code> is the HTTP status code, again a layer 7 fact.</td></tr>
+<tr><td><span class="mk">4</span></td><td>10–12: closing</td><td>FIN in each direction closes the connection. Twelve packets, three of them carrying the application's data.</td></tr>
+</tbody></table></div>
+<p>That is the whole of what a layer 4 firewall, a cloud security group or a layer 4 load balancer can base a decision on: who, to whom, which port, how much, and when. To act on the path, a header, a user or a record, a device must read layer 7, which in practice means it must receive the application's messages, understand the protocol and, if the traffic is encrypted, decrypt it.</p>
+
+<p>Even this limited view is useful. Counting connections, bytes and timings per address is how network monitoring spots a server suddenly sending gigabytes to an unfamiliar destination, or thousands of connections arriving from one source. Such <dfn class="term">flow data</dfn> is cheap to collect and keep because it records the outside of each envelope, not its contents. What it can never answer is <em>what</em> was sent: which page, which record, which command.</p>
+<h3 id="c-tls">Encryption moves the line</h3>
+<p>Almost all real traffic is encrypted with TLS, and encryption changes what each device can see. TLS wraps the application's messages so that only the two ends of the connection can read them. The headers of layers 2, 3 and 4 stay in the clear, because the network needs them to deliver the packets. The same request sent over HTTPS shows the difference:</p>
+<div class="code"><div class="code-head"><span>The same request over TLS, and the bytes on the wire · tshark 4.6.4, OpenSSL 3.5.5 · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ tshark -r http.pcap -n -Y 'tcp.port == 8443' -T fields -E header=y -e frame.number -e ip.src -e tcp.dstport -e frame.len -e _ws.col.Protocol -e tls.handshake.extensions_server_name</span>
+<span class="out">frame.number	ip.src	tcp.dstport	frame.len	_ws.col.protocol	tls.handshake.extensions_server_name</span>
+<span class="out">13	172.28.0.30	8443	74	TCP	</span>
+<span class="out">14	172.28.0.10	54948	74	TCP	</span>
+<span class="out">15	172.28.0.30	8443	66	TCP	</span>
+<span class="out hl">16	172.28.0.30	8443	1643	TLSv1.2	meter.rvw.example<span class="mk">1</span></span>
+<span class="out">17	172.28.0.10	54948	66	TCP	</span>
+<span class="out">18	172.28.0.10	54948	2537	TLSv1.3	</span>
+<span class="out">19	172.28.0.30	8443	66	TCP	</span>
+<span class="out">20	172.28.0.30	8443	146	TLSv1.3	</span>
+<span class="out hl">21	172.28.0.30	8443	193	TLSv1.3	<span class="mk">2</span></span>
+<span class="out">22	172.28.0.10	54948	321	TLSv1.3	</span>
+<span class="out">23	172.28.0.10	54948	631	TLSv1.3	</span>
+<span class="out">24	172.28.0.30	8443	66	TCP	</span>
+<span class="out">25	172.28.0.30	8443	90	TLSv1.3	</span>
+<span class="out">26	172.28.0.10	54948	54	TCP	</span>
+<span class="cmd">$ tshark -r http.pcap -n -Y 'frame.number == 4' -x | sed -n '5,7p'</span>
+<span class="out hl">0040  8b 07 47 45 54 20 2f 72 65 61 64 69 6e 67 73 2f   ..GET /readings/<span class="mk">3</span></span>
+<span class="out">0050  4d 54 52 2d 30 30 30 34 31 37 20 48 54 54 50 2f   MTR-000417 HTTP/</span>
+<span class="out">0060  31 2e 31 0d 0a 48 6f 73 74 3a 20 31 37 32 2e 32   1.1..Host: 172.2</span>
+<span class="cmd">$ tshark -r http.pcap -n -Y 'frame.number == 21' -x | sed -n '5,7p'</span>
+<span class="out hl">0040  fc 3f 17 03 03 00 7a ba 0b b2 d4 06 ff 97 26 a7   .?....z.......&amp;.<span class="mk">4</span></span>
+<span class="out">0050  69 5c cc a0 94 05 a1 7c ed d3 0e ab b5 aa 1a 94   i\.....|........</span>
+<span class="out">0060  34 45 8a 51 aa 97 e9 fe 3d bf de 16 91 88 9b d5   4E.Q....=.......</span>
+<span class="cmd">$ tshark -r http.pcap -n -Y 'tcp.port == 8443 &amp;&amp; http' | wc -l</span>
+<span class="out hl">0<span class="mk">5</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Output</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>The server name in the clear</td><td>The first TLS message, the <dfn class="term">ClientHello</dfn>, carries the name of the site the client wants in the <dfn class="term">SNI</dfn> (Server Name Indication) field, unencrypted, so that a server hosting many sites can pick the right certificate, the signed file that proves a server's name (P01-T13). A layer 4 device that reads this one field can tell which site is being visited. The column says TLSv1.2 because this first message is labelled with the older version for compatibility; the rest of the connection is TLS 1.3.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Application Data</td><td>Frame 21 carries the same <code>GET</code> as frame 4, now encrypted. Only its size, 193 bytes, and its timing are visible.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Plain HTTP bytes</td><td><code>-x</code> prints the packet in hexadecimal with a text column; <code>sed -n '5,7p'</code> keeps lines 5 to 7. In frame 4, the path and headers are readable on the wire by anything that copies the packet.</td></tr>
+<tr><td><span class="mk">4</span></td><td>TLS bytes</td><td>In frame 21, after the five-byte TLS record header (<code>17 03 03 00 7a</code>: application data, 122 bytes long), everything is ciphertext, the encrypted form of the data.</td></tr>
+<tr><td><span class="mk">5</span></td><td>No HTTP to decode</td><td>tshark finds zero HTTP messages in the TLS conversation. Neither can any device on the path, unless it holds the keys.</td></tr>
+</tbody></table></div>
+<p>Two consequences follow. First, a device that must act on layer 7 content of encrypted traffic must <dfn class="term">terminate</dfn> TLS: hold the site's certificate and private key, decrypt, inspect, and usually re-encrypt towards the server. That device becomes a point where the data exists in plain text, and a target worth protecting. Second, even without decryption, an observer learns the addresses, the ports, the SNI name, the sizes and the timing. A newer extension, <dfn class="term">Encrypted Client Hello</dfn> (ECH), published by the IETF (Internet Engineering Task Force) as the standard RFC 9849 in March 2026, encrypts the server name too; as it spreads, firewall rules that filter by the SNI name will see less. TLS 1.3 already encrypts the server's certificate, which older devices used to read on the wire.</p>
+
+<h3 id="c-proxies">Layer 4 and layer 7 devices in the path</h3>
+<p>A <dfn class="term">proxy</dfn> is a device that receives connections and makes its own onward connections on the client's behalf. A <dfn class="term">layer 4 proxy</dfn> or load balancer forwards the bytes of each connection to a chosen server without reading them. Not every layer 4 load balancer is a proxy. Azure Load Balancer and AWS's Network Load Balancer pass each connection's packets straight through to the chosen server, so the server still sees the client's address; a layer 4 proxy, like the lab's, opens a connection of its own, and the address is lost unless a protocol such as the PROXY protocol carries it. A <dfn class="term">layer 7 proxy</dfn> (also called a reverse proxy or application gateway) reads each request, decides what to do with it, and sends a new request of its own. The lab ran one nginx proxy (nginx is a widely used open-source web server and proxy) in both roles in front of a server that reports what reached it:</p>
+<div class="code"><div class="code-head"><span>What the server sees, direct and through each kind of proxy · nginx 1.28.3 · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ curl -s http://172.28.0.10:8080/readings/MTR-000417</span>
+<span class="out hl">{"peer": "172.28.0.30:46902", "path": "/readings/MTR-000417", "host": "172.28.0.10:8080", "x_forwarded_for": null}<span class="mk">1</span></span>
+<span class="cmd">$ curl -s http://172.28.0.20:81/readings/MTR-000417</span>
+<span class="out hl">{"peer": "172.28.0.20:51782", "path": "/readings/MTR-000417", "host": "172.28.0.20:81", "x_forwarded_for": null}<span class="mk">2</span></span>
+<span class="cmd">$ curl -s http://172.28.0.20/readings/MTR-000417</span>
+<span class="out hl">{"peer": "172.28.0.20:51788", "path": "/readings/MTR-000417", "host": "172.28.0.20", "x_forwarded_for": "172.28.0.30"}<span class="mk">3</span></span>
+<span class="cmd">$ curl -s http://172.28.0.20/tariffs/2026</span>
+<span class="out hl">no route for /tariffs/2026<span class="mk">4</span></span>
+<span class="cmd">$ curl -s -k https://meter.rvw.example:444/readings/MTR-000417</span>
+<span class="out hl">{"peer": "172.28.0.20:36926", "path": "/readings/MTR-000417", "host": "meter.rvw.example:444", "x_forwarded_for": null}<span class="mk">5</span></span>
+<span class="cmd">$ docker logs proxy</span>
+<span class="out hl">L4 172.28.0.30:47244 -&gt; 172.28.0.10:8080 TCP sent=258 received=97<span class="mk">6</span></span>
+<span class="out hl">172.28.0.30 - - [01/Dec/2026:16:08:28 +0000] "GET /readings/MTR-000417 HTTP/1.1" 200 119 "-" "curl/8.18.0"<span class="mk">7</span></span>
+<span class="out">172.28.0.30 - - [01/Dec/2026:16:08:28 +0000] "GET /tariffs/2026 HTTP/1.1" 404 27 "-" "curl/8.18.0"</span>
+<span class="out">L4 172.28.0.30:55730 -&gt; 172.28.0.10:8443 TCP sent=3290 received=1783</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Output</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Direct</td><td>The server sees the client's own address, 172.28.0.30, as the TCP peer.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Through the layer 4 proxy (port 81)</td><td>The request arrives unchanged, but the TCP peer is now the proxy, 172.28.0.20. The client's address is gone, and nothing in the request says so.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Through the layer 7 proxy (port 80)</td><td>The peer is again the proxy, but the proxy read the request and added an <code>X-Forwarded-For</code> header naming the original client. Only a device that writes layer 7 can pass that on.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Routing by path</td><td>The layer 7 proxy refused <code>/tariffs/</code> because only <code>/readings/</code> is routed to this server. A layer 4 proxy cannot make that decision: it never sees a path.</td></tr>
+<tr><td><span class="mk">5</span></td><td>TLS passed through at layer 4</td><td>On port 444 the proxy forwarded encrypted bytes without decrypting them; the server terminated TLS itself, with its own certificate. <code>-k</code> tells curl to accept the lab's self-made certificate.</td></tr>
+<tr><td><span class="mk">6</span></td><td>The layer 4 log</td><td>All a layer 4 device can record: addresses, ports and byte counts. The TLS connection's log line is the same kind: 3,290 bytes one way, 1,783 the other, and no idea what they were.</td></tr>
+<tr><td><span class="mk">7</span></td><td>The layer 7 log</td><td>Method, path, status code, response size and the client program: enough to answer "who asked for what".</td></tr>
+</tbody></table></div>
+
+<h3 id="c-cloud">Cloud components on the layers</h3>
+<p>Cloud networking products are easier to compare once each is placed on a layer. An Azure <dfn class="term">network security group</dfn> (NSG) filters traffic using the five-tuple of source, source port, destination, destination port and protocol: layers 3 and 4 only. Azure Load Balancer is a layer 4 load balancer for TCP and UDP; it cannot read HTTP headers, URLs or cookies, the small values a browser sends back with each request. Azure Application Gateway is a layer 7 load balancer that terminates TLS, routes by path or host name and can add a <dfn class="term">web application firewall</dfn> (WAF), which inspects HTTP requests for attacks. Azure Front Door does the same globally, at Microsoft's edge locations, its data centres close to users around the world. AWS's equivalents are the Network Load Balancer (layer 4) and the Application Load Balancer (layer 7).</p>
+<p>Firewalls span the range. Azure Firewall Standard filters on the five-tuple and can also allow outbound web traffic by domain name, which it reads from the SNI field without decrypting. Azure Firewall Premium adds TLS inspection: it decrypts traffic using a certificate authority the organisation provides, inspects it, re-encrypts it and sends it on, which lets it filter by full URL and match attack signatures inside HTTPS. Each step up the layers buys visibility at the price of cost, latency and a new place where data is decrypted. P01-T14 covers load balancers, proxies and WAFs as components in their own right; this page needs only where each one sits.</p>
+
+<p>Azure API Management follows the same pattern: it is a layer 7 gateway specialised for APIs, reading each request to apply authentication, rate limits per subscriber and transformations, which P10 covers.</p>
+<h4 id="c-artefacts">Artefacts table</h4>
+<div class="tw"><table><thead><tr><th>Artefact or command</th><th>What it tells you</th><th>It is read in</th></tr></thead><tbody>
+<tr><td>Packet capture (<code>tcpdump -w</code>, Azure Network Watcher packet capture)</td><td>Every header of every packet at one point in the path</td><td><a href="#c-encap">Encapsulation</a>; <a href="#as-run">Section 08</a></td></tr>
+<tr><td><code>tshark</code> or Wireshark</td><td>The capture decoded layer by layer</td><td><a href="#c-encap">Encapsulation</a>; <a href="#c-tls">Encryption</a></td></tr>
+<tr><td>Layer 4 logs (NSG flow logs, firewall network rule logs)</td><td>Five-tuples, byte counts, allow or deny</td><td><a href="#c-proxies">Proxies</a>; <a href="#as-run">Section 08</a></td></tr>
+<tr><td>Layer 7 logs (gateway, WAF and web server access logs)</td><td>Method, path, status, client, sometimes user</td><td><a href="#c-proxies">Proxies</a></td></tr>
+<tr><td>Component placement table</td><td>Each component, its layer, what it can and cannot inspect</td><td><a href="#ex-place">Section 04</a></td></tr>
+</tbody></table></div>
+
+<h3 id="key-terms">Key terms</h3>
+<dl class="defs">
+<dt>Layer</dt><dd>One job in the network stack, using the layer below and serving the layer above.</dd>
+<dt>Encapsulation</dt><dd>Each layer wrapping the data from above in its own header.</dd>
+<dt>Five-tuple</dt><dd>Source IP, source port, destination IP, destination port and protocol: everything a layer 4 device decides on.</dd>
+<dt>Layer 4 device</dt><dd>A firewall rule set, security group or load balancer that acts on addresses and ports and never reads the payload.</dd>
+<dt>Layer 7 device</dt><dd>A proxy, gateway or WAF that reads application messages, and must terminate TLS to read encrypted ones.</dd>
+<dt>Termination</dt><dd>Ending a TLS connection at a device, which then holds the data decrypted.</dd>
+<dt>SNI</dt><dd>The server name a client sends in clear text at the start of TLS, unless Encrypted Client Hello is used.</dd>
+<dt>X-Forwarded-For</dt><dd>A header a layer 7 proxy adds to tell the server the original client's address.</dd>
+</dl>
+
+<h3 id="build-up">From cable to meaning: the layers</h3>
+<ol class="chain">
+<li><span class="c-name">Layers 1–2: the local link</span><span class="c-desc">Bits and frames on one network, addressed by MAC. The provider's business in the cloud.</span></li>
+<li><span class="c-name">Layer 3: between networks</span><span class="c-desc">Packets routed by IP address. Routers and route tables.</span></li>
+<li><span class="c-name">Layer 4: between programs</span><span class="c-desc">TCP connections or UDP datagrams, identified by ports. Security groups, most firewall rules, layer 4 load balancers.</span></li>
+<li><span class="c-name">TLS: the seal</span><span class="c-desc">Encrypts everything above it; only terminating devices see inside.</span></li>
+<li><span class="c-name">Layer 7: meaning</span><span class="c-desc">Requests, paths, headers, users and records. Gateways, WAFs, API management and the application itself.</span></li>
+</ol>
+
+<h3 id="compare">Devices compared by what they can see</h3>
+<div class="tw"><table><thead><tr><th>Device</th><th>Layer</th><th>Can act on</th><th>Cannot see</th></tr></thead><tbody>
+<tr><td>Switch</td><td>2</td><td>MAC addresses</td><td>IP addresses' meaning, ports, content</td></tr>
+<tr><td>Router, route table</td><td>3</td><td>Destination IP address</td><td>Ports, content</td></tr>
+<tr><td>NSG, security group, basic firewall rule</td><td>3–4</td><td>Five-tuple</td><td>Paths, headers, users, content</td></tr>
+<tr><td>Layer 4 load balancer</td><td>4</td><td>Five-tuple, connection health</td><td>Paths, headers, HTTP status codes</td></tr>
+<tr><td>Firewall with SNI-based domain rules</td><td>4, with one TLS field</td><td>Five-tuple and requested site name</td><td>Path, content; the name too once ECH is used</td></tr>
+<tr><td>Layer 7 gateway or WAF (terminating TLS)</td><td>7</td><td>Paths, headers, methods, bodies, status codes</td><td>Nothing in the traffic it terminates; it becomes a holder of plain text</td></tr>
+<tr><td>Firewall with TLS inspection</td><td>7</td><td>Full URLs and content of inspected traffic</td><td>Traffic it is configured not to inspect, or cannot because the client refuses its certificate</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 02 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 02</div><h2 id="why">Why it matters to an architect</h2><p class="tagline">The layer decides what a control can promise</p></div>
+<p>Designs are full of statements that are really claims about layers: "the firewall blocks access to the admin pages", "the load balancer sends mobile users to the new version", "we log every customer's access to their account". Each is true only if the component named works at the layer the claim needs. A security group cannot block a page, because a page is a path and a path is layer 7. A layer 4 load balancer cannot route by user, because it never sees one. A firewall log of five-tuples cannot say which customer record was read. When such a claim reaches production, the control exists on the diagram and does nothing in the network.</p>
+<p>The layer also decides cost, latency and risk. Layer 7 devices do more work per request, so they cost more and add a little delay, and they must decrypt traffic, which makes them hold secrets and plain-text data. Choosing the lowest layer that can do the job, and the right layer when only a higher one can, is a decision architects make on almost every design, usually without naming it. Naming the layer for each control turns an assumption between network and application teams into a checkable statement.</p>
+</section>
+
+<!-- 03 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 03</div><h2 id="experts">How experts think about it</h2><p class="tagline">The questions they ask about every box on the diagram</p></div>
+<ol>
+<li><strong>Which layer does this component read up to?</strong> Not what the brochure says it protects: what fields it can actually see.</li>
+<li><strong>Is the traffic encrypted when it reaches it?</strong> If so, the component sees layers 3 and 4 and perhaps the SNI name, unless it terminates TLS.</li>
+<li><strong>Does the requirement need layer 7?</strong> Paths, users, methods and content do; addresses and ports do not.</li>
+<li><strong>Where is TLS terminated, and is it re-encrypted after?</strong> Every termination point holds plain text and a private key.</li>
+<li><strong>What does the next device lose?</strong> Behind a proxy, the server loses the client's address unless a header or protocol carries it.</li>
+<li><strong>What will the logs at this layer be able to answer?</strong> Decide before the incident, not after.</li>
+</ol>
+<p>The beginner reads product names: "firewall", "gateway", "load balancer". The expert reads layers, because two products with the same name can work at different layers, and the requirement only cares what the device can see. Experts also prefer the lowest layer that does the job: it is cheaper, faster and decrypts nothing, and they move up a layer only when a requirement genuinely needs it. In a review, they replace each such word with a sentence about what the component reads and what it changes.</p>
+<div class="callout frame" id="expert-frame"><div class="clabel">Expert frame</div>
+<p>Network traffic is post in nested envelopes. The outer envelope has the street address, which every sorting office reads (layer 3). Inside is an envelope addressed to a department and room (layer 4), read by the building's post room. Inside that is the letter itself (layer 7), which only the recipient, or someone authorised to open the post, should read. TLS seals the inner envelope with a lock only the recipient's key opens; the department name may still be written on the outside (SNI). A post room can sort, count and refuse envelopes by address and department, but it cannot refuse a letter because of what it says unless it is allowed to open it.</p>
+<p class="limit"><b>Where the analogy breaks:</b> a post room that opens a letter cannot reseal it invisibly, but a TLS-inspecting device can re-encrypt and pass the traffic on, and the recipient may never know, provided the sender's device trusts the inspector's certificate.</p>
+</div>
+</section>
+
+<!-- 04 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 04</div><h2 id="examples">Worked examples</h2><p class="tagline">Placing components, writing rules at the right layer, and choosing where TLS ends</p></div>
+<h3 id="ex-place">Placing the components of RVW's customer portal</h3>
+<p>RVW's customer portal lets customers submit readings and see bills. Its design lists six network components between the customer and the database. The placement table below puts each on its layer and states what it can inspect, so that each requirement can be assigned to a component that can actually meet it.</p>
+<div class="code"><div class="code-head"><span>Component placement · RVW customer portal · illustrative design</span><span class="lang">markdown</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">| Component                 | Layer | Inspects                    | Requirement it can meet          |</span>
+<span class="out">| Azure Front Door + WAF    | 7     | paths, headers, bodies      | block attack patterns, /admin<span class="mk">1</span>   |</span>
+<span class="out">| Application Gateway       | 7     | paths, host names           | route /readings and /bills<span class="mk">2</span>      |</span>
+<span class="out">| NSG on the web subnet     | 3–4   | five-tuple                  | only the gateway may reach :443<span class="mk">3</span> |</span>
+<span class="out">| Internal Load Balancer    | 4     | five-tuple, port health     | spread the API over 3 VMs<span class="mk">4</span>       |</span>
+<span class="out">| NSG on the data subnet    | 3–4   | five-tuple                  | only API VMs may reach :1433     |</span>
+<span class="out hl">| Azure Firewall Standard   | 3–4 + SNI | five-tuple, domain name | outbound only to *.rvw.example<span class="mk">5</span>  |</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Row</th><th>Why it is placed there</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Edge WAF at layer 7</td><td>Blocking <code>/admin</code> from the internet and filtering attack patterns both need the path and body, so they belong on a device that terminates TLS and reads HTTP.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Routing by path</td><td>Sending <code>/readings</code> and <code>/bills</code> to different back ends is a layer 7 decision.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Subnet rules at layer 4</td><td>"Only the gateway may connect to the web servers on port 443" needs only addresses and ports, so an NSG does it at no extra cost.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Layer 4 inside</td><td>Spreading internal API calls needs no layer 7 features; a layer 4 load balancer is cheaper and passes TLS through untouched. Its health probe checks only that the port answers, a limit <a href="#f-health">Section 06</a> returns to.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Outbound by name</td><td>The firewall allows outbound connections by domain name read from SNI, without decrypting. It cannot restrict which paths on those domains are used.</td></tr>
+</tbody></table></div>
+
+<h3 id="ex-rules">The same intent at two layers</h3>
+<p>A reviewer asks for the portal's <code>/admin</code> pages to be reachable only from RVW's office network. The first attempt, written as a network security group rule, cannot express it; the second, a WAF custom rule on Application Gateway, can. Both are illustrative, in the shape of Azure's JSON (JavaScript Object Notation) resource definitions, and were not deployed.</p>
+<div class="code"><div class="code-head"><span>NSG rule and WAF custom rule for the same intent · illustrative, not deployed</span><span class="lang">json</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">// NSG security rule: layers 3–4 only</span>
+<span class="out">{ "name": "allow-office-https", "priority": 100, "direction": "Inbound", "access": "Allow",</span>
+<span class="out">  "protocol": "Tcp", "sourceAddressPrefix": "203.0.113.0/24",</span>
+<span class="out hl">  "destinationPortRange": "443" }<span class="mk">1</span></span>
+<span class="cmd">// WAF custom rule on Application Gateway: layer 7</span>
+<span class="out">{ "name": "adminOfficeOnly", "priority": 10, "ruleType": "MatchRule", "action": "Block",</span>
+<span class="out">  "matchConditions": [</span>
+<span class="out hl">    { "matchVariables": [{ "variableName": "RequestUri" }], "operator": "BeginsWith",<span class="mk">2</span></span>
+<span class="out">      "matchValues": ["/admin"], "transforms": ["Lowercase"] },<span class="mk">3</span></span>
+<span class="out">    { "matchVariables": [{ "variableName": "RemoteAddr" }], "operator": "IPMatch",</span>
+<span class="out">      "negationConditon": true, "matchValues": ["203.0.113.0/24"] } ] }<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Part</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>What an NSG can say</td><td>"Allow TCP from the office range to port 443." It cannot add "for <code>/admin</code> only": there is no path field, because the NSG never sees one. Applied as written, it would lock every customer out of the whole portal. <code>203.0.113.0/24</code> is a documentation address range standing in for RVW's office.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Match on the path</td><td>The WAF reads the request URI, the path and query the client asked for, which exists only after TLS is terminated and HTTP is parsed.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Normalise first</td><td>Lower-casing before matching stops <code>/ADMIN</code> slipping past; layer 7 rules must allow for the many spellings of the same request.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Combine with the source</td><td>Block when the path starts with <code>/admin</code> and the source is <em>not</em> the office range. The property name <code>negationConditon</code> is spelled that way in Azure's own schema.</td></tr>
+</tbody></table></div>
+
+<h3 id="ex-termination">Choosing where TLS ends</h3>
+<p>The portal team must decide where TLS is terminated between the customer and the API. The three standard options trade visibility against exposure; the record states the choice and the reason.</p>
+<div class="code"><div class="code-head"><span>TLS termination decision · RVW customer portal · illustrative</span><span class="lang">markdown</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd"># Where TLS ends</span>
+<span class="out">Option A  Pass-through: TLS ends at the API VMs<span class="mk">1</span></span>
+<span class="out">          Edge sees layer 4 + SNI only; no WAF, no path routing</span>
+<span class="out">Option B  Terminate at the gateway, plain HTTP to the VMs<span class="mk">2</span></span>
+<span class="out">          WAF works; readings cross the virtual network unencrypted</span>
+<span class="out hl">Option C  Terminate at the gateway, re-encrypt to the VMs   CHOSEN<span class="mk">3</span></span>
+<span class="out">          WAF and routing work; encrypted on every network hop;</span>
+<span class="out">          plain text only inside the gateway and the VMs</span>
+<span class="out">Keys:     gateway certificate in Key Vault; access logged<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Part</th><th>Why it is there</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Pass-through</td><td>The fewest places holding plain text, but every layer 7 requirement then falls to the application itself.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Terminate only</td><td>Simple and common, but personal data travels unencrypted inside the network, which an auditor will question (<a href="#scenarios">Section 11</a>).</td></tr>
+<tr><td><span class="mk">3</span></td><td>Terminate and re-encrypt</td><td>Also called end-to-end TLS. Costs a little more processing at the gateway, and both certificates must be managed.</td></tr>
+<tr><td><span class="mk">4</span></td><td>The key</td><td>Whoever holds the gateway's private key can read every request; where it is stored and who can use it is part of the decision. Azure Key Vault, the managed secret store, is covered in P04.</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 05 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">Placing a control on the lowest layer that can meet the requirement</p></div>
+<p>The inputs are the requirement, written precisely; the protocol and whether it is encrypted at each point; the components already in the path; and the cost and latency budget. The steps:</p>
+<ol>
+<li><strong>Name the fields the requirement needs.</strong> Addresses and ports: layer 3–4. A domain name for outbound traffic: layer 4 with SNI. Paths, methods, headers, users or content: layer 7.</li>
+<li><strong>Check the traffic at that point.</strong> If it is encrypted and the requirement needs layer 7, the device must terminate TLS there, or the requirement moves to a point where the traffic is already decrypted, such as the application.</li>
+<li><strong>Check the protocol.</strong> A layer 7 device handles only the protocols it understands: an HTTP gateway cannot route MQTT or a database protocol. Those need layer 4, or a protocol-specific gateway.</li>
+<li><strong>Choose the lowest layer that meets it.</strong> Use a layer 4 control wherever addresses and ports are enough; move up only for requirements that need it.</li>
+<li><strong>Account for what is lost.</strong> A proxy, though not a pass-through load balancer, hides the client's address from the server; plan headers, logging and rate limiting accordingly.</li>
+<li><strong>Price it and record it.</strong> Include the device's fixed and usage costs, and the new place where data is decrypted.</li>
+</ol>
+<p><em>Worked:</em> spreading RVW's meter API across VMs needs only addresses and ports, so a layer 4 Azure Load Balancer does it: £0.0191 an hour for up to five rules, £13.94 for a 730-hour month, plus £0.0038 per GB processed, £1.90 for 500 GB, about £15.84 in all. The same job on Application Gateway WAF v2 costs £0.3431 an hour fixed, £250.46 a month, plus £0.011 per capacity unit-hour; at an average of 5 capacity units, about £290.61 a month, roughly 18 times as much. The WAF is worth it at the internet edge, where layer 7 protection is required, and wasted on internal traffic that needs only distribution. Likewise, Azure Firewall Premium costs £1.3344 an hour against Standard's £0.9531: £278.35 a month, £3,340.19 a year, more for TLS inspection and signature matching. Buy it when a requirement needs inspection inside HTTPS, not by default. Prices: Azure Retail Prices API, UK South or global meters, 1 December 2026; illustrative, excluding VAT (value added tax); check at time of use.</p>
+<p>Latency follows the same pattern as cost. A layer 4 device forwards packets as they arrive and adds almost nothing. A layer 7 device must receive enough of each request to parse it, and if it terminates TLS it runs a handshake with the client and often another with the server, so every new connection pays for two sets of round trips instead of one. For a single web page this is rarely noticeable; for an internal API called many times per user request, it adds up, which is P01-T08's subject. Measure before and after adding a layer 7 hop to a busy path.</p>
+<figure class="diagram" id="dg-layer-choice">
+<svg viewBox="0 0 900 240" role="img" aria-labelledby="dgl-t dgl-d"><title id="dgl-t">Choosing the layer for a control</title><desc id="dgl-d">A decision flow. If the requirement needs only addresses and ports, use a layer 3 or 4 control such as an NSG or layer 4 load balancer. If it needs a domain name for outbound traffic, use a firewall with SNI-based rules. If it needs paths, headers, users or content, use a layer 7 device, which must terminate TLS if the traffic is encrypted, and plan for re-encryption, key custody and lost client addresses.</desc>
+<rect class="svg-acc" x="20" y="20" width="250" height="56" rx="10"/><text class="svg-t" x="34" y="44">Addresses and ports only?</text><text class="svg-tm" x="34" y="64">source, destination, port</text>
+<rect class="svg-acc" x="20" y="96" width="250" height="56" rx="10"/><text class="svg-t" x="34" y="120">Outbound domain name?</text><text class="svg-tm" x="34" y="140">read from SNI</text>
+<rect class="svg-acc" x="20" y="172" width="250" height="56" rx="10"/><text class="svg-t" x="34" y="196">Paths, headers, users,</text><text class="svg-t" x="34" y="216">content?</text>
+<path class="svg-line" d="M270 48 H338"/><text class="svg-tm" x="288" y="40">yes</text>
+<path class="svg-line" d="M270 124 H338"/><text class="svg-tm" x="288" y="116">yes</text>
+<path class="svg-line" d="M270 200 H338"/><text class="svg-tm" x="288" y="192">yes</text>
+<rect class="svg-box" x="340" y="20" width="250" height="56" rx="10"/><text class="svg-tb" x="354" y="44">Layer 3–4 control</text><text class="svg-tm" x="354" y="64">NSG, L4 load balancer: cheapest</text>
+<rect class="svg-box" x="340" y="96" width="250" height="56" rx="10"/><text class="svg-tb" x="354" y="120">Firewall, SNI rules</text><text class="svg-tm" x="354" y="140">no decryption; ECH will blind it</text>
+<rect class="svg-alt" x="340" y="172" width="250" height="56" rx="10"/><text class="svg-tb" x="354" y="196">Layer 7 device</text><text class="svg-tm" x="354" y="216">gateway, WAF, inspection</text>
+<path class="svg-line" d="M590 200 H648"/>
+<rect class="svg-alt" x="650" y="172" width="240" height="56" rx="10"/><text class="svg-t" x="664" y="196">Terminate TLS: plan</text><text class="svg-t" x="664" y="216">re-encryption, keys, client IP</text>
+</svg>
+<figcaption>Read top to bottom and stop at the first "yes". The further down a requirement lands, the more the control costs and the more it must decrypt.</figcaption>
+</figure>
+</section>
+
+<!-- 06 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 06</div><h2 id="fails">How it fails</h2><p class="tagline">What you see, what is happening, how to confirm and fix it</p></div>
+<div class="fcard" id="f-l4-rule"><div class="fcard-head"><span class="fname">The admin pages are still open to the internet</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>A penetration test, an authorised attack carried out to find weaknesses, reaches <code>/admin</code> from outside, although the design says "admin access restricted by firewall". The firewall's rule set looks correct to the network team.</p></div>
+<div><span class="fl">What is actually happening</span><p>The requirement was assigned to a layer 3–4 control. The rules restrict who may reach port 443, but the public portal and the admin pages share that port, so the rule cannot separate them. Anyone allowed to reach the portal reaches <code>/admin</code>.</p></div>
+<div><span class="fl">How to confirm</span><p>Read the control's rules: if none has a path or host-name field, it cannot enforce a path restriction. A request to <code>/admin</code> from an outside address returns a page rather than <code>403 Forbidden</code>.</p></div>
+<div><span class="fl">Fix</span><p>Enforce it at layer 7: a WAF custom rule as in <a href="#ex-rules">Section 04</a>, a separate host name served only internally, or authentication in the application itself.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>For each security requirement, record the fields it needs and the component that can read them, as in the placement table.</p></div>
+</div></div>
+
+<div class="fcard" id="f-sourceip"><div class="fcard-head"><span class="fname">Rate limiting blocks every customer at once</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>At busy times, all customers start getting <code>429 Too Many Requests</code> together, then all recover together. The limit was meant to stop one abusive client.</p></div>
+<div><span class="fl">What is actually happening</span><p>The application limits requests per client address and reads that address from the TCP connection. Behind a layer 7 gateway, every connection comes from the gateway, so all customers share one address and one limit, as the lab's server saw the proxy's <code>172.28.0.20</code> instead of the client.</p></div>
+<div><span class="fl">How to confirm</span><p>The application's log shows only the gateway's addresses as clients. The gateway's own log shows the real spread of customer addresses.</p></div>
+<div><span class="fl">Fix</span><p>Read the client address from <code>X-Forwarded-For</code>, but only when the connection comes from your own gateway; trusting that header from anyone lets an attacker choose their own address. Better, rate-limit at the gateway, which sees the real client.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>For every proxy in the path, write down what the next hop loses and how it is carried instead.</p></div>
+</div></div>
+
+<div class="fcard" id="f-health"><div class="fcard-head"><span class="fname">The load balancer keeps sending traffic to a broken server</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>One request in three fails with <code>500 Internal Server Error</code>. The load balancer reports all three servers healthy.</p></div>
+<div><span class="fl">What is actually happening</span><p>The health probe is a TCP probe: it checks only that the port accepts a connection, which is a layer 4 test. One server's web process is running and accepting connections but cannot reach its database, so it answers every request with an error. At layer 4 it looks perfect.</p></div>
+<div><span class="fl">How to confirm</span><p>The probe's protocol is TCP. Requests sent straight to each server show which one returns 500. Azure Load Balancer's documentation states that a TCP probe succeeds whenever the TCP handshake completes, and fails only on no answer or a reset.</p></div>
+<div><span class="fl">Fix</span><p>Use an HTTP or HTTPS probe on a health path that checks the server's own dependencies; Azure Load Balancer marks the instance down for any status other than <code>200 OK</code>. The load balancer itself stays layer 4; only its probe reads layer 7.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Make every health check test what users need, not merely that a port is open.</p></div>
+</div></div>
+
+<div class="fcard" id="f-quic"><div class="fcard-head"><span class="fname">Web traffic slips past the outbound filter</span><span class="badge b-gradual">Gradual</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>The outbound web filter's reports show less and less traffic over months, while users browse as much as ever. A blocked site is reachable from some browsers but not others.</p></div>
+<div><span class="fl">What is actually happening</span><p>The filter's rules and inspection cover TCP port 443. Modern browsers use HTTP/3 over QUIC, which is UDP on port 443, whenever the site supports it. A separate rule allows outbound UDP 443 for another purpose, so QUIC traffic leaves unfiltered.</p></div>
+<div><span class="fl">How to confirm</span><p>Flow logs show large and growing UDP flows to port 443. A capture shows QUIC packets rather than TCP handshakes to the blocked site.</p></div>
+<div><span class="fl">Fix</span><p>Block outbound UDP 443 so that browsers fall back to TCP, which the filter handles, or use a filter that understands QUIC.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Write rules for protocols, not only for port numbers, and recheck them when new protocol versions spread.</p></div>
+</div></div>
+
+<div class="fcard" id="f-pinning"><div class="fcard-head"><span class="fname">An application fails only on the corporate network</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>After TLS inspection is switched on, a supplier's desktop tool and some mobile apps fail to connect from the office, with errors about an untrusted or unknown certificate. They work from home.</p></div>
+<div><span class="fl">What is actually happening</span><p>An inspecting firewall replaces each site's certificate with one it issues itself. Managed browsers trust the organisation's inspection certificate authority, but some applications carry their own list of trusted certificates or expect one exact certificate, a practice called <dfn class="term">certificate pinning</dfn>, and refuse the substitute.</p></div>
+<div><span class="fl">How to confirm</span><p>Look at the certificate the client received (P01-T13 shows how): its issuer is the organisation's inspection authority, not the site's real one.</p></div>
+<div><span class="fl">Fix</span><p>Exclude those destinations from inspection, by name, and record why.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Pilot TLS inspection with a list of known exclusions, such as update services and pinned applications, before turning it on for everyone.</p></div>
+</div></div>
+</section>
+
+<!-- 07 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 07</div><h2 id="antipatterns">Anti-patterns</h2><p class="tagline">Shortcuts that confuse a port, a label or a box with what it can see</p></div>
+<div class="ap"><div class="ap-label">Port equals protocol</div><div class="ap-title">"Outbound 443 is only HTTPS, so allow it everywhere."</div>
+<p class="ap-row"><b>Assumption:</b> a port number says what protocol is used.</p>
+<p class="ap-row"><b>Damage:</b> a port is only a number the two programs agree on. Remote-control tools, data-exfiltration channels and tunnels all run happily on 443, and a layer 4 rule cannot tell them from web browsing. A compromised server with "allow any to 443" can send RVW's data anywhere.</p>
+<p class="ap-fix"><b>Fix:</b> restrict outbound traffic by destination name or address, with a firewall that reads SNI or inspects TLS where the risk justifies it.</p></div>
+
+<div class="ap"><div class="ap-label">Layer 7 everywhere</div><div class="ap-title">"Route all internal API calls through the WAF too."</div>
+<p class="ap-row"><b>Assumption:</b> more inspection is always more secure.</p>
+<p class="ap-row"><b>Damage:</b> four internal APIs that need only distribution each get an Application Gateway WAF at about £290.61 a month instead of a layer 4 load balancer at about £15.84: £1,099.08 a month more, £13,188.96 a year, plus a decrypting hop and added delay on every internal call. Illustrative prices, 1 December 2026.</p>
+<p class="ap-fix"><b>Fix:</b> put layer 7 controls where layer 7 requirements exist, usually the internet edge, and use layer 4 inside.</p></div>
+
+<div class="ap"><div class="ap-label">Buying the label</div><div class="ap-title">"It's a next-generation firewall, so it inspects our HTTPS."</div>
+<p class="ap-row"><b>Assumption:</b> a product able to work at layer 7, which vendors market as a "next-generation firewall", does so by default.</p>
+<p class="ap-row"><b>Damage:</b> RVW pays for Azure Firewall Premium, £3,340.19 a year more than Standard, but TLS inspection needs a certificate authority, client trust and rules that enable it. None were set up, so the firewall sees encrypted traffic exactly as Standard would.</p>
+<p class="ap-fix"><b>Fix:</b> state in the design which features are enabled, on which traffic, and test that a known-bad request is caught.</p></div>
+</section>
+
+<!-- 08 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 08</div><h2 id="assess">How to assess and investigate</h2><p class="tagline">Checking a design's controls against their layers, then reading a capture</p></div>
+<h3 id="as-design">Assessing layer placement in a design</h3>
+<ol class="diag">
+<li><p class="dq">Is every component placed on a layer?</p>The network diagram and component list.<p class="dread"><b>Judge:</b> each box has a layer and a list of what it can inspect; product names alone fail.</p></li>
+<li><p class="dq">Does each requirement sit on a component that can see its fields?</p>The security and routing requirements.<p class="dread"><b>Judge:</b> path, user and content requirements on layer 7 components; address and port rules on layer 3–4 ones.</p></li>
+<li><p class="dq">Where is TLS terminated?</p>The data-flow diagram.<p class="dread"><b>Judge:</b> every termination point named, with re-encryption onward and key custody stated.</p></li>
+<li><p class="dq">What does each proxy hide from the next hop?</p>The application's logging and rate-limiting design.<p class="dread"><b>Judge:</b> client addresses carried in a trusted header or protocol, and the application reads them correctly.</p></li>
+<li><p class="dq">Which protocols cross each component?</p>The interface list.<p class="dread"><b>Judge:</b> non-HTTP protocols (MQTT, database protocols, UDP) not routed through HTTP-only devices; QUIC accounted for.</p></li>
+</ol>
+<h3 id="as-run">Reading a capture to find the layer</h3>
+<p>When a control does not behave as expected, a capture taken at the device shows what it actually received. Azure Network Watcher can capture packets on a VM; on any Linux host, <code>tcpdump</code> writes one. Read it top-down:</p>
+<ol class="diag">
+<li><p class="dq">Did the packets arrive at all?</p><code>tshark -r file.pcap -n</code> lists every packet.<p class="dread"><b>Read:</b> no packets for the flow means the problem is at layer 3 or below: routing or a deny rule upstream (P01-T07).</p></li>
+<li><p class="dq">Did the connection open?</p>The TCP flags for the flow, as in the layer 4 capture in Section 01.<p class="dread"><b>Read:</b> SYN with no SYN-ACK, or a reset, points to layer 4: nothing listening, or a filter.</p></li>
+<li><p class="dq">Is the payload encrypted?</p>Look for TLS records and the SNI name.<p class="dread"><b>Read:</b> if it is TLS and the control needs layer 7, the control cannot see the content at this point.</p></li>
+<li><p class="dq">What did the application layer say?</p>Decode HTTP, or read the layer 7 device's log.<p class="dread"><b>Read:</b> a status code or error message here means the network delivered the request; the problem is in the application or gateway.</p></li>
+</ol>
+<p>Logs follow the same rule. Azure's virtual network flow logs record five-tuples and byte counts, as the lab's layer 4 log line did; they replace NSG flow logs, which Microsoft retires on 30 September 2027, with no new NSG flow logs since 30 June 2025. Application Gateway and Front Door access logs record methods, paths and status codes. Choose which you need before an incident, because neither can be produced afterwards.</p>
+</section>
+
+<!-- 09 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 09</div><h2 id="security-cost">Security, cost and compliance</h2><p class="tagline">What the layer of each control decides about risk, money and duties</p></div>
+<p><strong>Security.</strong> Use layers as defence in depth: layer 3–4 rules to allow only the flows the design needs, so that most of the network cannot even open a connection, and layer 7 controls where content matters. Remember what encryption hides: without TLS inspection, a network control sees addresses, ports, sizes, timing and the SNI name, and nothing else. Every device that terminates TLS holds plain-text data and a private key, so it needs the same protection as the servers behind it: restricted administration, patching, logging, and keys kept in a managed store. Treat <code>X-Forwarded-For</code> and similar headers as claims, trusted only when your own proxy set them.</p>
+<p>Attacks come in at different layers too, and need defences at those layers. A volumetric denial-of-service attack floods a service with packets at layers 3 and 4, usually from many machines at once (a distributed denial of service, DDoS); it is absorbed by the provider's network protection, such as Azure DDoS Protection, long before any server sees it. An application-layer attack sends a modest number of perfectly valid HTTP requests that are each expensive to answer, such as searches or logins; a layer 4 defence sees nothing wrong with them, so only a layer 7 control, a WAF rate rule or the application itself, can tell them apart from real users.</p>
+<p><strong>Cost.</strong> Layer 4 is cheap and layer 7 is not. An Azure Load Balancer for the meter API costs about £15.84 a month; an Application Gateway with WAF, about £290.61; Azure Firewall Standard £695.76 and Premium £974.11 a month for the deployment alone (optional prescaling capacity units cost extra), before data processed at £0.0122 per GB (illustrative, 1 December 2026). Layer 7 devices also add a little latency to every request, and decrypting and re-encrypting uses processing that is paid for in capacity units. Spend at layer 7 where a requirement needs it.</p>
+<p><strong>Compliance.</strong> UK GDPR Article 32 asks for security appropriate to the risk, and encryption of personal data is one of the measures it names; a design that terminates TLS at the edge and sends personal data unencrypted across the internal network should say why that is acceptable, or re-encrypt. TLS inspection of staff or customer traffic is itself processing of personal data: inspected content may include health, financial or private information, so inspection policies need a lawful basis, a data protection impact assessment (a documented assessment of the risks to people's data) where the risk is high, and exclusions for categories such as banking and health sites. For card payments, PCI DSS (the Payment Card Industry Data Security Standard) requires strong cryptography for cardholder data across open, public networks, and Microsoft states that every Azure Firewall SKU (product tier) is PCI DSS certified, while Premium adds the TLS inspection and intrusion detection that card-payment environments typically need. Decide which layer each log comes from with retention in mind: layer 7 logs contain paths and sometimes identifiers, which makes them personal data too. This is information, not legal advice.</p>
+</section>
+
+<!-- 10 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 10</div><h2 id="project">Hands-on project</h2><p class="tagline">Capture one request, read every layer, and see what each kind of proxy passes on</p></div>
+<div class="project"><span class="tag">Project · 75 minutes · £0</span>
+<h3 id="proj">See the layers in your own traffic</h3>
+<p class="pmeta">Needs: Docker Desktop (or Docker Engine on Linux) at the current release, a terminal and about 700 MB of disk. Runs locally, so nothing is billed. The commands are for Bash; on Windows, run them in a WSL (Windows Subsystem for Linux) terminal. Every tool runs inside a container built from <code>ubuntu:26.04</code> with <code>apt-get upgrade</code> (syllabus S6), so nothing is installed on your own machine.</p>
+<ol class="psteps">
+<li><strong>Build the lab image.</strong> In an empty folder, save the Dockerfile below as <code>Dockerfile</code>, then run <code>docker build -t p05lab .</code>. It takes a few minutes the first time.</li>
+<li><strong>Add the server and proxy files.</strong> Save the two files below as <code>echo.py</code> and <code>nginx.conf</code> in the same folder. Make the server's certificate with <code>docker run --rm -v "$PWD":/w -w /w p05lab openssl req -x509 -newkey rsa:2048 -nodes -keyout key.pem -out cert.pem -days 30 -subj "/CN=meter.rvw.example" -addext "subjectAltName=DNS:meter.rvw.example"</code>. P01-T13 explains certificates; here it only lets the server speak TLS.</li>
+<li><strong>Start the network and three containers.</strong> Run, one at a time:<br><code>docker network create --subnet 172.28.0.0/24 rvwnet</code><br><code>docker run -d --name server --network rvwnet --ip 172.28.0.10 -v "$PWD":/srv:ro p05lab python3 /srv/echo.py</code><br><code>docker run -d --name proxy --network rvwnet --ip 172.28.0.20 -v "$PWD/nginx.conf":/etc/nginx/nginx.conf:ro p05lab nginx -g 'daemon off;'</code><br><code>docker run -d --name client --network rvwnet --ip 172.28.0.30 --add-host meter.rvw.example:172.28.0.10 p05lab sleep infinity</code></li>
+<li><strong>Start a capture beside the server.</strong> <code>docker run -d --name sniff --network container:server -v "$PWD":/cap p05lab tcpdump -i eth0 -U -w /cap/http.pcap 'tcp port 8080 or tcp port 8443'</code>. The <code>--network container:server</code> option puts the capture inside the server's network namespace (P01-T04), so it sees exactly what the server sees. Wait three seconds.</li>
+<li><strong>Send one plain and one encrypted request.</strong> <code>docker exec client curl -s http://172.28.0.10:8080/readings/MTR-000417</code>, then <code>docker exec client curl -s -k https://meter.rvw.example:8443/readings/MTR-000417</code>. Then stop the capture: <code>docker stop sniff</code> and <code>docker rm sniff</code>.</li>
+<li><strong>Read the layers.</strong> Open a shell in a tools container: <code>docker run --rm -it -v "$PWD":/cap -w /cap p05lab bash</code>. Run the <code>tshark</code> commands from <a href="#c-encap">Section 01</a>'s captures. tshark may first warn that it is running as root; that is harmless here. Find: the four layers of the plain request; the SNI name in the ClientHello; the readable <code>GET</code> in the plain packet's bytes and the unreadable bytes in the TLS one. Type <code>exit</code> when done.</li>
+<li><strong>Compare the proxies.</strong> From the client, request <code>http://172.28.0.20:81/readings/MTR-000417</code> (layer 4), <code>http://172.28.0.20/readings/MTR-000417</code> and <code>http://172.28.0.20/tariffs/2026</code> (layer 7), and <code>https://meter.rvw.example:444/readings/MTR-000417</code> with <code>-k --resolve meter.rvw.example:444:172.28.0.20</code> (TLS passed through at layer 4), each with <code>docker exec client curl -s …</code>. Note the <code>peer</code> and <code>x_forwarded_for</code> the server reports each time, then run <code>docker logs proxy</code> and compare the layer 4 and layer 7 log lines.</li>
+<li><strong>Tear down.</strong> <code>docker rm -f server proxy client</code>, <code>docker network rm rvwnet</code> and <code>docker image rm p05lab</code>. Delete the folder, which holds a private key and a capture.</li>
+</ol>
+<div class="code"><div class="code-head"><span>Dockerfile · the lab image · RUN line tested 1 Dec 2026</span><span class="lang">dockerfile</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">FROM ubuntu:26.04</span>
+<span class="cmd">ENV DEBIAN_FRONTEND=noninteractive</span>
+<span class="cmd">RUN apt-get update &amp;&amp; apt-get upgrade -y &amp;&amp; \</span>
+<span class="cmd">    apt-get install -y tshark tcpdump curl openssl nginx libnginx-mod-stream iproute2 python3 procps &amp;&amp; \</span>
+<span class="cmd">    rm -rf /var/lib/apt/lists/*</span></code></pre></div>
+<div class="code"><div class="code-head"><span>echo.py · reports what reached the server · tested 1 Dec 2026</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">#!/usr/bin/env python3</span>
+<span class="cmd">"""Reports what reached the server: the TCP peer address and the HTTP request."""</span>
+<span class="cmd">import http.server, json, ssl, sys, threading</span>
+
+<span class="cmd">class H(http.server.BaseHTTPRequestHandler):</span>
+<span class="cmd">    def do_GET(self):</span>
+<span class="cmd">        body = json.dumps({"peer": "%s:%d" % self.client_address, "path": self.path,</span><span class="mk">1</span>
+<span class="cmd">                           "host": self.headers.get("Host"),</span>
+<span class="cmd">                           "x_forwarded_for": self.headers.get("X-Forwarded-For")}).encode() + b"\n"</span>
+<span class="cmd">        self.send_response(200); self.send_header("Content-Type", "application/json")</span>
+<span class="cmd">        self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)</span>
+<span class="cmd">    def log_message(self, *a): pass</span>
+
+<span class="cmd">plain = http.server.ThreadingHTTPServer(("0.0.0.0", 8080), H)</span>
+<span class="cmd">tls = http.server.ThreadingHTTPServer(("0.0.0.0", 8443), H)</span>
+<span class="cmd">ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); ctx.load_cert_chain("/srv/cert.pem", "/srv/key.pem")</span>
+<span class="cmd">tls.socket = ctx.wrap_socket(tls.socket, server_side=True)</span><span class="mk">2</span>
+<span class="cmd">threading.Thread(target=tls.serve_forever, daemon=True).start()</span>
+<span class="cmd">plain.serve_forever()</span></code></pre></div>
+<div class="code"><div class="code-head"><span>nginx.conf · one proxy, three roles · nginx 1.28.3 · tested 1 Dec 2026</span><span class="lang">nginx</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">load_module modules/ngx_stream_module.so;</span>
+<span class="cmd">events {}</span>
+<span class="cmd">http {</span><span class="mk">3</span>
+<span class="cmd">  access_log /dev/stdout;</span>
+<span class="cmd">  server {</span>
+<span class="cmd">    listen 80;</span>
+<span class="cmd">    location /readings/ { proxy_pass http://172.28.0.10:8080; proxy_set_header Host $host;</span>
+<span class="cmd">                          proxy_set_header X-Forwarded-For $remote_addr; }</span>
+<span class="cmd">    location /          { return 404 "no route for $uri\n"; }</span>
+<span class="cmd">  }</span>
+<span class="cmd">}</span>
+<span class="cmd">stream {</span><span class="mk">4</span>
+<span class="cmd">  log_format l4 'L4 $remote_addr:$remote_port -&gt; $upstream_addr $protocol sent=$bytes_sent received=$bytes_received';</span>
+<span class="cmd">  access_log /dev/stdout l4;</span>
+<span class="cmd">  server { listen 81;  proxy_pass 172.28.0.10:8080; }</span>
+<span class="cmd">  server { listen 444; proxy_pass 172.28.0.10:8443; }</span>
+<span class="cmd">}</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Part</th><th>What it does</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>The report</td><td>The server replies with the TCP peer's address (layer 4) and the path, <code>Host</code> header and <code>X-Forwarded-For</code> header it received (layer 7).</td></tr>
+<tr><td><span class="mk">2</span></td><td>TLS on port 8443</td><td>The same handler behind TLS, using the certificate from step 2. Port 8080 stays plain so the two can be compared.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>http</code> block: layer 7</td><td>nginx reads each request, routes <code>/readings/</code> to the server, adds <code>X-Forwarded-For</code>, and refuses every other path.</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>stream</code> block: layer 4</td><td>nginx's stream module forwards raw TCP connections: port 81 to the plain server, port 444 to the TLS server, without decrypting. Its log can record only addresses, ports and byte counts.</td></tr>
+</tbody></table></div>
+<div class="deliv"><b>Deliverable:</b> a journal note with the four layer headers from your own capture and their sizes, the SNI name you found, the server's reported <code>peer</code> and <code>x_forwarded_for</code> for each of the four proxied requests, and two sentences on which of RVW's requirements in <a href="#ex-place">Section 04</a> each kind of proxy could meet.</div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 11</div><h2 id="scenarios">Real-world scenarios</h2><p class="tagline">Composite cases, each with a lesson of its own</p></div>
+<div class="scen-card"><div class="sh"><span class="sector">Utilities</span><span class="st">The telemetry gateway that only spoke HTTP</span></div><div class="sb">
+<p><b>Situation:</b> a water company moving its telemetry platform to the cloud planned to put every inbound connection through one layer 7 application gateway with a WAF, for consistency. 14,000 field devices send readings over MQTT, a lightweight messaging protocol, inside TLS on port 8883.</p>
+<p><b>First reading:</b> a configuration problem; the gateway's listener rejected the devices' connections.</p>
+<p><b>Real cause:</b> the gateway was an HTTP device. It understood HTTP and nothing else, so it could not proxy MQTT at layer 7 however it was configured.</p>
+<p><b>The numbers:</b> the cut-over slipped three weeks while the design changed to a layer 4 load balancer for MQTT, with message-level checks moved into the MQTT broker itself.</p>
+<p class="lesson"><b>Lesson:</b> a layer 7 device handles only the protocols it understands. List every protocol crossing a component before choosing it.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Public sector</span><span class="st">The audit question about the internal network</span></div><div class="sb">
+<p><b>Situation:</b> a council's housing portal terminated TLS at its application gateway and sent requests to its servers as plain HTTP across its virtual network. An external audit asked whether residents' personal data was encrypted in transit throughout.</p>
+<p><b>First reading:</b> yes, because the site used HTTPS.</p>
+<p><b>Real cause:</b> HTTPS ended at the gateway. From there to the servers, names, addresses and benefit details crossed the network in plain text, readable by anything able to capture traffic in that subnet.</p>
+<p><b>The numbers:</b> the fix, re-encrypting from gateway to servers, needed certificates on 6 servers and raised the gateway's capacity units by about a tenth, against an audit finding that would otherwise have stayed open.</p>
+<p class="lesson"><b>Lesson:</b> "uses HTTPS" describes one hop. Every termination point needs a stated answer for the hop after it.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Health</span><span class="st">The investigation that ran out of layers</span></div><div class="sb">
+<p><b>Situation:</b> a hospital trust found that a compromised server had sent data to an unknown address over several days, and had to tell the regulator what had left.</p>
+<p><b>First reading:</b> the firewall logs would show it.</p>
+<p><b>Real cause:</b> the firewall logged at layer 4: 40 sessions to one external address on port 443, 3.2 GB in all, about 80 MB each. The traffic was TLS, nothing inspected it and no proxy logged it, so no record said which files or records had gone.</p>
+<p><b>The numbers:</b> with no evidence of what was taken, the trust had to treat every record on the server as potentially disclosed.</p>
+<p class="lesson"><b>Lesson:</b> decide in the design which questions an investigation must answer, and put a logging point at the layer that can answer them.</p></div></div>
+</section>
+
+<!-- 12 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 12</div><h2 id="misconceptions">Common misconceptions</h2><p class="tagline">Plausible, and wrong</p></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>The internet runs on the seven-layer OSI model.</div><div class="reality"><span class="fl">Reality</span>It runs on TCP/IP's four layers. Engineers borrow OSI's numbers as names, which is why "layer 4" and "layer 7" are common and "layer 6" is not.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A layer 4 load balancer can send <code>/api</code> and <code>/web</code> to different servers.</div><div class="reality"><span class="fl">Reality</span>It never sees a path. Routing by path, header or cookie needs a layer 7 device.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>HTTPS hides everything about a connection.</div><div class="reality"><span class="fl">Reality</span>Addresses, ports, sizes, timing and, unless Encrypted Client Hello is used, the site's name all remain visible.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Firewalls work only at layers 3 and 4.</div><div class="reality"><span class="fl">Reality</span>Many read the SNI name, and some inspect inside TLS. Ask which features are enabled on which traffic, not what the product is called.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Layer 7 is always the better choice.</div><div class="reality"><span class="fl">Reality</span>It costs more, adds latency, handles only protocols it understands and holds decrypted data. Use it where a requirement needs it.</div></div>
+</section>
+
+</div>
+
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T05 Layers and protocols</span>
+  <span><a href="sa_curriculum.html#p01-t05">Syllabus entry</a> · <a href="p01-t05-layers-and-protocols-questions.html">Question bank</a> · <a href="p01-t06-ip-addressing-subnets-and-address-planning.html">Next: P01-T06 IP addressing, subnets and address planning</a></span>
+</div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+<script>(function(){
+  /* Script-bound reveals: one mechanism per file. Never add an inline onclick to .toggle-btn. */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.toggle-btn').forEach(function(b){
+      var shown=b.textContent, panel=document.getElementById(b.getAttribute('aria-controls'));
+      if(!panel) return;
+      b.addEventListener('click',function(){
+        var open=b.getAttribute('aria-expanded')==='true';
+        b.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+        b.textContent=open?shown:shown.replace(/^Show/,'Hide');
+      });
+    });
+    document.querySelectorAll('.code .copy').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=b.closest('.code').querySelector('pre').innerText;
+        function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+        else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+      });
+    });
+    window.addEventListener('beforeprint',function(){document.querySelectorAll('.cq-answer[hidden]').forEach(function(p){p.dataset.wasHidden='1';p.hidden=false;});});
+    window.addEventListener('afterprint',function(){document.querySelectorAll('.cq-answer[data-was-hidden]').forEach(function(p){p.hidden=true;delete p.dataset.wasHidden;});});
+  });
+})();
+</script>
+</body>
+</html>

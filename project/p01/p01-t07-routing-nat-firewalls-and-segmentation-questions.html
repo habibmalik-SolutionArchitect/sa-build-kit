@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T07 Question bank — Routing, NAT, firewalls and segmentation</title>
+<meta name="description" content="Solution Architecture · Question bank · P01-T07 Routing, NAT, firewalls and segmentation">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T07 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p01-t07-routing-nat-firewalls-and-segmentation.html"><span class="n">←</span><span class="t">P01-T07 topic page</span></a><a href="sa_curriculum.html#p01-t07"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t08-tcp-udp-ports-latency-and-bandwidth.html"><span class="n">→</span><span class="t">P01-T08</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T07 · Question bank · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">Routing, NAT, firewalls and segmentation</span></h1>
+  <div class="meta"><span class="pill"><b>116</b> questions</span><span class="pill">Recall <b>71</b></span><span class="pill">Applied <b>27</b></span><span class="pill">Judgement <b>18</b></span><span class="pill">File <b>p01-t07-routing-nat-firewalls-and-segmentation-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:198">
+<div class="panel" id="startview">
+<p>Answer without looking anything up, and do the arithmetic on paper. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p01-t07-routing-nat-firewalls-and-segmentation.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T07 question bank</span>
+  <span><a href="p01-t07-routing-nat-firewalls-and-segmentation.html">Topic page</a> · <a href="p01-t08-tcp-udp-ports-latency-and-bandwidth.html">Next: P01-T08</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Judgement", "anchor": "why", "label": "Why it matters to an architect", "stem": "A diagram promises that all internet traffic is inspected. What must be true for the promise to hold?", "options": ["Every subnet has its own NSG attached to it", "The firewall has a public address of its own", "A firewall resource exists in the same region", "Routes bring traffic to the firewall both ways"], "answer": 3, "explanation": "A control works only on traffic routed through it. Routes must bring the traffic to the control point in both directions, the rules there must allow only what is intended, and translation must leave the right addresses."}, {"id": "Q02", "layer": "Recall", "anchor": "why", "label": "Why it matters to an architect", "stem": "A change moves outbound traffic to a NAT service with a new public address. What can break, even though no rule changed?", "options": ["Name resolution for every VM in the network", "Every internal call between subnets in the spoke", "The NSG rules on every subnet in the estate", "Partners' allow lists that name the old address"], "answer": 3, "explanation": "Translation decides which source address partners see. A new public address is rejected by partner allow lists written for the old one."}, {"id": "Q03", "layer": "Recall", "anchor": "c-lab", "label": "The lab network used on this page", "stem": "In the lab, why is the fw container a control point?", "options": ["It hosts the DNS server for all four networks", "It is the only container with a public address", "Every flow between two networks must cross it", "It runs the database that every server calls"], "answer": 2, "explanation": "fw has one interface in each of the four networks, and each server's only route out of its own network points at fw, so every flow between networks crosses it."}, {"id": "Q04", "layer": "Recall", "anchor": "c-route", "label": "How a router decides: the route table", "stem": "What does a packet carry that a router uses to choose where it goes next?", "options": ["A planned list of every hop", "The next hop chosen at its source", "Only its destination address", "The sender's route table entry"], "answer": 2, "explanation": "A packet carries only its destination address. Each device makes its own next-hop decision from its own route table."}, {"id": "Q05", "layer": "Recall", "anchor": "c-route", "label": "How a router decides: the route table", "stem": "What does each entry in a route table pair together?", "options": ["A prefix and a next hop or interface", "A port number and an allow or deny action", "A host name and its current IP address", "A source address and a translated address"], "answer": 0, "explanation": "Each entry pairs a prefix with a next hop, the neighbouring router to send matching packets to, or an interface if the destination is directly attached."}, {"id": "Q06", "layer": "Recall", "anchor": "c-route", "label": "How a router decides: the route table", "stem": "Which kind of route is added automatically for each network an interface sits in?", "options": ["A connected route", "A default route", "A dynamic route", "A static route"], "answer": 0, "explanation": "Connected routes are added by the kernel for each attached network (proto kernel, scope link). Static routes are written by an administrator; dynamic routes are learned through a routing protocol."}, {"id": "Q07", "layer": "Recall", "anchor": "c-route", "label": "How a router decides: the route table", "stem": "Which protocol usually carries dynamic routes between organisations and to the cloud?", "options": ["BGP (Border Gateway Protocol)", "ICMP (Internet Control Messages)", "NTP (Network Time Protocol)", "DHCP (Dynamic Host Configuration)"], "answer": 0, "explanation": "Dynamic routes are learned from neighbouring routers through a routing protocol, usually BGP, covered in P01-T10."}, {"id": "Q08", "layer": "Applied", "anchor": "c-route", "label": "How a router decides: the route table", "stem": "A Linux router prints `10.77.3.4 via 10.20.10.1 dev eth0 src 10.20.10.254`. What does `via 10.20.10.1` name?", "options": ["The destination's own default gateway", "The next hop for that destination", "The interface the reply will arrive on", "The address the router translates to"], "answer": 1, "explanation": "In ip route output, via names the next hop and dev the interface to send from."}, {"id": "Q09", "layer": "Recall", "anchor": "c-route", "label": "How a router decides: the route table", "stem": "What does `ip route get` do?", "options": ["Adds a route for the address to the routing table", "Asks which route the kernel would use, sending nothing", "Lists every route that contains the given address", "Sends a test packet and reports each router it passes"], "answer": 1, "explanation": "ip route get asks the kernel which route it would use for an address, without sending anything."}, {"id": "Q10", "layer": "Recall", "anchor": "c-route", "label": "How a router decides: the route table", "stem": "How does Azure let you see the routes a subnet's traffic uses?", "options": ["Through the virtual network's DNS records", "Only by running traceroute from a VM", "As a network interface's effective routes", "By logging into the subnet's router"], "answer": 2, "explanation": "There is no router to log into. Azure shows the routing as the effective routes of a network interface (Section 08)."}, {"id": "Q11", "layer": "Recall", "anchor": "c-lpm", "label": "Longest-prefix match", "stem": "When several routes contain a destination, which one does a router use?", "options": ["The one written into the table first", "The one with the longest prefix", "The one with the lowest next-hop address", "The one added most recently by a protocol"], "answer": 1, "explanation": "Longest-prefix match: the most specific route wins. The order the routes were written in does not matter."}, {"id": "Q12", "layer": "Applied", "anchor": "c-lpm", "label": "Longest-prefix match", "stem": "A table holds 0.0.0.0/0, 10.0.0.0/8, 10.40.0.0/16 and 10.40.17.0/24. Which route carries traffic to 10.40.200.5?", "options": ["10.40.17.0/24", "10.40.0.0/16", "10.0.0.0/8", "0.0.0.0/0"], "answer": 1, "explanation": "10.40.200.5 is inside 0.0.0.0/0, 10.0.0.0/8 and 10.40.0.0/16, but not 10.40.17.0/24. The longest of those that match, /16, wins."}, {"id": "Q13", "layer": "Applied", "anchor": "c-lpm", "label": "Longest-prefix match", "stem": "The same table: 0.0.0.0/0, 10.0.0.0/8, 10.40.0.0/16, 10.40.17.0/24. Which route carries traffic to 172.16.4.4?", "options": ["0.0.0.0/0", "None: the packet is dropped", "10.0.0.0/8", "10.40.0.0/16"], "answer": 0, "explanation": "172.16.4.4 is in none of the 10.x prefixes, so only the default route matches."}, {"id": "Q14", "layer": "Judgement", "anchor": "c-lpm", "label": "Longest-prefix match", "stem": "Why can adding one more specific route be risky?", "options": ["It replaces every other route in the table", "It must be added before the routes it overrides", "It forces the router to stop using its default", "It can silently redirect part of a larger range"], "answer": 3, "explanation": "Longest-prefix match means a more specific route wins wherever it sits, so adding one can silently redirect part of a range that a broader route used to carry."}, {"id": "Q15", "layer": "Recall", "anchor": "c-lpm", "label": "Longest-prefix match", "stem": "Which next hop does an Azure system route give 10.0.0.0/8 when that range is not part of the virtual network?", "options": ["None, which drops the traffic", "VirtualAppliance, to the hub firewall", "Internet, through Azure's edge", "VirtualNetworkGateway, to on-premises"], "answer": 0, "explanation": "Azure's system routes give the private ranges 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 and 100.64.0.0/10 the next hop None unless they are part of the virtual network."}, {"id": "Q16", "layer": "Recall", "anchor": "c-lpm", "label": "Longest-prefix match", "stem": "How many user-defined routes can one Azure route table hold?", "options": ["4,096", "100", "1,000", "400"], "answer": 3, "explanation": "UDRs are collected into a route table resource, one table per subnet, with up to 400 routes in it."}, {"id": "Q17", "layer": "Recall", "anchor": "c-lpm", "label": "Longest-prefix match", "stem": "What is a virtual appliance as a UDR next hop?", "options": ["A private address of a VM or firewall that forwards", "A VPN tunnel endpoint in another Azure region", "A public address used for all outbound traffic", "Azure's own built-in router for each virtual network"], "answer": 0, "explanation": "A virtual appliance next hop is the private address of a firewall or VM that forwards traffic."}, {"id": "Q18", "layer": "Applied", "anchor": "c-lpm", "label": "Longest-prefix match", "stem": "A subnet has a UDR, a BGP route and a system route, all for exactly 10.30.0.0/16. Which does Azure use?", "options": ["The BGP route", "The user-defined route", "The system route", "Whichever was created first"], "answer": 1, "explanation": "Longest-prefix match applies first; when prefixes are equal, Azure prefers a user-defined route, then a BGP route, then a system route."}, {"id": "Q19", "layer": "Recall", "anchor": "c-lpm", "label": "Longest-prefix match", "stem": "Which Azure routes are preferred even when a BGP route is more specific?", "options": ["Routes inside the virtual network and across peerings", "Every route whose next hop is the public internet", "Any route with a VirtualAppliance type of next hop", "Routes added by Azure Firewall's network policies"], "answer": 0, "explanation": "Routes for traffic inside the virtual network and across peerings are the exception: Azure prefers them even when a BGP route is more specific."}, {"id": "Q20", "layer": "Recall", "anchor": "c-return", "label": "Every path has a way back", "stem": "A request arrives at a server, but the client times out. Which fault fits?", "options": ["The server's interface has no address", "The client has no route to the server", "The client's DNS cannot resolve the name", "The server has no route back to the client"], "answer": 3, "explanation": "Each direction is routed separately. If the request arrives, the reply's path is the suspect: a missing return route."}, {"id": "Q21", "layer": "Recall", "anchor": "c-return", "label": "Every path has a way back", "stem": "What is asymmetric routing?", "options": ["A request split across two interfaces", "A route with two next hops of equal cost", "Request and reply taking different paths", "A reply sent to a different port number"], "answer": 2, "explanation": "The two directions of a conversation take different routes. Plain routers do not mind; devices that track connections do."}, {"id": "Q22", "layer": "Applied", "anchor": "c-return", "label": "Every path has a way back", "stem": "curl exits with code 28 after `-m 5`. What does that tell you?", "options": ["The request reached the server but was rejected", "The server refused the connection on that port", "It timed out, in one direction or the other", "The name could not be resolved to an address"], "answer": 2, "explanation": "Exit code 28 is curl's code for a timeout. A timeout alone does not show whether the request or the reply was lost."}, {"id": "Q23", "layer": "Applied", "anchor": "c-return", "label": "Every path has a way back", "stem": "tcpdump on the server shows the same SYN from a client three times and no reply. What should you check next?", "options": ["The server application's log level", "The server's route back to the client", "The DNS record the client used", "The client's route towards the server"], "answer": 1, "explanation": "The SYN arrives, so the forward path works. Three copies are the client retrying. Look at the return path: the server's route table."}, {"id": "Q24", "layer": "Recall", "anchor": "c-return", "label": "Every path has a way back", "stem": "How does traceroute reveal each router on the path?", "options": ["Probes with TTL 1, 2, 3…; each expiry is reported", "It asks each router for its route table entry", "It sends one packet that each router signs in turn", "It reads the path recorded inside the reply packet"], "answer": 0, "explanation": "traceroute sends probes with a time-to-live of 1, then 2, and so on. Each router that reduces the TTL to zero sends back an error, revealing itself."}, {"id": "Q25", "layer": "Recall", "anchor": "c-return", "label": "Every path has a way back", "stem": "A traceroute hop shows `*`. What does that usually mean?", "options": ["The destination has been reached early", "The path is broken at that hop", "The device does not send those errors back", "The hop is a firewall blocking the flow"], "answer": 2, "explanation": "A * often means only that the device does not send time-exceeded errors, not that the path is broken."}, {"id": "Q26", "layer": "Recall", "anchor": "c-return", "label": "Every path has a way back", "stem": "What can traceroute not show you?", "options": ["The routers along the outbound path", "The return path back to the sender", "Whether the destination host answered", "The time taken to reach each router"], "answer": 1, "explanation": "traceroute shows only the outbound direction. The return path can differ and stays invisible."}, {"id": "Q27", "layer": "Recall", "anchor": "c-nat", "label": "Network address translation", "stem": "Why does network address translation exist?", "options": ["It stops attackers scanning a private network", "It encrypts each address while in transit", "It removes the need for any route tables", "Private addresses cannot cross the internet"], "answer": 3, "explanation": "Private addresses cannot cross the internet and public IPv4 addresses are scarce, so NAT rewrites addresses as packets pass a device."}, {"id": "Q28", "layer": "Recall", "anchor": "c-nat", "label": "Network address translation", "stem": "What does source NAT change?", "options": ["The route a reply takes back", "The destination of incoming packets", "The source address of outgoing packets", "The port a server listens on"], "answer": 2, "explanation": "SNAT changes the source address, typically many private addresses to one public address, with port translation where needed."}, {"id": "Q29", "layer": "Recall", "anchor": "c-nat", "label": "Network address translation", "stem": "What is destination NAT used for?", "options": ["Joining two networks with no routes between", "Publishing a private service through a firewall", "Letting private servers reach the internet", "Hiding many private senders behind one address"], "answer": 1, "explanation": "DNAT changes the destination of incoming packets so a connection to a public address and port reaches a private server; also called port forwarding."}, {"id": "Q30", "layer": "Recall", "anchor": "c-nat", "label": "Network address translation", "stem": "Why does source NAT run at the postrouting hook in nftables?", "options": ["The outgoing interface must be known first", "Filtering must run after translation, not before", "Replies have not arrived at that point yet", "Prerouting is reserved for the default route"], "answer": 0, "explanation": "SNAT runs after the route decision, because the outgoing interface must be known. DNAT runs at prerouting, before the route decision, so the router routes to the new address."}, {"id": "Q31", "layer": "Applied", "anchor": "c-nat", "label": "Network address translation", "stem": "With DNAT only, what source address does the published web server log for an internet client?", "options": ["The documentation range's gateway", "The firewall's private address", "The client's real public address", "The firewall's public address"], "answer": 2, "explanation": "Only the destination is translated, so the server sees the real client address, and its reply must route back through the same device."}, {"id": "Q32", "layer": "Applied", "anchor": "c-nat", "label": "Network address translation", "stem": "A conntrack entry reads `src=10.40.5.6 dst=198.51.100.9 … src=198.51.100.9 dst=203.0.113.50`. What has happened?", "options": ["DNAT from 198.51.100.9 to 10.40.5.6", "No translation: the pairs are mirrors", "The reply is expected at 10.40.5.6", "SNAT from 10.40.5.6 to 203.0.113.50"], "answer": 3, "explanation": "The second pair is the expected reply. Replies are expected to 203.0.113.50, not 10.40.5.6: that difference is the source translation."}, {"id": "Q33", "layer": "Recall", "anchor": "c-nat", "label": "Network address translation", "stem": "What does `[ASSURED]` mean in a conntrack entry?", "options": ["The rule that allowed it was a stateful one", "The connection is encrypted end to end", "Traffic has been seen in both directions", "The entry has been written to the log"], "answer": 2, "explanation": "[ASSURED] means traffic was seen both ways on that connection."}, {"id": "Q34", "layer": "Recall", "anchor": "c-nat", "label": "Network address translation", "stem": "How many source ports does Azure NAT Gateway give per public address?", "options": ["65,535", "32,768", "64,512", "28,232"], "answer": 2, "explanation": "NAT Gateway gives 64,512 source ports per public address, with up to 16 addresses per gateway."}, {"id": "Q35", "layer": "Recall", "anchor": "c-nat", "label": "Network address translation", "stem": "How long does Azure NAT Gateway keep a closed connection's port before reusing it for the same destination?", "options": ["10 seconds", "1 hour", "65 seconds", "4 minutes"], "answer": 2, "explanation": "A closed connection's port stays out of use for 65 seconds. The 4 minutes is the default TCP idle timeout."}, {"id": "Q36", "layer": "Recall", "anchor": "c-nat", "label": "Network address translation", "stem": "Can an Azure NAT gateway accept new connections from the internet?", "options": ["No, it answers only replies", "Yes, on any port it has free", "Only on ports 80 and 443", "Only from approved partner ranges"], "answer": 0, "explanation": "A NAT gateway handles outbound connections and their replies; it never accepts new connections from the internet."}, {"id": "Q37", "layer": "Recall", "anchor": "c-nat", "label": "Network address translation", "stem": "What changed for new Azure virtual networks created with API versions after 31 March 2026?", "options": ["Every subnet gets a NAT gateway automatically", "Subnets are private: no default outbound access", "NSGs became stateless filters by default", "Peering between networks became transitive"], "answer": 1, "explanation": "New virtual networks have private subnets with no default outbound access for VMs, so outbound access must be chosen explicitly."}, {"id": "Q38", "layer": "Recall", "anchor": "c-nat", "label": "Network address translation", "stem": "When does Azure Firewall apply SNAT by default?", "options": ["For every destination, whether private or public alike", "Never: SNAT must be configured on each separate rule", "Only for traffic arriving from on-premises over VPN", "Public destinations, and always for application rules"], "answer": 3, "explanation": "Azure Firewall does not SNAT traffic to private destinations by default, and always applies it for its application (layer 7) rules."}, {"id": "Q39", "layer": "Judgement", "anchor": "c-nat", "label": "Network address translation", "stem": "Two networks that must talk have overlapping ranges. What is the cost of joining them with NAT?", "options": ["Both networks must move entirely to IPv6 at once", "A permanent loss of encryption between the two sites", "A rule per flow; far-side logs show translated addresses", "Every flow must then cross the public internet instead"], "answer": 2, "explanation": "Translation works, but every flow needs a translation rule and every log on the far side shows the translated address."}, {"id": "Q40", "layer": "Recall", "anchor": "c-filter", "label": "Stateless and stateful filtering", "stem": "A packet filter's rules are checked in order. Which rule's action applies?", "options": ["The most specific rule in the list", "The last rule that matches", "The first rule that matches", "The rule with the narrowest port range"], "answer": 2, "explanation": "A filter applies the action of the first rule that matches. If nothing matches, a default action applies, which should be deny."}, {"id": "Q41", "layer": "Recall", "anchor": "c-filter", "label": "Stateless and stateful filtering", "stem": "What does a stateless filter need that a stateful one does not?", "options": ["A default action for unmatched packets", "An explicit rule for return traffic", "A table of translated addresses", "A rule to allow the first packet"], "answer": 1, "explanation": "A stateless filter judges each packet alone, so the reply needs its own rule. A stateful filter allows replies automatically."}, {"id": "Q42", "layer": "Recall", "anchor": "c-filter", "label": "Stateless and stateful filtering", "stem": "What is Linux's default ephemeral port range?", "options": ["32768 to 60999", "49152 to 65535", "1024 to 65535", "1 to 32766"], "answer": 0, "explanation": "Linux uses 32768–60999 (ip_local_port_range); Windows uses 49152–65535."}, {"id": "Q43", "layer": "Applied", "anchor": "c-filter", "label": "Stateless and stateful filtering", "stem": "How many ports does Linux's default ephemeral range of 32768 to 60999 contain?", "options": ["28,232", "16,384", "32,767", "28,231"], "answer": 0, "explanation": "60999 − 32768 + 1 = 28,232 ports."}, {"id": "Q44", "layer": "Recall", "anchor": "c-filter", "label": "Stateless and stateful filtering", "stem": "How are AWS network ACL rules evaluated?", "options": ["Stateless, lowest number first, first match decides", "Stateful, most specific rule decides", "Stateful, all rules combined, deny wins", "Stateless, highest number first, last match wins"], "answer": 0, "explanation": "Network ACLs are stateless; rules numbered 1 to 32766 are checked lowest first and the first match decides."}, {"id": "Q45", "layer": "Applied", "anchor": "c-filter", "label": "Stateless and stateful filtering", "stem": "In the lab, a stateless rule allows anything from the web server's port 80. What did a compromised web server reach?", "options": ["The depot PC, through the firewall connected route", "The database: its SYN arrived and got an answer", "Nothing at all: the default deny dropped its SYN", "The internet server, through the firewall SNAT rule"], "answer": 1, "explanation": "The return rule let the SYN from port 80 into the data tier and the database answered with SYN-ACK. Only the missing rule for the database's reply stopped the connection completing."}, {"id": "Q46", "layer": "Recall", "anchor": "c-filter", "label": "Stateless and stateful filtering", "stem": "In nftables, what does `ct state established,related accept` do?", "options": ["Passes packets of connections already allowed", "Allows the first packet of any new connection", "Drops packets that fit no known connection", "Counts packets refused by the policy"], "answer": 0, "explanation": "Packets belonging to an allowed connection (established) or one it opened (related, such as an error about it) pass at once."}, {"id": "Q47", "layer": "Applied", "anchor": "c-filter", "label": "Stateless and stateful filtering", "stem": "A stateful firewall's allow rules each show `counter packets 1` after a full HTTP exchange. Why only one?", "options": ["Only each connection's first packet is checked there", "The counters reset after every single packet passes", "Replies are counted under the final policy line", "Each connection sent only a single packet each way"], "answer": 0, "explanation": "Only the first packet of each connection is checked against the allow rules; everything after it matched the established rule."}, {"id": "Q48", "layer": "Recall", "anchor": "c-filter", "label": "Stateless and stateful filtering", "stem": "What is the value of a counter rule placed last, before the default drop?", "options": ["It resets the other rules' counters", "It allows anything the rules forgot", "It shows what the rule set is refusing", "It drops packets faster than the policy"], "answer": 2, "explanation": "It counts what reaches the end of the list before the policy drops it, showing whether the rule set blocks something it should not."}, {"id": "Q49", "layer": "Recall", "anchor": "c-filter", "label": "Stateless and stateful filtering", "stem": "What range of priorities can custom Azure NSG rules use?", "options": ["100 to 4096, higher first", "100 to 4096, lower first", "65000 to 65500, lower first", "1 to 32766, lower first"], "answer": 1, "explanation": "NSG rule priorities run from 100 to 4096; lower numbers are evaluated first and the first match decides."}, {"id": "Q50", "layer": "Recall", "anchor": "c-filter", "label": "Stateless and stateful filtering", "stem": "What does the NSG default rule AllowVNetInBound allow?", "options": ["Only Azure Load Balancer's health probes inbound", "Only traffic from the same subnet as the NSG itself", "Anything from the internet on ports 80 and 443", "Anything from the VNet or reachable through it"], "answer": 3, "explanation": "AllowVNetInBound (65000) allows anything from the virtual network and anything reachable through it, which includes peered networks and on-premises."}, {"id": "Q51", "layer": "Recall", "anchor": "c-filter", "label": "Stateless and stateful filtering", "stem": "Which NSG default rule lets load balancer health probes in?", "options": ["AllowVNetInBound, at priority 65000", "AllowAzureLoadBalancerInBound (65001)", "AllowInternetOutBound, at priority 65001", "DenyAllInbound, at priority 65500"], "answer": 1, "explanation": "AllowAzureLoadBalancerInBound at 65001 allows the load balancer's health probes."}, {"id": "Q52", "layer": "Recall", "anchor": "c-filter", "label": "Stateless and stateful filtering", "stem": "What do application security groups let an NSG rule do?", "options": ["Turn a stateless rule into a stateful one", "Name a group of VMs, not their addresses", "Filter traffic at layer 7 by the URL path", "Apply one rule to several subscriptions"], "answer": 1, "explanation": "ASGs let a rule name a group of VMs instead of their addresses; a VM is covered as soon as it joins the group."}, {"id": "Q53", "layer": "Applied", "anchor": "c-filter", "label": "Stateless and stateful filtering", "stem": "An NSG allows VirtualNetwork on any port at priority 100 and denies 10.4.0.0/16 at 200. Traffic from 10.4.9.9 is inside the VirtualNetwork tag. What happens?", "options": ["Denied: denies always win in an NSG", "Allowed: the deny is shadowed", "Denied: the deny is more specific", "Allowed only on ports below 1024"], "answer": 1, "explanation": "The first match decides. The broad allow at 100 matches first, so the deny at 200 can never match: it is shadowed."}, {"id": "Q54", "layer": "Judgement", "anchor": "c-filter", "label": "Stateless and stateful filtering", "stem": "Why leave gaps such as 100, 110, 120 between rule priorities?", "options": ["A rule can be added later without renumbering", "Adjacent priorities are rejected by Azure", "Gaps make the rules evaluate much faster", "Azure charges less for widely spaced rules"], "answer": 0, "explanation": "Gaps let a rule be inserted later without renumbering the rest."}, {"id": "Q55", "layer": "Recall", "anchor": "c-segment", "label": "Segmenting networks into tiers", "stem": "What is east-west traffic?", "options": ["Traffic entering the estate from outside", "Traffic from users to a public website", "Traffic between two cloud regions only", "Traffic between zones inside the estate"], "answer": 3, "explanation": "North-south traffic enters and leaves the estate; east-west moves between zones inside it, which is how attackers move after a foothold."}, {"id": "Q56", "layer": "Recall", "anchor": "c-segment", "label": "Segmenting networks into tiers", "stem": "What does the NCSC call an attacker's movement from one foothold to other systems?", "options": ["Privilege escalation", "Lateral movement", "Forced tunnelling", "Data exfiltration"], "answer": 1, "explanation": "Attackers who get one foothold move east-west, which the NCSC calls lateral movement. Segmentation limits it."}, {"id": "Q57", "layer": "Recall", "anchor": "c-segment", "label": "Segmenting networks into tiers", "stem": "What is forced tunnelling in a hub-and-spoke design?", "options": ["A VPN that encrypts all traffic inside the hub", "A 0.0.0.0/0 UDR sending traffic to the firewall", "A NAT rule that hides every spoke's address", "A peering that forces the spokes to share routes"], "answer": 1, "explanation": "Forced tunnelling is a default route via a UDR to the hub firewall: subnet resources are no longer reachable directly from the internet, and outbound traffic goes through the firewall."}, {"id": "Q58", "layer": "Recall", "anchor": "c-segment", "label": "Segmenting networks into tiers", "stem": "Two spokes each peer with the same hub. Can they reach each other?", "options": ["Only if the hub routes between them", "No, never, even with routes in the hub", "Yes, if both are in the same region", "Yes, peering is transitive by default"], "answer": 0, "explanation": "Peering is not transitive. Spoke-to-spoke traffic needs routes to a forwarding device in the hub, or a direct peering."}, {"id": "Q59", "layer": "Recall", "anchor": "c-segment", "label": "Segmenting networks into tiers", "stem": "What is microsegmentation?", "options": ["Splitting a subnet into ranges smaller than /29", "Filtering between workloads within one segment", "Using a separate VPN tunnel per application", "Routing each tier through its own firewall"], "answer": 1, "explanation": "Microsegmentation filters between individual workloads within one segment, often with ASGs or host firewalls."}, {"id": "Q60", "layer": "Judgement", "anchor": "c-segment", "label": "Segmenting networks into tiers", "stem": "What is the usual answer to choosing how many zones to create?", "options": ["Coarse central zones, finer rules for key data", "One zone per server, each with its own firewall", "As many zones as the address plan can allow", "A single zone with a strong perimeter firewall"], "answer": 0, "explanation": "Fewer zones are easier to run; more contain an attacker better. The usual answer is coarse zones enforced centrally, with finer rules where the most valuable data is held."}, {"id": "Q61", "layer": "Recall", "anchor": "c-trace", "label": "Tracing a packet between two networks", "stem": "At each device on a path, which question comes first in the trace?", "options": ["Is it translated here?", "Which route does it use?", "How does the reply come back?", "Does a filter allow it?"], "answer": 1, "explanation": "The four questions in order: which route, does a filter allow it, is it translated, and how does the reply come back."}, {"id": "Q62", "layer": "Judgement", "anchor": "c-trace", "label": "Tracing a packet between two networks", "stem": "Why must the reply be traced with the addresses as they are after translation?", "options": ["Each device on the way back sees those addresses", "Filters ignore addresses for return traffic", "Translation is undone before the reply is sent", "Replies always use the original private addresses"], "answer": 0, "explanation": "The reply walk uses the same four questions from the receiver, with addresses after translation, through the same stateful devices."}, {"id": "Q63", "layer": "Recall", "anchor": "compare", "label": "Filtering controls compared", "stem": "Which of these filtering controls is stateless?", "options": ["AWS network ACL", "AWS security group", "Azure NSG", "Azure Firewall"], "answer": 0, "explanation": "NSGs, security groups, firewalls and host firewalls are stateful. AWS network ACLs are not."}, {"id": "Q64", "layer": "Recall", "anchor": "compare", "label": "Filtering controls compared", "stem": "What is a host firewall's typical role?", "options": ["Translating private to public addresses", "Coarse guard rails on each subnet", "Inspection of all north-south traffic", "Last line of defence and microsegmentation"], "answer": 3, "explanation": "A host firewall filters on one machine, as the last line and for microsegmentation."}, {"id": "Q65", "layer": "Judgement", "anchor": "experts", "label": "How experts think about it", "stem": "Which design would an expert distrust most?", "options": ["One with a path trace for every flow", "One with a default deny at each boundary", "One with refusals counted and logged", "One whose security depends on NAT"], "answer": 3, "explanation": "Experts distrust any rule with \"any\" as source or destination, and any design whose security depends on NAT."}, {"id": "Q66", "layer": "Recall", "anchor": "experts", "label": "How experts think about it", "stem": "Where does the sorting-office analogy break down?", "options": ["A packet with no route is dropped silently", "Routers read the sender's address first", "Firewalls never keep a ledger of replies", "Packets carry a planned list of offices"], "answer": 0, "explanation": "A parcel with no signpost is returned to the sender. A packet with no route is simply dropped, and the sender learns only that no reply came."}, {"id": "Q67", "layer": "Applied", "anchor": "ex-trace", "label": "Tracing a depot request to the meter API", "stem": "In RVW's path trace, Azure Firewall does not SNAT the depot's traffic. What must the API subnet's NSG therefore allow?", "options": ["The hub's range 10.40.0.0/22", "The on-premises range 10.0.0.0/12", "The firewall's address 10.40.0.4", "The VPN gateway's public address"], "answer": 1, "explanation": "Azure Firewall does not SNAT traffic to private destinations by default, so the NSG sees 10.4.20.15 and must allow the on-premises range. Two filters must both say yes."}, {"id": "Q68", "layer": "Recall", "anchor": "ex-trace", "label": "Tracing a depot request to the meter API", "stem": "Without a UDR on the gateway subnet, how would the VPN gateway send depot traffic to the spoke?", "options": ["Through the firewall by its system route", "Out to the internet by the default route", "Back to on-premises by the BGP route", "Straight to the spoke by the peering route"], "answer": 3, "explanation": "Without the UDR, the gateway uses the peering's system route and delivers straight to the spoke, bypassing the firewall."}, {"id": "Q69", "layer": "Judgement", "anchor": "ex-trace", "label": "Tracing a depot request to the meter API", "stem": "A path trace cannot be completed because nobody knows which route one hop uses. How should a reviewer treat that?", "options": ["As acceptable if the request works", "As a detail to settle after go-live", "As a finding in its own right", "As proof that the hop is not needed"], "answer": 2, "explanation": "When a trace cannot be completed because nobody knows a hop's route, that gap is the finding."}, {"id": "Q70", "layer": "Recall", "anchor": "ex-udr", "label": "The route tables that make the trace true", "stem": "Why does RVW's spoke route table set disableBgpRoutePropagation to true?", "options": ["So Azure's system routes are removed from the spoke", "So BGP sessions to on-premises are kept encrypted", "So the spoke cannot reach the hub's firewall at all", "So learned on-premises routes cannot skip the firewall"], "answer": 3, "explanation": "Gateway routes for on-premises ranges would be more specific than 0.0.0.0/0 and would win, sending replies around the firewall. Turning propagation off prevents that."}, {"id": "Q71", "layer": "Recall", "anchor": "ex-udr", "label": "The route tables that make the trace true", "stem": "With a 0.0.0.0/0 UDR to the firewall, why does traffic within the spoke still stay local?", "options": ["UDRs never apply to traffic inside a subnet", "Azure ignores UDRs whose prefix is /0", "The spoke's own range is a more specific route", "The firewall returns it to the spoke at once"], "answer": 2, "explanation": "Traffic within the spoke matches the more specific virtual network route (VnetLocal) and stays local."}, {"id": "Q72", "layer": "Recall", "anchor": "ex-udr", "label": "The route tables that make the trace true", "stem": "Why does the gateway subnet's route table deliberately have no 0.0.0.0/0 route?", "options": ["Microsoft warns it can break the gateway", "On-premises traffic must reach the internet", "A /0 route there would just be ignored anyway", "The gateway subnet cannot hold any UDRs at all"], "answer": 0, "explanation": "Microsoft warns that a default route on the gateway subnet can stop the gateway working."}, {"id": "Q73", "layer": "Applied", "anchor": "ex-udr", "label": "The route tables that make the trace true", "stem": "A new spoke 10.40.24.0/22 is peered to the hub. What must be added for on-premises traffic to it to pass the firewall?", "options": ["A BGP route for 10.40.24.0/22 from on-premises", "A gateway-subnet UDR for 10.40.24.0/22 via 10.40.0.4", "A 0.0.0.0/0 UDR on the hub's gateway subnet", "Nothing: the hub firewall inspects all peered traffic"], "answer": 1, "explanation": "rt-gateway holds one route per spoke via the firewall. Without one for the new spoke, the gateway uses the peering route and bypasses the firewall."}, {"id": "Q74", "layer": "Recall", "anchor": "ex-nsg", "label": "Rules for the data tier", "stem": "In RVW's data-tier NSG, why is there a deny for VirtualNetwork at priority 4000?", "options": ["Otherwise AllowVNetInBound admits the whole estate", "It stops the database's replies leaving the subnet", "Azure requires one custom deny in every NSG", "It blocks internet traffic arriving at the subnet"], "answer": 0, "explanation": "The VirtualNetwork tag covers the virtual network, peered networks and on-premises ranges. Without the deny, the default rule at 65000 would allow all of them on every port."}, {"id": "Q75", "layer": "Recall", "anchor": "ex-nsg", "label": "Rules for the data tier", "stem": "Why is no rule needed for the database's replies to the API subnet?", "options": ["The deny at 4000 permits them", "The NSG is stateful", "Replies use port 1433 as well", "AllowVNetInBound covers replies"], "answer": 1, "explanation": "Because the NSG is stateful, a rule that allows a request lets its replies through."}, {"id": "Q76", "layer": "Applied", "anchor": "ex-nsg", "label": "Rules for the data tier", "stem": "A new API VM gets an address in a new subnet. Which rule style covers it without editing the NSG?", "options": ["A rule naming an application security group", "A rule naming the original API subnet range", "A rule naming the hub firewall's address", "A rule naming the VirtualNetwork service tag"], "answer": 0, "explanation": "With ASGs, a new API VM is covered as soon as it joins the group, wherever its address falls. Subnet ranges suit tier boundaries that follow the address plan."}, {"id": "Q77", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "What is the first step in deciding routing and filtering for a system?", "options": ["List every flow: source, destination, port", "Choose the firewall product and its tier", "Price the peering and the firewall charges", "Write the UDRs for every single spoke subnet"], "answer": 0, "explanation": "List the flows first; anything not on the list is denied. Enforcement points, routes, outbound method, translation sizing and price follow."}, {"id": "Q78", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "Where should a tier boundary inside one spoke normally be enforced?", "options": ["With a NAT gateway between the tiers", "With a separate VPN tunnel per tier", "At the hub firewall, for central logging", "With NSGs, cheap and close to the workload"], "answer": 3, "explanation": "Tier boundaries inside a spoke: NSGs. Traffic between spokes, to on-premises and to the internet: the central firewall."}, {"id": "Q79", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "When should outbound traffic leave through the firewall instead of a NAT gateway?", "options": ["When it must be inspected or filtered by destination", "Whenever the subnet holds more than ten virtual machines", "Whenever more than one public address is needed", "When the traffic is going on to another peered spoke"], "answer": 0, "explanation": "Use a NAT gateway for plain outbound access; the firewall when outbound traffic must be filtered by destination or inspected."}, {"id": "Q80", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "Two spokes exchange 4 TB (4,000 GB) a month. At £0.0076 per GB on each side of a peering, what does direct peering cost?", "options": ["£121.60 a month", "£170.40 a month", "£30.40 a month", "£60.80 a month"], "answer": 3, "explanation": "4,000 × £0.0076 × 2 = £60.80."}, {"id": "Q81", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "The same 4,000 GB is routed through the hub firewall: four peering charges of £0.0076 plus £0.0122 per GB. What is the monthly cost?", "options": ["£60.80", "£109.60", "£170.40", "£121.60"], "answer": 2, "explanation": "4,000 × (4 × £0.0076 + £0.0122) = 4,000 × £0.0426 = £170.40, which is £109.60 more than direct peering, before the firewall's fixed charge."}, {"id": "Q82", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "A NAT gateway costs £0.0343 an hour and £0.0343 per GB. What is a 730-hour month with 2,000 GB processed?", "options": ["£68.60", "£50.08", "£93.64", "£25.04"], "answer": 2, "explanation": "730 × £0.0343 = £25.04; 2,000 × £0.0343 = £68.60; total £93.64."}, {"id": "Q83", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "A job opens 400 new connections a second to one partner, each port held 65 s after closing. Is one NAT public address enough?", "options": ["No: 26,000 ports exceeds the pool", "No: it needs 400 × 64 = 25,600 addresses", "Yes: it needs only 400 ports", "Yes: 26,000 ports against 64,512"], "answer": 3, "explanation": "400 × 65 = 26,000 ports, well within the 64,512 one address provides."}, {"id": "Q84", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "A job opens 2,500 new connections a second to one destination, each port held 65 s. How many NAT public addresses does it need at least?", "options": ["4", "1", "2", "3"], "answer": 3, "explanation": "2,500 × 65 = 162,500 ports; 162,500 ÷ 64,512 = 2.52, so three addresses. Reusing connections is the better fix."}, {"id": "Q85", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "Besides money, what does routing a flow through a central firewall add?", "options": ["Removal of the need for any NSG rules in the spokes", "Automatic encryption of all the traffic it carries", "A second public address for each peered spoke", "Latency, and dependence on the firewall's uptime"], "answer": 3, "explanation": "Every flow through the firewall adds a hop and a little latency, and makes the firewall part of the flow's availability."}, {"id": "Q86", "layer": "Recall", "anchor": "f-asym", "label": "On-premises connections hang once the firewall is added", "stem": "After a hub firewall is added, depot connections open then hang. What is happening?", "options": ["The firewall rule denies the depot range on port 443", "The API's NSG blocks the firewall's private address", "The VPN tunnel drops packets larger than 1,400 bytes", "Replies bypass the firewall, which drops later packets"], "answer": 3, "explanation": "Asymmetric routing: the spoke learned the on-premises range from the gateway, so replies go straight to it. The firewall never sees them and treats later packets as invalid."}, {"id": "Q87", "layer": "Applied", "anchor": "f-asym", "label": "On-premises connections hang once the firewall is added", "stem": "Network Watcher's next hop from the API VM to a depot address answers VirtualNetworkGateway. What is the fix?", "options": ["Enable SNAT for private ranges on the firewall", "Turn off gateway route propagation on the spoke", "Remove the peering between hub and spoke", "Add an NSG rule allowing the gateway subnet"], "answer": 1, "explanation": "Turn off gateway route propagation on the spoke's route table, or add UDRs for the on-premises ranges pointing to the firewall."}, {"id": "Q88", "layer": "Recall", "anchor": "f-snat", "label": "Calls to one partner fail at the busiest hour", "stem": "Calls to one partner time out at month end while other outbound calls work. Which cause fits?", "options": ["The partner's certificate has expired", "Source port exhaustion to that destination", "The NAT gateway's idle timeout is too long", "The firewall's DNAT rule has been removed"], "answer": 1, "explanation": "Every connection to one destination address and port needs its own source port. At high rates of new connections, the 64,512 ports per address run out."}, {"id": "Q89", "layer": "Judgement", "anchor": "f-snat", "label": "Calls to one partner fail at the busiest hour", "stem": "Which fix removes source port exhaustion at its source?", "options": ["Lower the TCP idle timeout to one minute", "Reuse connections with keep-alive or pooling", "Move the job to a larger virtual machine", "Retry failed calls immediately and more often"], "answer": 1, "explanation": "Reusing connections lets a few hundred ports carry all the requests. Adding public addresses gives headroom; retries make it worse."}, {"id": "Q90", "layer": "Applied", "anchor": "f-flat", "label": "The database accepts connections from anywhere in the estate", "stem": "IP flow verify shows a depot address reaching the database on 1433 through AllowVNetInBound. What is missing?", "options": ["A UDR sending the depot range to the firewall", "A NAT rule translating the depot's address", "An explicit VirtualNetwork deny below the allows", "A stateful rule for the database's replies"], "answer": 2, "explanation": "Nothing denies other sources before the default AllowVNetInBound. Add a deny for VirtualNetwork below the specific allows."}, {"id": "Q91", "layer": "Judgement", "anchor": "f-flat", "label": "The database accepts connections from anywhere in the estate", "stem": "What prevents the database-open-to-the-estate failure before go-live?", "options": ["Testing only the flows the design allows", "Adding a second NSG to the same subnet", "Testing denied flows as well as allowed", "Moving the database into a public subnet"], "answer": 2, "explanation": "Review default rules as part of every rule set, and test denied flows as well as allowed ones."}, {"id": "Q92", "layer": "Recall", "anchor": "f-blackhole", "label": "A subnet goes dark after a route change", "stem": "Every VM in a subnet loses off-subnet access after a route change, but traffic inside the subnet works. Which cause fits?", "options": ["The virtual network's DNS server has failed", "The subnet's NSG now denies all inbound traffic", "The peering to the hub has been deleted", "The default UDR points where nothing forwards"], "answer": 3, "explanation": "The default UDR points at an address where nothing forwards. The subnet's own range still matches its more specific system route, so local traffic survives."}, {"id": "Q93", "layer": "Recall", "anchor": "f-blackhole", "label": "A subnet goes dark after a route change", "stem": "A VM used as a router receives traffic from a UDR but forwards nothing. What setting is often missing?", "options": ["IP forwarding on its network interface", "A public IP address on the interface", "An application security group membership", "Accelerated networking on the VM size"], "answer": 0, "explanation": "A VM acting as a router needs IP forwarding enabled on its network interface, or packets sent to it disappear."}, {"id": "Q94", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "A stateless list allows inbound 1024–65535 from anywhere. What share of the 65,535 ports does that open?", "options": ["1.6%", "50.0%", "98.4%", "75.2%"], "answer": 2, "explanation": "65,535 − 1,023 = 64,512 ports; 64,512 ÷ 65,535 = 98.4%, including services listening above 1023."}, {"id": "Q95", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Which traffic should be sent to the hub firewall instead of being filtered by NSGs?", "options": ["Health probes from the load balancer", "Only traffic inside a single subnet", "Flows that cross a trust boundary", "Every call between an app's tiers"], "answer": 2, "explanation": "Enforce tier boundaries inside a spoke with NSGs; send flows that cross a trust boundary (between spokes of different sensitivity, to on-premises, to the internet) to the firewall."}, {"id": "Q96", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Inspecting 12 TB (12,000 GB) a month of tier-to-tier traffic centrally adds 12,000 × (4 × £0.0076 + £0.0122). What is that a month?", "options": ["£146.40", "£511.20", "£1,278.00", "£365.40"], "answer": 1, "explanation": "12,000 × £0.0426 = £511.20 a month, plus an extra hop on every internal call."}, {"id": "Q97", "layer": "Recall", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "What assumption sits behind \"allow any to any internally\"?", "options": ["Attackers are outside, so the perimeter will do", "More inspection is always the better choice", "Peering is transitive between all the spokes", "High ports are only ever used for replies"], "answer": 0, "explanation": "Trusting the inside assumes attackers are outside. The NCSC's lateral-movement guidance starts from the assumption that an attacker already has a foothold."}, {"id": "Q98", "layer": "Judgement", "anchor": "as-design", "label": "Assessing routing and segmentation in a design", "stem": "Reviewing a design's rules, what should every rule trace back to?", "options": ["A subnet in the address register", "A port in the vendor's default policy", "A ticket in the change-management log", "A flow in the list of required flows"], "answer": 3, "explanation": "Every rule in the design traces to a listed flow; flows with \"any\" in them have a stated reason."}, {"id": "Q99", "layer": "Judgement", "anchor": "as-design", "label": "Assessing routing and segmentation in a design", "stem": "Which question finds routes that take traffic around a firewall?", "options": ["Does the firewall have a reserved public address?", "Is the firewall in the same region as the spoke?", "Are the NSG priorities spaced by at least ten?", "Is there a more specific route, learned or system?"], "answer": 3, "explanation": "Check route tables, gateway route propagation and peerings: no more specific route should take traffic around a control the design depends on."}, {"id": "Q100", "layer": "Recall", "anchor": "as-design", "label": "Assessing routing and segmentation in a design", "stem": "Why log translations where NAT changes an address?", "options": ["NAT tables are needed to route replies", "Azure charges less for logged translations", "Translations cannot happen without logging", "Otherwise outside logs show only the firewall"], "answer": 3, "explanation": "Log translations wherever NAT hides the original address an investigation will need, or the outside logs show only the firewall."}, {"id": "Q101", "layer": "Recall", "anchor": "as-run", "label": "Asking the network what it does", "stem": "What does Network Watcher's IP flow verify report?", "options": ["Every flow logged by the subnet's own NSG", "The route a packet would take, hop by hop", "Whether NSG rules allow a packet, and which", "The latency between two virtual machines"], "answer": 2, "explanation": "IP flow verify says whether NSG rules would allow one packet and names the rule that decided."}, {"id": "Q102", "layer": "Applied", "anchor": "as-run", "label": "Asking the network what it does", "stem": "An effective route table shows `Default  Invalid  0.0.0.0/0  Internet`. Why is it invalid?", "options": ["Azure retired the Internet next hop type", "A UDR with the same prefix replaced it", "The route was deleted by an administrator", "The subnet has no internet access at all"], "answer": 1, "explanation": "The system default route is marked Invalid because a user-defined route with the same prefix overrides it."}, {"id": "Q103", "layer": "Applied", "anchor": "as-run", "label": "Asking the network what it does", "stem": "A flow fails between two Linux hosts through a firewall. Where should you start a capture?", "options": ["On whichever host has more memory", "On the side that sends the request", "On the side that should receive", "On the firewall's internet interface"], "answer": 2, "explanation": "Start at the side that should receive: if the request arrives, the fault is on the way back."}, {"id": "Q104", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Why is NAT not a security control?", "options": ["It rewrites addresses; rules decide what passes", "It only applies to IPv6 traffic, not IPv4", "It is removed whenever a VM is restarted", "It cannot work with stateful firewalls at all, ever"], "answer": 0, "explanation": "NAT hides addresses but allows whatever the rules allow; a DNAT rule publishes a service as surely as a public address does."}, {"id": "Q105", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Which Azure network controls cost nothing to use?", "options": ["Global VNet peering", "NAT Gateway", "Azure Firewall Standard", "NSGs and route tables"], "answer": 3, "explanation": "NSGs and route tables are free; routing through a firewall, NAT gateways and peering are charged."}, {"id": "Q106", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What does Cyber Essentials v3.3 require of inbound firewall rules?", "options": ["Reviewed by the NCSC before they are first applied", "Written in the cloud provider's own policy language", "Approved, justified, and removed when unneeded", "Limited to ports 80 and 443 on every boundary only"], "answer": 2, "explanation": "Boundary firewalls block unauthenticated inbound connections by default; inbound rules are approved and documented with their business need, and removed when no longer needed."}, {"id": "Q107", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Why do firewall and flow logs that record client addresses need retention rules?", "options": ["They contain the firewall's credentials", "Azure deletes them after seven days", "Cyber Essentials forbids keeping them", "They are personal data under UK GDPR"], "answer": 3, "explanation": "Logs recording client addresses are personal data under UK GDPR (P01-T06) and need retention rules."}, {"id": "Q108", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "Why does the lab create each Docker network with the two -o options?", "options": ["They turn on IPv6 forwarding in every container", "Docker otherwise refuses to start more than two networks", "Docker 28+ otherwise blocks and rewrites routed traffic", "They give each container a public IPv6 address"], "answer": 2, "explanation": "Since Docker Engine 28, Docker blocks and rewrites traffic routed between its networks by default; the options turn that off so fw does all the routing."}, {"id": "Q109", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "What does `--sysctl net.ipv4.ip_forward=1` give the fw container?", "options": ["Permission to change its own firewall rules", "A route to every other Docker network in the lab", "Permission to forward packets between networks", "A public address on the internet-facing network"], "answer": 2, "explanation": "ip_forward lets fw forward packets. --cap-add NET_ADMIN lets a container change its own routes and firewall."}, {"id": "Q110", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "Why does step 7 run `conntrack -F` before testing the stateful firewall?", "options": ["To load the stateful rules into the kernel", "To reset the counters on every nftables rule", "To remove the NAT rules from the earlier step", "To clear old entries such as traceroute's probes"], "answer": 3, "explanation": "conntrack -F clears old connection entries, such as traceroute's probes, so the stateful test starts from an empty table."}, {"id": "Q111", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "In the utilities scenario, how did ransomware reach the historian servers?", "options": ["The historians had public addresses of their own", "An attacker reached OT directly from the internet", "A forgotten rule allowed the corporate range to OT", "A supplier's laptop was plugged into the plant"], "answer": 2, "explanation": "A temporary rule, added for a supplier's jump server fourteen months earlier and never removed, allowed the whole corporate range to reach OT on any port."}, {"id": "Q112", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A rule meant for one jump server names a /16 as its source. How many addresses does it admit?", "options": ["1,048,576", "16,777,216", "4,096", "65,536"], "answer": 3, "explanation": "A /16 holds 2^16 = 65,536 addresses where the need was one. The scenario's /12 held 1,048,576."}, {"id": "Q113", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "The hospital trust did not know which connections its unpatched devices needed. What did it do first?", "options": ["Moved every device to a separate VNet at once", "Recorded their traffic in flow logs for weeks", "Blocked everything and waited for complaints", "Asked each manufacturer for a full flow list"], "answer": 1, "explanation": "It recorded the devices' traffic with flow logs for four weeks, found six needed flows, then allowed those and denied the rest."}, {"id": "Q114", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "The council's partner uploads failed after moving to a NAT gateway. What would have prevented it?", "options": ["Using IPv6 for every partner integration", "Keeping the NAT gateway in a different region", "Treating outbound addresses as a recorded dependency", "Allowing the partners' ranges in the council's NSGs"], "answer": 2, "explanation": "The source address translation produces is part of every external interface: record it, keep it stable with reserved addresses, and tell partners before it changes."}, {"id": "Q115", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Which statement about routes is true?", "options": ["Routes are used in the order they were written", "The most specific match wins, wherever it sits", "The default route is always checked first", "A newer route replaces an older broader one"], "answer": 1, "explanation": "Longest-prefix match: the most specific matching route wins, wherever it sits in the table."}, {"id": "Q116", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "What does an NSG with no custom rules do with traffic between subnets of the same network?", "options": ["Allows it only on ports 80 and 443", "Denies it through DenyAllInbound", "Sends it to the hub firewall first", "Allows it through its default rules"], "answer": 3, "explanation": "Its default rules allow everything from the virtual network, peered networks and connected on-premises ranges."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p01-t07-routing-nat-firewalls-and-segmentation.html';
+    var KEY='sa-qb-p01-t07';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id];
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T07 Routing, NAT, firewalls and segmentation — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Topic page · P01-T07 Routing, NAT, firewalls and segmentation · template v1.3-SA">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T07</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a class="on" href="sa_curriculum.html#p01-t07"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t07-routing-nat-firewalls-and-segmentation-questions.html"><span class="n">QB</span><span class="t">Question bank</span></a><a href="p01-t08-tcp-udp-ports-latency-and-bandwidth.html"><span class="n">→</span><span class="t">P01-T08 TCP, UDP, ports, latency and bandwidth</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#concept" data-id="concept" style="--h:198"><span class="no">01</span>The concept</a><a href="#why" data-id="why" style="--h:198"><span class="no">02</span>Why it matters</a><a href="#experts" data-id="experts" style="--h:198"><span class="no">03</span>How experts think</a><a href="#examples" data-id="examples" style="--h:198"><span class="no">04</span>Worked examples</a><a href="#decision" data-id="decision" style="--h:198"><span class="no">05</span>Making the decision</a><a href="#fails" data-id="fails" style="--h:198"><span class="no">06</span>How it fails</a><a href="#antipatterns" data-id="antipatterns" style="--h:198"><span class="no">07</span>Anti-patterns</a><a href="#assess" data-id="assess" style="--h:198"><span class="no">08</span>Assess and investigate</a><a href="#security-cost" data-id="security-cost" style="--h:198"><span class="no">09</span>Security, cost, compliance</a><a href="#project" data-id="project" style="--h:198"><span class="no">10</span>Hands-on project</a><a href="#scenarios" data-id="scenarios" style="--h:198"><span class="no">11</span>Real-world scenarios</a><a href="#misconceptions" data-id="misconceptions" style="--h:198"><span class="no">12</span>Misconceptions</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"concept": {"h": 198, "label": "Section 01", "items": [["The lab", "c-lab"], ["Route table", "c-route"], ["Longest prefix", "c-lpm"], ["Return paths", "c-return"], ["NAT", "c-nat"], ["Filtering", "c-filter"], ["Segmentation", "c-segment"], ["Tracing", "c-trace"], ["Artefacts table", "c-artefacts"], ["Key terms", "key-terms"], ["The layers", "build-up"], ["Compared", "compare"]]}, "why": {"h": 198, "label": "Section 02", "items": []}, "experts": {"h": 198, "label": "Section 03", "items": [["Expert frame", "expert-frame"]]}, "examples": {"h": 198, "label": "Section 04", "items": [["Path trace", "ex-trace"], ["Route tables", "ex-udr"], ["Data-tier rules", "ex-nsg"]]}, "decision": {"h": 198, "label": "Section 05", "items": []}, "fails": {"h": 198, "label": "Section 06", "items": [["Asymmetric return", "f-asym"], ["Port exhaustion", "f-snat"], ["Flat by default", "f-flat"], ["Black-holed subnet", "f-blackhole"]]}, "antipatterns": {"h": 198, "label": "Section 07", "items": []}, "assess": {"h": 198, "label": "Section 08", "items": [["Assessing a design", "as-design"], ["Asking the network", "as-run"]]}, "security-cost": {"h": 198, "label": "Section 09", "items": []}, "project": {"h": 198, "label": "Section 10", "items": []}, "scenarios": {"h": 198, "label": "Section 11", "items": []}, "misconceptions": {"h": 198, "label": "Section 12", "items": []}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T07 · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">Routing, NAT, firewalls and segmentation</span></h1>
+  <div class="meta"><span class="pill"><span class="tier t-working">Working</span></span><span class="pill">Study time <b>≈ 2 h 45 min</b></span><span class="pill">File <b>p01-t07-routing-nat-firewalls-and-segmentation.html</b></span></div>
+  <div class="tags"><span class="tl">Prerequisites</span><a class="chip" href="p01-t05-layers-and-protocols.html">P01-T05</a><a class="chip" href="p01-t06-ip-addressing-subnets-and-address-planning.html">P01-T06</a></div>
+  <div class="tags"><span class="tl">Key concepts</span><span class="chip">Longest-prefix match</span><span class="chip">Return routes</span><span class="chip">SNAT and DNAT</span><span class="chip">Stateful filtering</span><span class="chip">Segmentation</span><span class="chip">Path tracing</span></div>
+</div>
+<div class="content">
+<!-- 01 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 01</div><h2 id="concept">The concept from first principles</h2><p class="tagline">Where each packet goes next, what it is allowed to do, and what it looks like when it gets there</p></div>
+
+<h3 id="c-lab">The lab network used on this page</h3>
+<p>Every capture on this page comes from one small network built in Docker containers (P01-T04). A Linux container called <code>fw</code> plays the part of a firewall that also routes: it has one network interface in each of four networks and passes packets between them. A depot PC (<code>client</code>) sits in 10.20.10.0/24, a web server (<code>web</code>) in 10.40.1.0/24, a database server (<code>db</code>) in 10.40.2.0/24, and a server standing in for the internet (<code>inet</code>) in 203.0.113.0/24, a documentation range from P01-T06. The ranges are smaller than the real plan of Ribble Vale Water (RVW), the fictional north-west water company this curriculum designs for, so that the captures stay short; Section 10 builds the same network.</p>
+<figure class="diagram" id="dg-lab">
+<svg viewBox="0 0 900 300" role="img" aria-labelledby="dgl-t dgl-d"><title id="dgl-t">The lab network: one firewall-router joining four networks</title><desc id="dgl-d">In the centre, the firewall-router fw has four interfaces: eth0 10.20.10.254 in the depot network, eth1 10.40.1.254 in the web network, eth2 10.40.2.254 in the data network, and eth3 203.0.113.10 in the internet network. The depot network holds client 10.20.10.10. The web network holds web 10.40.1.10. The data network holds db 10.40.2.20. The internet network holds inet 203.0.113.80.</desc>
+<rect class="svg-acc" x="340" y="105" width="220" height="90" rx="12"/><text class="svg-tb" x="356" y="132">fw: firewall-router</text><text class="svg-tm" x="356" y="152">routes, filters and translates</text><text class="svg-tm" x="356" y="172">between four networks</text>
+<rect class="svg-box" x="20" y="20" width="250" height="70" rx="10"/><text class="svg-tb" x="34" y="46">Depot 10.20.10.0/24</text><text class="svg-tm" x="34" y="68">client 10.20.10.10</text>
+<rect class="svg-box" x="630" y="20" width="250" height="70" rx="10"/><text class="svg-tb" x="644" y="46">Web 10.40.1.0/24</text><text class="svg-tm" x="644" y="68">web 10.40.1.10 (port 80)</text>
+<rect class="svg-box" x="630" y="210" width="250" height="70" rx="10"/><text class="svg-tb" x="644" y="236">Data 10.40.2.0/24</text><text class="svg-tm" x="644" y="258">db 10.40.2.20 (port 5432)</text>
+<rect class="svg-alt" x="20" y="210" width="250" height="70" rx="10"/><text class="svg-tb" x="34" y="236">"Internet" 203.0.113.0/24</text><text class="svg-tm" x="34" y="258">inet 203.0.113.80 (port 80)</text>
+<path class="svg-line" d="M270 55 H300 V130 H340"/><text class="svg-tm" x="190" y="112">eth0 .254</text>
+<path class="svg-line" d="M630 55 H600 V130 H560"/><text class="svg-tm" x="610" y="112">eth1 .254</text>
+<path class="svg-line" d="M630 245 H600 V170 H560"/><text class="svg-tm" x="610" y="200">eth2 .254</text>
+<path class="svg-line" d="M270 245 H300 V170 H340"/><text class="svg-tm" x="162" y="200">eth3 203.0.113.10</text>
+</svg>
+<figcaption>Each server knows only its own network and a route to <code>fw</code>. Notice that every flow between two networks must cross <code>fw</code>, which is what makes it a control point.</figcaption>
+</figure>
+
+<h3 id="c-route">How a router decides: the route table</h3>
+<p><dfn class="term">Routing</dfn> is the job of choosing, at each device, where a packet goes next. A packet carries only its destination address, not a planned path, so every device that forwards it makes its own decision from its own <dfn class="term">route table</dfn>: a list of entries, each pairing a prefix (P01-T06) with a <dfn class="term">next hop</dfn>, the neighbouring router to send matching packets to, or an interface if the destination is directly attached. A device that forwards packets between networks is a <dfn class="term">router</dfn>; a host that only sends and receives its own traffic still has a route table, and uses it to choose between its local network and its default gateway.</p>
+<p>Routes come from three sources. <dfn class="term">Connected routes</dfn> are added automatically for each network an interface sits in, as P01-T06 showed. <dfn class="term">Static routes</dfn> are written by an administrator, or in the cloud by a template. <dfn class="term">Dynamic routes</dfn> are learned from neighbouring routers through a routing protocol, usually BGP (Border Gateway Protocol) between organisations and to the cloud, which P01-T10 covers. The firewall-router's table, with two static routes added, looks like this:</p>
+<div class="code"><div class="code-head"><span>A router's table and three lookups · iproute2 6.19.0 in ubuntu:26.04.1 · captured 2 Dec 2026 · the <code>cache</code> line after each lookup omitted</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ ip route</span>
+<span class="out hl">default via 203.0.113.254 dev eth3 <span class="mk">1</span></span>
+<span class="out hl">10.0.0.0/8 via 10.20.10.1 dev eth0 <span class="mk">2</span></span>
+<span class="out hl">10.20.10.0/24 dev eth0 proto kernel scope link src 10.20.10.254 <span class="mk">3</span></span>
+<span class="out">10.40.1.0/24 dev eth1 proto kernel scope link src 10.40.1.254 </span>
+<span class="out">10.40.2.0/24 dev eth2 proto kernel scope link src 10.40.2.254 </span>
+<span class="out">203.0.113.0/24 dev eth3 proto kernel scope link src 203.0.113.10 </span>
+<span class="cmd">$ ip route get 10.40.2.20</span>
+<span class="out hl">10.40.2.20 dev eth2 src 10.40.2.254 uid 0 <span class="mk">4</span></span>
+<span class="cmd">$ ip route get 10.77.3.4</span>
+<span class="out hl">10.77.3.4 via 10.20.10.1 dev eth0 src 10.20.10.254 uid 0 <span class="mk">5</span></span>
+<span class="cmd">$ ip route get 198.51.100.7</span>
+<span class="out hl">198.51.100.7 via 203.0.113.254 dev eth3 src 203.0.113.10 uid 0 <span class="mk">6</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>What it shows</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Default route</td><td>0.0.0.0/0, written <code>default</code>: anything not matched elsewhere goes to an upstream internet router at 203.0.113.254, out of interface <code>eth3</code>. Added by hand for this demonstration.</td></tr>
+<tr><td><span class="mk">2</span></td><td>A static summary route</td><td>The rest of a private estate, 10.0.0.0/8, is reached via a router at 10.20.10.1 on the depot side. <code>via</code> names the next hop; <code>dev</code> the interface to send from.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Connected routes</td><td>One per interface, added by the kernel (<code>proto kernel</code>) and delivered directly on the link (<code>scope link</code>), as in P01-T06.</td></tr>
+<tr><td><span class="mk">4</span></td><td>10.40.2.20</td><td>Matches both 10.0.0.0/8 and the connected 10.40.2.0/24. The /24 wins: delivered directly on <code>eth2</code>. <code>ip route get</code> asks the kernel which route it would use, without sending anything; <code>uid 0</code> only records that root asked.</td></tr>
+<tr><td><span class="mk">5</span></td><td>10.77.3.4</td><td>Matches only 10.0.0.0/8 and the default; the /8 wins, so it goes via 10.20.10.1.</td></tr>
+<tr><td><span class="mk">6</span></td><td>198.51.100.7</td><td>Matches only the default route.</td></tr>
+</tbody></table></div>
+
+<p>In a cloud there is no router to log into. The provider runs the routing inside its own network, and each subnet behaves as if it had a router whose table you can read but not see working: Azure shows it as the <em>effective routes</em> of a network interface (<a href="#as-run">Section 08</a>). The principles are identical to the Linux table above, which is why a small lab on one machine is a fair model of a cloud network's decisions.</p>
+<h3 id="c-lpm">Longest-prefix match</h3>
+<p>Lookups 4 to 6 follow one rule. When several routes contain the destination, the router uses the one with the <strong>longest prefix</strong>, the most specific: a /24 beats a /8, and a /8 beats the /0 default. This is <dfn class="term">longest-prefix match</dfn>, and it is how every Internet Protocol (IP) router, host and cloud network chooses. It lets a table say "everything goes to the internet, except my private estate, except these local subnets" in three lines, and it means adding one more specific route can silently redirect part of a larger range. The order the routes were written in does not matter.</p>
+<figure class="diagram" id="dg-lpm">
+<svg viewBox="0 0 900 230" role="img" aria-labelledby="dgp-t dgp-d"><title id="dgp-t">Longest-prefix match for three destinations</title><desc id="dgp-d">Three routes are listed: 0.0.0.0/0 to the internet router, 10.0.0.0/8 to the depot router, and 10.40.2.0/24 directly on eth2. Destination 10.40.2.20 matches all three and uses the /24. Destination 10.77.3.4 matches the /0 and the /8 and uses the /8. Destination 198.51.100.7 matches only the /0.</desc>
+<rect class="svg-box" x="20" y="20" width="260" height="190" rx="12"/><text class="svg-tb" x="36" y="46">Route table</text>
+<text class="svg-t" x="36" y="84">0.0.0.0/0 → internet router</text><text class="svg-t" x="36" y="128">10.0.0.0/8 → depot router</text><text class="svg-t" x="36" y="172">10.40.2.0/24 → eth2 direct</text>
+<rect class="svg-acc" x="380" y="30" width="220" height="44" rx="8"/><text class="svg-t" x="394" y="57">to 10.40.2.20</text>
+<rect class="svg-acc" x="380" y="94" width="220" height="44" rx="8"/><text class="svg-t" x="394" y="121">to 10.77.3.4</text>
+<rect class="svg-acc" x="380" y="158" width="220" height="44" rx="8"/><text class="svg-t" x="394" y="185">to 198.51.100.7</text>
+<path class="svg-line" d="M600 52 H640"/><text class="svg-t" x="648" y="57">matches /0, /8, /24 → uses /24</text>
+<path class="svg-line" d="M600 116 H640"/><text class="svg-t" x="648" y="121">matches /0, /8 → uses /8</text>
+<path class="svg-line" d="M600 180 H640"/><text class="svg-t" x="648" y="185">matches /0 only → default</text>
+</svg>
+<figcaption>Every route that contains the destination is a candidate; the most specific one is used. Notice that the default route is used only when nothing else matches.</figcaption>
+</figure>
+<p>Cloud networks work the same way, with routes the provider writes for you. Azure gives every subnet a set of <dfn class="term">system routes</dfn>: the virtual network's own address space is delivered within the network, 0.0.0.0/0 goes to the internet, and the private ranges 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 and 100.64.0.0/10 have the next hop <code>None</code>, which drops traffic, unless they are part of the virtual network. You override them with <dfn class="term">user-defined routes</dfn> (UDRs), collected into a <dfn class="term">route table</dfn> resource and attached to subnets, one table per subnet and up to 400 routes in it. A UDR's next hop can be a <em>virtual appliance</em> (the private address of a firewall or a virtual machine, VM, that forwards traffic), a VPN gateway (the end of an encrypted tunnel to another network, P01-T10), the virtual network, the internet, or <code>None</code>. Longest-prefix match applies first; when two routes have exactly the same prefix, Azure prefers a user-defined route, then a BGP route, then a system route. Routes for traffic inside the virtual network and across peerings are an exception: Azure prefers them even when a BGP route is more specific.</p>
+
+<h3 id="c-return">Every path has a way back</h3>
+<p>Each router decides only the next hop, and each direction of a conversation is routed separately. A request can arrive perfectly and the reply still fail, because the server's own route table has no path back to the sender: a missing <dfn class="term">return route</dfn>. The two directions can also take different routes, which is called <dfn class="term">asymmetric routing</dfn>. That is harmless for plain routers, but it breaks anything in the path that tracks connections, as <a href="#c-filter">filtering</a> below explains. In the lab, the database server started with no route to anything outside its own subnet:</p>
+<div class="code"><div class="code-head"><span>A request that arrives and a reply that cannot leave · curl 8.18.0, tcpdump 4.99.6 · captured 2 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt"># on client (depot)</span>
+<span class="cmd">$ curl -sS -m 5 http://10.40.2.20:5432/</span>
+<span class="out hl">curl: (28) Connection timed out after 5003 milliseconds<span class="mk">1</span></span>
+<span class="out">exit code 28</span>
+<span class="cmt"># on db, at the same time</span>
+<span class="cmd">$ tcpdump -n -i eth0 "tcp port 5432"</span>
+<span class="out hl">02:31:57.761250 IP 10.20.10.10.59000 &gt; 10.40.2.20.5432: Flags [S], seq 2553153553, win 64240, options [mss 1460,sackOK,TS val 3376448046 ecr 0,nop,wscale 10], length 0<span class="mk">2</span></span>
+<span class="out">02:31:58.772244 IP 10.20.10.10.59000 &gt; 10.40.2.20.5432: Flags [S], seq 2553153553, win 64240, options [mss 1460,sackOK,TS val 3376449057 ecr 0,nop,wscale 10], length 0</span>
+<span class="out">02:31:59.796157 IP 10.20.10.10.59000 &gt; 10.40.2.20.5432: Flags [S], seq 2553153553, win 64240, options [mss 1460,sackOK,TS val 3376450081 ecr 0,nop,wscale 10], length 0</span>
+<span class="cmd">$ ip route</span>
+<span class="out hl">10.40.2.0/24 dev eth0 proto kernel scope link src 10.40.2.20 <span class="mk">3</span></span>
+<span class="cmd">$ ip route add default via 10.40.2.254</span>
+<span class="cmt"># on client again</span>
+<span class="cmd">$ curl -sS -m 5 -o /dev/null -w "%{http_code}\n" http://10.40.2.20:5432/</span>
+<span class="out hl">200<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Output</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Timed out</td><td>The client sent a request and heard nothing back. A timeout says nothing about which direction failed. <code>-m 5</code> gives up after five seconds; exit code 28 is curl's code for a timeout.</td></tr>
+<tr><td><span class="mk">2</span></td><td>The SYN arrives</td><td><code>tcpdump</code> on the database shows the connection request (flag <code>S</code>, SYN, from P01-T05) arriving from 10.20.10.10, three times, because the client retries. The forward path works. The other fields (<code>seq</code>, <code>win</code>, <code>options</code>) are TCP details covered in P01-T08.</td></tr>
+<tr><td><span class="mk">3</span></td><td>No way back</td><td>The database's only route is its own subnet. The reply to 10.20.10.10 matches nothing, so the kernel cannot send it, and no reply leaves.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Fixed by a return route</td><td>With a default route via the firewall's address in the data network, the reply has a path and the request succeeds. The service is a stand-in: a small web server listening on PostgreSQL's usual database port, 5432.</td></tr>
+</tbody></table></div>
+<p>A capture on the far side is the quickest way to split the problem in two: if the request arrives, look at the return path. <code>traceroute</code> shows the forward path itself. It sends packets with a time-to-live (TTL, P01-T05) of 1, then 2, and so on; each router that reduces the TTL to zero sends back an error, revealing itself:</p>
+<div class="code"><div class="code-head"><span>The forward path, hop by hop · traceroute 2.1.6 · captured 2 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ traceroute -n -q 1 10.40.1.10</span>
+<span class="out">traceroute to 10.40.1.10 (10.40.1.10), 30 hops max, 60 byte packets</span>
+<span class="out hl"> 1  10.20.10.254  0.091 ms<span class="mk">1</span></span>
+<span class="out hl"> 2  10.40.1.10  0.120 ms<span class="mk">2</span></span></code></pre></div>
+<p><span class="mk">1</span> The first router, the firewall's depot address. <span class="mk">2</span> The destination. <code>-n</code> prints numbers without name lookups and <code>-q 1</code> sends one probe per hop. A hop that does not answer shows <code>*</code>, which often means only that the device does not send those errors, not that the path is broken. traceroute shows only the outbound direction; the return path can differ and stays invisible.</p>
+
+<h3 id="c-nat">Network address translation</h3>
+<p><dfn class="term">Network address translation</dfn> (NAT) rewrites the addresses in a packet as it passes a device, and rewrites the replies back. It exists because private addresses (P01-T06) cannot cross the internet and public IPv4 addresses are scarce. There are two kinds, named after the address they change.</p>
+<p><dfn class="term">Source NAT</dfn> (SNAT) changes the source address of outgoing packets, typically from many private addresses to one public address, so that private servers can reach the internet and the replies find their way back. Because many hosts share one address, the device also changes the source port where needed and keeps a <dfn class="term">translation table</dfn> mapping each outside address and port back to the inside host: this is also called port address translation or masquerading. <dfn class="term">Destination NAT</dfn> (DNAT) changes the destination address of incoming packets, so that a connection to a public address and port reaches a private server; it is how a service is <em>published</em> through a firewall, and is also called port forwarding.</p>
+<figure class="diagram" id="dg-nat">
+<svg viewBox="0 0 900 250" role="img" aria-labelledby="dgn-t dgn-d"><title id="dgn-t">Source and destination NAT on the firewall</title><desc id="dgn-d">Top row, source NAT: web 10.40.1.10 sends to 203.0.113.80 port 80. The firewall rewrites the source to 203.0.113.10, so the internet server sees the firewall's address. Bottom row, destination NAT: inet 203.0.113.80 connects to 203.0.113.10 port 8080. The firewall rewrites the destination to 10.40.1.10 port 80, so the web server sees the real client address 203.0.113.80.</desc>
+<text class="svg-tb" x="20" y="24">Source NAT: going out</text>
+<rect class="svg-box" x="20" y="36" width="230" height="64" rx="8"/><text class="svg-t" x="32" y="60">web sends</text><text class="svg-tm" x="32" y="82">10.40.1.10 → 203.0.113.80:80</text>
+<rect class="svg-acc" x="335" y="36" width="230" height="64" rx="8"/><text class="svg-t" x="347" y="60">fw rewrites the source</text><text class="svg-tm" x="347" y="82">to 203.0.113.10, records it</text>
+<rect class="svg-box" x="650" y="36" width="230" height="64" rx="8"/><text class="svg-t" x="662" y="60">inet sees</text><text class="svg-tm" x="662" y="82">203.0.113.10 → 203.0.113.80:80</text>
+<path class="svg-line" d="M250 68 H335"/><path class="svg-line" d="M565 68 H650"/>
+<text class="svg-tb" x="20" y="144">Destination NAT: coming in</text>
+<rect class="svg-box" x="20" y="156" width="230" height="64" rx="8"/><text class="svg-t" x="32" y="180">inet sends</text><text class="svg-tm" x="32" y="202">203.0.113.80 → 203.0.113.10:8080</text>
+<rect class="svg-alt" x="335" y="156" width="230" height="64" rx="8"/><text class="svg-t" x="347" y="180">fw rewrites the destination</text><text class="svg-tm" x="347" y="202">to 10.40.1.10:80, records it</text>
+<rect class="svg-box" x="650" y="156" width="230" height="64" rx="8"/><text class="svg-t" x="662" y="180">web sees</text><text class="svg-tm" x="662" y="202">203.0.113.80 → 10.40.1.10:80</text>
+<path class="svg-line" d="M250 188 H335"/><path class="svg-line" d="M565 188 H650"/>
+<text class="svg-tm" x="20" y="244">Replies are rewritten back automatically from the recorded translation.</text>
+</svg>
+<figcaption>SNAT hides the inside sender; DNAT hides the inside receiver. Notice that with DNAT alone the server still sees the real client address, so its reply must route back through the same device.</figcaption>
+</figure>
+<p>The lab firewall does both. Its translation rules, in nftables, the Linux kernel's packet-filtering and translation framework, are the second table of its ruleset:</p>
+<div class="code"><div class="code-head"><span>NAT rules on the firewall · nftables 1.1.6 · captured 2 Dec 2026</span><span class="lang">nft</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">table ip rvwnat {</span>
+<span class="out">	chain postrouting {</span>
+<span class="out hl">		type nat hook postrouting priority srcnat; policy accept;<span class="mk">1</span></span>
+<span class="out hl">		oifname "eth3" ip saddr 10.40.0.0/16 snat to 203.0.113.10<span class="mk">2</span></span>
+<span class="out">	}</span>
+<span class="out">	chain prerouting {</span>
+<span class="out">		type nat hook prerouting priority dstnat; policy accept;</span>
+<span class="out hl">		iifname "eth3" tcp dport 8080 dnat to 10.40.1.10:80<span class="mk">3</span></span>
+<span class="out">	}</span>
+<span class="cmd">}</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Where it runs</td><td>A <code>chain</code> is a list of rules attached to a point in the kernel's packet path, its <code>hook</code>. Source NAT runs at <code>postrouting</code>, after the route decision, because the outgoing interface must be known.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Source NAT</td><td>Packets leaving by the internet interface (<code>oifname "eth3"</code>, output interface name) from 10.40.0.0/16 get the source 203.0.113.10.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Destination NAT</td><td>Packets arriving on the internet interface (<code>iifname</code>, input interface) for TCP (Transmission Control Protocol, P01-T05) port 8080 are sent to 10.40.1.10 port 80. Destination NAT runs at <code>prerouting</code>, before the route decision, so the router then routes to the new address.</td></tr>
+</tbody></table></div>
+<p>The kernel's connection-tracking table shows the translations after one request in each direction, and the servers' logs show what each end saw:</p>
+<div class="code"><div class="code-head"><span>Connection tracking and server logs · conntrack 1.4.9, Python 3.14.4 http.server · captured 2 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ conntrack -L</span>
+<span class="out hl">tcp      6 119 TIME_WAIT src=10.40.1.10 dst=203.0.113.80 sport=53376 dport=80 src=203.0.113.80 dst=203.0.113.10 sport=80 dport=53376 [ASSURED] mark=0 use=1<span class="mk">1</span></span>
+<span class="out hl">tcp      6 119 TIME_WAIT src=203.0.113.80 dst=203.0.113.10 sport=37668 dport=8080 src=10.40.1.10 dst=203.0.113.80 sport=80 dport=37668 [ASSURED] mark=0 use=1<span class="mk">2</span></span>
+<span class="out">tcp      6 115 TIME_WAIT src=10.20.10.10 dst=10.40.1.10 sport=54188 dport=80 src=10.40.1.10 dst=10.20.10.10 sport=80 dport=54188 [ASSURED] mark=0 use=1</span>
+<span class="out">tcp      6 119 TIME_WAIT src=10.40.1.10 dst=10.40.2.20 sport=49736 dport=5432 src=10.40.2.20 dst=10.40.1.10 sport=5432 dport=49736 [ASSURED] mark=0 use=1</span>
+<span class="out">conntrack v1.4.9 (conntrack-tools): 4 flow entries have been shown.</span>
+<span class="cmt"># on inet</span>
+<span class="cmd">$ tail -1 /tmp/http.log</span>
+<span class="out hl">203.0.113.10 - - [02/Dec/2026 02:32:26] "GET / HTTP/1.1" 200 -<span class="mk">3</span></span>
+<span class="cmt"># on web</span>
+<span class="cmd">$ tail -1 /tmp/http.log</span>
+<span class="out hl">203.0.113.80 - - [02/Dec/2026 02:32:26] "GET / HTTP/1.1" 200 -<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Entry</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>SNAT entry</td><td>Each entry holds the original direction (first <code>src</code>/<code>dst</code>) and the expected reply (second pair). The reply is expected to 203.0.113.10, not 10.40.1.10: that difference is the translation. <code>TIME_WAIT</code> is TCP's state just after a connection closes (P01-T08), and 119 the seconds the entry has left. <code>[ASSURED]</code> means traffic was seen both ways.</td></tr>
+<tr><td><span class="mk">2</span></td><td>DNAT entry</td><td>The client asked for 203.0.113.10:8080; replies will come from 10.40.1.10:80, and the firewall rewrites them back.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Seen by the internet server</td><td>Only the firewall's address: the web server is hidden. The rest of the line is the request, an HTTP <code>GET</code> for the page <code>/</code> (P01-T12), and its status, 200.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Seen by the web server</td><td>The real client address, 203.0.113.80, because only the destination was translated.</td></tr>
+</tbody></table></div>
+<p>The table is also the limit of SNAT. Every connection through one public address to the same destination address and port needs its own source port, and ports are a 16-bit number. Azure's managed NAT service, NAT Gateway, gives 64,512 source ports per public address, up to 16 addresses per gateway, holds a TCP connection idle for 4 minutes by default, and keeps a closed connection's port out of use for 65 seconds before reusing it for the same destination. A NAT gateway answers only replies; it never accepts new connections from the internet. Since versions of Azure's management API (application programming interface) released after 31 March 2026, new Azure virtual networks have private subnets with no default route to the internet for VMs, so outbound access must be chosen explicitly. Microsoft recommends a NAT gateway for most cases; a load balancer's outbound rules, a public address on the VM, or a firewall reached by a UDR also work. Azure Firewall, one such firewall, does not apply SNAT by default when the destination is a private address, and always applies it for its application (layer 7) rules.</p>
+
+<p>Translation is also the workaround when two networks that must talk have overlapping ranges (P01-T06): each side is presented to the other under a different, non-overlapping range, and a device between them translates in both directions. It works, but every flow then needs a translation rule, and every log on the far side shows the translated address. With IPv6, NAT is rarely used at all, because addresses are plentiful; filtering does the job alone.</p>
+<h3 id="c-filter">Stateless and stateful filtering</h3>
+<p>A <dfn class="term">packet filter</dfn> checks each packet against an ordered list of rules, each matching on fields such as the five-tuple (P01-T05), and applies the action of the first rule that matches: allow or deny. If nothing matches, a <dfn class="term">default action</dfn> applies, which should be deny. Filters differ in one decisive way: whether they remember connections.</p>
+<p>A <dfn class="term">stateless</dfn> filter judges each packet alone. To let a client reach a web server, it needs one rule for the request and a second for the reply. The reply goes to the client's temporary <dfn class="term">ephemeral port</dfn>, which the client's operating system chose: 32768 to 60999 on Linux (read from <code>/proc/sys/net/ipv4/ip_local_port_range</code> in the lab), 49152 to 65535 on Windows. So the return rule ends up allowing a wide range of ports from the server, and anything the server sends from port 80 passes it. AWS's network ACLs (access control lists on subnets) are stateless: their rules are numbered 1 to 32766, checked lowest first, and the first match decides. The lab shows the gap:</p>
+<div class="code"><div class="code-head"><span>A stateless return rule lets the web tier reach the data tier · nftables 1.1.6, tcpdump 4.99.6 · captured 2 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt"># only one rule: depot to web, port 80</span>
+<span class="cmd">$ curl -s -m 3 -o /dev/null -w "%{http_code}\n" http://10.40.1.10/</span>
+<span class="out hl">000<span class="mk">1</span></span>
+<span class="cmd">$ nft add rule inet rvw forward ip saddr 10.40.1.10 tcp sport 80 counter accept</span>
+<span class="cmd">$ curl -s -m 3 -o /dev/null -w "%{http_code}\n" http://10.40.1.10/</span>
+<span class="out hl">200<span class="mk">2</span></span>
+<span class="cmt"># on web: connect to the database from source port 80</span>
+<span class="cmd">$ python3 from80.py 10.40.2.20 5432</span>
+<span class="out">no connection: timed out</span>
+<span class="cmt"># on db, at the same time</span>
+<span class="cmd">$ tcpdump -n -i eth0 "tcp port 5432"</span>
+<span class="out hl">02:32:13.796630 IP 10.40.1.10.80 &gt; 10.40.2.20.5432: Flags [S], seq 2685203052, win 64240, options [mss 1460,sackOK,TS val 1036223060 ecr 0,nop,wscale 10], length 0<span class="mk">3</span></span>
+<span class="out">02:32:13.796648 IP 10.40.2.20.5432 &gt; 10.40.1.10.80: Flags [S.], seq 3649978147, ack 2685203053, win 65160, options [mss 1460,sackOK,TS val 2076637337 ecr 1036223060,nop,wscale 10], length 0</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Output</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Request allowed, reply dropped</td><td>The request reached the web server, but its reply matched no rule and the default deny dropped it. <code>000</code> means curl received no HTTP status at all.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Return rule added</td><td>Anything from the web server's port 80 is now allowed through, in any direction, to anywhere.</td></tr>
+<tr><td><span class="mk">3</span></td><td>The gap</td><td>With its web service stopped, a compromised web server opened a connection from source port 80 (a few lines of Python, <code>from80.py</code>, in Section 10) to the database. The return rule let the SYN into the data tier and the database answered (<code>S.</code> is SYN-ACK, the server's acceptance). Only the missing rule for the database's reply stopped the connection completing; a looser rule set would not have.</td></tr>
+</tbody></table></div>
+<p>A <dfn class="term">stateful</dfn> filter keeps the connection-tracking table shown above. A rule allows the first packet of a connection; the filter records the connection, then allows its replies and later packets automatically, and only those. Return traffic needs no rule, and an unsolicited packet from port 80 is just a new connection that must match an allow rule of its own. The lab's working firewall is stateful:</p>
+<div class="code"><div class="code-head"><span>A stateful forward filter and its counters · nftables 1.1.6 · captured 2 Dec 2026</span><span class="lang">nft</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">table inet rvw {</span>
+<span class="out">	chain forward {</span>
+<span class="out hl">		type filter hook forward priority filter; policy drop;<span class="mk">1</span></span>
+<span class="out hl">		ct state established,related accept<span class="mk">2</span></span>
+<span class="out">		ct state invalid drop</span>
+<span class="out hl">		ip saddr 10.20.10.0/24 ip daddr 10.40.1.10 tcp dport 80 counter packets 1 bytes 60 accept<span class="mk">3</span></span>
+<span class="out">		ip saddr 10.40.1.0/24 ip daddr 10.40.2.20 tcp dport 5432 counter packets 1 bytes 60 accept</span>
+<span class="out">		ip saddr 10.40.1.0/24 oifname "eth3" tcp dport 80 counter packets 1 bytes 60 accept</span>
+<span class="out">		iifname "eth3" ip daddr 10.40.1.10 tcp dport 80 counter packets 1 bytes 60 accept</span>
+<span class="out hl">		counter packets 4 bytes 240 comment "dropped by policy"<span class="mk">4</span></span>
+<span class="out">	}</span>
+<span class="cmd">}</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Default deny</td><td>The <code>forward</code> hook sees packets passing through the device, not those addressed to it. <code>policy drop</code> is the default action for anything no rule accepts.</td></tr>
+<tr><td><span class="mk">2</span></td><td>State first</td><td>Packets belonging to a connection already allowed (<code>established</code>) or to one it opened (<code>related</code>, such as an error message about it) pass at once. <code>ct</code> is connection tracking. Packets that fit no known connection (<code>invalid</code>) are dropped.</td></tr>
+<tr><td><span class="mk">3</span></td><td>One rule per allowed flow</td><td>Depot to web on port 80; web to database on 5432; web out to the internet on 80; internet in to the web server, after DNAT. Each counter shows 1 packet: only the first packet of each connection is checked against these rules; everything after it matched rule 2.</td></tr>
+<tr><td><span class="mk">4</span></td><td>What was refused</td><td>A rule with only a counter counts what reaches the end of the list before the policy drops it: here the depot PC's repeated attempts to reach the database. Counting refusals shows whether a rule set is blocking something it should not.</td></tr>
+</tbody></table></div>
+<p>Cloud filters are mostly stateful. An Azure <dfn class="term">network security group</dfn> (NSG), the layer 3–4 filter from P01-T05, attached to a subnet or a network interface, is stateful: a rule that allows a request lets its replies through. Its rules have priorities from 100 to 4096, lower numbers first, and the first match decides. Every NSG also carries default rules that cannot be removed, only overridden: inbound, <code>AllowVNetInBound</code> (priority 65000) allows anything from the virtual network and anything reachable through it, <code>AllowAzureLoadBalancerInBound</code> (65001) allows the load balancer's health probes, and <code>DenyAllInbound</code> (65500) denies the rest; outbound has matching rules allowing the virtual network and the internet. <dfn class="term">Service tags</dfn> name a provider's address ranges, such as <code>VirtualNetwork</code> or <code>Internet</code>, and <dfn class="term">application security groups</dfn> (ASGs) let a rule name a group of VMs instead of their addresses. AWS's security groups, attached to instances, are stateful too; its network ACLs, as above, are not.</p>
+
+<p>Because the first matching rule decides, order matters as much as content. A broad allow placed above a specific deny <em>shadows</em> it: the deny can never match, and the rule set looks stricter than it is. Leave gaps between priorities, such as 100, 110, 120, so a rule can be inserted later without renumbering, and keep each rule's source and destination as narrow as the flow it serves. A rule set written as code and reviewed like code, with each rule traced to a listed flow, stays understandable long after the people who wrote it have moved on.</p>
+<h3 id="c-segment">Segmenting networks into tiers</h3>
+<p><dfn class="term">Segmentation</dfn> divides a network into zones and allows only the flows between them that the design needs. The classic division is by <dfn class="term">tier</dfn>: a web tier that faces users, an application tier behind it, and a data tier behind that, so that the web tier may call the application on one port and only the application may reach the database. Other common zones are management (the networks administrators connect from), each environment, and operational technology (OT), the control systems that run plant such as pumping stations, which must be kept apart from office IT. Traffic entering and leaving the estate is called <dfn class="term">north-south</dfn>; traffic between zones inside it is <dfn class="term">east-west</dfn>. Attackers who get one foothold move east-west, which the National Cyber Security Centre (NCSC), the UK's technical authority for cyber security, calls lateral movement, so segmentation is what limits the damage from one compromised machine.</p>
+<p>Segments are enforced at chosen points. An NSG on each subnet filters traffic in and out of that subnet; a central firewall filters traffic that is routed through it; a host firewall filters on each machine. In Azure's hub-and-spoke design (P01-T10) the central firewall sits in the hub, and each spoke's route table sends traffic to it with a UDR. That is <em>forced tunnelling</em> when the route is 0.0.0.0/0: once it is in place, resources in the subnet can no longer be reached directly from the internet, and their outbound traffic goes through the firewall. Peering is not transitive: if two spokes each peer with the hub, they cannot reach each other unless the hub routes between them, so spoke-to-spoke traffic passes the firewall only if both spokes' UDRs send it there. Finer still, <dfn class="term">microsegmentation</dfn> filters between individual workloads within one segment, often with ASGs or host firewalls.</p>
+<p>Choosing the zones is a design decision in its own right. Group systems that share a trust level and a purpose, and separate those whose compromise should not spread: for RVW that means customer-facing tiers, internal business systems, the data stores holding customer and billing records, management, and the OT network that runs the treatment works, each a zone with its own boundary. Fewer, larger zones are easier to run; more, smaller ones contain an attacker better. The usual answer is coarse zones enforced centrally, with finer rules inside the zones that hold the most valuable data.</p>
+<figure class="diagram" id="dg-hub">
+<svg viewBox="0 0 900 290" role="img" aria-labelledby="dgh-t dgh-d"><title id="dgh-t">Spoke traffic forced through a hub firewall by user-defined routes</title><desc id="dgh-d">A hub network holds Azure Firewall at 10.40.0.4 and a VPN gateway to on-premises sites. Two spokes, meter data and billing, peer with the hub but not with each other. Each spoke subnet has a route table with 0.0.0.0/0 next hop 10.40.0.4, so traffic from a spoke to the other spoke, to on-premises or to the internet goes to the firewall first. The gateway subnet has routes for the spokes pointing to the firewall so that traffic from on-premises is inspected too.</desc>
+<rect class="svg-acc" x="320" y="20" width="260" height="130" rx="12"/><text class="svg-tb" x="336" y="46">Hub 10.40.0.0/22</text>
+<rect class="svg-alt" x="336" y="60" width="228" height="34" rx="6"/><text class="svg-t" x="348" y="82">Azure Firewall 10.40.0.4</text>
+<rect class="svg-box" x="336" y="102" width="228" height="34" rx="6"/><text class="svg-t" x="348" y="124">VPN gateway: UDRs to firewall</text>
+<rect class="svg-box" x="20" y="180" width="270" height="90" rx="12"/><text class="svg-tb" x="34" y="206">Spoke: meter data</text><text class="svg-tm" x="34" y="228">10.40.16.0/22</text><text class="svg-tm" x="34" y="250">UDR 0.0.0.0/0 → 10.40.0.4</text>
+<rect class="svg-box" x="610" y="180" width="270" height="90" rx="12"/><text class="svg-tb" x="624" y="206">Spoke: billing</text><text class="svg-tm" x="624" y="228">10.40.20.0/23</text><text class="svg-tm" x="624" y="250">UDR 0.0.0.0/0 → 10.40.0.4</text>
+<path class="svg-line" d="M155 180 V160 H320"/><text class="svg-tm" x="160" y="152">peering</text>
+<path class="svg-line" d="M745 180 V160 H580"/><text class="svg-tm" x="680" y="152">peering</text>
+<path class="svg-line" d="M290 225 H610" stroke-dasharray="5 4"/><text class="svg-tm" x="350" y="218">no peering between spokes: not transitive</text>
+<path class="svg-line" d="M580 119 H700 V60 H880"/><text class="svg-tm" x="720" y="52">to on-premises (P01-T10)</text>
+</svg>
+<figcaption>Routes, not peerings, decide whether traffic passes the firewall. Notice that the gateway needs routes towards the firewall too, or replies from on-premises take a different path.</figcaption>
+</figure>
+
+<h3 id="c-trace">Tracing a packet between two networks</h3>
+<p>Every question about why a flow works or fails reduces to the same walk, from the sender to the receiver and back. At each device along the path, ask four things in order:</p>
+<ol>
+<li><strong>Which route does it use?</strong> Longest-prefix match in that device's table, giving the next hop.</li>
+<li><strong>Does a filter allow it?</strong> Every filter it crosses, inbound and outbound: NSGs on both subnets, the firewall, host firewalls.</li>
+<li><strong>Is it translated?</strong> Whether the source or destination changes here, and therefore what the next device sees.</li>
+<li><strong>How does the reply come back?</strong> The same four questions from the receiver, with the addresses as they are after translation, through the same stateful devices.</li>
+</ol>
+<p>Written down hop by hop, the walk is a path trace, the artefact <a href="#ex-trace">Section 04</a> builds for RVW.</p>
+
+<h4 id="c-artefacts">Artefacts table</h4>
+<div class="tw"><table><thead><tr><th>Artefact or command</th><th>What it tells you</th><th>It is read in</th></tr></thead><tbody>
+<tr><td><code>ip route</code>, <code>ip route get</code></td><td>A Linux device's routes, and the one it would use for an address</td><td><a href="#c-route">Route table</a>; <a href="#as-run">Section 08</a></td></tr>
+<tr><td><code>traceroute</code></td><td>The forward path, router by router</td><td><a href="#c-return">Return paths</a></td></tr>
+<tr><td><code>tcpdump</code> on each side</td><td>Which direction of a flow arrives</td><td><a href="#c-return">Return paths</a>; <a href="#c-filter">Filtering</a></td></tr>
+<tr><td><code>nft list ruleset</code> and counters</td><td>Filter and NAT rules, and how many packets each matched</td><td><a href="#c-nat">NAT</a>; <a href="#c-filter">Filtering</a></td></tr>
+<tr><td><code>conntrack -L</code></td><td>Connections a stateful device is tracking, with translations</td><td><a href="#c-nat">NAT</a></td></tr>
+<tr><td>Path trace</td><td>Each hop's route, filters, translation and the way back</td><td><a href="#ex-trace">Section 04</a></td></tr>
+<tr><td>Route table and NSG rule set (Azure)</td><td>UDRs and filter rules for a spoke and its tiers</td><td><a href="#ex-udr">Section 04</a>; <a href="#ex-nsg">Section 04</a></td></tr>
+<tr><td>Network Watcher next hop and IP flow verify</td><td>Azure's own answer to "which route?" and "which rule?"</td><td><a href="#as-run">Section 08</a></td></tr>
+</tbody></table></div>
+
+<h3 id="key-terms">Key terms</h3>
+<dl class="defs">
+<dt>Route table</dt><dd>Prefixes paired with next hops; each device has its own.</dd>
+<dt>Longest-prefix match</dt><dd>Of all routes containing the destination, the most specific is used.</dd>
+<dt>Default route</dt><dd>0.0.0.0/0: used when nothing more specific matches.</dd>
+<dt>Return route</dt><dd>The receiver's path back to the sender; routed separately from the request.</dd>
+<dt>Asymmetric routing</dt><dd>Request and reply taking different paths; breaks stateful devices that see only one half.</dd>
+<dt>SNAT</dt><dd>Rewriting the source address, usually many private to one public, with port translation.</dd>
+<dt>DNAT</dt><dd>Rewriting the destination address, to publish a private service.</dd>
+<dt>Stateless filter</dt><dd>Judges each packet alone; needs explicit rules for replies.</dd>
+<dt>Stateful filter</dt><dd>Tracks connections and allows their replies automatically.</dd>
+<dt>Segmentation</dt><dd>Dividing a network into zones and allowing only the flows the design needs.</dd>
+</dl>
+
+<h3 id="build-up">From one packet to a controlled estate: the layers</h3>
+<ol class="chain">
+<li><span class="c-name">A route lookup</span><span class="c-desc">Each device picks a next hop by longest-prefix match.</span></li>
+<li><span class="c-name">A path</span><span class="c-desc">The chain of next hops, built separately in each direction.</span></li>
+<li><span class="c-name">Translation</span><span class="c-desc">Addresses rewritten at the edges, so later devices see different values.</span></li>
+<li><span class="c-name">Filtering</span><span class="c-desc">Rules at each control point, ideally stateful with a default deny.</span></li>
+<li><span class="c-name">Segmentation</span><span class="c-desc">Routes that force traffic through control points, and rules there that allow only designed flows.</span></li>
+</ol>
+
+<h3 id="compare">Filtering controls compared</h3>
+<div class="tw"><table><thead><tr><th>Control</th><th>Stateful?</th><th>Attached to</th><th>Matches on</th><th>Typical role</th></tr></thead><tbody>
+<tr><td>Azure NSG</td><td>Yes</td><td>Subnet or network interface</td><td>Five-tuple, service tags, ASGs</td><td>Tier and subnet boundaries</td></tr>
+<tr><td>AWS security group</td><td>Yes</td><td>Instance network interface</td><td>Protocol, ports, addresses, other groups</td><td>Per-workload rules</td></tr>
+<tr><td>AWS network ACL</td><td>No</td><td>Subnet</td><td>Five-tuple, numbered rules</td><td>Coarse subnet guard rails</td></tr>
+<tr><td>Azure Firewall or another firewall appliance</td><td>Yes</td><td>Traffic routed to it</td><td>Five-tuple, names, and layer 7 in higher tiers (P01-T05)</td><td>North-south and east-west inspection, logging, NAT</td></tr>
+<tr><td>Host firewall (nftables, Windows Defender Firewall)</td><td>Yes</td><td>One machine</td><td>Five-tuple, process</td><td>Last line, microsegmentation</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 02 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 02</div><h2 id="why">Why it matters to an architect</h2><p class="tagline">A control works only on the traffic that is routed through it</p></div>
+<p>Every network diagram makes promises: "all traffic to the internet is inspected", "only the application tier can reach the database", "on-premises users reach the API through the firewall". Each promise is kept by three things working together: routes that bring the traffic to a control point in both directions, rules there that allow only what the design intends, and translation that leaves the right addresses for the next device and the logs. Miss one and the promise fails quietly. A route that sends replies around the firewall breaks every connection; a default rule that allows the whole virtual network makes three tiers one flat network; a NAT change gives the organisation a new public address that partners' allow lists reject.</p>
+<p>These decisions also set cost and risk. Inspecting east-west traffic at a central firewall costs money per gigabyte and adds a hop to every call; not inspecting it leaves an attacker free to move between systems. Architects are expected to trace any flow on a diagram, name every control it passes and say what each one sees, which is exactly what interviewers and design authorities ask for.</p>
+</section>
+
+<!-- 03 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 03</div><h2 id="experts">How experts think about it</h2><p class="tagline">The questions they ask about every arrow</p></div>
+<ol>
+<li><strong>Which route does each device use, in each direction?</strong> Longest-prefix match at every hop, and a separate walk for the reply.</li>
+<li><strong>Is every stateful device on both paths?</strong> A firewall that sees the request but not the reply drops the connection.</li>
+<li><strong>What address does each device see?</strong> After every translation, which source and destination reach the next filter and the server's log.</li>
+<li><strong>Which rules allow this flow, and what else do they allow?</strong> A rule that admits the design's flow may admit much more.</li>
+<li><strong>What do the default rules do?</strong> Provider defaults such as <code>AllowVNetInBound</code> often allow more than the design says.</li>
+<li><strong>Where is the deny, and is it logged?</strong> A default deny at each boundary, with refusals counted or logged.</li>
+</ol>
+<p>The beginner draws an arrow and assumes the packet follows it. The expert remembers that each device decides independently, that the reply is a separate journey, and that the arrow on the diagram exists in the network only if a route puts it there. Experts also distrust any rule whose source or destination is "any", and any design whose security depends on NAT.</p>
+<div class="callout frame" id="expert-frame"><div class="clabel">Expert frame</div>
+<p>A network is a set of sorting offices, each with its own signpost board. A parcel carries only its delivery address; at each office a clerk reads the most specific signpost that matches ("Ribble Vale depots" beats "north-west", which beats "everywhere else") and sends it one step on. Some offices are customs posts with a list of permitted goods, and a good customs post keeps a ledger of what it let out, so it can wave the expected replies back in without asking again. Some re-label parcels with the office's own return address. Whether a parcel passes customs depends entirely on whether the signposts route it through the customs post, on the way out and on the way back.</p>
+<p class="limit"><b>Where the analogy breaks:</b> a parcel that finds no signpost is returned to the sender. A packet with no route is simply dropped, and the sender learns nothing except that no reply came.</p>
+</div>
+</section>
+
+<!-- 04 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 04</div><h2 id="examples">Worked examples</h2><p class="tagline">A path trace, the route tables that make it true, and the rules for a data tier</p></div>
+<h3 id="ex-trace">Tracing a depot request to the meter API</h3>
+<p>A depot PC at 10.4.20.15, in RVW's on-premises range 10.0.0.0/12 (P01-T06), calls the meter API on 10.40.17.10, port 443, in the meter-data spoke. The depot reaches Azure over a VPN (P01-T10) that ends at the hub's VPN gateway. The path trace walks the request and then the reply, using the four questions from <a href="#c-trace">Section 01</a>.</p>
+<div class="code"><div class="code-head"><span>Path trace · depot PC to meter API, TCP 443 · illustrative design</span><span class="lang">markdown</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd"># Request: 10.4.20.15 → 10.40.17.10:443</span>
+<span class="out">1 Depot PC       route 0.0.0.0/0 → 10.4.20.1        host firewall: outbound open   no NAT</span>
+<span class="out hl">2 Depot router   route 10.40.0.0/16 → VPN to Azure  site firewall: allow 443       no NAT<span class="mk">1</span></span>
+<span class="out hl">3 VPN gateway    UDR 10.40.16.0/22 → 10.40.0.4      none                           no NAT<span class="mk">2</span></span>
+<span class="out hl">4 Azure Firewall peering route to 10.40.16.0/22     rule: 10.0.0.0/12 → API :443   no SNAT, private dest<span class="mk">3</span></span>
+<span class="out hl">5 snet-api NSG   inbound                            allow 10.0.0.0/12 → :443       sees 10.4.20.15<span class="mk">4</span></span>
+<span class="cmd"># Reply: 10.40.17.10:443 → 10.4.20.15</span>
+<span class="out hl">6 API VM         UDR 0.0.0.0/0 → 10.40.0.4 (gateway routes not propagated)<span class="mk">5</span></span>
+<span class="out hl">7 Azure Firewall existing connection: allowed by state, no rule needed<span class="mk">6</span></span>
+<span class="out">8 VPN gateway    → VPN → depot router → depot PC</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Hop</th><th>What it establishes</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>On-premises routing</td><td>The depot's router must have a route for RVW's Azure range pointing at the VPN; usually learned by BGP over the tunnel (P01-T10).</td></tr>
+<tr><td><span class="mk">2</span></td><td>Into the firewall</td><td>Without this UDR on the gateway subnet, the gateway would use the peering's system route and deliver straight to the spoke, bypassing the firewall.</td></tr>
+<tr><td><span class="mk">3</span></td><td>The firewall's decision</td><td>A network rule allows the on-premises range to the API subnet on 443. Azure Firewall does not SNAT traffic to private destinations by default, so the depot's own address carries on.</td></tr>
+<tr><td><span class="mk">4</span></td><td>The subnet's filter</td><td>The NSG therefore sees 10.4.20.15, not the firewall's address, and must allow the on-premises range. Two filters must both say yes.</td></tr>
+<tr><td><span class="mk">5</span></td><td>The return route</td><td>The reply to 10.4.20.15 must go back through the firewall. A route for the on-premises range learned through the gateway would be more specific than 0.0.0.0/0 and would win, sending the reply straight to the gateway; turning off gateway route propagation on the spoke's route table prevents that.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Stateful return</td><td>The firewall recognises the reply as part of the connection it allowed, so no return rule exists or is needed.</td></tr>
+</tbody></table></div>
+
+<p>A trace like this is the most useful artefact in a network design review. Each line is a claim a reviewer can check against a route table or a rule, and the reply half catches the faults that diagrams hide. When a trace cannot be completed because nobody knows which route a hop uses, that gap is the finding.</p>
+<h3 id="ex-udr">The route tables that make the trace true</h3>
+<p>Two route tables implement hops 3 and 6: one on the spoke's subnets and one on the gateway subnet in the hub. They are shown as Azure resource properties, illustrative and not deployed; P04-T07 builds them for real.</p>
+<div class="code"><div class="code-head"><span>Route tables · RVW hub and meter-data spoke · illustrative, not deployed</span><span class="lang">json</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">// rt-spoke-meter: attached to snet-api, snet-endpoints and snet-data</span>
+<span class="out">{ "name": "rt-spoke-meter",</span>
+<span class="out hl">  "properties": { "disableBgpRoutePropagation": true,<span class="mk">1</span></span>
+<span class="out">    "routes": [</span>
+<span class="out hl">      { "name": "default-via-fw", "properties": { "addressPrefix": "0.0.0.0/0",<span class="mk">2</span></span>
+<span class="out">          "nextHopType": "VirtualAppliance", "nextHopIpAddress": "10.40.0.4" } } ] } }</span>
+<span class="cmd">// rt-gateway: attached to GatewaySubnet in the hub</span>
+<span class="out">{ "name": "rt-gateway",</span>
+<span class="out">  "properties": { "routes": [</span>
+<span class="out hl">      { "name": "meter-via-fw", "properties": { "addressPrefix": "10.40.16.0/22",<span class="mk">3</span></span>
+<span class="out">          "nextHopType": "VirtualAppliance", "nextHopIpAddress": "10.40.0.4" } },</span>
+<span class="out">      { "name": "billing-via-fw", "properties": { "addressPrefix": "10.40.20.0/23",</span>
+<span class="out hl">          "nextHopType": "VirtualAppliance", "nextHopIpAddress": "10.40.0.4" } } ] } }<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Part</th><th>Why it is there</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>No gateway routes in the spoke</td><td>Stops routes for on-premises ranges, learned by the gateway, from reaching the spoke's subnets, where their longer prefixes would beat the default route and bypass the firewall (<a href="#f-asym">Section 06</a>).</td></tr>
+<tr><td><span class="mk">2</span></td><td>Everything to the firewall</td><td>Overrides the system route 0.0.0.0/0 → Internet, so internet, on-premises and other-spoke traffic all go to the firewall's private address, the first usable address of its /26 subnet. Traffic within the spoke still matches the more specific virtual network route and stays local.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Spokes via the firewall from the gateway</td><td>One route per spoke, each matching the spoke's prefix exactly, so it beats nothing it should not. Each overrides the peering's system route for the same prefix, because Azure prefers a UDR when prefixes are equal.</td></tr>
+<tr><td><span class="mk">4</span></td><td>No default route here</td><td>The gateway subnet deliberately has no 0.0.0.0/0 route: Microsoft warns that one can stop the gateway working.</td></tr>
+</tbody></table></div>
+
+<h3 id="ex-nsg">Rules for the data tier</h3>
+<p>Inside the spoke, the NSG on the data subnet, 10.40.17.192/27, enforces the tier boundary. Only the API subnet may reach the database port, and administrators connect only through Azure Bastion, the managed remote-access service from P01-T06, in the hub.</p>
+<div class="code"><div class="code-head"><span>NSG rules · nsg-snet-data, inbound · illustrative, not deployed</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">Priority  Name                 Source            Destination        Port      Action</span>
+<span class="out hl">100       allow-api-sql        10.40.17.0/25     10.40.17.192/27    TCP 1433  Allow<span class="mk">1</span></span>
+<span class="out hl">110       allow-bastion-admin  10.40.1.0/26      10.40.17.192/27    TCP 22    Allow<span class="mk">2</span></span>
+<span class="out hl">4000      deny-vnet-inbound    VirtualNetwork    Any                Any       Deny<span class="mk">3</span></span>
+<span class="out">65000     AllowVNetInBound     VirtualNetwork    VirtualNetwork     Any       Allow</span>
+<span class="out hl">65001     AllowAzureLoadBalancerInBound  AzureLoadBalancer  Any    Any       Allow<span class="mk">4</span></span>
+<span class="out">65500     DenyAllInbound       Any               Any                Any       Deny</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Rule</th><th>Why it is written this way</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>One source, one port</td><td>Only the API subnet, only the database port: 1433 is SQL Server's default. Because the NSG is stateful, no rule is needed for the replies.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Administration from one place</td><td>Bastion's subnet in the hub (P01-T06's AzureBastionSubnet), not "anyone inside the network".</td></tr>
+<tr><td><span class="mk">3</span></td><td>The rule most designs forget</td><td>The <code>VirtualNetwork</code> tag covers the virtual network, every peered network and ranges reached through the gateway, including on-premises. Without this deny, the default rule at 65000 would allow every one of them to reach every port on the database. Placed at 4000, it sits below the specific allows and above the default.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Defaults left in view</td><td>The default rules cannot be deleted, so they are written into the design to show which ones the custom rules override and which still apply: the load balancer's health probes are still allowed.</td></tr>
+</tbody></table></div>
+<p>The same rules could name groups instead of subnets. With application security groups, the first rule becomes "from the group <code>asg-api</code> to the group <code>asg-sql</code> on 1433", and a new API VM is covered as soon as it joins the group, wherever its address falls. Subnet ranges suit tier boundaries that follow the address plan; groups suit rules that follow the application.</p>
+</section>
+
+<!-- 05 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">Where to enforce each flow, how to route through it, and how traffic leaves</p></div>
+<p>The inputs are the list of flows the design needs (source, destination, port), the sensitivity of each zone, the volume of traffic between zones, and what must be inspected or logged. The steps:</p>
+<ol>
+<li><strong>List the flows.</strong> Every source, destination and port the system needs, in a table. Anything not on the list is denied.</li>
+<li><strong>Choose an enforcement point for each.</strong> Tier boundaries inside a spoke: NSGs, cheap and close to the workload. Traffic between spokes, to on-premises and to the internet: the central firewall, where it can be inspected and logged once. Sensitive workloads: a host firewall as well.</li>
+<li><strong>Route both directions through it.</strong> Write the UDRs and check the reply path: gateway routes, route propagation and every more specific prefix that could bypass the firewall.</li>
+<li><strong>Choose how traffic leaves.</strong> A NAT gateway for plain outbound access; the firewall when outbound traffic must be filtered by destination or inspected. Record the public addresses partners will see.</li>
+<li><strong>Size translation.</strong> Estimate peak new connections per second to the busiest single destination, and the ports they hold.</li>
+<li><strong>Price it.</strong> Fixed charges, per-gigabyte charges on every hop, and the latency of the extra hop.</li>
+</ol>
+<p><em>Worked:</em> the meter-data and billing spokes exchange 10 TB (10,000 GB) a month. Direct peering between them costs £0.0076 per GB on each side, 10,000 × £0.0076 × 2 = £152 a month. Routed through the hub firewall, the traffic crosses two peerings, four charges of £0.0076, which is £304, plus the firewall's £0.0122 per GB, £122: £426 a month, £274 more, on top of the firewall's fixed £695.76 a month that it shares with other traffic. That is the price of inspecting and logging the flow; pay it where the flow crosses a trust boundary, not by habit.</p>
+<p>Cost is not the only price. Every flow sent through the firewall adds a hop, which adds a little latency to each call and makes the firewall part of the flow's availability: if it is down or overloaded, so is every spoke that routes through it. Central firewalls in Azure are deployed across availability zones for that reason, and designs that route chatty internal calls through them should measure the added delay (P01-T08).</p>
+<p>For outbound access, a NAT gateway costs £0.0343 an hour, £25.04 for a 730-hour month, plus £0.0343 per GB: with 500 GB a month, £42.19. Its limit is ports. A billing job that opens 1,000 new connections a second to one partner API, each port held for 65 seconds after closing, needs 1,000 × 65 = 65,000 ports, more than the 64,512 one public address provides. A second address doubles the pool to 129,024; reusing connections (keep-alive, P01-T08) removes the problem at its source. Prices: Azure Retail Prices API, GBP, global meters for NAT Gateway and peering, UK South for Azure Firewall, 2 December 2026; illustrative, excluding VAT (value added tax); check at time of use.</p>
+</section>
+
+<!-- 06 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 06</div><h2 id="fails">How it fails</h2><p class="tagline">What you see, what is happening, how to confirm and fix it</p></div>
+<div class="fcard" id="f-asym"><div class="fcard-head"><span class="fname">On-premises connections hang once the firewall is added</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>After a firewall is inserted in the hub, depot users cannot use the meter API: connections open and then hang. Users inside Azure are unaffected. The firewall's log shows the connections allowed.</p></div>
+<div><span class="fl">What is actually happening</span><p>Asymmetric routing. The request reaches the API through the firewall, but the spoke has also learned the on-premises range from the VPN gateway, and that route, being more specific than 0.0.0.0/0, sends the reply straight to the gateway. The firewall sees the client's first packet and its later ones, never the server's replies, so it treats the connection as invalid and drops the rest.</p></div>
+<div><span class="fl">How to confirm</span><p>Ask Azure for the next hop from the API VM to a depot address (<a href="#as-run">Section 08</a>): it answers the VPN gateway instead of the firewall's 10.40.0.4. The VM's effective routes list the on-premises prefix with the gateway as next hop.</p></div>
+<div><span class="fl">Fix</span><p>Turn off gateway route propagation on the spoke's route table, as in <a href="#ex-udr">Section 04</a>, or add UDRs for the on-premises ranges pointing to the firewall.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Trace the reply path in the design, not only the request, and repeat the trace whenever a new route source, such as a gateway or peering, is added.</p></div>
+</div></div>
+
+<div class="fcard" id="f-snat"><div class="fcard-head"><span class="fname">Calls to one partner fail at the busiest hour</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>At month end, a billing job's calls to a payment partner's API fail with connection timeouts for a few minutes at a time, while every other outbound call works. Retrying makes it worse.</p></div>
+<div><span class="fl">What is actually happening</span><p>Source port exhaustion. Every connection through one public address to one destination address and port needs its own source port, and closed connections hold theirs for about a minute. Opening a new connection per request at 1,000 a second needs about 65,000 ports, more than the 64,512 a single address offers.</p></div>
+<div><span class="fl">How to confirm</span><p>The NAT gateway's metrics show failed or dropped source-translated connections at the same times; the job's logs show a new connection for every request.</p></div>
+<div><span class="fl">Fix</span><p>Reuse connections (HTTP keep-alive or connection pooling) so a few hundred ports carry all the requests; add public addresses to the NAT gateway for headroom.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Estimate peak new connections per destination during design (<a href="#decision">Section 05</a>), and alert on the gateway's connection metrics.</p></div>
+</div></div>
+
+<div class="fcard" id="f-flat"><div class="fcard-head"><span class="fname">The database accepts connections from anywhere in the estate</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Nothing, until a penetration test from a depot PC connects to the database port directly, although the design says only the API tier may reach it.</p></div>
+<div><span class="fl">What is actually happening</span><p>The NSG's custom rules allow the API subnet, but nothing denies anything else before the default rule <code>AllowVNetInBound</code> at 65000. Its <code>VirtualNetwork</code> tag includes peered networks and on-premises ranges reached through the gateway, so all of them are allowed on every port.</p></div>
+<div><span class="fl">How to confirm</span><p>Network Watcher's IP flow verify, for a depot address to the database on 1433, names the rule that allowed it: <code>AllowVNetInBound</code>. The effective security rules on the database's interface show the same.</p></div>
+<div><span class="fl">Fix</span><p>Add an explicit deny for <code>VirtualNetwork</code> below the specific allows, as at priority 4000 in <a href="#ex-nsg">Section 04</a>.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Review default rules as part of every rule set, and test denied flows as well as allowed ones before go-live.</p></div>
+</div></div>
+
+<div class="fcard" id="f-blackhole"><div class="fcard-head"><span class="fname">A subnet goes dark after a route change</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Minutes after a routine change, every VM in a subnet loses access to on-premises, other spokes and the internet. Traffic inside the subnet still works.</p></div>
+<div><span class="fl">What is actually happening</span><p>The subnet's default UDR now points at an address where nothing forwards traffic: a mistyped firewall address, an appliance replaced with a new address, or a VM acting as a router without IP forwarding enabled on its network interface. Every packet matching 0.0.0.0/0 goes there and disappears; the subnet's own range still matches its more specific system route, so local traffic survives.</p></div>
+<div><span class="fl">How to confirm</span><p>The next hop from an affected VM names the virtual appliance address from the UDR; that address is not the firewall's, or the firewall's logs show no traffic from the subnet at all.</p></div>
+<div><span class="fl">Fix</span><p>Correct the next-hop address, or enable IP forwarding on the appliance's network interface.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Deploy route tables from code that takes the firewall's address from the firewall resource itself, and run a next-hop check as part of every route change.</p></div>
+</div></div>
+</section>
+
+<!-- 07 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 07</div><h2 id="antipatterns">Anti-patterns</h2><p class="tagline">Rule sets and designs that look sensible and leave the doors open, or cost too much</p></div>
+<div class="ap"><div class="ap-label">Trusting the inside</div><div class="ap-title">"Everything inside the network is ours, so allow any to any internally."</div>
+<p class="ap-row"><b>Assumption:</b> attackers are outside; the perimeter firewall is enough.</p>
+<p class="ap-row"><b>Damage:</b> one compromised laptop or web server can reach every system in the estate on every port. In an illustrative estate of 600 servers, a foothold in a flat network reaches all 600; with the tier rules of <a href="#ex-nsg">Section 04</a>, a compromised web server reaches only the API subnet on one port. The NCSC's guidance on lateral movement starts from the assumption that an attacker already has a foothold.</p>
+<p class="ap-fix"><b>Fix:</b> segment by tier, environment and function, with a default deny at each boundary and only the listed flows allowed.</p></div>
+
+<div class="ap"><div class="ap-label">Opening the return ports</div><div class="ap-title">"Allow inbound 1024–65535 from anywhere, so replies get back."</div>
+<p class="ap-row"><b>Assumption:</b> high ports are only used for replies.</p>
+<p class="ap-row"><b>Damage:</b> on a stateless filter such as a network ACL, that rule opens 64,512 of the 65,535 ports, 98.4%, to the internet, including any service that listens above 1023: database ports such as 5432, many management consoles and every developer's test server.</p>
+<p class="ap-fix"><b>Fix:</b> use stateful filters (security groups, NSGs, firewalls) for workload rules, and keep stateless lists coarse: narrow the sources, and accept the ephemeral range only where a stateful control sits behind them.</p></div>
+
+<div class="ap"><div class="ap-label">Inspecting everything centrally</div><div class="ap-title">"Send all traffic, even between tiers of one application, through the hub firewall."</div>
+<p class="ap-row"><b>Assumption:</b> more inspection is always better.</p>
+<p class="ap-row"><b>Damage:</b> tier-to-tier traffic that an NSG would filter at no charge now crosses two peerings and the firewall. At 30 TB a month that is 30,000 GB × (4 × £0.0076 + £0.0122) = £1,278 a month, £15,336 a year, plus an extra hop and a firewall failure on every internal call. Illustrative prices, 2 December 2026.</p>
+<p class="ap-fix"><b>Fix:</b> enforce tier boundaries inside a spoke with NSGs; send to the firewall the flows that cross a trust boundary: between spokes of different sensitivity, to on-premises, and to the internet.</p></div>
+</section>
+
+<!-- 08 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 08</div><h2 id="assess">How to assess and investigate</h2><p class="tagline">Reviewing a design's routes and rules, then asking the network what it actually does</p></div>
+<h3 id="as-design">Assessing routing and segmentation in a design</h3>
+<ol class="diag">
+<li><p class="dq">Is there a list of required flows?</p>A table of source, destination, port and purpose.<p class="dread"><b>Judge:</b> every rule in the design traces to a listed flow; flows with "any" in them have a stated reason.</p></li>
+<li><p class="dq">Does each flow have a path trace, both ways?</p>The trace for each important flow.<p class="dread"><b>Judge:</b> every hop's route, filters and translation named, and the reply path through the same stateful devices.</p></li>
+<li><p class="dq">Which routes could bypass the firewall?</p>Route tables, gateway route propagation, peerings.<p class="dread"><b>Judge:</b> no more specific route, learned or system, takes traffic around a control the design depends on.</p></li>
+<li><p class="dq">Is there a default deny at each boundary, and what do the platform defaults allow?</p>NSGs, firewall policy, network ACLs.<p class="dread"><b>Judge:</b> explicit denies above permissive defaults such as <code>AllowVNetInBound</code>; denied flows tested.</p></li>
+<li><p class="dq">How does traffic leave, and from which addresses?</p>The outbound design.<p class="dread"><b>Judge:</b> an explicit method per subnet; public addresses recorded for partners; port capacity estimated for the busiest destination.</p></li>
+<li><p class="dq">Can an investigation see what crossed each boundary?</p>Logging at enforcement points.<p class="dread"><b>Judge:</b> firewall logs and flow logs retained; translations logged where NAT hides the original address.</p></li>
+</ol>
+
+<h3 id="as-run">Asking the network what it does</h3>
+<p>Azure answers the four questions of <a href="#c-trace">the trace</a> for its own hops through Network Watcher, its network diagnostics service. The commands below use the Azure CLI, Azure's command-line tool; their output is illustrative, in the shape the commands return.</p>
+<div class="code"><div class="code-head"><span>Next hop, effective routes and IP flow verify · Azure CLI · output illustrative, not captured</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ az network watcher show-next-hop -g rg-meter --vm vm-api-01 --source-ip 10.40.17.10 --dest-ip 10.4.20.15</span>
+<span class="out hl">{ "nextHopIpAddress": "10.40.0.4", "nextHopType": "VirtualAppliance",<span class="mk">1</span></span>
+<span class="out">  "routeTableId": ".../routeTables/rt-spoke-meter" }</span>
+<span class="cmd">$ az network nic show-effective-route-table -g rg-meter -n nic-api-01 -o table</span>
+<span class="out">Source    State    Address Prefix    Next Hop Type     Next Hop IP</span>
+<span class="out">--------  -------  ----------------  ----------------  -------------</span>
+<span class="out hl">Default   Active   10.40.16.0/22     VnetLocal<span class="mk">2</span></span>
+<span class="out">Default   Active   10.40.0.0/22      VNetPeering</span>
+<span class="out hl">User      Active   0.0.0.0/0         VirtualAppliance  10.40.0.4</span>
+<span class="out hl">Default   Invalid  0.0.0.0/0         Internet<span class="mk">3</span></span>
+<span class="cmd">$ az network watcher test-ip-flow -g rg-meter --vm vm-db-01 --direction Inbound --protocol TCP --local 10.40.17.196:1433 --remote 10.4.20.15:50000</span>
+<span class="out hl">{ "access": "Deny", "ruleName": "securityRules/deny-vnet-inbound" }<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Output</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Next hop</td><td>The route Azure would use from the API VM to a depot address, and which route table supplied it. A reply bound for on-premises should name the firewall; <code>VirtualNetworkGateway</code> here would be the asymmetric-routing failure.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Effective routes</td><td>Every route the interface has, with its source: <code>Default</code> (system), <code>User</code> (UDR) or the gateway. <code>VnetLocal</code> is the virtual network's own range, which stays local; <code>VNetPeering</code> is a peered network's.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Overridden</td><td>The system default route is <code>Invalid</code> because the UDR with the same prefix replaced it.</td></tr>
+<tr><td><span class="mk">4</span></td><td>IP flow verify</td><td>Whether NSG rules would allow one packet, and which rule decided. Testing a flow that should be denied is as important as testing one that should work.</td></tr>
+</tbody></table></div>
+<p>On a Linux router or firewall, the lab's tools answer the same questions directly: <code>ip route get</code> for the route, <code>nft list ruleset</code> counters for which rules matched, <code>conntrack -L</code> for the connections and translations a stateful device holds, and <code>tcpdump</code> on each side of a device to see which direction stops. Start at the side that should receive: if the request arrives, the fault is on the way back.</p>
+</section>
+
+<!-- 09 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 09</div><h2 id="security-cost">Security, cost and compliance</h2><p class="tagline">What routes, rules and translation decide about risk, money and duties</p></div>
+<p><strong>Security.</strong> Default deny at every boundary, with each allowed flow traced to a requirement. Treat east-west traffic as seriously as north-south, because a single foothold otherwise reaches everything. Control outbound traffic as well as inbound: a forced-tunnelled default route through a firewall that allows only known destinations makes stolen data harder to send out. Keep administration in its own segment, reached through Bastion or a similar gateway, never directly from user networks. NAT is not a control: it hides addresses but allows whatever the rules allow, and a DNAT rule publishes a service as surely as a public address does. Log at enforcement points, and log translations wherever NAT changes an address that an investigation will need, or the outside logs will show only the firewall.</p>
+<p><strong>Cost.</strong> NSGs and route tables are free; routing through a firewall is not. Intra-region peering costs £0.0076 per GB in each direction; Azure Firewall Standard costs £695.76 a month plus £0.0122 per GB; a NAT gateway costs £25.04 a month plus £0.0343 per GB. A flow inspected by the hub firewall between two spokes costs about £0.0426 per GB against £0.0152 direct. Prices: Azure Retail Prices API, 2 December 2026; illustrative, check at time of use.</p>
+<p><strong>Compliance.</strong> Cyber Essentials (v3.3, for assessments from 27 April 2026) requires boundary firewalls that block unauthenticated inbound connections by default, inbound rules approved and documented with their business need, and rules removed when no longer needed, a reason to keep rule sets in reviewed code. The NCSC's guidance on preventing lateral movement, and its secure connectivity principles for operational technology, treat segmentation as a core defence; for RVW, an operator of an essential service under the Network and Information Systems (NIS) Regulations 2018 (P01-T06), separating OT from IT is part of the case it makes to its regulator. NHS England publishes network segmentation guidance for health and care organisations with the same aim. Firewall and flow logs that record client addresses are personal data under UK GDPR (P01-T06) and need retention rules. This is information, not legal advice.</p>
+</section>
+
+<!-- 10 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 10</div><h2 id="project">Hands-on project</h2><p class="tagline">Build a firewall-router, break the return path, and watch state and translation at work</p></div>
+<div class="project"><span class="tag">Project · 75 minutes · £0</span>
+<h3 id="proj">Route, filter and translate through one firewall</h3>
+<p class="pmeta">Needs: Docker Desktop (or Docker Engine on Linux) at the current release, a terminal and about 300 MB of disk. Runs locally, so nothing is billed. The commands are for Bash; on Windows, run them in a WSL (Windows Subsystem for Linux) terminal. The lab image is built from <code>ubuntu:26.04</code> with <code>apt-get upgrade</code> (syllabus S6). Predict each result before you run the command that shows it.</p>
+<ol class="psteps">
+<li><strong>Build the lab image.</strong> In an empty folder, save the Dockerfile below and run <code>docker build -t p07lab .</code>. It adds the routing tools (<code>iproute2</code>), the firewall (<code>nftables</code>), the connection-tracking tool (<code>conntrack</code>), <code>tcpdump</code>, <code>curl</code>, <code>python3</code> and <code>traceroute</code>.</li>
+<li><strong>Start the network.</strong> Save the files below as <code>up.sh</code>, <code>down.sh</code>, <code>stateless.nft</code>, <code>rvw-fw.nft</code> and <code>from80.py</code>, then run <code>bash up.sh</code>. It builds the network in <a href="#dg-lab">Section 01's diagram</a>: four Docker networks, the firewall-router <code>fw</code> joined to all four, one server in each, and routes pointing each server at <code>fw</code>. Note the two <code>-o</code> options on each network: since Docker Engine 28, Docker blocks and rewrites traffic routed between its networks by default, and the lab turns that off so <code>fw</code> does all the routing. <code>--cap-add NET_ADMIN</code> lets a container change its own routes and firewall, and <code>--sysctl net.ipv4.ip_forward=1</code> lets <code>fw</code> forward packets.</li>
+<li><strong>Read and test the route table.</strong> Run <code>docker exec fw ip route</code>. Add the two static routes from Section 01: <code>docker exec fw ip route add 10.0.0.0/8 via 10.20.10.1</code> and <code>docker exec fw ip route add default via 203.0.113.254</code>. Write down which route you expect for 10.40.2.20, 10.77.3.4 and 198.51.100.7, then check each with <code>docker exec fw ip route get</code> followed by the address.</li>
+<li><strong>Trace the path.</strong> <code>docker exec client traceroute -n -q 1 10.40.1.10</code>. Name each hop.</li>
+<li><strong>Break and fix the return route.</strong> <code>docker exec client curl -sS -m 5 http://10.40.2.20:5432/</code> times out. In a second terminal, start <code>docker exec db tcpdump -n -i eth0 "tcp port 5432"</code> and repeat the request: decide which direction is failing, and check with <code>docker exec db ip route</code>. Fix it with <code>docker exec db ip route add default via 10.40.2.254</code> and repeat. Stop tcpdump with <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
+<li><strong>Try a stateless filter.</strong> <code>docker cp stateless.nft fw:/etc/stateless.nft</code>, then <code>docker exec fw nft -f /etc/stateless.nft</code>. Request <code>http://10.40.1.10/</code> from the client as in step 5 (add <code>-o /dev/null -w "%{http_code}\n"</code> to see only the status). Add the return rule with <code>docker exec fw nft add rule inet rvw forward ip saddr 10.40.1.10 tcp sport 80 counter accept</code> and request again. Now act as an attacker on the web server: stop its web service with <code>docker exec web sh -c 'kill $(cat /tmp/web.pid)'</code>, copy in the script with <code>docker cp from80.py web:/tmp/from80.py</code>, start the tcpdump from step 5 on <code>db</code> again, and run <code>docker exec web python3 /tmp/from80.py 10.40.2.20 5432</code>. Note what reached the database.</li>
+<li><strong>Switch to the stateful firewall with NAT.</strong> Restart the web service with <code>docker exec -d web sh -c 'exec python3 -m http.server 80 &gt;/tmp/http.log 2&gt;&amp;1'</code>. Load the stateful rules: <code>docker cp rvw-fw.nft fw:/etc/rvw-fw.nft</code>, <code>docker exec fw nft -f /etc/rvw-fw.nft</code>, and clear old connection entries, such as traceroute's probes, with <code>docker exec fw conntrack -F</code>. Make the five requests from Section 01: client to <code>http://10.40.1.10/</code> and to <code>http://10.40.2.20:5432/</code>; web to <code>http://10.40.2.20:5432/</code> and <code>http://203.0.113.80/</code>; inet to <code>http://203.0.113.10:8080/</code>. Predict each result first.</li>
+<li><strong>Read the evidence.</strong> <code>docker exec fw nft list ruleset</code> for the counters; <code>docker exec fw conntrack -L</code> for the connections and translations; <code>docker exec inet tail -1 /tmp/http.log</code> and <code>docker exec web tail -1 /tmp/http.log</code> for what each server saw.</li>
+<li><strong>Tear down.</strong> <code>bash down.sh</code>, then <code>docker image rm p07lab</code>, then <code>docker network ls</code> to confirm only <code>bridge</code>, <code>host</code> and <code>none</code> remain.</li>
+</ol>
+<div class="code"><div class="code-head"><span>Dockerfile · the lab image · RUN line tested 2 Dec 2026</span><span class="lang">dockerfile</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">FROM ubuntu:26.04</span>
+<span class="cmd">ENV DEBIAN_FRONTEND=noninteractive</span>
+<span class="cmd">RUN apt-get update &amp;&amp; apt-get upgrade -y &amp;&amp; \</span>
+<span class="cmd">    apt-get install -y iproute2 nftables conntrack tcpdump curl python3 traceroute &amp;&amp; \</span>
+<span class="cmd">    rm -rf /var/lib/apt/lists/*</span></code></pre></div>
+<div class="code"><div class="code-head"><span>up.sh · builds the lab network · tested 2 Dec 2026 on Docker Engine 29.9.3</span><span class="lang">bash</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">#!/usr/bin/env bash</span>
+<span class="cmd"># RVW routing lab: one firewall-router joining a depot, two Azure-style tiers and the "internet"</span>
+<span class="cmd">set -e</span>
+<span class="cmd">docker network create -o com.docker.network.bridge.gateway_mode_ipv4=nat-unprotected -o com.docker.network.bridge.enable_ip_masquerade=false --subnet 10.20.10.0/24 depot</span>
+<span class="cmd">docker network create -o com.docker.network.bridge.gateway_mode_ipv4=nat-unprotected -o com.docker.network.bridge.enable_ip_masquerade=false --subnet 10.40.1.0/24 web</span>
+<span class="cmd">docker network create -o com.docker.network.bridge.gateway_mode_ipv4=nat-unprotected -o com.docker.network.bridge.enable_ip_masquerade=false --subnet 10.40.2.0/24 data</span>
+<span class="cmd">docker network create -o com.docker.network.bridge.gateway_mode_ipv4=nat-unprotected -o com.docker.network.bridge.enable_ip_masquerade=false --subnet 203.0.113.0/24 internet</span>
+<span class="cmd">run() { docker run -d --name "$1" --hostname "$1" --cap-add NET_ADMIN --network "$2" --ip "$3" "${@:4}" p07lab sleep infinity; }</span>
+<span class="cmd">run fw     depot    10.20.10.254 --sysctl net.ipv4.ip_forward=1</span>
+<span class="cmd">docker network connect --ip 10.40.1.254 web fw</span>
+<span class="cmd">docker network connect --ip 10.40.2.254 data fw</span>
+<span class="cmd">docker network connect --ip 203.0.113.10 internet fw</span>
+<span class="cmd">run client depot    10.20.10.10</span>
+<span class="cmd">run web    web      10.40.1.10</span>
+<span class="cmd">run db     data     10.40.2.20</span>
+<span class="cmd">run inet   internet 203.0.113.80</span>
+<span class="cmd">docker exec fw     ip route del default</span>
+<span class="cmd">docker exec client ip route replace default via 10.20.10.254</span>
+<span class="cmd">docker exec web    ip route replace default via 10.40.1.254</span>
+<span class="cmd">docker exec db     ip route del default</span>
+<span class="cmd">docker exec inet   ip route del default</span>
+<span class="cmd">docker exec -d web  sh -c 'echo $$ &gt; /tmp/web.pid; exec python3 -m http.server 80 &gt;/tmp/http.log 2&gt;&amp;1'</span>
+<span class="cmd">docker exec -d db   sh -c 'python3 -m http.server 5432 &gt;/tmp/http.log 2&gt;&amp;1'</span>
+<span class="cmd">docker exec -d inet sh -c 'python3 -m http.server 80 &gt;/tmp/http.log 2&gt;&amp;1'</span></code></pre></div>
+<div class="code"><div class="code-head"><span>down.sh, stateless.nft, rvw-fw.nft and from80.py · tested 2 Dec 2026</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt"># ---- down.sh ----</span>
+<span class="cmd">docker rm -f fw client web db inet &gt;/dev/null 2&gt;&amp;1</span>
+<span class="cmd">docker network rm depot web data internet &gt;/dev/null 2&gt;&amp;1</span>
+<span class="cmd">true</span>
+<span class="cmt"># ---- stateless.nft ----</span>
+<span class="cmd">flush ruleset</span>
+<span class="cmd">table inet rvw {</span>
+<span class="cmd">  chain forward {</span>
+<span class="cmd">    type filter hook forward priority filter; policy drop;</span>
+<span class="cmd">    ip saddr 10.20.10.0/24 ip daddr 10.40.1.10 tcp dport 80 counter accept</span>
+<span class="cmd">  }</span>
+<span class="cmd">}</span>
+<span class="cmt"># ---- rvw-fw.nft ----</span>
+<span class="cmd">flush ruleset</span>
+<span class="cmd">table inet rvw {</span>
+<span class="cmd">  chain forward {</span>
+<span class="cmd">    type filter hook forward priority filter; policy drop;</span>
+<span class="cmd">    ct state established,related accept</span>
+<span class="cmd">    ct state invalid drop</span>
+<span class="cmd">    ip saddr 10.20.10.0/24 ip daddr 10.40.1.10 tcp dport 80 counter accept</span>
+<span class="cmd">    ip saddr 10.40.1.0/24 ip daddr 10.40.2.20 tcp dport 5432 counter accept</span>
+<span class="cmd">    ip saddr 10.40.1.0/24 oifname "eth3" tcp dport 80 counter accept</span>
+<span class="cmd">    iifname "eth3" ip daddr 10.40.1.10 tcp dport 80 counter accept</span>
+<span class="cmd">    counter comment "dropped by policy"</span>
+<span class="cmd">  }</span>
+<span class="cmd">}</span>
+<span class="cmd">table ip rvwnat {</span>
+<span class="cmd">  chain postrouting {</span>
+<span class="cmd">    type nat hook postrouting priority srcnat;</span>
+<span class="cmd">    oifname "eth3" ip saddr 10.40.0.0/16 snat to 203.0.113.10</span>
+<span class="cmd">  }</span>
+<span class="cmd">  chain prerouting {</span>
+<span class="cmd">    type nat hook prerouting priority dstnat;</span>
+<span class="cmd">    iifname "eth3" tcp dport 8080 dnat to 10.40.1.10:80</span>
+<span class="cmd">  }</span>
+<span class="cmd">}</span>
+<span class="cmt"># ---- from80.py ----</span>
+<span class="cmd"># Open a TCP connection from source port 80, as a compromised web server could.</span>
+<span class="cmd">import socket, sys</span>
+<span class="cmd">s = socket.socket()</span>
+<span class="cmd">s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)</span>
+<span class="cmd">s.bind(("", 80))</span>
+<span class="cmd">s.settimeout(3)</span>
+<span class="cmd">try:</span>
+<span class="cmd">    s.connect((sys.argv[1], int(sys.argv[2])))</span>
+<span class="cmd">    print("connected")</span>
+<span class="cmd">except OSError as e:</span>
+<span class="cmd">    print("no connection:", e)</span></code></pre></div>
+<p><code>flush ruleset</code> clears any earlier rules before loading the file. In <code>up.sh</code>, the <code>run</code> function starts each container with its name, network and fixed address; <code>docker network connect</code> adds <code>fw</code>'s other three interfaces, which become <code>eth1</code>, <code>eth2</code> and <code>eth3</code> in that order, the names the rules use. Docker gives each container a default route via its own host bridge; the <code>ip route</code> lines remove those and point the servers at <code>fw</code> instead. <code>web.pid</code> records the web service's process number so step 6 can stop it. In <code>from80.py</code>, <code>SO_REUSEADDR</code> lets the script take port 80 although recent connections from that port are still closing; the script prints <code>connected</code>, or the error (<code>OSError</code>) if the connection fails.</p>
+<div class="deliv"><b>Deliverable:</b> a journal note with your predicted and actual route for the three addresses in step 3; one sentence on which direction failed in step 5 and the evidence; what reached the database in step 6 and why a stateful filter would have refused it; and the address each server logged in step 8, with the translation that explains it.</div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 11</div><h2 id="scenarios">Real-world scenarios</h2><p class="tagline">Composite cases, each with a lesson of its own</p></div>
+<div class="scen-card"><div class="sh"><span class="sector">Utilities</span><span class="st">The temporary rule that outlived its purpose</span></div><div class="sb">
+<p><b>Situation:</b> ransomware on a water company's office network also encrypted the historian servers that collect data from its treatment works, and operators lost remote visibility of the sites.</p>
+<p><b>First reading:</b> the operational technology network had been attacked directly from the internet.</p>
+<p><b>Real cause:</b> a rule on the firewall between IT and OT allowed the whole corporate range to reach the OT network on any port. It had been added fourteen months earlier, marked temporary, so a supplier could support an upgrade from one jump server, a single machine used for administration. Nobody owned it after the work finished.</p>
+<p><b>The numbers:</b> the rule's source was a /12, 1,048,576 addresses, where the need had been one. Three historian servers were encrypted, and the sites ran on local control without remote visibility for 31 hours.</p>
+<p class="lesson"><b>Lesson:</b> every rule needs an owner, a reason and an end date, and its source should be the narrowest that meets the need. Rule review is part of the firewall, not an extra.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Health</span><span class="st">Segmenting devices nobody could patch</span></div><div class="sb">
+<p><b>Situation:</b> a hospital trust had 140 imaging and laboratory devices running operating systems their makers no longer patched, on the same flat network as 4,000 staff PCs.</p>
+<p><b>First reading:</b> segmenting them would break clinical systems, because nobody knew which connections they needed.</p>
+<p><b>Real cause:</b> the flows were unknown, not unknowable. The trust recorded the devices' traffic with flow logs for four weeks before changing anything.</p>
+<p><b>The numbers:</b> the logs showed six flows the devices actually needed, chiefly to the image archive and the worklist service. The new segment allowed those six and denied the rest; nothing clinical broke, and the devices became unreachable from the 4,000 PCs.</p>
+<p class="lesson"><b>Lesson:</b> build the flow list from observed traffic before writing deny rules, then enforce it. NHS England's segmentation guidance for health and care makes the same point about devices that cannot be patched.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Public sector</span><span class="st">The night the council's address changed</span></div><div class="sb">
+<p><b>Situation:</b> a council moved its Azure workloads' outbound traffic from a firewall to a new NAT gateway. Overnight, its uploads to three government partners failed.</p>
+<p><b>First reading:</b> an outage at the partners, because all three failed at once.</p>
+<p><b>Real cause:</b> the NAT gateway had a new public address. Each partner allowed the council's traffic only from the old address, as their own firewall rules required.</p>
+<p><b>The numbers:</b> three integrations stopped, and 1,900 files backed up over two days while new addresses were agreed with each partner.</p>
+<p class="lesson"><b>Lesson:</b> the source address that translation produces is part of every external interface. Record outbound addresses as a dependency, keep them stable with reserved public addresses or prefixes, and tell partners before they change.</p></div></div>
+</section>
+
+<!-- 12 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 12</div><h2 id="misconceptions">Common misconceptions</h2><p class="tagline">Plausible, and wrong</p></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Routes are used in the order they are written.</div><div class="reality"><span class="fl">Reality</span>The most specific matching route wins, wherever it sits in the table.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A reply always comes back the way the request went.</div><div class="reality"><span class="fl">Reality</span>Each direction is routed separately by every device; replies take whatever path the receiver's routes give them.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>NAT protects the servers behind it.</div><div class="reality"><span class="fl">Reality</span>NAT rewrites addresses. Filtering rules decide what is allowed, and a DNAT rule publishes a server as openly as a public address would.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Spokes peered to the same hub can reach each other.</div><div class="reality"><span class="fl">Reality</span>Peering is not transitive. Spoke-to-spoke traffic needs routes to a device in the hub that forwards it, or a direct peering.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>An NSG with no custom rules blocks traffic between subnets.</div><div class="reality"><span class="fl">Reality</span>Its default rules allow everything from the virtual network, peered networks and connected on-premises ranges.</div></div>
+</section>
+
+</div>
+
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T07 Routing, NAT, firewalls and segmentation</span>
+  <span><a href="sa_curriculum.html#p01-t07">Syllabus entry</a> · <a href="p01-t07-routing-nat-firewalls-and-segmentation-questions.html">Question bank</a> · <a href="p01-t08-tcp-udp-ports-latency-and-bandwidth.html">Next: P01-T08 TCP, UDP, ports, latency and bandwidth</a></span>
+</div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+<script>(function(){
+  /* Script-bound reveals: one mechanism per file. Never add an inline onclick to .toggle-btn. */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.toggle-btn').forEach(function(b){
+      var shown=b.textContent, panel=document.getElementById(b.getAttribute('aria-controls'));
+      if(!panel) return;
+      b.addEventListener('click',function(){
+        var open=b.getAttribute('aria-expanded')==='true';
+        b.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+        b.textContent=open?shown:shown.replace(/^Show/,'Hide');
+      });
+    });
+    document.querySelectorAll('.code .copy').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=b.closest('.code').querySelector('pre').innerText;
+        function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+        else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+      });
+    });
+    window.addEventListener('beforeprint',function(){document.querySelectorAll('.cq-answer[hidden]').forEach(function(p){p.dataset.wasHidden='1';p.hidden=false;});});
+    window.addEventListener('afterprint',function(){document.querySelectorAll('.cq-answer[data-was-hidden]').forEach(function(p){p.hidden=true;delete p.dataset.wasHidden;});});
+  });
+})();
+</script>
+</body>
+</html>

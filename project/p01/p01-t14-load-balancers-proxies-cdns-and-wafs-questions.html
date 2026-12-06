@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T14 Question bank — Load balancers, proxies, CDNs and WAFs</title>
+<meta name="description" content="Solution Architecture · Question bank · P01-T14 Load balancers, proxies, CDNs and WAFs">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T14 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p01-t14-load-balancers-proxies-cdns-and-wafs.html"><span class="n">←</span><span class="t">P01-T14 topic page</span></a><a href="sa_curriculum.html#p01-t14"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t15-a-web-request-end-to-end.html"><span class="n">→</span><span class="t">P01-T15</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T14 · Question bank · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">Load balancers, proxies, CDNs and WAFs</span></h1>
+  <div class="meta"><span class="pill"><b>140</b> questions</span><span class="pill">Recall <b>89</b></span><span class="pill">Applied <b>38</b></span><span class="pill">Judgement <b>13</b></span><span class="pill">File <b>p01-t14-load-balancers-proxies-cdns-and-wafs-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:198">
+<div class="panel" id="startview">
+<p>Answer without looking anything up, and do the arithmetic on paper. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p01-t14-load-balancers-proxies-cdns-and-wafs.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T14 question bank</span>
+  <span><a href="p01-t14-load-balancers-proxies-cdns-and-wafs.html">Topic page</a> · <a href="p01-t15-a-web-request-end-to-end.html">Next: P01-T15 A web request end to end</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "What does a reverse proxy do?", "options": ["Accepts connections for servers and makes its own connections to them", "Caches DNS answers for servers so they resolve names faster", "Copies every packet to a monitoring tool without changing anything", "Accepts connections for clients and makes their outbound calls for them"], "answer": 0, "explanation": "A reverse proxy acts on behalf of servers; a forward proxy acts on behalf of clients."}, {"id": "Q02", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "What does a web application firewall inspect that a network firewall does not?", "options": ["The TLS certificate chain presented by each client", "The HTTP request itself: URL, headers and body", "The routing table of each server it protects", "Only source and destination addresses and ports"], "answer": 1, "explanation": "A WAF works at layer 7 and reads the request; network firewalls decide on addresses and ports."}, {"id": "Q03", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "What is the OWASP Core Rule Set?", "options": ["A list of the ports every public web server should close", "A set of TLS cipher suites recommended for all web servers", "OWASP's certification scheme for load balancer products", "The most widely used set of WAF rules, maintained by OWASP"], "answer": 3, "explanation": "The CRS is the rule set the lab's ModSecurity runs and Azure's managed rules are based on."}, {"id": "Q04", "layer": "Recall", "anchor": "c-spread", "label": "Spreading the load", "stem": "What is a load balancer's frontend?", "options": ["The address and port that clients connect to", "The health-check path each server must answer", "The group of servers that receive the forwarded work", "The first server in the pool, which takes most traffic"], "answer": 0, "explanation": "Clients see only the frontend; the backend pool sits behind it."}, {"id": "Q05", "layer": "Recall", "anchor": "c-spread", "label": "Spreading the load", "stem": "What do Azure, AWS and Front Door respectively call the members of a pool?", "options": ["Targets, origins and backends", "Origins, backends and targets", "Backends, targets and origins", "Nodes, instances and endpoints"], "answer": 2, "explanation": "Same idea, three names; the page uses them interchangeably."}, {"id": "Q06", "layer": "Recall", "anchor": "c-spread", "label": "Spreading the load", "stem": "What two decisions does every load balancer make?", "options": ["Which TLS version to use, and which certificate to send back", "Which members are fit for work, and which gets the next request", "How long to cache each response, and which edge should store it", "Which clients may connect, and which ports they are allowed to use"], "answer": 1, "explanation": "Health checks answer the first; the algorithm answers the second."}, {"id": "Q07", "layer": "Recall", "anchor": "c-l4", "label": "Layer 4: forwarding connections", "stem": "How does a pass-through load balancer forward a new connection?", "options": ["It rewrites the source address so the server replies to it alone", "It rewrites the destination address; conntrack handles the rest", "It reads the HTTP request and chooses a server by the URL path", "It ends the connection and opens a new one to the chosen server"], "answer": 1, "explanation": "It is DNAT with a choice of destination; later packets follow the same rewrite."}, {"id": "Q08", "layer": "Recall", "anchor": "c-l4", "label": "Layer 4: forwarding connections", "stem": "Which address does a server see behind a pass-through load balancer?", "options": ["The client's own address", "The load balancer's private address", "The load balancer's frontend address", "An address from the backend subnet's gateway"], "answer": 0, "explanation": "Nothing in the path made a new connection, so the source is untouched."}, {"id": "Q09", "layer": "Recall", "anchor": "c-l4", "label": "Layer 4: forwarding connections", "stem": "How does Azure Load Balancer choose a member by default?", "options": ["Round robin, one request at a time across every healthy member", "The member with the fewest open connections at that moment", "A hash of the five-tuple, so each connection sticks to one member", "The member with the lowest latency measured by its probes"], "answer": 2, "explanation": "The same five-tuple always hashes to the same member."}, {"id": "Q10", "layer": "Applied", "anchor": "c-l4", "label": "Layer 4: forwarding connections", "stem": "An nftables rule uses numgen inc mod 4 with a four-entry map. Which member receives the ninth new connection?", "options": ["The second entry in the map", "The third entry in the map", "The first entry in the map", "The fourth entry in the map"], "answer": 2, "explanation": "The counter runs 0,1,2,3,0,1,2,3,0: the ninth connection gets 0, the first entry."}, {"id": "Q11", "layer": "Recall", "anchor": "c-l4", "label": "Layer 4: forwarding connections", "stem": "Why must replies pass back through a pass-through load balancer?", "options": ["So the balancer can add an X-Forwarded-For header on the way out", "So the balancer can count bytes for its per-gigabyte billing", "So conntrack can translate them back to the frontend address", "So the server can learn the balancer's current health status"], "answer": 2, "explanation": "A reply that bypasses it would come from the server's own address, which the client never contacted."}, {"id": "Q12", "layer": "Recall", "anchor": "c-l4", "label": "Layer 4: forwarding connections", "stem": "What can a pass-through balancer not do?", "options": ["Spread connections over several members", "Preserve the client's source address", "Route on a URL or retry a single request", "Carry UDP traffic as well as TCP"], "answer": 2, "explanation": "It never reads the request, so it cannot route or retry by request."}, {"id": "Q13", "layer": "Recall", "anchor": "c-l4", "label": "Layer 4: forwarding connections", "stem": "What defines a full proxy?", "options": ["It ends the client's connection and opens its own to the server", "It runs on every server rather than in front of them all", "It holds a copy of every response in a cache for reuse", "It forwards packets on without changing any address inside them"], "answer": 0, "explanation": "Two connections, so the server sees the proxy's address."}, {"id": "Q14", "layer": "Recall", "anchor": "c-l4", "label": "Layer 4: forwarding connections", "stem": "Why is every layer 7 load balancer a full proxy?", "options": ["It must end the connection to read the request inside it", "It must cache responses before forwarding them to clients", "It must hold a public address that clients can reach directly", "It must run inside the same subnet as the servers it serves"], "answer": 0, "explanation": "Reading HTTP, and often decrypting TLS first, needs the connection ended at the balancer."}, {"id": "Q15", "layer": "Recall", "anchor": "c-health", "label": "Health checks", "stem": "What does a health check's fall, or unhealthy threshold, set?", "options": ["How many failures in a row take a member out of rotation", "How many members may be down before an alert is raised", "How many successes in a row put a member back into rotation", "How long the load balancer waits for each check to answer"], "answer": 0, "explanation": "Rise is the healthy threshold; fall is the unhealthy one."}, {"id": "Q16", "layer": "Applied", "anchor": "c-health", "label": "Health checks", "stem": "Checks run every 5 seconds with a fall of 2. A member dies just after passing a check. Roughly when is it removed?", "options": ["About 2 seconds later", "About 5 seconds later", "About 10 seconds later", "About 20 seconds later"], "answer": 2, "explanation": "Worst case is interval × fall: 5 × 2 = 10 seconds."}, {"id": "Q17", "layer": "Applied", "anchor": "c-health", "label": "Health checks", "stem": "Checks run every 3 seconds with a fall of 4. What range of detection times should you expect?", "options": ["Between 9 and 12 seconds", "Between 3 and 4 seconds", "Between 12 and 15 seconds", "Between 4 and 7 seconds"], "answer": 0, "explanation": "From interval × (fall − 1) = 9 s to interval × fall = 12 s."}, {"id": "Q18", "layer": "Applied", "anchor": "c-health", "label": "Health checks", "stem": "400 requests a second are spread over four servers. One dies and is removed after 8 seconds. With no retries, about how many requests fail?", "options": ["About 100", "About 400", "About 800", "About 3,200"], "answer": 2, "explanation": "It receives a quarter, 100 a second, for 8 seconds."}, {"id": "Q19", "layer": "Recall", "anchor": "c-health", "label": "Health checks", "stem": "What does HAProxy's option redispatch change?", "options": ["Its last retry of a failed connection goes to a different server", "Every request is sent to two servers at once, first answer wins", "Sessions move to a new server after each completed request", "Failed health checks are retried on another port before failing"], "answer": 0, "explanation": "Without it, retries hit the same dead server and the request fails with 503."}, {"id": "Q20", "layer": "Applied", "anchor": "c-health", "label": "Health checks", "stem": "An HAProxy log line ends 0/0/-1/-1/3001 503 … SC--. What happened?", "options": ["The server answered with 503 after about 3 seconds of work", "The request waited about 3 seconds in HAProxy's own queue", "The client closed its connection after waiting about 3 seconds", "No connection to any server succeeded; it gave up after about 3 s"], "answer": 3, "explanation": "−1 means no connection; SC means the server side failed while connecting."}, {"id": "Q21", "layer": "Recall", "anchor": "c-health", "label": "Health checks", "stem": "In HAProxy's log, what does a retry count of +1 mean?", "options": ["One health check failed during the request", "The request was retried once on the same server", "The client sent the request a second time", "The request was redispatched to another server"], "answer": 3, "explanation": "The plus sign marks a redispatch."}, {"id": "Q22", "layer": "Recall", "anchor": "c-health", "label": "Health checks", "stem": "What is a shallow health check?", "options": ["One that passes whenever the process is running", "One that tests every dependency the server uses", "One that checks the server's TCP port but not HTTP", "One that runs only once, when a server starts"], "answer": 0, "explanation": "Also called a liveness check; it cannot see a lost database connection."}, {"id": "Q23", "layer": "Recall", "anchor": "c-health", "label": "Health checks", "stem": "What is a deep, or readiness, check?", "options": ["One that measures the server's response time against a target", "One that passes only if the server can actually do its job", "One that runs from every region at once and compares results", "One that inspects the server's disk, memory and processor use"], "answer": 1, "explanation": "In the lab, /ready failed when the database was unreachable."}, {"id": "Q24", "layer": "Applied", "anchor": "c-health", "label": "Health checks", "stem": "HAProxy's statistics show all three members UP,L7OK, yet a third of account requests fail with 503 from app3. What is the likely cause?", "options": ["The check is shallow and app3 has lost a dependency", "The client is sending its requests to app3 directly", "The load balancer is using the wrong balancing algorithm", "app3's port is blocked by a network firewall rule"], "answer": 0, "explanation": "Exactly the lab's case: /healthz passes while /api fails."}, {"id": "Q25", "layer": "Recall", "anchor": "c-health", "label": "Health checks", "stem": "What does AWS's Application Load Balancer do if every target is unhealthy?", "options": ["It redirects clients to a maintenance page", "It sends traffic to all of them anyway", "It returns 503 for every request", "It sends traffic to the most recently healthy one"], "answer": 1, "explanation": "It fails open; HAProxy and Application Gateway fail closed."}, {"id": "Q26", "layer": "Recall", "anchor": "c-health", "label": "Health checks", "stem": "What are Application Gateway v2's default probe settings?", "options": ["Every 60 s, threshold 5, status 200 or 204 only", "Every 5 s, threshold 2, status 200 only, timeout 5 s", "Every 15 s, threshold 1, any status below 500", "Every 30 s, threshold 3, any status from 200 to 399"], "answer": 3, "explanation": "Defaults that mean up to 90 seconds to remove a dead member."}, {"id": "Q27", "layer": "Recall", "anchor": "c-health", "label": "Health checks", "stem": "From which address do Azure Load Balancer's probes come?", "options": ["The load balancer's own frontend address", "10.0.0.1 in each virtual network", "168.63.129.16", "169.254.169.254"], "answer": 2, "explanation": "Network security groups must allow it, usually with the AzureLoadBalancer service tag."}, {"id": "Q28", "layer": "Recall", "anchor": "c-health", "label": "Health checks", "stem": "How quickly does Azure Load Balancer's HTTP probe mark a member down?", "options": ["After three non-200 answers in a row", "Only when the TCP port also fails", "On its first non-200 answer", "After two minutes of failures"], "answer": 2, "explanation": "Its default interval is 5 s in the portal and 15 s when deployed by template or command line."}, {"id": "Q29", "layer": "Recall", "anchor": "c-l7", "label": "Layer 7 load balancing and reverse proxies", "stem": "What is a forward proxy?", "options": ["A proxy that forwards DNS queries on to resolvers on the internet", "A proxy that forwards packets without reading what is in them", "A proxy acting for clients, such as a company's outbound proxy", "A proxy placed in front of servers to spread load among them"], "answer": 2, "explanation": "The mirror image of a reverse proxy."}, {"id": "Q30", "layer": "Applied", "anchor": "c-l7", "label": "Layer 7 load balancing and reverse proxies", "stem": "Behind a layer 4 HAProxy proxy, the API logs every caller as 10.40.16.4 with no X-Forwarded-For. Why?", "options": ["A layer 4 proxy cannot add headers to traffic it never reads", "The client deliberately removed the header before sending", "The API strips the header from each request before logging", "The proxy is configured for pass-through, not as a proxy"], "answer": 0, "explanation": "Only a layer 7 proxy, or the PROXY protocol, can carry the client address."}, {"id": "Q31", "layer": "Applied", "anchor": "c-l7", "label": "Layer 7 load balancing and reverse proxies", "stem": "An API receives X-Forwarded-For values 10.40.0.99 and 203.0.113.100, the second added by its own proxy. Which is trustworthy?", "options": ["203.0.113.100, the one its own proxy added", "Both, because the proxy accepted the request", "Neither, because XFF is never reliable", "10.40.0.99, because it is listed first"], "answer": 0, "explanation": "The first value was written by the caller; only entries added by known proxies can be trusted."}, {"id": "Q32", "layer": "Recall", "anchor": "c-l7", "label": "Layer 7 load balancing and reverse proxies", "stem": "What should the outermost proxy you control do with X-Forwarded-For?", "options": ["Remove it entirely and send no client address on to servers at all", "Set it from the address it actually received the connection from", "Pass the header from the caller through completely unchanged", "Append a fixed value naming the proxy's region and zone"], "answer": 1, "explanation": "Overwriting removes any forgery; later proxies append."}, {"id": "Q33", "layer": "Recall", "anchor": "c-l7", "label": "Layer 7 load balancing and reverse proxies", "stem": "What is the PROXY protocol?", "options": ["A routing protocol that load balancers use to share health between them", "A short header at the start of a connection carrying the client address", "An HTTP header that names the proxy's software and its version", "A TLS extension that hides the client's address from the servers"], "answer": 1, "explanation": "It lets a layer 4 proxy pass the address on; both ends must support it."}, {"id": "Q34", "layer": "Recall", "anchor": "c-l7", "label": "Layer 7 load balancing and reverse proxies", "stem": "Which header does Front Door use to send the client's address?", "options": ["X-Azure-FDID", "X-Real-Origin", "X-Client-Certificate", "X-Azure-ClientIP"], "answer": 3, "explanation": "X-Azure-FDID identifies the Front Door profile, not the client."}, {"id": "Q35", "layer": "Recall", "anchor": "c-algo", "label": "Choosing a server", "stem": "What does least connections do?", "options": ["Sends each client to the member it used last time", "Sends work to the member with the lowest processor use", "Sends new work to the member with the fewest total requests ever", "Sends new work to the member with the fewest requests in progress"], "answer": 3, "explanation": "It routes around members that are slow, because their requests pile up."}, {"id": "Q36", "layer": "Applied", "anchor": "c-algo", "label": "Choosing a server", "stem": "One of four servers is slow. With round robin, what share of new requests does it get?", "options": ["A share in proportion to its speed", "None, because round robin skips slow servers", "Half, because it holds requests longer", "A quarter, regardless of its speed"], "answer": 3, "explanation": "Round robin assumes all requests and servers are equal."}, {"id": "Q37", "layer": "Recall", "anchor": "c-algo", "label": "Choosing a server", "stem": "Which algorithm suits a pool of caches, and why?", "options": ["Hashing by URL, so each copy stays on one member", "Least connections, so the busy caches can rest", "Round robin, so every cache fills up evenly", "Weights, so the larger caches get more URLs"], "answer": 0, "explanation": "Sending the same URL to the same member keeps its copy useful."}, {"id": "Q38", "layer": "Recall", "anchor": "c-algo", "label": "Choosing a server", "stem": "What are weights used for?", "options": ["Choosing which member to drain first during a deployment", "Ranking members by their most recent health-check results", "Giving bigger servers, or a trial version, a different share", "Setting how long a session sticks to the member it chose"], "answer": 2, "explanation": "A canary release often starts with a small weight."}, {"id": "Q39", "layer": "Recall", "anchor": "c-algo", "label": "Choosing a server", "stem": "Which balancing methods does Azure Load Balancer offer?", "options": ["Round robin and least connections", "Weighted round robin and URL hashing", "Least connections only, per connection", "Only hashing, as it never sees requests"], "answer": 3, "explanation": "It works at layer 4, per connection."}, {"id": "Q40", "layer": "Recall", "anchor": "c-affinity", "label": "Session affinity", "stem": "When is session affinity needed?", "options": ["When the application is served over HTTPS throughout", "When the load balancer works at layer 4", "When the servers are spread over several zones", "When in-progress state lives in one server's memory"], "answer": 3, "explanation": "Keep the state elsewhere and affinity is unnecessary."}, {"id": "Q41", "layer": "Recall", "anchor": "c-affinity", "label": "Session affinity", "stem": "How can a layer 4 balancer provide affinity?", "options": ["By a cookie naming the server", "Only by client address", "By the TLS session identifier", "By the URL path of each request"], "answer": 1, "explanation": "Azure Load Balancer's session persistence hashes client IP, or client IP and protocol."}, {"id": "Q42", "layer": "Recall", "anchor": "c-affinity", "label": "Session affinity", "stem": "What is Application Gateway's affinity cookie called?", "options": ["ApplicationGatewayAffinity", "RVWSRV-session-cookie", "ARRAffinitySameSite", "AWSALBTargetGroupCookie"], "answer": 0, "explanation": "The lab's HAProxy cookie was RVWSRV."}, {"id": "Q43", "layer": "Applied", "anchor": "c-affinity", "label": "Session affinity", "stem": "3,000 forms are open across four servers with sessions in memory. One server is removed without care. About how many forms are lost?", "options": ["About 1,000", "About 750", "About 3,000", "None, if affinity is on"], "answer": 1, "explanation": "A quarter of the sessions lived on that server."}, {"id": "Q44", "layer": "Judgement", "anchor": "c-affinity", "label": "Session affinity", "stem": "A team wants affinity because their form keeps state in memory. What should the architect recommend?", "options": ["Turn on affinity on every single path so that no session is ever lost", "Use a layer 4 balancer so sessions stick by client address", "Lengthen the health-check interval so servers stay in", "Move the state to a shared store or signed token, then drop affinity"], "answer": 3, "explanation": "Affinity loses sessions on every removal and makes load uneven."}, {"id": "Q45", "layer": "Recall", "anchor": "c-drain", "label": "Draining a server", "stem": "What does draining do?", "options": ["Moves a member's sessions to another member", "Stops new work to a member while work in progress finishes", "Empties a member's cache before a deployment", "Removes a member immediately and closes its connections"], "answer": 1, "explanation": "Called connection draining or deregistration."}, {"id": "Q46", "layer": "Applied", "anchor": "c-drain", "label": "Draining a server", "stem": "An HAProxy log line for a slow request ends -1 502 … SH--. What happened?", "options": ["The health check failed while the request was running", "The request was redispatched and then completed fine", "The client gave up before the server sent its answer", "The server broke the connection before sending headers"], "answer": 3, "explanation": "S: server side; H: while waiting for headers. The lab's abrupt stop."}, {"id": "Q47", "layer": "Recall", "anchor": "c-drain", "label": "Draining a server", "stem": "What is AWS's default deregistration delay?", "options": ["300 seconds", "60 seconds", "3,600 seconds", "30 seconds"], "answer": 0, "explanation": "A rolling deployment of many targets waits that long for each unless it is changed."}, {"id": "Q48", "layer": "Applied", "anchor": "c-drain", "label": "Draining a server", "stem": "A deployment tool drains 12 targets one at a time and waits for each to leave the draining state, with the default 300-second delay. How long is spent waiting on drains?", "options": ["12 minutes", "5 minutes", "60 minutes", "30 minutes"], "answer": 2, "explanation": "12 × 300 s = 3,600 s."}, {"id": "Q49", "layer": "Recall", "anchor": "c-drain", "label": "Draining a server", "stem": "What range can Application Gateway's connection-draining timeout take?", "options": ["1 to 3,600 seconds", "30 to 300 seconds", "1 to 60 seconds", "0 to 86,400 seconds"], "answer": 0, "explanation": "It must exceed the slowest normal request."}, {"id": "Q50", "layer": "Recall", "anchor": "c-global", "label": "Global entry points", "stem": "What is the main weakness of DNS-based load balancing?", "options": ["It needs every client to support anycast routing first", "Failover waits for resolvers' cached answers to expire", "It cannot carry protocols other than HTTP and HTTPS", "It cannot send users to the region nearest to them"], "answer": 1, "explanation": "Traffic Manager and Route 53 work this way; cached answers delay changes."}, {"id": "Q51", "layer": "Recall", "anchor": "c-global", "label": "Global entry points", "stem": "What is anycast?", "options": ["Routing all traffic through one central region before servers", "One address published from many places; routing picks the nearest", "Giving each user a different address chosen by the DNS service", "Sending one packet to every server in a pool at the same time"], "answer": 1, "explanation": "Front Door and CloudFront use it."}, {"id": "Q52", "layer": "Recall", "anchor": "c-global", "label": "Global entry points", "stem": "Why does ending TCP and TLS at an edge near the user speed things up?", "options": ["The edge skips TLS for users it already recognises", "The handshakes cross only the short hop to the edge", "The edge compresses the handshake messages in flight", "The edge sends the request before the handshake ends"], "answer": 1, "explanation": "The edge then reuses warm connections over the long distance."}, {"id": "Q53", "layer": "Recall", "anchor": "c-cdn", "label": "Content delivery networks", "stem": "What is a CDN's hit ratio?", "options": ["The share of requests blocked by its WAF", "The share of edges that hold a copy", "The share of bytes compressed at the edge", "The share of requests answered from cache"], "answer": 3, "explanation": "Origin offload is the matching measure of requests the origin never sees."}, {"id": "Q54", "layer": "Applied", "anchor": "c-cdn", "label": "Content delivery networks", "stem": "An edge serves 500 requests for a page and the origin logs 2. What is the hit ratio?", "options": ["99.8%", "98.0%", "99.6%", "99.0%"], "answer": 2, "explanation": "498 of 500 were hits."}, {"id": "Q55", "layer": "Applied", "anchor": "c-cdn", "label": "Content delivery networks", "stem": "Through a CDN, a public page arrives with Set-Cookie and Cache-Control: private, and every request is a MISS. What is the likely cause?", "options": ["The origin's max-age is too long for the CDN to accept", "The browser is sending no-cache with every single request", "The CDN's cache is full and is evicting everything it stores", "Something behind the CDN adds a cookie and marks pages private"], "answer": 3, "explanation": "The lab's affinity cookie did exactly this."}, {"id": "Q56", "layer": "Applied", "anchor": "c-cdn", "label": "Content delivery networks", "stem": "Requests for /tariffs?v=1 up to ?v=200 all reach the origin. Why?", "options": ["The origin sends a different ETag with every response", "The cache key includes the query string, so each is new", "The edge's cache lock sends all of them on to the origin", "The CDN never caches any URL that has a query string"], "answer": 1, "explanation": "Ignoring the query string for that path fixes it."}, {"id": "Q57", "layer": "Recall", "anchor": "c-cdn", "label": "Content delivery networks", "stem": "What does proxy_cache_use_stale do when the origin fails?", "options": ["Retries the origin until it answers successfully", "Serves the expired cached copy instead of an error", "Clears the cache so a fresh copy is fetched next", "Serves a static maintenance page held at the edge"], "answer": 1, "explanation": "In the lab, 64-second-old tariffs instead of a 503."}, {"id": "Q58", "layer": "Recall", "anchor": "c-cdn", "label": "Content delivery networks", "stem": "What does Front Door do with a cacheable response that carries Set-Cookie?", "options": ["Caches it with the cookie included for every user", "Forwards it to the client without caching or change", "Refuses to cache it at all, exactly as nginx does", "Caches it and strips Set-Cookie from what it serves"], "answer": 3, "explanation": "So an affinity cookie silently stops working on cached paths."}, {"id": "Q59", "layer": "Recall", "anchor": "c-cdn", "label": "Content delivery networks", "stem": "What lifetime does Front Door give a response with no Cache-Control?", "options": ["Five minutes, then it is revalidated", "None: it is never cached at the edge", "Exactly one hour from the first request", "A random time between one and three days"], "answer": 3, "explanation": "Which is why every response needs explicit caching headers."}, {"id": "Q60", "layer": "Recall", "anchor": "c-cdn", "label": "Content delivery networks", "stem": "Which responses does Front Door never cache, even with a rule?", "options": ["Those with any status other than 200 OK", "Those larger than 1 MB in their body size", "Those marked private, no-cache or no-store", "Those served to the client over HTTP/2"], "answer": 2, "explanation": "Origin headers win for these directives."}, {"id": "Q61", "layer": "Recall", "anchor": "c-cdn", "label": "Content delivery networks", "stem": "Why version file names, such as /app.4f2a.js?", "options": ["Browsers refuse to cache files that are not versioned", "Versioned names compress better at the edge locations", "A new version is a new URL, so nothing stale is served", "Purges only work on file names that carry a version"], "answer": 2, "explanation": "Then those files can be cached for a year."}, {"id": "Q62", "layer": "Recall", "anchor": "c-cdn", "label": "Content delivery networks", "stem": "How do Front Door purges treat query strings?", "options": ["They require each variant to be listed separately", "They purge only the URLs that have no query string", "They purge only the exact URL given, query and all", "They ignore them: one purge covers every variant"], "answer": 3, "explanation": "Purges are query-string agnostic and case-insensitive."}, {"id": "Q63", "layer": "Recall", "anchor": "c-waf", "label": "Web application firewalls", "stem": "What is SQL injection?", "options": ["Input that changes the meaning of a database query it is put into", "A flood of queries from many clients that exhausts the database", "Malware hidden inside a database backup that runs on restore", "A query that runs too slowly and locks a table for other users"], "answer": 0, "explanation": "name' OR '1'='1 is the classic example."}, {"id": "Q64", "layer": "Recall", "anchor": "c-waf", "label": "Web application firewalls", "stem": "What is cross-site scripting?", "options": ["Script in input that runs in another user's browser", "An attack that copies session cookies between two sites", "A script that calls APIs across two different domains", "Malware that spreads from one web server to the next"], "answer": 0, "explanation": "Stored or reflected into a page."}, {"id": "Q65", "layer": "Recall", "anchor": "c-waf", "label": "Web application firewalls", "stem": "How does the CRS decide to block a request?", "options": ["It blocks when more than three separate rules match the same request", "It blocks on the first rule that matches anything in the request at all", "Rules add points by severity; it blocks when the total reaches a threshold", "It blocks only on rules marked critical, and logs every other match"], "answer": 2, "explanation": "Anomaly scoring, threshold 5 by default."}, {"id": "Q66", "layer": "Applied", "anchor": "c-waf", "label": "Web application firewalls", "stem": "A request matches two warning rules (3 points each). With the default threshold of 5, what happens in prevention mode?", "options": ["It passes: no critical rule matched", "It is blocked: 6 reaches the threshold", "It passes: each rule alone is below 5", "It is logged but never blocked"], "answer": 1, "explanation": "Scores add up."}, {"id": "Q67", "layer": "Applied", "anchor": "c-waf", "label": "Web application firewalls", "stem": "A request matches one notice rule (2 points). With the default threshold, what happens?", "options": ["It is held for manual review", "It passes, with the match logged", "It is passed to a stricter paranoia level", "It is blocked as a precaution"], "answer": 1, "explanation": "2 is below 5."}, {"id": "Q68", "layer": "Recall", "anchor": "c-waf", "label": "Web application firewalls", "stem": "What does raising the paranoia level do?", "options": ["Adds more, stricter rules: more attacks caught, more false positives", "Switches the WAF from detection mode into prevention mode", "Lowers the anomaly threshold to 1 so that any single match blocks", "Adds rate limiting to every path the policy is applied to"], "answer": 0, "explanation": "Azure supports levels 1 and 2 only."}, {"id": "Q69", "layer": "Recall", "anchor": "c-waf", "label": "Web application firewalls", "stem": "What does detection mode do?", "options": ["Detects bots and challenges them", "Logs what it would block without blocking it", "Samples one request in ten for inspection", "Blocks attacks and alerts the security team"], "answer": 1, "explanation": "In the lab, the SQL injection reached the API with status 200."}, {"id": "Q70", "layer": "Recall", "anchor": "c-waf", "label": "Web application firewalls", "stem": "What is a false positive?", "options": ["A rule that never matches anything", "A legitimate request blocked as an attack", "An alert raised for a request that was allowed", "An attack the WAF failed to notice"], "answer": 1, "explanation": "The customer comment with '; update' was one."}, {"id": "Q71", "layer": "Recall", "anchor": "c-waf", "label": "Web application firewalls", "stem": "What does ctl:ruleRemoveTargetById do in the lab's exclusion?", "options": ["Stops one rule inspecting one field, for matching requests only", "Switches the WAF into detection mode for that one path", "Removes the field from the request before forwarding it on", "Deletes the rule from the whole rule set for every single request"], "answer": 0, "explanation": "Every other rule still inspects the field."}, {"id": "Q72", "layer": "Recall", "anchor": "c-waf", "label": "Web application firewalls", "stem": "What can a WAF not catch?", "options": ["Script tags typed into a free-text form field on a public page", "SQL injection hidden inside a query-string parameter of a GET request", "Requests coming from a country the policy has chosen to block", "A flaw in the application's own logic, such as reading another's bill"], "answer": 3, "explanation": "It sees patterns, not whether a request is authorised."}, {"id": "Q73", "layer": "Recall", "anchor": "c-waf", "label": "Web application firewalls", "stem": "What is Azure's DRS 2.1 based on?", "options": ["OWASP CRS 3.3.2, plus Microsoft's own rules", "A Microsoft rule set unrelated to the CRS", "ModSecurity's commercial rule set, licensed", "OWASP CRS 4.25, used without any changes"], "answer": 0, "explanation": "On Front Door, managed rules need Premium."}, {"id": "Q74", "layer": "Recall", "anchor": "c-waf", "label": "Web application firewalls", "stem": "Which Front Door tier supports managed WAF rules?", "options": ["Standard and Premium", "Standard only", "Neither; only Application Gateway", "Premium only"], "answer": 3, "explanation": "Standard has custom rules only."}, {"id": "Q75", "layer": "Recall", "anchor": "c-ddos", "label": "DDoS protection", "stem": "What absorbs a volumetric DDoS attack?", "options": ["Capacity at the provider's network edge", "The application's own per-user rate limiter", "The load balancer's health checks and retries", "The WAF's managed rule set and its scoring"], "answer": 0, "explanation": "Layer 3 and 4 floods are a capacity problem."}, {"id": "Q76", "layer": "Recall", "anchor": "c-ddos", "label": "DDoS protection", "stem": "Whose job is an application-layer flood?", "options": ["The database's maximum connection limit", "The DNS provider's query filtering", "The WAF's: rate limits, bot rules and challenges", "The network security group's inbound port rules"], "answer": 2, "explanation": "The requests look legitimate, so only layer 7 inspection helps."}, {"id": "Q77", "layer": "Recall", "anchor": "c-ddos", "label": "DDoS protection", "stem": "What protection does every Azure public address get at no charge?", "options": ["DDoS Network Protection with rapid response", "A managed WAF in detection mode", "Infrastructure-level DDoS protection", "Bot protection and rate limiting"], "answer": 2, "explanation": "Network Protection adds tuning, alerts, rapid-response support and cost protection; IP Protection adds tuning and alerts only."}, {"id": "Q78", "layer": "Recall", "anchor": "c-place", "label": "Placing them in a design", "stem": "Why must each layer refuse traffic that did not come through the layer before it?", "options": ["Otherwise health checks cannot reach servers", "Otherwise attackers go around it", "Otherwise caching headers are ignored", "Otherwise TLS certificates do not validate"], "answer": 1, "explanation": "The WAF protects nothing if the origin answers anyone."}, {"id": "Q79", "layer": "Recall", "anchor": "c-place", "label": "Placing them in a design", "stem": "Why should an origin check X-Azure-FDID as well as the AzureFrontDoor.Backend service tag?", "options": ["The service tag covers Premium profiles only, not Standard", "The service tag's address list changes every hour or so", "The header is needed by the cache to key each response", "Other customers' Front Door profiles use the same addresses"], "answer": 3, "explanation": "The header identifies your profile."}, {"id": "Q80", "layer": "Recall", "anchor": "c-place", "label": "Placing them in a design", "stem": "What does Private Link give a Front Door Premium origin?", "options": ["A copy of the origin held in every region Front Door serves", "Encryption between Front Door and each customer's browser", "A dedicated edge location reserved for one customer alone", "A private connection, so the origin needs no public address"], "answer": 3, "explanation": "Nobody can go around the edge to an address that does not exist."}, {"id": "Q81", "layer": "Recall", "anchor": "c-place", "label": "Placing them in a design", "stem": "What does each layer that ends the connection bring with it?", "options": ["Its own operating system licence and patching schedule", "Its own certificate, timeout and client-address rule", "Its own DNS zone and set of authoritative name servers", "Its own copy of the database, kept in sync with the rest"], "answer": 1, "explanation": "Every extra layer is more to keep consistent."}, {"id": "Q82", "layer": "Recall", "anchor": "compare", "label": "Components compared", "stem": "Which AWS service is the equivalent of Azure Load Balancer?", "options": ["Application Load Balancer", "CloudFront", "Network Load Balancer", "Global Accelerator"], "answer": 2, "explanation": "ALB is the layer 7 equivalent of Application Gateway."}, {"id": "Q83", "layer": "Recall", "anchor": "compare", "label": "Components compared", "stem": "What is Coraza?", "options": ["A layer 4 load balancer built for Kubernetes clusters", "A newer WAF engine that runs the same rules as ModSecurity", "AWS's managed rule set, sold for use with AWS WAF", "A caching proxy that many sites now use instead of Varnish"], "answer": 1, "explanation": "Either engine can run the CRS."}, {"id": "Q84", "layer": "Judgement", "anchor": "why", "label": "Why it matters to an architect", "stem": "Why does the page call edge settings design decisions with owners, not defaults?", "options": ["Each setting is billed separately on the monthly invoice", "Defaults are not supported by any of the major cloud providers", "Auditors require every default setting to be changed", "Each decides availability, speed or security before code runs"], "answer": 3, "explanation": "TLS ending, WAF placement, checks, caching and origin access each need a decision."}, {"id": "Q85", "layer": "Judgement", "anchor": "experts", "label": "How experts think about it", "stem": "An expert reviewing an edge design removes a component. Which reason fits the page's method?", "options": ["It has the most configuration settings of any layer, so it goes", "It is the most expensive single item on the monthly bill, so it goes", "It is an older product than the others in the design, so it goes", "It does nothing to a request that another layer does not already do"], "answer": 3, "explanation": "Each layer must justify itself by something only it does."}, {"id": "Q86", "layer": "Recall", "anchor": "expert-frame", "label": "Expert frame", "stem": "In the GP surgery analogy, where does the comparison break down?", "options": ["Doctors cannot see more than one patient at a time", "Security guards in a surgery never turn anyone away", "A receptionist cannot see which of the doctors are in that day", "A load balancer learns of a failure only at its next check"], "answer": 3, "explanation": "And a WAF matches patterns rather than using judgement."}, {"id": "Q87", "layer": "Recall", "anchor": "ex-edge", "label": "Placing edge components for RVW's customer portal and API", "stem": "Why did RVW's design choose Front Door Premium over Standard?", "options": ["Premium is the only tier with caching", "Premium has edge locations in the UK", "It needs managed WAF rules and Private Link", "Premium is cheaper above 10 million requests"], "answer": 2, "explanation": "Standard has neither."}, {"id": "Q88", "layer": "Applied", "anchor": "ex-edge", "label": "Placing edge components for RVW's customer portal and API", "stem": "A design rate-limits each client address on /api/ to 300 requests a minute. A script sends 8 a second for a minute. What happens?", "options": ["It is blocked from the very first request it sends", "It is never blocked: 8 a second is under 300", "It is blocked after 300, partway through the minute", "It is slowed down but never blocked outright"], "answer": 2, "explanation": "8 × 60 = 480 requests, over the limit of 300."}, {"id": "Q89", "layer": "Applied", "anchor": "ex-edge", "label": "Placing edge components for RVW's customer portal and API", "stem": "Front Door probes every 30 seconds from about 150 edge locations. Roughly how many probes reach the origin a day?", "options": ["About 432,000", "About 2,880", "About 288,000", "About 4,320"], "answer": 0, "explanation": "150 × 2 a minute × 1,440 minutes."}, {"id": "Q90", "layer": "Judgement", "anchor": "ex-edge", "label": "Placing edge components for RVW's customer portal and API", "stem": "Why does RVW's design use an internal layer 4 load balancer instead of a regional layer 7 gateway?", "options": ["A layer 7 gateway cannot run in the UK South region with Front Door in front", "Layer 4 is the only kind of balancer that can sit behind a Private Link origin", "Front Door already does the layer 7 work; inside, only connections need spreading", "Layer 4 balancers include a WAF of their own, so the gateway adds nothing"], "answer": 2, "explanation": "Two layers instead of four."}, {"id": "Q91", "layer": "Recall", "anchor": "ex-edge", "label": "Placing edge components for RVW's customer portal and API", "stem": "What enforces that personal paths are never cached at Front Door?", "options": ["The internal load balancer's probe", "A Front Door caching rule on its own", "The WAF's managed rules on each path", "The origin's private, no-store headers"], "answer": 3, "explanation": "Front Door honours them even against a rule."}, {"id": "Q92", "layer": "Applied", "anchor": "ex-lb", "label": "Setting health checks and draining for a rolling deployment", "stem": "A pool serves 500 requests a second at 0.1 s each across five servers. How many requests are in progress on each server?", "options": ["About 2", "About 10", "About 100", "About 50"], "answer": 1, "explanation": "500 × 0.1 = 50 in flight, 10 per server."}, {"id": "Q93", "layer": "Applied", "anchor": "ex-lb", "label": "Setting health checks and draining for a rolling deployment", "stem": "Those five servers are stopped one at a time without draining, three deployments a week. About how many requests fail a week?", "options": ["About 30", "About 50", "About 150", "About 500"], "answer": 2, "explanation": "10 per server × 5 servers × 3 deployments."}, {"id": "Q94", "layer": "Applied", "anchor": "ex-lb", "label": "Setting health checks and draining for a rolling deployment", "stem": "Application Gateway's probe is set to 10 s with a threshold of 3, and a dead member receives 50 requests a second. Worst case, how many fail?", "options": ["About 150", "About 500", "About 1,500", "About 4,500"], "answer": 2, "explanation": "Detection up to 30 s × 50 a second."}, {"id": "Q95", "layer": "Recall", "anchor": "ex-lb", "label": "Setting health checks and draining for a rolling deployment", "stem": "Why are HAProxy's connection retries safe?", "options": ["Servers ignore duplicate requests automatically by ID", "Only the connection failed, so no request reached a server", "Retries are only ever sent for GET and HEAD requests", "HAProxy stores each request body to disk before sending"], "answer": 1, "explanation": "HAProxy does not resend requests a server has started on unless told to."}, {"id": "Q96", "layer": "Recall", "anchor": "ex-lb", "label": "Setting health checks and draining for a rolling deployment", "stem": "What does HAProxy's cookie option indirect do?", "options": ["Sets the cookie only on the first response", "Hides the affinity cookie from the server", "Encrypts the cookie so clients cannot read it", "Lets the cookie work across several domains"], "answer": 1, "explanation": "insert adds it; nocache marks responses private."}, {"id": "Q97", "layer": "Recall", "anchor": "ex-lb", "label": "Setting health checks and draining for a rolling deployment", "stem": "Why does the design keep Front Door's probe at 30 s while the internal balancer checks every 5 s?", "options": ["Edge probes cannot reach origins behind Private Link", "Front Door does not allow any probe interval under 30 s", "Fast probes would empty Front Door's cache each time", "Every edge location probes, so fast edge probes multiply"], "answer": 3, "explanation": "The internal balancer gives fast detection cheaply."}, {"id": "Q98", "layer": "Recall", "anchor": "ex-waf", "label": "Tuning the WAF before it blocks", "stem": "What is the tuning procedure before switching a WAF to prevention?", "options": ["Confirm each match, add the narrowest exclusion, confirm attacks still blocked", "Lower the paranoia level step by step until nothing matches any more at all", "Disable each rule that fires more than once a day on real traffic", "Switch to prevention straight away and watch the contact centre's calls"], "answer": 0, "explanation": "Then switch, and review blocks regularly."}, {"id": "Q99", "layer": "Recall", "anchor": "ex-waf", "label": "Tuning the WAF before it blocks", "stem": "How does a Front Door exclusion's scope differ from the lab's?", "options": ["It covers that field name wherever the policy applies, not one path", "It applies to every rule in the rule set, not just the one named", "It applies to one path only, exactly like the lab's exclusion", "It applies only to requests that come from one chosen country"], "answer": 0, "explanation": "So the field name should be one only that form uses."}, {"id": "Q100", "layer": "Judgement", "anchor": "ex-waf", "label": "Tuning the WAF before it blocks", "stem": "A team fixes a false positive by excluding the whole request body from the SQL injection group. What is wrong with that?", "options": ["It removes protection from every form to fix one field", "Nothing: that is the recommended scope to use", "It breaks caching for every page that has a form", "It makes the WAF switch back into detection mode for every path"], "answer": 0, "explanation": "Exclusions should name one rule and one field."}, {"id": "Q101", "layer": "Recall", "anchor": "ex-waf", "label": "Tuning the WAF before it blocks", "stem": "Which match variable names a form field in a Front Door exclusion?", "options": ["RequestBodyJsonArgNames", "RequestBodyPostArgNames", "QueryStringArgNames", "RequestHeaderNames"], "answer": 1, "explanation": "Others cover query strings, headers, cookies and JSON."}, {"id": "Q102", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "Where should the WAF go in a design with a global edge?", "options": ["At the regional gateway only", "At the edge, once", "At the edge and again at the regional gateway", "On each server, as a module"], "answer": 1, "explanation": "Two WAFs mean two rule sets and two sources of false positives."}, {"id": "Q103", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "Front Door Premium at 50 million requests a month: what is the request charge at £0.0114 per 10,000?", "options": ["£5.70", "£57.00", "£570.00", "£114.00"], "answer": 1, "explanation": "5,000 units × £0.0114."}, {"id": "Q104", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "Front Door delivers 2,000 GB a month at £0.0629 per GB. What does delivery cost?", "options": ["£62.90", "£1,258.00", "£125.80", "£12.58"], "answer": 2, "explanation": "2,000 × £0.0629."}, {"id": "Q105", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "Option C (gateway WAF only) costs about the same as option A (Front Door Premium). Why does RVW still choose A?", "options": ["C cannot run its WAF in prevention mode for a public website", "C cannot serve HTTPS to customers without a further certificate", "A adds caching, a global edge, DDoS absorption and a private origin", "A charges less per request for its WAF than C does at this volume"], "answer": 2, "explanation": "Similar money, much more protection and speed."}, {"id": "Q106", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "When should a regional layer 7 gateway be added behind a global edge?", "options": ["Always, as a second line of defence", "Whenever the application uses HTTPS", "Whenever there are more than two servers", "Only for something the edge cannot do"], "answer": 3, "explanation": "No edge, internal-only HTTP, or routing the edge lacks."}, {"id": "Q107", "layer": "Applied", "anchor": "f-shallow", "label": "Health checks green, one request in three failing", "stem": "Errors are steady at about one request in four, and the balancer shows all four members healthy. What should you check first?", "options": ["Whether the WAF is in prevention mode", "Whether the CDN's cache is full", "Which member served the failing requests", "Whether the DNS TTL is too long"], "answer": 2, "explanation": "If they all come from one, its check is too shallow."}, {"id": "Q108", "layer": "Applied", "anchor": "f-deep", "label": "Every member out of service at once", "stem": "A database blip lasts 2 seconds, and every page, including static ones, fails for 15 seconds. What is the likely cause?", "options": ["The DNS record expired during the blip and was not renewed", "The CDN purged its whole cache during the short database blip", "Readiness checks test the shared database, so the pool emptied", "The WAF blocked every request while the database was down"], "answer": 2, "explanation": "Every member failed its check together."}, {"id": "Q109", "layer": "Judgement", "anchor": "f-deep", "label": "Every member out of service at once", "stem": "What should a readiness check test?", "options": ["Every downstream service the member calls, each one of them in turn", "The database's response time and its replication lag", "What the member itself owns: its configuration, pool and warm-up", "The load balancer's own health and its probe settings"], "answer": 2, "explanation": "Shared dependencies are the application's job to degrade around."}, {"id": "Q110", "layer": "Applied", "anchor": "f-probe", "label": "Every backend unhealthy after a security change", "stem": "All backends turn unhealthy minutes after a network security group change; the servers look fine. What is likely?", "options": ["The change filled the servers' disks", "The change blocked the probes", "The change expired the certificates", "The change broke the DNS zone"], "answer": 1, "explanation": "Allow the probe source, ideally by service tag."}, {"id": "Q111", "layer": "Judgement", "anchor": "f-affinity", "label": "The CDN's hit ratio falls to zero", "stem": "How should affinity be applied to keep caching working?", "options": ["On static files only, never on APIs", "On every path, with a short cookie lifetime", "Only at the CDN, never at the balancer", "Only on the paths that need it"], "answer": 3, "explanation": "The lab moved affinity to /move only."}, {"id": "Q112", "layer": "Recall", "anchor": "f-xff", "label": "An allow-list or rate limit bypassed with a forged header", "stem": "How should an application read the client address from XFF?", "options": ["From entries added by known proxies, counting from the right", "From whichever entry in the list is a public address", "From the last entry, whatever proxy happened to write it", "From the first entry, the one written closest to the client"], "answer": 0, "explanation": "The leftmost entry is caller-written."}, {"id": "Q113", "layer": "Applied", "anchor": "f-deploy", "label": "A burst of 502s at every deployment", "stem": "502s appear only at deployment times, and HAProxy logs show SH--. What is the fix?", "options": ["Shorten the health-check interval so that dead servers leave sooner", "Switch the pool from round robin to least connections", "Drain with a limit above the slowest request, and finish work on stop", "Add a retry at the edge for every 502 the origin returns"], "answer": 2, "explanation": "The server broke connections mid-response."}, {"id": "Q114", "layer": "Applied", "anchor": "f-waffp", "label": "Customers blocked after the WAF starts blocking", "stem": "After a rule-set upgrade, some customers get 403 on one form, and the application logs show nothing. Where do you look?", "options": ["The application's own error log for that form", "The load balancer's health-check log", "The WAF log for blocked requests on that path", "The DNS provider's query log for the site"], "answer": 2, "explanation": "The requests never reached the application."}, {"id": "Q115", "layer": "Applied", "anchor": "f-bypass", "label": "The origin answers anyone who finds it", "stem": "A scan from outside reaches the origin's public address and gets 200. What is the fix?", "options": ["A shorter cache lifetime for every path at the edge", "Private Link, or filtering to the edge's tag plus its header", "Rate limiting each client address at the edge", "A second WAF placed directly in front of the origin server"], "answer": 1, "explanation": "The origin must refuse everyone but the edge."}, {"id": "Q116", "layer": "Recall", "anchor": "f-bypass", "label": "The origin answers anyone who finds it", "stem": "How can an origin's address leak even if DNS points at the edge?", "options": ["Through the WAF's block page and its reference", "Through the browser's developer tools panel", "Through the edge's X-Cache response header on each page", "Through DNS history or certificate transparency logs"], "answer": 3, "explanation": "Hiding is not protection; refusing is."}, {"id": "Q117", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "A pen test finds SQL injection. Why is putting a WAF in front not the fix?", "options": ["The flaw stays in the code; other paths and encodings reach it", "WAFs are not permitted under UK GDPR for personal data", "WAFs cannot detect SQL injection hidden in any request at all", "WAFs slow every request down by several seconds"], "answer": 0, "explanation": "Fix with parameterised queries; the WAF buys time."}, {"id": "Q118", "layer": "Recall", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Why was the lab's CRS version itself a concern?", "options": ["It does not support anomaly scoring of any kind at all", "Ubuntu's 3.3.8 lacks fixes made in later 3.3 releases", "It cannot run in prevention mode with nginx", "It needs a commercial licence for production use"], "answer": 1, "explanation": "The 3.3 line's support ended in the third quarter of 2026."}, {"id": "Q119", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "A second WAF costs £312.40 a month. What is that a year?", "options": ["£3,748.80", "£374.88", "£3,124.00", "£37,488.00"], "answer": 0, "explanation": "£312.40 × 12."}, {"id": "Q120", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Front Door, then Application Gateway with WAF, then API Management, then a load balancer: what is the main problem?", "options": ["Each layer adds a certificate, timeout and rules to keep consistent", "Azure does not allow more than three layers in front of an app", "Each layer halves the bandwidth available to the application", "The chain cannot carry HTTPS traffic from one end to the other at all"], "answer": 0, "explanation": "And two WAFs mean two sets of false positives."}, {"id": "Q121", "layer": "Judgement", "anchor": "as-design", "label": "Assessing a design", "stem": "Which finding in a design review is most serious?", "options": ["The rate limit is 300 a minute rather than 200 a minute", "The CDN's hit-ratio target is 90% rather than 95%", "The probe interval is 10 seconds rather than 5 seconds", "The origin accepts requests from anyone, not just the edge"], "answer": 3, "explanation": "Everything else in front is bypassed."}, {"id": "Q122", "layer": "Recall", "anchor": "as-run", "label": "Investigating a failing request", "stem": "What does sending X-Azure-DebugInfo: 1 to Front Door return?", "options": ["Extra headers, including the origin's status code", "A trace of every WAF rule that was evaluated for it", "A copy of the cached response's headers only", "The edge location's health-probe history"], "answer": 0, "explanation": "Useful for telling the edge's answer from the origin's."}, {"id": "Q123", "layer": "Recall", "anchor": "as-run", "label": "Investigating a failing request", "stem": "Which command shows Application Gateway's view of each backend?", "options": ["az network lb probe list --lb-name rvw-lb -g rvw-edge", "az monitor metrics list --resource backend", "az network front-door check-endpoint --name", "az network application-gateway show-backend-health"], "answer": 3, "explanation": "Members in use and why others are out."}, {"id": "Q124", "layer": "Recall", "anchor": "as-run", "label": "Investigating a failing request", "stem": "What is the last step of the page's investigation, and why?", "options": ["Raise every timeout in the chain and retest the same request", "Restart each layer in turn and retest after every single one restarts", "Switch every WAF into detection mode and retest the request", "Send the same request one layer in; the change points to the culprit"], "answer": 3, "explanation": "Going round each layer isolates it."}, {"id": "Q125", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What does PCI DSS requirement 6.4.2 require?", "options": ["An automated tool in front of public web apps that detects and stops attacks", "Annual penetration testing of every public web application by an approved QSA firm", "A CDN in front of every site that handles or displays card data", "TLS 1.3 on every payment page and every page that links to one"], "answer": 0, "explanation": "Mandatory since 31 March 2025; a WAF running and blocking or alerting."}, {"id": "Q126", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "A design needs DDoS protection for 10 public addresses. Which tier is cheaper?", "options": ["Network Protection: IP Protection has a minimum", "Both cost the same at 10 addresses", "Network Protection: it covers 100 addresses", "IP Protection: US$1,990 against US$2,944"], "answer": 3, "explanation": "10 × US$199 = US$1,990."}, {"id": "Q127", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "At 20 public addresses, which DDoS tier is cheaper?", "options": ["Both cost the same above 15 addresses", "IP Protection: it is always cheaper below 100", "Network Protection: US$2,944 against US$3,980", "IP Protection: US$3,980 against US$2,944"], "answer": 2, "explanation": "The break-even is about 15 addresses."}, {"id": "Q128", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "AWS WAF with 2 web ACLs, 10 rules in total and 50 million requests a month costs how much?", "options": ["US$310", "US$40", "US$50", "US$25"], "answer": 2, "explanation": "2 × 5 + 10 × 1 + 50 × 0.60 = 10 + 10 + 30."}, {"id": "Q129", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Why should WAF logs mask fields such as passwords?", "options": ["Unmasked fields trigger more false positives later", "They record request contents, including personal data", "They are sent unencrypted to the provider's region", "Masking makes the logs cheaper to store and query"], "answer": 1, "explanation": "Every layer that ends TLS sees plaintext."}, {"id": "Q130", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What is the base fee of Front Door Standard?", "options": ["About £251.63 a month", "About £26.69 a month", "About £2.67 a month", "Nothing: it is charged per request only"], "answer": 1, "explanation": "Premium is about £251.63."}, {"id": "Q131", "layer": "Applied", "anchor": "proj", "label": "A load balancer, a cache and a WAF, measured", "stem": "In step 5, checks change from 2 s × 3 to 1 s × 2. What should happen to the detection window?", "options": ["It stays the same; only probe traffic changes", "It shrinks to under half a second", "It shrinks from up to 6 s to up to 2 s", "It doubles because probes run more often"], "answer": 2, "explanation": "Interval × fall."}, {"id": "Q132", "layer": "Recall", "anchor": "proj", "label": "A load balancer, a cache and a WAF, measured", "stem": "Why did the project switch off redispatch for step 5?", "options": ["So failures in the detection window show as 503s", "Because redispatch breaks health checks", "Because redispatch is unsafe for GET requests", "Because redispatch disables connection retries"], "answer": 0, "explanation": "With redispatch, retries hide the window."}, {"id": "Q133", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "40,000 people refresh a status page every 20 s. How many requests a second is that?", "options": ["About 200", "About 2,000", "About 800", "About 20,000"], "answer": 1, "explanation": "40,000 ÷ 20."}, {"id": "Q134", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "The same page is cached for 60 s at 100 edge locations. At most how many origin requests a second?", "options": ["About 6", "About 1.7", "About 0.6", "About 100"], "answer": 1, "explanation": "100 ÷ 60."}, {"id": "Q135", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A per-address limit of 120 a minute meets traffic arriving from 3 proxy addresses, demand 1,800 a minute. What share is refused?", "options": ["20%", "60%", "80%", "93%"], "answer": 2, "explanation": "3 × 120 = 360 allowed; 1 − 360/1,800 = 0.8."}, {"id": "Q136", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "After adding servers to a pool of long-lived connections, the new servers stay idle. What fixes it?", "options": ["Turning on session affinity for those connections", "Switching from least connections back to plain round robin", "Shortening the interval between health checks", "A maximum connection lifetime, or a deliberate rebalance"], "answer": 3, "explanation": "The balancer places connections, not work."}, {"id": "Q137", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "What is a WebSocket?", "options": ["A protocol that keeps one connection open for updates both ways", "A CDN feature that pushes new content out to its edge locations", "A TLS extension that makes handshakes faster on reconnection", "A load balancer feature that keeps sessions sticky to a server"], "answer": 0, "explanation": "Long-lived connections stay where they were placed."}, {"id": "Q138", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Does a layer 4 load balancer always hide the client's address?", "options": ["Yes, unless the PROXY protocol is enabled on both ends", "Yes: every layer 4 balancer replaces it with its own address", "No: layer 4 balancers never change any address at all", "No: a pass-through one keeps it; only a proxy replaces it"], "answer": 3, "explanation": "Azure Load Balancer keeps it; HAProxy in TCP mode replaces it."}, {"id": "Q139", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Are DDoS protection and a WAF the same thing?", "options": ["No: one absorbs floods at layers 3 and 4, the other filters requests", "Yes: Azure sells them together as one single product", "Yes: both block malicious requests in exactly the same way, at the edge", "No: a WAF only works for internal traffic, never public"], "answer": 0, "explanation": "A design needs both, in the right places."}, {"id": "Q140", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "For files that change, what does the page recommend instead of purging?", "options": ["A purge after every deployment of the site", "A cache time of zero on every file", "Session affinity to one edge location", "A version in the URL, cached for a long time"], "answer": 3, "explanation": "Purges reach every edge but not instantly. A new URL for each version, such as /app.4f2a.js, can be cached for a year and never needs a purge."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p01-t14-load-balancers-proxies-cdns-and-wafs.html';
+    var KEY='sa-qb-p01-t14';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id];
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>

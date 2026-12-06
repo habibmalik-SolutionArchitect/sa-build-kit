@@ -1,0 +1,1465 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T12 HTTP — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Topic page · P01-T12 HTTP · template v1.3-SA">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T12</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a class="on" href="sa_curriculum.html#p01-t12"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t12-http-questions.html"><span class="n">QB</span><span class="t">Question bank</span></a><a href="p01-t13-tls-certificates-and-public-key-cryptography.html"><span class="n">→</span><span class="t">P01-T13 TLS, certificates and public-key cryptography</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#concept" data-id="concept" style="--h:198"><span class="no">01</span>The concept</a><a href="#why" data-id="why" style="--h:198"><span class="no">02</span>Why it matters</a><a href="#experts" data-id="experts" style="--h:198"><span class="no">03</span>How experts think</a><a href="#examples" data-id="examples" style="--h:198"><span class="no">04</span>Worked examples</a><a href="#decision" data-id="decision" style="--h:198"><span class="no">05</span>Making the decision</a><a href="#fails" data-id="fails" style="--h:198"><span class="no">06</span>How it fails</a><a href="#antipatterns" data-id="antipatterns" style="--h:198"><span class="no">07</span>Anti-patterns</a><a href="#assess" data-id="assess" style="--h:198"><span class="no">08</span>Assess and investigate</a><a href="#security-cost" data-id="security-cost" style="--h:198"><span class="no">09</span>Security, cost, compliance</a><a href="#project" data-id="project" style="--h:198"><span class="no">10</span>Hands-on project</a><a href="#scenarios" data-id="scenarios" style="--h:198"><span class="no">11</span>Real-world scenarios</a><a href="#misconceptions" data-id="misconceptions" style="--h:198"><span class="no">12</span>Misconceptions</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"concept": {"h": 198, "label": "Section 01", "items": [["The lab", "c-lab"], ["Requests and responses", "c-message"], ["Methods", "c-methods"], ["Headers and bodies", "c-headers"], ["Status codes", "c-status"], ["Redirects", "c-redirect"], ["Caching headers", "c-cache"], ["Connections and versions", "c-conn"], ["Artefacts table", "c-artefacts"], ["Key terms", "key-terms"], ["The steps", "build-up"], ["Compared", "compare"]]}, "why": {"h": 198, "label": "Section 02", "items": []}, "experts": {"h": 198, "label": "Section 03", "items": [["Expert frame", "expert-frame"]]}, "examples": {"h": 198, "label": "Section 04", "items": [["Attributing failures", "ex-read"], ["Caching design", "ex-cache"], ["Timeouts and retries", "ex-contract"]]}, "decision": {"h": 198, "label": "Section 05", "items": []}, "fails": {"h": 198, "label": "Section 06", "items": [["Work done anyway", "f-timeout"], ["Large uploads", "f-413"], ["Old version", "f-stale"], ["Lost writes", "f-redirect"], ["Refusals", "f-throttle"]]}, "antipatterns": {"h": 198, "label": "Section 07", "items": []}, "assess": {"h": 198, "label": "Section 08", "items": [["Assessing a design", "as-design"], ["Investigating", "as-run"]]}, "security-cost": {"h": 198, "label": "Section 09", "items": []}, "project": {"h": 198, "label": "Section 10", "items": []}, "scenarios": {"h": 198, "label": "Section 11", "items": []}, "misconceptions": {"h": 198, "label": "Section 12", "items": []}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T12 · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">HTTP</span></h1>
+  <div class="meta"><span class="pill"><span class="tier t-working">Working</span></span><span class="pill">Study time <b>≈ 3 h</b></span><span class="pill">File <b>p01-t12-http.html</b></span></div>
+  <div class="tags"><span class="tl">Prerequisites</span><a class="chip" href="p01-t05-layers-and-protocols.html">P01-T05</a><a class="chip" href="p01-t08-tcp-udp-ports-latency-and-bandwidth.html">P01-T08</a><a class="chip" href="p01-t09-reading-network-failures.html">P01-T09</a><a class="chip" href="p01-t11-dns.html">P01-T11</a></div>
+  <div class="tags"><span class="tl">Key concepts</span><span class="chip">Requests and responses</span><span class="chip">Methods and idempotency</span><span class="chip">Headers and bodies</span><span class="chip">Status codes and who wrote them</span><span class="chip">Caching headers</span><span class="chip">Timeouts and retries</span></div>
+</div>
+<div class="content">
+<!-- 01 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 01</div><h2 id="concept">The concept from first principles</h2><p class="tagline">What a request and a response contain, what each part promises, and how to tell from a response who wrote it</p></div>
+
+<h3 id="c-lab">The lab used on this page</h3>
+<p><dfn class="term">HTTP</dfn>, the Hypertext Transfer Protocol, is the language of the web and of nearly every API (application programming interface: a service other programs call). A <dfn class="term">client</dfn> sends a <dfn class="term">request</dfn> and a <dfn class="term">server</dfn> sends back a <dfn class="term">response</dfn>, both as messages carried over a TCP connection (P01-T08) or, for HTTP/3, over QUIC (P01-T05). RVW, Ribble Vale Water, is the fictional north-west water company this curriculum designs for, and every capture on this page comes from three Docker containers (P01-T04) built for it.</p>
+<p><code>client</code> is a customer's computer on a network called <code>internet</code> (203.0.113.0/24, a range reserved for documentation). <code>api</code> runs RVW's accounts API, a small Python program, at 10.40.16.20 in RVW's Azure spoke range from P01-T06. Between them sits <code>gw</code>, a <dfn class="term">gateway</dfn>: a reverse proxy (P01-T05) that receives each request, forwards it to the API, and passes the response back. It runs nginx, the widely used open-source web server and proxy, and stands in for Azure Application Gateway or API Management, Microsoft's service for publishing and controlling APIs. The client knows only the name <code>api.ribblevalewater.example</code>, which points at the gateway (P01-T11). Section 10 builds the same lab.</p>
+<figure class="diagram" id="dg-lab">
+<svg viewBox="0 0 900 250" role="img" aria-labelledby="dgl-t dgl-d"><title id="dgl-t">The lab: a client, a gateway and RVW's accounts API</title><desc id="dgl-d">On the internet network, 203.0.113.0/24, client at .100 sends requests to api.ribblevalewater.example, which resolves to the gateway at 203.0.113.4. The gateway, gw, runs nginx and is also on the spoke network at 10.40.16.4. It forwards each request over a kept-open connection to api at 10.40.16.20 port 8080, RVW's accounts API. The gateway adds a request ID, caches the tariffs response, limits each client to two requests a second with a burst of four, refuses bodies over 64 KB, and waits at most 3 seconds for the API. Every response goes back the same way.</desc>
+<rect class="svg-box" x="10" y="10" width="420" height="230" rx="12"/><text class="svg-tb" x="26" y="34">internet · 203.0.113.0/24</text>
+<rect class="svg-box" x="470" y="10" width="420" height="230" rx="12"/><text class="svg-tb" x="486" y="34">spoke · 10.40.16.0/24</text>
+<rect class="svg-box" x="30" y="70" width="170" height="70" rx="10"/><text class="svg-tb" x="46" y="96">client .100</text><text class="svg-tm" x="46" y="118">curl, a customer</text>
+<rect class="svg-acc" x="320" y="60" width="260" height="150" rx="10"/><text class="svg-tb" x="336" y="86">gw · .4 and 10.40.16.4</text>
+<text class="svg-t" x="336" y="110">nginx gateway</text><text class="svg-tm" x="336" y="132">adds X-Request-ID · caches /tariffs</text><text class="svg-tm" x="336" y="152">2 requests/s, burst 4 · body ≤ 64 KB</text><text class="svg-tm" x="336" y="172">waits 3 s for the API</text><text class="svg-tm" x="336" y="192">port 81 also speaks HTTP/2</text>
+<rect class="svg-alt" x="680" y="70" width="190" height="70" rx="10"/><text class="svg-tb" x="696" y="96">api .20:8080</text><text class="svg-tm" x="696" y="118">RVW accounts API</text>
+<path class="svg-line" d="M200 105 H320"/><path class="svg-line" d="M312 99 L320 105 L312 111"/><text class="svg-tm" x="212" y="96">request</text>
+<path class="svg-line" d="M580 105 H680"/><path class="svg-line" d="M672 99 L680 105 L672 111"/><text class="svg-tm" x="590" y="96">kept-open</text>
+</svg>
+<figcaption>Three machines, two hops. Notice that the client never talks to the API: everything it receives was either written by the API and passed on, or written by the gateway itself. Telling those apart is the skill this page builds.</figcaption>
+</figure>
+
+<h3 id="c-message">Requests and responses</h3>
+<p>Every request names its target with a <dfn class="term">URL</dfn> (uniform resource locator), such as <code>https://api.ribblevalewater.example:443/accounts/40012345?view=summary#top</code>. Its parts are the <dfn class="term">scheme</dfn> (<code>https</code>: HTTP protected by TLS, P01-T13; plain <code>http</code> is unprotected), the host name (resolved by DNS, P01-T11), an optional port (443 is the default for <code>https</code>, 80 for <code>http</code>), the <dfn class="term">path</dfn> naming a resource on that server, and an optional <dfn class="term">query string</dfn> after <code>?</code>, carrying parameters as <code>name=value</code> pairs. Only the path and query string travel in the request line; the host travels in a header. The <dfn class="term">fragment</dfn> after <code>#</code> is never sent at all: the browser keeps it, to scroll to part of the page. Because the path and query string appear in every hop's logs, what an architect puts in them is a design decision (Section 07).</p>
+<p>An HTTP/1.1 message is plain text. A request starts with a <dfn class="term">request line</dfn>: a method, the path of the resource on the server, and the protocol version. <dfn class="term">Headers</dfn> follow, one per line as a name, a colon and a value, carrying facts about the message. A blank line ends the headers, and a <dfn class="term">body</dfn>, the data itself, may follow. Every line ends in a carriage return and line feed, the CRLF pair that P01-T02 met in Windows text files. A response has the same shape, but starts with a <dfn class="term">status line</dfn>: the version, a three-digit <dfn class="term">status code</dfn> and a short reason phrase. Here the gateway types a request by hand to the API with <code>nc</code> (netcat, P01-T09), so nothing is hidden:</p>
+<div class="code"><div class="code-head"><span>A request typed by hand to the API · netcat 1.234 · captured 5 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt"># the request typed by hand, straight to the API, bypassing the gateway</span>
+<span class="cmd hl">[gw] $ printf &#x27;GET /tariffs HTTP/1.1\r\nHost: api.ribblevalewater.example\r\nAccept: application/json\r\nConnection: close\r\n\r\n&#x27; | nc 10.40.16.20 8080<span class="mk">1</span></span>
+<span class="out hl">HTTP/1.1 200 OK<span class="mk">2</span></span>
+<span class="out hl">Server: rvw-accounts/1.4<span class="mk">3</span></span>
+<span class="out">Date: Sat, 05 Dec 2026 05:44:24 GMT</span>
+<span class="out hl">Content-Type: application/json<span class="mk">4</span></span>
+<span class="out hl">Content-Length: 103<span class="mk">5</span></span>
+<span class="out hl">ETag: &quot;tariffs-2026-04&quot;<span class="mk">6</span></span>
+<span class="out">Cache-Control: public, max-age=60</span>
+<span class="out"></span>
+<span class="out hl">{<span class="mk">7</span></span>
+<span class="out"> &quot;valid_from&quot;: &quot;2026-04-01&quot;,</span>
+<span class="out"> &quot;standing_charge_pence_per_day&quot;: 41.2,</span>
+<span class="out"> &quot;volume_pence_per_m3&quot;: 187.6</span>
+<span class="out">}</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Part</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>The request</td><td>Request line <code>GET /tariffs HTTP/1.1</code>, then three headers. <code>Host</code> names the site, because one server or gateway often serves many names on one address; HTTP/1.1 requires it. <code>Accept</code> says which formats the client can read. <code>Connection: close</code> asks the server to close the connection after this response. <code>\r\n</code> is the CRLF, and the empty line at the end ends the request.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Status line</td><td>Version, status code 200 and reason phrase <code>OK</code>: the request worked. Programs act on the number; the phrase is for people.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>Server</code></td><td>The software that wrote this response, here the API itself. Not every server sends one, but when it does it is the first clue to who answered.</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>Content-Type</code></td><td>The format of the body, as a media type: <code>application/json</code> is JSON (P01-T02).</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>Content-Length</code></td><td>The body is exactly 103 bytes. The receiver reads that many bytes and knows the message has ended, which is what lets one connection carry message after message.</td></tr>
+<tr><td><span class="mk">6</span></td><td><code>ETag</code> and <code>Cache-Control</code></td><td>Caching headers: a version tag for this content, and permission to reuse it for 60 seconds. They are explained under caching, below.</td></tr>
+<tr><td><span class="mk">7</span></td><td>The body</td><td>After the blank line, the 103 bytes of JSON.</td></tr>
+</tbody></table></div>
+<p>Through the gateway, <code>curl -v</code> (verbose) shows the same exchange from the client's side: lines starting <code>*</code> are curl's own notes, <code>&gt;</code> is what it sent and <code>&lt;</code> what it received.</p>
+<div class="code"><div class="code-head"><span>The same request through the gateway · curl 8.18.0 · captured 5 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ curl -v --no-progress-meter http://api.ribblevalewater.example/tariffs</span>
+<span class="out">* Host api.ribblevalewater.example:80 was resolved.</span>
+<span class="out">* IPv6: (none)</span>
+<span class="out">* IPv4: 203.0.113.4</span>
+<span class="out">*   Trying 203.0.113.4:80...</span>
+<span class="out hl">* Established connection to api.ribblevalewater.example (203.0.113.4 port 80) from 203.0.113.100 port 55084 <span class="mk">1</span></span>
+<span class="out">* using HTTP/1.x</span>
+<span class="out hl">&gt; GET /tariffs HTTP/1.1<span class="mk">2</span></span>
+<span class="out">&gt; Host: api.ribblevalewater.example</span>
+<span class="out hl">&gt; User-Agent: curl/8.18.0<span class="mk">3</span></span>
+<span class="out">&gt; Accept: */*</span>
+<span class="out">&gt; </span>
+<span class="out">* Request completely sent off</span>
+<span class="out hl">&lt; HTTP/1.1 200 OK<span class="mk">4</span></span>
+<span class="out">&lt; Date: Sat, 05 Dec 2026 05:44:24 GMT</span>
+<span class="out">&lt; Content-Type: application/json</span>
+<span class="out">&lt; Content-Length: 103</span>
+<span class="out hl">&lt; Connection: keep-alive<span class="mk">5</span></span>
+<span class="out hl">&lt; Server: rvw-accounts/1.4<span class="mk">6</span></span>
+<span class="out">&lt; ETag: &quot;tariffs-2026-04&quot;</span>
+<span class="out">&lt; Cache-Control: public, max-age=60</span>
+<span class="out hl">&lt; X-Cache-Status: MISS<span class="mk">7</span></span>
+<span class="out hl">&lt; X-Request-ID: daf26b5700c68e5e77eda4e6435e89fc<span class="mk">8</span></span>
+<span class="out">&lt; </span>
+<span class="out">{ [103 bytes data]</span>
+<span class="out hl">* Connection #0 to host api.ribblevalewater.example:80 left intact<span class="mk">9</span></span>
+<span class="out">{</span>
+<span class="out"> &quot;valid_from&quot;: &quot;2026-04-01&quot;,</span>
+<span class="out"> &quot;standing_charge_pence_per_day&quot;: 41.2,</span>
+<span class="out"> &quot;volume_pence_per_m3&quot;: 187.6</span>
+<span class="out">}</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>The connection</td><td>curl opened a TCP connection to the gateway's address, not the API's: the name resolves to the gateway.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Request line</td><td>The same request, sent to the gateway.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>User-Agent</code></td><td>The client software and version. Servers log it, and it identifies the calling system in an integration.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Status line</td><td>200, passed back by the gateway.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>Connection: keep-alive</code></td><td>The gateway will keep the connection open for another request; see connections, below.</td></tr>
+<tr><td><span class="mk">6</span></td><td><code>Server: rvw-accounts/1.4</code></td><td>Still the API's name: this gateway is set to pass the API's <code>Server</code> header through, so responses the API wrote say so.</td></tr>
+<tr><td><span class="mk">7</span></td><td><code>X-Cache-Status: MISS</code></td><td>A header added by the gateway: it had no copy cached, so it asked the API.</td></tr>
+<tr><td><span class="mk">8</span></td><td><code>X-Request-ID</code></td><td>A random identifier the gateway gave this request, sent to the API with the request and back to the client with the response. Both log it, so one request can be followed through every hop. Names starting <code>X-</code> are conventions, not standards; Azure Front Door, Microsoft's global entry point for web traffic (P01-T14), uses <code>X-Azure-Ref</code> for the same job.</td></tr>
+<tr><td><span class="mk">9</span></td><td>left intact</td><td>curl kept the connection open when it finished.</td></tr>
+</tbody></table></div>
+
+<h3 id="c-methods">Methods: what a request asks for</h3>
+<p>The <dfn class="term">method</dfn> says what the client wants done to the resource named by the path. HTTP defines what each method promises, and the promises matter more than the names. A <dfn class="term">safe</dfn> method only reads: calling it changes nothing on the server. An <dfn class="term">idempotent</dfn> method can be sent twice with the same effect as once, so a client that is unsure whether its request arrived may simply send it again. That is the property every retry depends on.</p>
+<div class="tw"><table><thead><tr><th>Method</th><th>Asks the server to</th><th>Safe</th><th>Idempotent</th><th>Responses cacheable</th></tr></thead><tbody>
+<tr><td><code>GET</code></td><td>Return the resource</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td><code>HEAD</code></td><td>Return only the headers a GET would</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td><code>POST</code></td><td>Process the body: usually create something new</td><td>No</td><td>No</td><td>Rarely</td></tr>
+<tr><td><code>PUT</code></td><td>Replace the resource with the body</td><td>No</td><td>Yes</td><td>No</td></tr>
+<tr><td><code>PATCH</code></td><td>Change part of the resource</td><td>No</td><td>Not by default</td><td>No</td></tr>
+<tr><td><code>DELETE</code></td><td>Remove the resource</td><td>No</td><td>Yes</td><td>No</td></tr>
+<tr><td><code>OPTIONS</code></td><td>Describe what the resource allows</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+</tbody></table></div>
+<p>The API's accounts resources show the difference. <code>-H</code> adds a request header; here <code>Authorization</code> carries a <dfn class="term">bearer token</dfn>, a credential that grants whoever holds it access (P05). <code>-d</code> sends a body, which makes curl use POST:</p>
+<div class="code"><div class="code-head"><span>Five methods against the accounts API, through the gateway · curl 8.18.0 · captured 5 Dec 2026 in ubuntu:26.04.1 · filtered to the status line, key headers and key body lines</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ curl -s -i -H &#x27;Authorization: Bearer meter-app-token&#x27; http://api.ribblevalewater.example/accounts/40012345</span>
+<span class="out hl">HTTP/1.1 200 OK<span class="mk">1</span></span>
+<span class="out hl">Cache-Control: private, no-store<span class="mk">2</span></span>
+<span class="cmd hl">[client] $ curl -s -I http://api.ribblevalewater.example/tariffs<span class="mk">3</span></span>
+<span class="out">HTTP/1.1 200 OK</span>
+<span class="out">Cache-Control: public, max-age=60</span>
+<span class="cmd">[client] $ curl -s -i -H &#x27;Authorization: Bearer meter-app-token&#x27; -H &#x27;Content-Type: application/json&#x27; -d &#x27;{&quot;m3&quot;: 10.4, &quot;date&quot;: &quot;2026-12-05&quot;}&#x27; http://api.ribblevalewater.example/accounts/40012345/readings</span>
+<span class="out hl">HTTP/1.1 201 Created<span class="mk">4</span></span>
+<span class="out hl">Location: /accounts/40012345/readings/1<span class="mk">5</span></span>
+<span class="out"> &quot;stored&quot;: true,</span>
+<span class="cmd hl">[client] $ curl -s -i -H &#x27;Authorization: Bearer meter-app-token&#x27; -H &#x27;Content-Type: application/json&#x27; -H &#x27;Idempotency-Key: 7f3a-0001&#x27; -d &#x27;{&quot;m3&quot;: 10.6, &quot;date&quot;: &quot;2026-12-05&quot;}&#x27; http://api.ribblevalewater.example/accounts/40012345/readings<span class="mk">6</span></span>
+<span class="out">HTTP/1.1 201 Created</span>
+<span class="out">Location: /accounts/40012345/readings/2</span>
+<span class="out"> &quot;stored&quot;: true,</span>
+<span class="cmd">[client] $ curl -s -i -H &#x27;Authorization: Bearer meter-app-token&#x27; -H &#x27;Content-Type: application/json&#x27; -H &#x27;Idempotency-Key: 7f3a-0001&#x27; -d &#x27;{&quot;m3&quot;: 10.6, &quot;date&quot;: &quot;2026-12-05&quot;}&#x27; http://api.ribblevalewater.example/accounts/40012345/readings</span>
+<span class="out">HTTP/1.1 201 Created</span>
+<span class="out">Location: /accounts/40012345/readings/2</span>
+<span class="out hl"> &quot;stored&quot;: false,<span class="mk">7</span></span>
+<span class="out"> &quot;duplicate_of&quot;: &quot;/accounts/40012345/readings/2&quot;</span>
+<span class="cmd">[client] $ curl -s -i -X DELETE -H &#x27;Authorization: Bearer meter-app-token&#x27; http://api.ribblevalewater.example/accounts/40012345</span>
+<span class="out hl">HTTP/1.1 405 Method Not Allowed<span class="mk">8</span></span>
+<span class="out hl">Allow: GET<span class="mk">9</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>GET an account</td><td>200 and the account as JSON.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>private, no-store</code></td><td>The API forbids any cache from keeping this response, because it holds a customer's personal data.</td></tr>
+<tr><td><span class="mk">3</span></td><td>HEAD</td><td><code>-I</code> sends HEAD: the same headers as a GET, including the length, but no body. Monitors use it to check a resource cheaply.</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>201 Created</code></td><td>The POST created a meter reading.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>Location</code></td><td>Where the new resource now lives. Sending the same POST again would create reading 2: POST is not idempotent.</td></tr>
+<tr><td><span class="mk">6</span></td><td><code>Idempotency-Key</code></td><td>A unique value the client chooses for one logical request and repeats on every retry of it. This API stores the result against the key. It is a widely used convention, written up in an IETF draft, not yet a standard.</td></tr>
+<tr><td><span class="mk">7</span></td><td>The retry</td><td>The same POST with the same key is answered with the first result: 201, the same <code>Location</code>, and <code>"stored": false</code>. Nothing was created twice. This is how a non-idempotent method is made safe to retry.</td></tr>
+<tr><td><span class="mk">8</span></td><td><code>405 Method Not Allowed</code></td><td>Accounts cannot be deleted through this API.</td></tr>
+<tr><td><span class="mk">9</span></td><td><code>Allow</code></td><td>A 405 must list the methods the resource does accept.</td></tr>
+</tbody></table></div>
+<p>Designing an API this way, with nouns in the paths and the methods as the verbs, is the core of <dfn class="term">REST</dfn> (representational state transfer), the style most web APIs follow: <code>/accounts/40012345/readings</code> names a collection, POST adds to it, and GET reads it. An API described as RESTful should honour each method's promises, because caches, gateways, client libraries and retry logic all rely on them without asking. The alternative, one path that every call is POSTed to with the operation named in the body, gives up all of that (Section 07). Designing resources in depth belongs to API design (P10).</p>
+<p>Methods also need protection from each other. Two staff open the same customer's contact details, both edit, and both save with PUT: the second save silently overwrites the first, a <dfn class="term">lost update</dfn>. HTTP's answer is a <dfn class="term">conditional write</dfn>. The client sends the ETag of the version it read in an <code>If-Match</code> header, and the server applies the change only if the resource is still at that version; otherwise it answers <code>412 Precondition Failed</code>, and the client must read again. Some APIs report the same clash as <code>409 Conflict</code>. Either way, the conflict is visible instead of silent.</p>
+
+<h3 id="c-headers">Headers and bodies</h3>
+<p>Headers fall into a few groups. Request headers describe the client and what it wants: <code>Host</code>, <code>Accept</code>, <code>Authorization</code>, <code>User-Agent</code>. <dfn class="term">Content negotiation</dfn> is the client stating, in <code>Accept</code> and <code>Accept-Encoding</code>, which formats and compressions it can read, and the server choosing one. Representation headers describe the body: <code>Content-Type</code>, <code>Content-Length</code> and <code>Content-Encoding</code>, which names any compression applied, such as gzip or Brotli. Response headers describe the response: <code>Server</code>, <code>Location</code>, <code>Retry-After</code> and the caching headers below. Cookies are headers too. A server sends <code>Set-Cookie</code> and the browser returns the value in a <code>Cookie</code> header on every later request to that site, which is how a website remembers a signed-in user. Proxies add their own headers, such as <code>X-Forwarded-For</code>, which carries the client's address past the proxy (P01-T05).</p>
+<p>Two header conventions decide whether a request is accepted at all. <code>Authorization</code> carries a scheme and a credential: <code>Basic</code> sends a user name and password, only encoded, never encrypted, so it is acceptable only over HTTPS and rarely in new designs; <code>Bearer</code> sends a token issued by an identity provider (P05). And browsers enforce the <dfn class="term">same-origin policy</dfn>: a page's scripts may read responses only from its own <dfn class="term">origin</dfn>, the combination of scheme, host and port it was loaded from. A page on <code>www.ribblevalewater.example</code> that calls <code>api.ribblevalewater.example</code> is calling another origin, so the API must allow it with <dfn class="term">CORS</dfn> (cross-origin resource sharing) headers such as <code>Access-Control-Allow-Origin</code>. For most API calls, such as any carrying an <code>Authorization</code> header or a JSON body, the browser first sends an <code>OPTIONS</code> request, a <dfn class="term">preflight</dfn>, to ask. A call that works from curl or a test tool but fails in a browser is usually missing CORS headers: only browsers enforce them, and a gateway that refuses <code>OPTIONS</code> breaks every preflight.</p>
+<p>A body's end must be clear, or the connection cannot carry another message. <code>Content-Length</code> gives the size up front. When the server does not know the size in advance, for example while streaming an export from a database, it uses <dfn class="term">chunked transfer encoding</dfn> instead: each piece of the body is sent with its size in hexadecimal, and a zero-size piece ends it. <code>cat -A</code> shows each CR as <code>^M</code> and each line end as <code>$</code>:</p>
+<div class="code"><div class="code-head"><span>A streamed export, straight from the API · netcat 1.234 and cat -A · captured 5 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[gw] $ printf &#x27;GET /export HTTP/1.1\r\nHost: api\r\nConnection: close\r\n\r\n&#x27; | nc 10.40.16.20 8080 | cat -A</span>
+<span class="out">HTTP/1.1 200 OK^M$</span>
+<span class="out">Server: rvw-accounts/1.4^M$</span>
+<span class="out">Date: Sat, 05 Dec 2026 05:46:08 GMT^M$</span>
+<span class="out">Content-Type: text/csv^M$</span>
+<span class="out hl">Transfer-Encoding: chunked^M$<span class="mk">1</span></span>
+<span class="out">^M$</span>
+<span class="out hl">10^M$<span class="mk">2</span></span>
+<span class="out">account,date,m3$</span>
+<span class="out">^M$</span>
+<span class="out hl">19^M$<span class="mk">3</span></span>
+<span class="out">40012345,2026-11-01,11.2$</span>
+<span class="out">^M$</span>
+<span class="out">19^M$</span>
+<span class="out">40012345,2026-12-01,10.8$</span>
+<span class="out">^M$</span>
+<span class="out hl">0^M$<span class="mk">4</span></span>
+<span class="out">^M$</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>Transfer-Encoding: chunked</code></td><td>No <code>Content-Length</code>: the body arrives in sized pieces.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>10</code></td><td>The first piece is hexadecimal 10, 16 bytes: <code>account,date,m3</code> and its line feed.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>19</code></td><td>Hexadecimal 19, 25 bytes: one row of readings.</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>0</code></td><td>A zero-size piece: the body is complete.</td></tr>
+</tbody></table></div>
+<p>HTTP/2 and HTTP/3 carry the same headers and bodies in binary frames instead of text lines, but the meaning of every method, header and status code is the same in all three versions.</p>
+
+<h3 id="c-status">Status codes, and who wrote the response</h3>
+<p>The first digit of a status code gives its class, and the class says where to look. A <dfn class="term">4xx</dfn> code says the request was wrong: the caller must change something before trying again. A <dfn class="term">5xx</dfn> code says the request may have been fine but the server side failed to carry it out. The catch is that "the server side" is several machines. Any hop on the path can answer instead of forwarding, so the first question about any error is who wrote it.</p>
+<div class="tw"><table><thead><tr><th>Class</th><th>Meaning</th><th>Common codes</th><th>Look first at</th></tr></thead><tbody>
+<tr><td>1xx</td><td>Informational, before the real response</td><td>100 Continue</td><td>Rarely matters</td></tr>
+<tr><td>2xx</td><td>Success</td><td>200 OK, 201 Created, 202 Accepted (taken on, to be done later), 204 No Content</td><td>Nothing, unless the body says otherwise</td></tr>
+<tr><td>3xx</td><td>Go elsewhere, or use your copy</td><td>301, 302, 307, 308 redirects; 304 Not Modified</td><td>The <code>Location</code> header</td></tr>
+<tr><td>4xx</td><td>The request was wrong</td><td>400, 401, 403, 404, 405, 409 Conflict, 413, 415, 422, 429</td><td>The caller, and which hop answered</td></tr>
+<tr><td>5xx</td><td>The server side failed</td><td>500, 502, 503, 504</td><td>The hop that wrote it, then the hop behind it</td></tr>
+</tbody></table></div>
+<figure class="diagram" id="dg-who">
+<svg viewBox="0 0 900 250" role="img" aria-labelledby="dgw-t dgw-d"><title id="dgw-t">Which hop can write which responses</title><desc id="dgw-d">A request passes from the caller to a CDN, then a gateway, then the server, and the response returns the same way. The CDN can answer from its cache with 200 or 304, or write its own 403, 429 or 5xx. The gateway can refuse a request with 401, 403, 413 or 429 before the server sees it, or report on the server behind it with 502 when it got no usable response, 503 when no server is healthy, and 504 when the server did not answer in time. The server writes its own 2xx, its own 4xx such as 400, 404, 409 and 422, and its own 500 or 503. A 5xx written by a gateway describes the hop behind it.</desc>
+<rect class="svg-box" x="10" y="20" width="150" height="70" rx="10"/><text class="svg-tb" x="26" y="50">caller</text><text class="svg-tm" x="26" y="72">sends the request</text>
+<rect class="svg-acc" x="210" y="20" width="190" height="70" rx="10"/><text class="svg-tb" x="226" y="50">CDN</text><text class="svg-tm" x="226" y="72">may answer from cache</text>
+<rect class="svg-acc" x="450" y="20" width="190" height="70" rx="10"/><text class="svg-tb" x="466" y="50">gateway</text><text class="svg-tm" x="466" y="72">refuses, or forwards</text>
+<rect class="svg-alt" x="690" y="20" width="200" height="70" rx="10"/><text class="svg-tb" x="706" y="50">server</text><text class="svg-tm" x="706" y="72">does the work</text>
+<path class="svg-line" d="M160 55 H210"/><path class="svg-line" d="M202 49 L210 55 L202 61"/><path class="svg-line" d="M400 55 H450"/><path class="svg-line" d="M442 49 L450 55 L442 61"/><path class="svg-line" d="M640 55 H690"/><path class="svg-line" d="M682 49 L690 55 L682 61"/>
+<rect class="svg-box" x="210" y="110" width="190" height="130" rx="10"/><text class="svg-tb" x="226" y="134">can write</text><text class="svg-t" x="226" y="158">200, 304 from a copy</text><text class="svg-t" x="226" y="182">403, 429 by its rules</text><text class="svg-t" x="226" y="206">5xx about the gateway</text>
+<rect class="svg-box" x="450" y="110" width="190" height="130" rx="10"/><text class="svg-tb" x="466" y="134">can write</text><text class="svg-t" x="466" y="158">401, 403, 413, 429</text><text class="svg-t" x="466" y="182">502 no usable answer</text><text class="svg-t" x="466" y="206">503 none healthy</text><text class="svg-t" x="466" y="230">504 no answer in time</text>
+<rect class="svg-box" x="690" y="110" width="200" height="130" rx="10"/><text class="svg-tb" x="706" y="134">writes</text><text class="svg-t" x="706" y="158">2xx, 3xx</text><text class="svg-t" x="706" y="182">400, 404, 409, 422</text><text class="svg-t" x="706" y="206">500, 503 in its own</text><text class="svg-t" x="706" y="230">error format</text>
+</svg>
+<figcaption>A CDN is a content delivery network, a set of caches near users (P01-T14). Every hop can answer instead of passing the request on. Notice that a gateway's 5xx is a report on the hop behind it, and its 4xx means the server never saw the request.</figcaption>
+</figure>
+<p>Here the client makes a series of bad, unlucky or impossible requests through the gateway. curl's <code>-w</code> (write-out) prints the status, the time taken and two response headers for each, and discards the body:</p>
+<div class="code"><div class="code-head"><span>Eleven requests that go wrong, through the gateway · curl 8.18.0 · captured 5 Dec 2026 in ubuntu:26.04.1 · the write-out format shown once as $W</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt"># W=&#x27;%{http_code} %{time_total}s server=%header{server} type=%header{content-type}\n&#x27;</span>
+<span class="cmd">[client] $ curl -s -o /dev/null -w &quot;$W&quot; http://api.ribblevalewater.example/accounts/40012345</span>
+<span class="out hl">401 0.001524s server=rvw-accounts/1.4 type=application/problem+json<span class="mk">1</span></span>
+<span class="cmd">[client] $ curl -s -o /dev/null -w &quot;$W&quot; -H &#x27;Authorization: Bearer read-only-token&#x27; -H &#x27;Content-Type: application/json&#x27; -d &#x27;{&quot;m3&quot;: 1}&#x27; http://api.ribblevalewater.example/accounts/40012345/readings</span>
+<span class="out hl">403 0.001571s server=rvw-accounts/1.4 type=application/problem+json<span class="mk">2</span></span>
+<span class="cmd">[client] $ curl -s -o /dev/null -w &quot;$W&quot; -H &#x27;Authorization: Bearer meter-app-token&#x27; http://api.ribblevalewater.example/accounts/99999999</span>
+<span class="out hl">404 0.001240s server=rvw-accounts/1.4 type=application/problem+json<span class="mk">3</span></span>
+<span class="cmd">[client] $ curl -s -o /dev/null -w &quot;$W&quot; -H &#x27;Authorization: Bearer meter-app-token&#x27; -H &#x27;Content-Type: text/plain&#x27; -d &#x27;10.4&#x27; http://api.ribblevalewater.example/accounts/40012345/readings</span>
+<span class="out hl">415 0.001343s server=rvw-accounts/1.4 type=application/problem+json<span class="mk">4</span></span>
+<span class="cmd">[client] $ curl -s -o /dev/null -w &quot;$W&quot; -H &#x27;Authorization: Bearer meter-app-token&#x27; -H &#x27;Content-Type: application/json&#x27; -d &#x27;{m3: ten}&#x27; http://api.ribblevalewater.example/accounts/40012345/readings</span>
+<span class="out hl">400 0.001408s server=rvw-accounts/1.4 type=application/problem+json<span class="mk">5</span></span>
+<span class="cmd">[client] $ python3 -c &#x27;print(&quot;a&quot; * 100000)&#x27; &gt; /tmp/big.json; curl -s -o /dev/null -w &quot;$W&quot; -H &#x27;Authorization: Bearer meter-app-token&#x27; -H &#x27;Content-Type: application/json&#x27; --data-binary @/tmp/big.json http://api.ribblevalewater.example/accounts/40012345/readings</span>
+<span class="out hl">413 0.001239s server=nginx/1.28.3 (Ubuntu) type=text/html<span class="mk">6</span></span>
+<span class="cmd">[client] $ for i in 1 2 3 4 5 6 7 8; do curl -s -o /dev/null -w &quot;$W&quot; -H &#x27;Authorization: Bearer meter-app-token&#x27; http://api.ribblevalewater.example/accounts/40012345; done</span>
+<span class="out">200 0.001306s server=rvw-accounts/1.4 type=application/json</span>
+<span class="out">200 0.042593s server=rvw-accounts/1.4 type=application/json</span>
+<span class="out">200 0.045959s server=rvw-accounts/1.4 type=application/json</span>
+<span class="out">200 0.046198s server=rvw-accounts/1.4 type=application/json</span>
+<span class="out">200 0.041813s server=rvw-accounts/1.4 type=application/json</span>
+<span class="out hl">429 0.000821s server=nginx/1.28.3 (Ubuntu) type=text/html<span class="mk">7</span></span>
+<span class="out">429 0.000614s server=nginx/1.28.3 (Ubuntu) type=text/html</span>
+<span class="out">429 0.000522s server=nginx/1.28.3 (Ubuntu) type=text/html</span>
+<span class="cmd">[client] $ curl -s -o /dev/null -w &quot;$W&quot; http://api.ribblevalewater.example/reports/broken</span>
+<span class="out hl">500 0.001373s server=rvw-accounts/1.4 type=application/problem+json<span class="mk">8</span></span>
+<span class="cmd">[client] $ curl -s -o /dev/null -w &quot;$W&quot; http://api.ribblevalewater.example/reports/slow</span>
+<span class="out hl">504 3.004517s server=nginx/1.28.3 (Ubuntu) type=text/html<span class="mk">9</span></span>
+<span class="cmt"># the API process is stopped</span>
+<span class="cmd">[client] $ curl -s -o /dev/null -w &quot;$W&quot; http://api.ribblevalewater.example/tariffs?fresh</span>
+<span class="out hl">502 0.000851s server=nginx/1.28.3 (Ubuntu) type=text/html<span class="mk">10</span></span>
+<span class="cmt"># the API is started again and put into planned maintenance</span>
+<span class="cmd">[client] $ curl -s -i http://api.ribblevalewater.example/health/x</span>
+<span class="out">HTTP/1.1 503 Service Unavailable</span>
+<span class="out">Date: Sat, 05 Dec 2026 05:44:47 GMT</span>
+<span class="out">Content-Type: application/problem+json</span>
+<span class="out">Content-Length: 160</span>
+<span class="out">Connection: keep-alive</span>
+<span class="out">Server: rvw-accounts/1.4</span>
+<span class="out hl">Retry-After: 120<span class="mk">11</span></span>
+<span class="out">X-Request-ID: a5db7ff6ace8c504625b77108d2927c5</span>
+<span class="out"></span>
+<span class="out">{</span>
+<span class="out"> &quot;type&quot;: &quot;https://api.ribblevalewater.example/problems/maintenance&quot;,</span>
+<span class="out"> &quot;title&quot;: &quot;Maintenance&quot;,</span>
+<span class="out"> &quot;status&quot;: 503,</span>
+<span class="out"> &quot;detail&quot;: &quot;Planned maintenance until 07:00.&quot;</span>
+<span class="out">}</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Code</th><th>Written by, and why</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>401 Unauthorized</td><td>The API: no credentials. Despite its name, 401 means <em>not authenticated</em>; it comes with a <code>WWW-Authenticate</code> header saying how to authenticate. Caller's fault.</td></tr>
+<tr><td><span class="mk">2</span></td><td>403 Forbidden</td><td>The API: the token is valid but only allows reading. Authenticated, not permitted. Caller's fault, or a permissions decision to check.</td></tr>
+<tr><td><span class="mk">3</span></td><td>404 Not Found</td><td>The API: no such account. Usually the caller's mistake, but a 404 can also mean a wrong route at a gateway or a deployment missing a path, so read who wrote it.</td></tr>
+<tr><td><span class="mk">4</span></td><td>415 Unsupported Media Type</td><td>The API: the body was sent as plain text, not JSON.</td></tr>
+<tr><td><span class="mk">5</span></td><td>400 Bad Request</td><td>The API: the JSON was malformed. Some APIs use 422 Unprocessable Content when the syntax is valid but the values are not.</td></tr>
+<tr><td><span class="mk">6</span></td><td>413 Content Too Large</td><td>The gateway, with <code>server=nginx</code> and an HTML body (HTML, Hypertext Markup Language, is the format of web pages): the 100 KB body is over its 64 KB limit, so the API never saw the request. The fix is in the caller or the gateway's limit, never in the API.</td></tr>
+<tr><td><span class="mk">7</span></td><td>429 Too Many Requests</td><td>The gateway: eight requests at once against a limit of two a second with a burst of four, so five passed and three were refused. A 429 may carry <code>Retry-After</code>, saying how long to wait, and a well-behaved API sends it; nginx adds one only if configured to.</td></tr>
+<tr><td><span class="mk">8</span></td><td>500 Internal Server Error</td><td>The API itself failed: the server's fault, with its own error body.</td></tr>
+<tr><td><span class="mk">9</span></td><td>504 Gateway Timeout</td><td>The gateway, after exactly 3.0 seconds, its limit for waiting on the API. The time taken is the clue: a 504 at a round number is a timeout setting, not a coincidence.</td></tr>
+<tr><td><span class="mk">10</span></td><td>502 Bad Gateway</td><td>The gateway, in under a millisecond: the API process was stopped, so the connection was refused (P01-T09). A 502 means the gateway got no usable response from the hop behind it.</td></tr>
+<tr><td><span class="mk">11</span></td><td>503 Service Unavailable</td><td>The API, deliberately, during planned maintenance, with <code>Retry-After: 120</code>. A 503 says "not now, try later"; gateways also send it when every server behind them is unhealthy.</td></tr>
+</tbody></table></div>
+<p>Choosing the code is part of designing an API. Use the most specific code that is true: 201 with <code>Location</code> for a creation, 202 when work is accepted but done later, 409 for a clash with the resource's current state, 422 for valid JSON with impossible values. Some APIs answer 404 rather than 403 for a resource the caller may not see, so as not to confirm that it exists; that is a deliberate choice to write down, not an accident. Whatever the choices, they are listed per operation in the API's contract, so every caller handles them the same way.</p>
+<p>The bodies show the same split. The API writes its errors as <dfn class="term">problem details</dfn> (RFC 9457, one of the IETF's numbered standards, P01-T05): a standard JSON shape with a type, title, status and detail, sent as <code>application/problem+json</code>. The gateway writes its errors as a short HTML page naming itself:</p>
+<div class="code"><div class="code-head"><span>An error the API wrote, and one the gateway wrote · curl 8.18.0 · captured 5 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ curl -s -i http://api.ribblevalewater.example/reports/broken</span>
+<span class="out hl">HTTP/1.1 500 Internal Server Error<span class="mk">1</span></span>
+<span class="out">Date: Sat, 05 Dec 2026 05:44:47 GMT</span>
+<span class="out hl">Content-Type: application/problem+json<span class="mk">2</span></span>
+<span class="out">Content-Length: 167</span>
+<span class="out">Connection: keep-alive</span>
+<span class="out">Server: rvw-accounts/1.4</span>
+<span class="out">X-Request-ID: 5ea64056ea7452d88ea4078155d8576f</span>
+<span class="out"></span>
+<span class="out">{</span>
+<span class="out"> &quot;type&quot;: &quot;https://api.ribblevalewater.example/problems/internal-error&quot;,</span>
+<span class="out hl"> &quot;title&quot;: &quot;Internal error&quot;,<span class="mk">3</span></span>
+<span class="out"> &quot;status&quot;: 500,</span>
+<span class="out"> &quot;detail&quot;: &quot;The report could not be produced.&quot;</span>
+<span class="out">}</span>
+<span class="cmd">[client] $ curl -s -i http://api.ribblevalewater.example/reports/slow</span>
+<span class="out hl">HTTP/1.1 504 Gateway Time-out<span class="mk">4</span></span>
+<span class="out hl">Server: nginx/1.28.3 (Ubuntu)<span class="mk">5</span></span>
+<span class="out">Date: Sat, 05 Dec 2026 05:44:50 GMT</span>
+<span class="out">Content-Type: text/html</span>
+<span class="out">Content-Length: 176</span>
+<span class="out">Connection: keep-alive</span>
+<span class="out">X-Request-ID: a5332b50e3695bf4122ea256aa2baea8</span>
+<span class="out"></span>
+<span class="out">&lt;html&gt;</span>
+<span class="out">&lt;head&gt;&lt;title&gt;504 Gateway Time-out&lt;/title&gt;&lt;/head&gt;</span>
+<span class="out">&lt;body&gt;</span>
+<span class="out">&lt;center&gt;&lt;h1&gt;504 Gateway Time-out&lt;/h1&gt;&lt;/center&gt;</span>
+<span class="out hl">&lt;hr&gt;&lt;center&gt;nginx/1.28.3 (Ubuntu)&lt;/center&gt;<span class="mk">6</span></span>
+<span class="out">&lt;/body&gt;</span>
+<span class="out">&lt;/html&gt;</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>500</code> from the API</td><td>The server failed.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>application/problem+json</code></td><td>The API's error format, so the API wrote this response.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>title</code></td><td>A stable, machine-readable description of the problem; <code>detail</code> explains this occurrence.</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>504</code> from the gateway</td><td>The reason phrase nginx uses is <code>Gateway Time-out</code>.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>Server: nginx</code></td><td>The gateway's name, not the API's.</td></tr>
+<tr><td><span class="mk">6</span></td><td>The HTML signature</td><td>A gateway's built-in error page. Azure Application Gateway, Front Door and API Management each have their own recognisable error responses.</td></tr>
+</tbody></table></div>
+<p>The logs settle it. The gateway records two statuses for every request: the one it sent the client and the one it got from the API (<code>upstream</code>), with how long each took. The API logs the same request ID:</p>
+<div class="code"><div class="code-head"><span>Both sides of the same requests: the gateway's access log and the API's log · captured 5 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[gw] $ grep -E &#x27;reports/(slow|broken)|tariffs\?fresh&#x27; /var/log/nginx/gw.log | tail -4</span>
+<span class="out hl">05/Dec/2026:05:44:38 +0000 rid=a90e3e9f38184a6e2dab0176299533c7 &quot;GET /reports/slow HTTP/1.1&quot; status=504 upstream=504 time=3.003 upstream_time=3.003 cache=-<span class="mk">1</span></span>
+<span class="out hl">05/Dec/2026:05:44:46 +0000 rid=e09641eb2718b3b23d62612ee3e22cd6 &quot;GET /tariffs?fresh HTTP/1.1&quot; status=502 upstream=502 time=0.000 upstream_time=0.000 cache=MISS<span class="mk">2</span></span>
+<span class="out hl">05/Dec/2026:05:44:47 +0000 rid=5ea64056ea7452d88ea4078155d8576f &quot;GET /reports/broken HTTP/1.1&quot; status=500 upstream=500 time=0.000 upstream_time=0.000 cache=-<span class="mk">3</span></span>
+<span class="out">05/Dec/2026:05:44:50 +0000 rid=a5332b50e3695bf4122ea256aa2baea8 &quot;GET /reports/slow HTTP/1.1&quot; status=504 upstream=504 time=3.004 upstream_time=3.003 cache=-</span>
+<span class="cmd">[api] $ grep -E &#x27;reports/(slow|broken)&#x27; /var/log/api.log | tail -4</span>
+<span class="out">05:44:35 api rid=bdb7c6a2c40ec5bdee6db9fef9fcdd30 GET /reports/broken 500 0ms</span>
+<span class="out hl">05:44:43 api rid=a90e3e9f38184a6e2dab0176299533c7 GET /reports/slow 200 8001ms (caller had gone; response not delivered)<span class="mk">4</span></span>
+<span class="out">05:44:47 api rid=5ea64056ea7452d88ea4078155d8576f GET /reports/broken 500 0ms</span>
+<span class="out">05:44:55 api rid=a5332b50e3695bf4122ea256aa2baea8 GET /reports/slow 200 8000ms (caller had gone; response not delivered)</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>504 after 3.003 s</td><td>The gateway gave up waiting; it records its own timeout as the upstream status too.</td></tr>
+<tr><td><span class="mk">2</span></td><td>502 in 0.000 s</td><td>No answer at all from the API: refused at once.</td></tr>
+<tr><td><span class="mk">3</span></td><td>500 passed through</td><td>The API answered 500 and the gateway passed it on: the status and the upstream status match.</td></tr>
+<tr><td><span class="mk">4</span></td><td>The API's side of the 504</td><td>Same request ID: the API finished the report and answered 200 after 8 seconds, five seconds after the gateway had told the client it failed. The response was never delivered. The work was done; the caller was told it was not. A client that retries will run the report again.</td></tr>
+</tbody></table></div>
+<div class="callout warn"><div class="clabel">Warning</div><p>A 504 does not mean the request failed. It means the gateway stopped waiting. The server may still complete the work, and for a payment, an order or a meter reading, a caller that retries can do it twice. Set timeouts so the server gives up before the gateway does, and make retried writes idempotent (Section 04).</p></div>
+
+<h3 id="c-redirect">Redirects</h3>
+<p>A <dfn class="term">redirect</dfn> is a 3xx response with a <code>Location</code> header telling the client to repeat the request at another URL. 301 Moved Permanently and 308 Permanent Redirect say the move is for good, so clients and search engines can remember it; 302 Found and 307 Temporary Redirect say it is temporary. The pairs differ in one detail that matters for APIs. For 301 and 302, clients may change a POST into a GET when following the redirect, and browsers and curl do; 307 and 308 require the method and body to be sent again unchanged. RVW's API redirects its old <code>/api/</code> paths with 301 and its <code>/v1/</code> paths with 308. <code>-L</code> makes curl follow redirects:</p>
+<div class="code"><div class="code-head"><span>A reading sent to a path moved with 301, then to one moved with 308 · curl 8.18.0 · captured 5 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ curl -s -i -H &#x27;Authorization: Bearer meter-app-token&#x27; -H &#x27;Content-Type: application/json&#x27; -d &#x27;{&quot;m3&quot;: 10.9}&#x27; http://api.ribblevalewater.example/api/accounts/40012345/readings | grep -E &#x27;^(HTTP|Location)&#x27;</span>
+<span class="out hl">HTTP/1.1 301 Moved Permanently<span class="mk">1</span></span>
+<span class="out hl">Location: /accounts/40012345/readings<span class="mk">2</span></span>
+<span class="cmd">[client] $ curl -s -L -o /dev/null -w &#x27;%{http_code} after %{num_redirects} redirect, final method %{method}\n&#x27; -H &#x27;Authorization: Bearer meter-app-token&#x27; -H &#x27;Content-Type: application/json&#x27; -d &#x27;{&quot;m3&quot;: 10.9}&#x27; http://api.ribblevalewater.example/api/accounts/40012345/readings</span>
+<span class="out hl">405 after 1 redirect, final method GET<span class="mk">3</span></span>
+<span class="cmd">[client] $ curl -s -L -o /dev/null -w &#x27;%{http_code} after %{num_redirects} redirect, final method %{method}\n&#x27; -H &#x27;Authorization: Bearer meter-app-token&#x27; -H &#x27;Content-Type: application/json&#x27; -d &#x27;{&quot;m3&quot;: 10.9}&#x27; http://api.ribblevalewater.example/v1/accounts/40012345/readings</span>
+<span class="out hl">201 after 1 redirect, final method POST<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>301</code></td><td>The old path has moved permanently.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>Location</code></td><td>The new path.</td></tr>
+<tr><td><span class="mk">3</span></td><td>405 after a 301</td><td>curl followed the redirect as a GET, without the body. The readings resource accepts only POST, so the reading was never stored. With a resource that accepted GET, the result would have been a 200 and a silently lost reading.</td></tr>
+<tr><td><span class="mk">4</span></td><td>201 after a 308</td><td>The POST and its body were sent again to the new path, and the reading was stored.</td></tr>
+</tbody></table></div>
+
+<h3 id="c-cache">Caching headers</h3>
+<p>A <dfn class="term">cache</dfn> keeps a copy of a response and reuses it for later requests. A <dfn class="term">private cache</dfn> serves one user, such as a browser's cache; a <dfn class="term">shared cache</dfn> serves many, such as a gateway, a corporate proxy or a CDN (content delivery network, P01-T14). The origin server, the one that holds the real resource, decides what may be cached, for how long and by whom, with the <code>Cache-Control</code> response header. Its main directives:</p>
+<div class="tw"><table><thead><tr><th>Directive</th><th>Means</th></tr></thead><tbody>
+<tr><td><code>max-age=60</code></td><td>The response is <dfn class="term">fresh</dfn> for 60 seconds: any cache may reuse it without asking. After that it is <dfn class="term">stale</dfn>.</td></tr>
+<tr><td><code>s-maxage=300</code></td><td>A different lifetime for shared caches only.</td></tr>
+<tr><td><code>public</code></td><td>Shared caches may store it, even for a request that carried credentials.</td></tr>
+<tr><td><code>private</code></td><td>Only the user's own browser may store it; never a shared cache.</td></tr>
+<tr><td><code>no-cache</code></td><td>May be stored, but must be checked with the origin before every reuse. Despite the name, it does not forbid caching.</td></tr>
+<tr><td><code>no-store</code></td><td>Must not be stored anywhere. The setting for personal data.</td></tr>
+<tr><td><code>immutable</code></td><td>Will never change while fresh: used for files whose names change with every version.</td></tr>
+</tbody></table></div>
+<p>When a copy goes stale, the cache need not fetch the whole response again. It can <dfn class="term">revalidate</dfn>: send a <dfn class="term">conditional request</dfn> carrying the copy's <code>ETag</code> (entity tag, a version identifier the origin chose) in an <code>If-None-Match</code> header, or its <code>Last-Modified</code> date in <code>If-Modified-Since</code>. If nothing has changed, the origin answers <code>304 Not Modified</code> with no body, and the cache keeps using its copy. <code>Vary</code> names request headers that change the response, such as <code>Accept-Encoding</code>, so a cache keeps a separate copy for each value. <code>Age</code>, added by some caches, says how many seconds a copy has been held. Here the gateway caches the tariffs:</p>
+<div class="code"><div class="code-head"><span>The gateway caching the tariffs, and refusing to cache an account · curl 8.18.0 · captured 5 Dec 2026 in ubuntu:26.04.1 · filtered with grep</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ for i in 1 2 3; do curl -s -i http://api.ribblevalewater.example/tariffs | grep -E &#x27;^(HTTP|Cache-Control|ETag|X-Cache-Status)&#x27;; sleep 1; done</span>
+<span class="out">HTTP/1.1 200 OK</span>
+<span class="out">ETag: &quot;tariffs-2026-04&quot;</span>
+<span class="out">Cache-Control: public, max-age=60</span>
+<span class="out hl">X-Cache-Status: MISS<span class="mk">1</span></span>
+<span class="out">HTTP/1.1 200 OK</span>
+<span class="out">ETag: &quot;tariffs-2026-04&quot;</span>
+<span class="out">Cache-Control: public, max-age=60</span>
+<span class="out hl">X-Cache-Status: HIT<span class="mk">2</span></span>
+<span class="out">HTTP/1.1 200 OK</span>
+<span class="out">ETag: &quot;tariffs-2026-04&quot;</span>
+<span class="out">Cache-Control: public, max-age=60</span>
+<span class="out">X-Cache-Status: HIT</span>
+<span class="cmd">[client] $ curl -s -i -H &#x27;If-None-Match: &quot;tariffs-2026-04&quot;&#x27; http://api.ribblevalewater.example/tariffs | grep -E &#x27;^(HTTP|ETag|Content-Length|X-Cache-Status)&#x27;</span>
+<span class="out hl">HTTP/1.1 304 Not Modified<span class="mk">3</span></span>
+<span class="out">ETag: &quot;tariffs-2026-04&quot;</span>
+<span class="out">X-Cache-Status: HIT</span>
+<span class="cmd">[gw] $ curl -s -i -H &#x27;If-None-Match: &quot;tariffs-2026-04&quot;&#x27; http://10.40.16.20:8080/tariffs | grep -E &#x27;^(HTTP|ETag|Content-Length)&#x27;</span>
+<span class="out hl">HTTP/1.1 304 Not Modified<span class="mk">4</span></span>
+<span class="out">Content-Length: 0</span>
+<span class="out">ETag: &quot;tariffs-2026-04&quot;</span>
+<span class="cmt"># 61 seconds later</span>
+<span class="cmd">[client] $ curl -s -i http://api.ribblevalewater.example/tariffs | grep -E &#x27;^(HTTP|X-Cache-Status)&#x27;</span>
+<span class="out">HTTP/1.1 200 OK</span>
+<span class="out hl">X-Cache-Status: EXPIRED<span class="mk">5</span></span>
+<span class="cmd">[client] $ for i in 1 2; do curl -s -i -H &#x27;Authorization: Bearer meter-app-token&#x27; http://api.ribblevalewater.example/accounts/40012345 | grep -E &#x27;^(HTTP|Cache-Control|X-Cache-Status)&#x27;; done</span>
+<span class="out">HTTP/1.1 200 OK</span>
+<span class="out hl">Cache-Control: private, no-store<span class="mk">6</span></span>
+<span class="out">HTTP/1.1 200 OK</span>
+<span class="out">Cache-Control: private, no-store</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>MISS</code></td><td>First request: the gateway had no copy, asked the API and stored the response, as <code>public, max-age=60</code> allows.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>HIT</code></td><td>One second later, served from the gateway's copy. The API did no work.</td></tr>
+<tr><td><span class="mk">3</span></td><td>304 from the gateway</td><td>The client already had this version and said so with <code>If-None-Match</code>. The gateway answered from its own copy: <code>HIT</code>, and no body.</td></tr>
+<tr><td><span class="mk">4</span></td><td>304 from the API</td><td>The same conditional request sent straight to the API also gets 304, <code>Content-Length: 0</code>: headers only. For a large response, that is a few hundred bytes instead of the whole body.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>EXPIRED</code></td><td>Sixty-one seconds later the copy was stale, so the gateway fetched a fresh one.</td></tr>
+<tr><td><span class="mk">6</span></td><td>The account</td><td><code>private, no-store</code>: the gateway does not cache it. This gateway caches only the tariffs path, and the API's header would forbid it anywhere.</td></tr>
+</tbody></table></div>
+<figure class="diagram" id="dg-cache">
+<svg viewBox="0 0 900 230" role="img" aria-labelledby="dgc-t dgc-d"><title id="dgc-t">What a cache does with each request</title><desc id="dgc-d">A request arrives at a cache. If the cache holds no copy, or the response was marked no-store, it forwards the request to the origin and stores the response if Cache-Control allows. If it holds a fresh copy, younger than max-age, it answers from the copy with no request to the origin. If the copy is stale and has an ETag or Last-Modified date, it sends a conditional request; the origin answers 304 Not Modified if nothing changed, and the cache reuses its copy, or 200 with a new version, which replaces the copy.</desc>
+<rect class="svg-box" x="20" y="85" width="140" height="56" rx="10"/><text class="svg-tb" x="36" y="118">request</text>
+<rect class="svg-acc" x="210" y="70" width="190" height="86" rx="10"/><text class="svg-tb" x="226" y="96">cache: has a copy?</text><text class="svg-tm" x="226" y="118">fresh: age &lt; max-age</text><text class="svg-tm" x="226" y="138">stale: older</text>
+<rect class="svg-box" x="470" y="12" width="410" height="56" rx="10"/><text class="svg-tb" x="486" y="36">fresh → answer from the copy</text><text class="svg-tm" x="486" y="56">no request to the origin (HIT)</text>
+<rect class="svg-box" x="470" y="86" width="410" height="56" rx="10"/><text class="svg-tb" x="486" y="110">stale → conditional request (If-None-Match)</text><text class="svg-tm" x="486" y="130">304: keep the copy · 200: replace it</text>
+<rect class="svg-alt" x="470" y="160" width="410" height="56" rx="10"/><text class="svg-tb" x="486" y="184">none, or no-store → forward to the origin</text><text class="svg-tm" x="486" y="204">store the response only if Cache-Control allows (MISS)</text>
+<path class="svg-line" d="M160 113 H210"/><path class="svg-line" d="M400 100 L470 40"/><path class="svg-line" d="M400 113 H470"/><path class="svg-line" d="M400 126 L470 188"/>
+</svg>
+<figcaption>Every cache, from a browser to a CDN, runs this decision. Notice that the origin's <code>Cache-Control</code> is the only input it controls: a cache that is told nothing makes its own guess.</figcaption>
+</figure>
+<p>That last point matters. A response with no <code>Cache-Control</code> can still be cached: caches may apply a heuristic lifetime, such as a fraction of the time since <code>Last-Modified</code>, and many CDNs apply their own default rules. Every response should state its caching policy explicitly, including <code>no-store</code> where nothing may be kept.</p>
+<p>A shared cache finds its copy by a <dfn class="term">cache key</dfn>: by default the method, host, path and query string, plus any request headers named in <code>Vary</code>. Two consequences follow. A query string that changes on every request, such as a timestamp added to defeat caching, makes every request a miss; and a response that differs by user but is keyed only by URL can be served to the wrong user. CDNs let the key be narrowed or widened by rules, and offer a <dfn class="term">purge</dfn> that deletes stored copies before they expire. A purge reaches only the caches the operator controls: browsers and other organisations' proxies keep their copies until <code>max-age</code> runs out.</p>
+
+<h3 id="c-conn">Connections and versions</h3>
+<p>HTTP/1.1 keeps a connection open after each response by default (<dfn class="term">keep-alive</dfn>), so later requests skip the TCP handshake and, with HTTPS, the TLS handshake (P01-T08). Each end closes an idle connection after its own <dfn class="term">idle timeout</dfn>. On one HTTP/1.1 connection, requests go one at a time: a slow response holds up those behind it, so browsers open about six connections per site. HTTP/2 sends many requests at once over one connection, each as a separate <dfn class="term">stream</dfn> of binary frames, and compresses headers. HTTP/3 does the same over QUIC, a transport built on UDP, so one lost packet no longer stalls every stream on the connection as it can over TCP.</p>
+<p>Three different timeouts govern an HTTP exchange, and failure reports often confuse them. A <dfn class="term">connect timeout</dfn> limits how long to wait for the TCP (and TLS) connection to open; it fires when a server is unreachable, as in P01-T09. A <dfn class="term">response timeout</dfn>, called a read or request timeout by different products, limits how long to wait for the response once the request has been sent; it fires when the server is slow, and in a gateway it produces 504. An <dfn class="term">idle timeout</dfn> closes a kept-open connection on which nothing has happened for a while. Every client, gateway and server has all three, with its own defaults, and a design states the ones that matter.</p>
+<div class="code"><div class="code-head"><span>Two requests on one connection, then one over HTTP/2 · curl 8.18.0 · captured 5 Dec 2026 in ubuntu:26.04.1 · filtered with grep and head</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ curl -v --no-progress-meter -o /dev/null -o /dev/null http://api.ribblevalewater.example/tariffs http://api.ribblevalewater.example/health 2&gt;&amp;1 | grep -E &#x27;^\* (Established|Re-using|Reusing|Connection #)|^&gt; GET|^&lt; HTTP&#x27;</span>
+<span class="out hl">* Established connection to api.ribblevalewater.example (203.0.113.4 port 80) from 203.0.113.100 port 44608 <span class="mk">1</span></span>
+<span class="out">&gt; GET /tariffs HTTP/1.1</span>
+<span class="out">&lt; HTTP/1.1 200 OK</span>
+<span class="out">* Connection #0 to host api.ribblevalewater.example:80 left intact</span>
+<span class="out hl">* Reusing existing http: connection with host api.ribblevalewater.example<span class="mk">2</span></span>
+<span class="out">&gt; GET /health HTTP/1.1</span>
+<span class="out">&lt; HTTP/1.1 200 OK</span>
+<span class="out">* Connection #0 to host api.ribblevalewater.example:80 left intact</span>
+<span class="cmd">[client] $ curl -s -i --http2-prior-knowledge http://api.ribblevalewater.example:81/tariffs | head -7</span>
+<span class="out hl">HTTP/2 200 <span class="mk">3</span></span>
+<span class="out">date: Sat, 05 Dec 2026 05:46:08 GMT</span>
+<span class="out hl">content-type: application/json<span class="mk">4</span></span>
+<span class="out">content-length: 103</span>
+<span class="out">server: rvw-accounts/1.4</span>
+<span class="out">etag: &quot;tariffs-2026-04&quot;</span>
+<span class="out">cache-control: public, max-age=60</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>One connection</td><td>curl connects once.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Reused</td><td>The second request goes over the same connection: no new handshake.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>HTTP/2 200</code></td><td>The same request to the gateway's HTTP/2 port. Browsers use HTTP/2 only over HTTPS; this lab speaks it without encryption only to show it.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Lower-case names</td><td>HTTP/2 requires lower-case header names; the meaning is unchanged. The gateway still spoke HTTP/1.1 to the API: each hop chooses its own version.</td></tr>
+</tbody></table></div>
+<p>That last point is common in production. A CDN or gateway often speaks HTTP/2 or HTTP/3 to browsers and HTTP/1.1 to the servers behind it, and keeps its own pool of open connections to them, as this gateway does. Two connection pools meeting at one hop bring a classic failure: if the server closes an idle connection at the moment the gateway sends a request on it, the request fails and the gateway answers 502 (Section 11).</p>
+
+<h3 id="c-artefacts">Artefacts table</h3>
+<div class="tw"><table><thead><tr><th>Artefact or command</th><th>What it shows</th><th>It is read in</th></tr></thead><tbody>
+<tr><td><code>curl -i URL</code></td><td>The status line and headers with the body</td><td>Section 01, methods</td></tr>
+<tr><td><code>curl -v URL</code></td><td>The connection, and every header sent and received</td><td>Section 01, requests and responses</td></tr>
+<tr><td><code>curl -s -o /dev/null -w '%{http_code} %{time_total}…'</code></td><td>Status, time and chosen headers for many requests</td><td>Section 01, status codes; Section 08</td></tr>
+<tr><td><code>Invoke-WebRequest -SkipHttpErrorCheck</code></td><td>The same in PowerShell, without stopping on error codes</td><td>Section 08</td></tr>
+<tr><td>Gateway access log</td><td>The status sent, the status from the server behind, and each one's time</td><td>Section 01, status codes; Section 08</td></tr>
+<tr><td>Server log with request ID</td><td>What the server did with the same request</td><td>Section 01, status codes</td></tr>
+<tr><td>Browser developer tools, Network tab</td><td>Every request a page makes, with headers, timing and whether it came from cache</td><td>Section 08</td></tr>
+<tr><td>OpenAPI description</td><td>The API's contract: methods, statuses, headers and bodies for each path</td><td>Section 04, caching design</td></tr>
+</tbody></table></div>
+
+<h3 id="key-terms">Key terms</h3>
+<dl class="defs">
+<dt>Method</dt><dd>What the request asks for: GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS.</dd>
+<dt>Safe</dt><dd>Only reads; changes nothing on the server.</dd>
+<dt>Idempotent</dt><dd>Sending it twice has the same effect as once, so it can be retried.</dd>
+<dt>Status code</dt><dd>Three digits; the first gives the class: 2xx success, 3xx go elsewhere, 4xx caller's error, 5xx server side's failure.</dd>
+<dt>Gateway</dt><dd>A proxy that answers clients on a server's behalf and can write its own responses, such as 413, 429, 502 and 504.</dd>
+<dt>Problem details</dt><dd>The standard JSON error body, <code>application/problem+json</code> (RFC 9457).</dd>
+<dt>Cache-Control</dt><dd>The origin's instructions on who may cache a response and for how long.</dd>
+<dt>ETag</dt><dd>A version identifier for a response; sent back in <code>If-None-Match</code> to revalidate.</dd>
+<dt>304 Not Modified</dt><dd>The cached copy is still current; no body is sent.</dd>
+<dt>Keep-alive</dt><dd>Reusing one connection for many requests, until either end's idle timeout closes it.</dd>
+</dl>
+
+<h3 id="build-up">One request, hop by hop: the steps</h3>
+<ol class="chain">
+<li><span class="c-name">The caller builds the request</span><span class="c-desc">Method, path, headers and body: a wrong one earns a 4xx wherever it is caught.</span></li>
+<li><span class="c-name">Each hop may answer instead</span><span class="c-desc">A CDN or cache may serve a copy; a gateway may refuse with 401, 403, 413 or 429.</span></li>
+<li><span class="c-name">A gateway forwards and waits</span><span class="c-desc">No answer in time gives 504; no usable answer gives 502; no healthy server, 503.</span></li>
+<li><span class="c-name">The server answers</span><span class="c-desc">2xx, its own 4xx, or a 5xx when it fails, in its own error format.</span></li>
+<li><span class="c-name">The response comes back the same way</span><span class="c-desc">Caches store what <code>Cache-Control</code> allows; every hop logs it with the request ID.</span></li>
+</ol>
+
+<h3 id="compare">HTTP versions compared</h3>
+<div class="tw"><table><thead><tr><th></th><th>HTTP/1.1</th><th>HTTP/2</th><th>HTTP/3</th></tr></thead><tbody>
+<tr><td>Carried over</td><td>TCP, with or without TLS</td><td>TCP; browsers require TLS</td><td>QUIC over UDP; always encrypted</td></tr>
+<tr><td>Format</td><td>Text lines</td><td>Binary frames, compressed headers</td><td>Binary frames, compressed headers</td></tr>
+<tr><td>Requests on one connection</td><td>One at a time</td><td>Many at once, as streams</td><td>Many at once, as streams</td></tr>
+<tr><td>One lost packet</td><td>Delays that connection</td><td>Delays every stream on the connection</td><td>Delays only the stream it belongs to</td></tr>
+<tr><td>Where it is typical</td><td>Between gateways and servers; simple clients</td><td>Browsers and APIs to CDNs and gateways; gRPC, a framework for service-to-service calls</td><td>Browsers and mobile apps to CDNs</td></tr>
+<tr><td>What changes for the API</td><td colspan="3">Nothing: methods, headers, status codes and caching mean the same in every version</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 02 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 02</div><h2 id="why">Why it matters to an architect</h2><p class="tagline">The contract every integration depends on, and the first evidence in every incident</p></div>
+<p>Most systems an architect designs talk to each other over HTTP, so its rules become the design's rules. Which methods an API uses decides whether its calls can be cached and whether they can be retried safely. The status codes it returns decide whether a calling system, a monitoring tool or a partner can tell a mistake from an outage. The <code>Cache-Control</code> headers decide whether a CDN takes load off the servers or serves one customer's account to another. And the timeouts of every hop between them decide whether a slow request fails cleanly or completes twice. These are design decisions, written into an API's contract (P10) and the gateway in front of it, and they are cheap to get right at the start.</p>
+<p>The failures are just as concrete. A partner reports that "your API returns 5xx"; the 504s turn out to be their own gateway's 30-second timeout, but only someone who reads the response can say so. A retry after a 504 places a second order. A login page served from a CDN's cache shows one customer another's name. An architect who can read an HTTP exchange and name which hop wrote each response settles these in minutes, and designs them out before they happen.</p>
+</section>
+
+<!-- 03 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 03</div><h2 id="experts">How experts think about it</h2><p class="tagline">The questions they ask before they read the error message</p></div>
+<ol>
+<li><strong>Who wrote this response?</strong> The server, or a gateway, CDN or proxy on the way: the <code>Server</code> header, the body's format, the time taken and the request ID in each hop's log.</li>
+<li><strong>Did the request reach the server at all?</strong> A 413 or a 429 from a gateway means the server never saw it; a 504 means it may have done the work anyway.</li>
+<li><strong>Is it safe to send this again?</strong> GET, PUT and DELETE are idempotent; a POST is safe to retry only with an idempotency key.</li>
+<li><strong>Who may keep a copy, and for how long?</strong> Every response's <code>Cache-Control</code>, and every cache between the server and the user.</li>
+<li><strong>How long does each hop wait?</strong> The timeouts of the client, CDN, gateway and server, in order, and which one fires first.</li>
+<li><strong>What does the error tell the caller to do?</strong> Fix the request (4xx), wait and retry (429, 503 with <code>Retry-After</code>), or report a fault (500).</li>
+</ol>
+<p>The beginner reads a 5xx as "the server is broken" and a 4xx as "the client is broken", and starts debugging the application. The expert first establishes which hop wrote the response, because a gateway's 502, 503 and 504 describe the gateway's view of the server behind it, and a gateway's 401, 413 and 429 never reached the server at all. Experts also treat status codes as part of the API's contract: they choose them so that a program, not just a person, can decide what to do next.</p>
+<div class="callout frame" id="expert-frame"><div class="clabel">Expert frame</div>
+<p>Think of HTTP as a postal order desk with a receptionist in front. Each request is an order form: the method is the box ticked ("send me", "file this new one", "replace this"), the headers are the notes in the margin, and the body is the enclosure. The receptionist (the gateway) can hand back a form without passing it on: too large to accept, too many from you today, or "the office didn't answer within three minutes". The office (the server) stamps its own replies: done, not yours to ask for, no such customer, or "we lost it". Read the stamp, and you know who replied.</p>
+<p class="limit">Where the analogy breaks: when the receptionist gives up waiting, the office does not know, and may still carry out the order. A real receptionist would go and check; a gateway does not.</p>
+</div>
+</section>
+
+<!-- 04 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 04</div><h2 id="examples">Worked examples</h2><p class="tagline">Attributing a night's failures, designing caching for an API, and writing the timeout and retry contract</p></div>
+
+<h3 id="ex-read">Attributing a partner's failed calls</h3>
+<p>A billing partner calls RVW's accounts API through Azure Front Door and Application Gateway. Its overnight report lists six failed calls and asks RVW to fix "the API's errors". Each is read the same way: the status, who wrote it (the <code>Server</code> header and body format), the time taken against each hop's timeout, and whether RVW's server logs hold the request ID. The responses below were produced in this page's lab and stand in for the real ones:</p>
+<div class="tw"><table><thead><tr><th>#</th><th>Response</th><th>Evidence</th><th>Who failed, and the action</th></tr></thead><tbody>
+<tr><td>1</td><td>401, <code>application/problem+json</code></td><td>API's error format; <code>WWW-Authenticate: Bearer</code></td><td><strong>Caller</strong>: its token was missing or expired. Partner renews its credential handling.</td></tr>
+<tr><td>2</td><td>413, HTML from the gateway</td><td>No request ID in the API's log: the request never arrived</td><td><strong>Gateway refused a caller's request</strong>: a 100 KB batch over the 64 KB limit. Either the partner splits batches or RVW raises the limit on that route, deliberately.</td></tr>
+<tr><td>3</td><td>429, from the gateway</td><td>Gateway's format; burst of 8 requests in one second</td><td><strong>Caller</strong>, by the agreed limits: send at most 2 a second and back off when refused; this gateway sends no <code>Retry-After</code> with its 429.</td></tr>
+<tr><td>4</td><td>500, <code>application/problem+json</code></td><td>API's format; request ID in the API's log with a 500</td><td><strong>Server</strong>: an RVW defect. RVW raises a bug with the log line.</td></tr>
+<tr><td>5</td><td>504 after 3.0 s, HTML from the gateway</td><td>Gateway log <code>upstream=504 time=3.003</code>; API log for the same ID: <code>200 8001ms</code>, not delivered</td><td><strong>Server too slow for the gateway's limit</strong>, and the work was done. RVW fixes the report's speed or makes it asynchronous; the partner must not retry blindly.</td></tr>
+<tr><td>6</td><td>502 in under 1 ms, HTML from the gateway</td><td>Gateway log <code>upstream=502 time=0.000</code>; nothing in the API's log</td><td><strong>Server unreachable</strong>: the API was down. RVW's incident, and safe for the partner to retry once it is back.</td></tr>
+</tbody></table></div>
+<p>Three of the six were RVW's to fix, one was shared, and two were the partner's. The reply to the partner lists each request ID with its verdict, so the conversation is about evidence rather than whose code is at fault.</p>
+
+<h3 id="ex-cache">Designing the caching headers for RVW's customer API</h3>
+<p>RVW's customer website and app call five kinds of resource through Azure Front Door, whose caches sit in edge locations around the world. Each needs its own policy, chosen by asking who the data belongs to and how stale it may be. The policy is written into the API's <dfn class="term">OpenAPI</dfn> description, the standard machine-readable contract for an HTTP API (P10), so developers, testers and the gateway team all work from the same statement. The fragment for the tariffs resource:</p>
+<div class="code"><div class="code-head"><span>tariffs-openapi.yaml · the tariffs resource in RVW's OpenAPI 3.2 description · validated with openapi-spec-validator 0.9.0, 5 Dec 2026</span><span class="lang">yaml</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">openapi: 3.2.0</span>
+<span class="cmd">info:</span>
+<span class="cmd">  title: RVW customer API (fragment)</span>
+<span class="cmd">  version: 1.4.0</span>
+<span class="cmd">paths:</span>
+<span class="cmd">  /tariffs:</span>
+<span class="cmd hl">    get:<span class="mk">1</span></span>
+<span class="cmd">      summary: Current water tariffs, the same for every customer</span>
+<span class="cmd">      parameters:</span>
+<span class="cmd hl">        - name: If-None-Match<span class="mk">2</span></span>
+<span class="cmd">          in: header</span>
+<span class="cmd">          required: false</span>
+<span class="cmd">          description: The ETag of a copy the caller already holds</span>
+<span class="cmd">          schema: { type: string }</span>
+<span class="cmd">      responses:</span>
+<span class="cmd hl">        &#x27;200&#x27;:<span class="mk">3</span></span>
+<span class="cmd">          description: The tariffs</span>
+<span class="cmd">          headers:</span>
+<span class="cmd">            Cache-Control:</span>
+<span class="cmd">              description: Shared caches 5 minutes, browsers 1 minute</span>
+<span class="cmd">              schema: { type: string, example: &#x27;public, max-age=60, s-maxage=300&#x27; }</span>
+<span class="cmd hl">            ETag:<span class="mk">4</span></span>
+<span class="cmd">              description: Changes whenever the tariffs change</span>
+<span class="cmd">              schema: { type: string, example: &#x27;&quot;tariffs-2026-04&quot;&#x27; }</span>
+<span class="cmd">          content:</span>
+<span class="cmd">            application/json:</span>
+<span class="cmd">              schema: { $ref: &#x27;#/components/schemas/Tariffs&#x27; }</span>
+<span class="cmd hl">        &#x27;304&#x27;:<span class="mk">5</span></span>
+<span class="cmd">          description: Not modified; the caller&#x27;s copy is current, no body</span>
+<span class="cmd">        &#x27;503&#x27;:</span>
+<span class="cmd">          description: Unavailable; retry after the time given</span>
+<span class="cmd">          headers:</span>
+<span class="cmd">            Retry-After: { schema: { type: integer, example: 120 } }</span>
+<span class="cmd">          content:</span>
+<span class="cmd hl">            application/problem+json:<span class="mk">6</span></span>
+<span class="cmd">              schema: { $ref: &#x27;#/components/schemas/Problem&#x27; }</span>
+<span class="cmd">components:</span>
+<span class="cmd">  schemas:</span>
+<span class="cmd">    Tariffs:</span>
+<span class="cmd">      type: object</span>
+<span class="cmd">      properties:</span>
+<span class="cmd">        valid_from: { type: string, format: date }</span>
+<span class="cmd">        standing_charge_pence_per_day: { type: number }</span>
+<span class="cmd">        volume_pence_per_m3: { type: number }</span>
+<span class="cmd">    Problem:</span>
+<span class="cmd">      type: object</span>
+<span class="cmd">      properties:</span>
+<span class="cmd">        type: { type: string, format: uri }</span>
+<span class="cmd">        title: { type: string }</span>
+<span class="cmd">        status: { type: integer }</span>
+<span class="cmd">        detail: { type: string }</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Part</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>get</code></td><td>A GET, so the response is cacheable and the call can be retried.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>If-None-Match</code></td><td>Clients and caches may revalidate with the ETag they hold.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>200</code> headers</td><td>The response states its own policy: shared caches may keep it for 5 minutes (<code>s-maxage=300</code>), browsers for 1 (<code>max-age=60</code>).</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>ETag</code></td><td>Changes whenever the tariffs change, so revalidation is cheap.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>304</code></td><td>The answer to a conditional request when nothing changed: no body.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Problem details</td><td>Errors use RFC 9457's shape; the 503 also carries <code>Retry-After</code>, so callers know when to try again.</td></tr>
+</tbody></table></div>
+<p>The full policy, by resource:</p>
+<div class="tw"><table><thead><tr><th>Resource</th><th><code>Cache-Control</code></th><th>Why</th></tr></thead><tbody>
+<tr><td><code>GET /tariffs</code></td><td><code>public, max-age=60, s-maxage=300</code> and an ETag</td><td>The same for everyone; changes a few times a year, announced in advance. Five minutes at the edge takes nearly all the load.</td></tr>
+<tr><td><code>GET /outages</code>, the map of supply interruptions</td><td><code>public, max-age=30</code></td><td>The same for everyone, but must be current during an incident, when demand peaks. Thirty seconds keeps the map fresh and the servers alive.</td></tr>
+<tr><td><code>GET /accounts/{id}</code></td><td><code>private, no-store</code></td><td>One customer's personal data: no shared cache may ever hold it, and nothing is kept on shared devices.</td></tr>
+<tr><td><code>POST /accounts/{id}/readings</code></td><td><code>no-store</code></td><td>A write; its response is a receipt, not something to reuse.</td></tr>
+<tr><td><code>/assets/app.3f9a1c.js</code></td><td><code>public, max-age=31536000, immutable</code></td><td>A file whose name changes with every release, so it can be kept for a year (31,536,000 seconds) and never checked.</td></tr>
+</tbody></table></div>
+<p>Where caching is switched on for a route, Front Door honours the origin's <code>Cache-Control</code> by default and can also override it with its own rules; the design states that it must not override the accounts paths. Amazon Web Services' (AWS) CloudFront and other CDNs work the same way, through their own cache policies. Every cached response also needs <code>Vary: Accept-Encoding</code> where the server compresses, so a client that cannot read Brotli is never sent it.</p>
+
+<h3 id="ex-contract">Writing the timeout and retry contract</h3>
+<p>RVW's bill PDF endpoint builds a customer's bill on request. In testing, 99% of requests finish within 12 seconds (the 99th percentile, p99). The request passes through four hops, and each has a timeout; the rule is that each hop must wait longer than the hop behind it, so the innermost hop that knows what went wrong is the one that gives up and reports it. The lab's 504 showed the opposite: the gateway gave up at 3 seconds while the API worked on for 8.</p>
+<div class="tw"><table><thead><tr><th>Hop</th><th>Timeout</th><th>Default it replaces</th><th>Effect</th></tr></thead><tbody>
+<tr><td>The API's own deadline for building the PDF</td><td>20 s</td><td>None: unlimited</td><td>Stops the work and returns its own 503 or 500 with a problem body, before anyone in front gives up</td></tr>
+<tr><td>Azure Application Gateway request timeout</td><td>25 s</td><td>20 s</td><td>The default is shorter than the API's deadline, so it must be raised</td></tr>
+<tr><td>Azure Front Door origin response timeout</td><td>30 s</td><td>30 s (settable from 16 to 240)</td><td>Applies to every route in the profile</td></tr>
+<tr><td>Partner's client</td><td>35 s</td><td>Their library's</td><td>Agreed in the integration contract</td></tr>
+</tbody></table></div>
+<p>The other clouds have the same settings with different defaults. Azure API Management's <code>forward-request</code> policy waits 300 seconds by default, though Microsoft warns that values over 240 may not be honoured. An AWS Application Load Balancer's idle timeout is 60 seconds. Amazon API Gateway's integration timeout for REST APIs defaults to 29 seconds; Regional and private REST APIs can request more, and HTTP APIs are fixed at 30 at most. Work that may take longer than any of these should not be done inside one request at all. The API should answer <code>202 Accepted</code> with a <code>Location</code> where the client can poll for the result, or call the client back when the work is done (P11).</p>
+<p>The retry half of the contract, given to every caller:</p>
+<div class="tw"><table><thead><tr><th>Response</th><th>Retry?</th><th>How</th></tr></thead><tbody>
+<tr><td>400, 401, 403, 404, 405, 413, 415, 422</td><td>No</td><td>The same request will fail the same way: fix it first</td></tr>
+<tr><td>429, or 503 with <code>Retry-After</code></td><td>Yes</td><td>After the time <code>Retry-After</code> gives, not sooner</td></tr>
+<tr><td>502, 503 without <code>Retry-After</code>, 504, or no response</td><td>Only if idempotent</td><td>GET, PUT, DELETE, or a POST carrying an <code>Idempotency-Key</code>: at most twice, waiting 1 then 4 seconds with random jitter, a small random extra wait so that many callers do not retry at the same instant (P01-T09 covers spacing retries)</td></tr>
+<tr><td>500</td><td>Once at most</td><td>Usually a defect; repeated retries add load without helping</td></tr>
+</tbody></table></div>
+<p>Readings are sent with POST, so every partner sends an <code>Idempotency-Key</code>, which the lab showed turning a duplicate into the first request's answer. RVW keeps keys for 24 hours, longer than any retry window.</p>
+</section>
+
+<!-- 05 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">Methods, status codes, caching and timeouts for an endpoint</p></div>
+<p>The inputs are what each operation does (reads, creates, replaces or deletes); who may see each response; how fresh each response must be; how long the work takes at its slowest; and every hop between the caller and the server, with its timeout. The decisions, in order:</p>
+<ol>
+<li><strong>Method by meaning.</strong> GET to read, POST to create, PUT to replace, PATCH to change part, DELETE to remove. Never a GET that changes data, because caches, crawlers and prefetching browsers send GETs freely.</li>
+<li><strong>Status codes and error bodies.</strong> The most specific correct code, from the API's own list, and problem details (RFC 9457) for every error, with a type the caller's code can act on.</li>
+<li><strong>Caching for every response.</strong> <code>no-store</code> for personal data; <code>public</code> with a <code>max-age</code> and an ETag for shared data; never no header at all.</li>
+<li><strong>Timeouts in order.</strong> The server's deadline shortest, each hop outwards longer. Anything slower than the shortest platform limit becomes asynchronous: 202 and a status resource.</li>
+<li><strong>Retries and idempotency.</strong> Which codes a caller may retry, and an idempotency key on every POST that matters.</li>
+<li><strong>Limits.</strong> Body size and request rate at the gateway, stated in the contract, answered with 413 and 429 plus <code>Retry-After</code>.</li>
+</ol>
+<p>Worked: the value of a cache for one shared resource. RVW's tariff and outage lookups total 5 million requests a day, an average of 57.9 a second. Front Door keeps a copy in each edge location that serves RVW's customers; take 30. A cache asks the origin at most once per <code>max-age</code> for each copy it holds:</p>
+<div class="tw"><table><thead><tr><th><code>max-age</code></th><th>Origin requests a day, at most</th><th>Share reaching the origin</th><th>Cache hit ratio</th></tr></thead><tbody>
+<tr><td>None (not cacheable)</td><td>5,000,000</td><td>100%</td><td>0%</td></tr>
+<tr><td>60 s</td><td>30 × 86,400 ÷ 60 = 43,200</td><td>0.86%</td><td>99.14%</td></tr>
+<tr><td>300 s</td><td>30 × 86,400 ÷ 300 = 8,640</td><td>0.17%</td><td>99.83%</td></tr>
+</tbody></table></div>
+<p>The difference shows at the peak. During a burst main, outage-map requests reach 600 a second. If one Standard_D2s_v5 virtual machine (VM, P01-T04) serves 150 of them a second (illustrative), uncached the API needs four VMs plus one spare: 5 × £61.76 = £308.79 a month at £0.0846 an hour (UK South, Linux, December 2026). Cached, two VMs for resilience are plenty, £123.52, and the outage map stays up when it matters most. The saving in money is modest; the saving in risk is the reason.</p>
+</section>
+
+<!-- 06 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 06</div><h2 id="fails">How it fails</h2><p class="tagline">What you see, what is happening, how to confirm and fix it</p></div>
+<div class="fcard" id="f-timeout"><div class="fcard-head"><span class="fname">Errors at exactly the same time, and the work done anyway</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Some requests fail with 504 after a round number of seconds, such as 20 or 30; meanwhile duplicate records appear, or customers say a payment both failed and went through.</p></div>
+<div><span class="fl">What is actually happening</span><p>A gateway's timeout is shorter than the server's slowest work. The gateway gives up and answers 504; the server carries on and commits. The caller retries, and the work is done twice.</p></div>
+<div><span class="fl">How to confirm</span><p>The 504's time matches a hop's timeout setting. Follow its request ID into the server's log: a success logged after the gateway's 504, as in Section 01's log capture.</p></div>
+<div><span class="fl">Fix</span><p>Order the timeouts: server deadline shortest, each hop outwards longer. Make the slow operation asynchronous (202) or faster.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Write the timeout chain into the design (<a href="#ex-contract">Section 04</a>), alert on 504s, and require idempotency keys on writes.</p></div>
+</div></div>
+<div class="fcard" id="f-413"><div class="fcard-head"><span class="fname">Large uploads fail before the server sees them</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Small requests work; larger ones, such as a batch of readings or a scanned document, fail at once with 413 or a gateway's error page. The server's logs show nothing.</p></div>
+<div><span class="fl">What is actually happening</span><p>A gateway or WAF (web application firewall, P01-T05) has a body-size limit lower than the request. nginx's default is 1 MB; Application Gateway's WAF on Core Rule Set (CRS, its managed set of rules) 3.2 and later enforces a 2 MB request body limit by default, with file uploads limited separately, up to 4 GB.</p></div>
+<div><span class="fl">How to confirm</span><p>The 413 comes from the gateway (its <code>Server</code> header or error page), and the request ID is missing from the server's log; the gateway or WAF log shows the refusal.</p></div>
+<div><span class="fl">Fix</span><p>Raise the limit on that route only, deliberately, or have the client split the data or upload large files straight to storage.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>State body limits in the API contract, and test with the largest real payload, not a sample.</p></div>
+</div></div>
+<div class="fcard" id="f-stale"><div class="fcard-head"><span class="fname">A change is live, but users still see the old version</span><span class="badge b-gradual">Gradual</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>A new tariff, page or app file is deployed and correct on the server, but some users see the old one for minutes or days; a browser refresh fixes it for one person only.</p></div>
+<div><span class="fl">What is actually happening</span><p>Caches are serving copies that are still fresh under the old <code>max-age</code>: the CDN's, a corporate proxy's, the browser's. A long <code>max-age</code> on a file whose name did not change cannot be recalled.</p></div>
+<div><span class="fl">How to confirm</span><p><code>curl -i</code> from outside shows the old content with <code>Age</code> or a cache status header; the same request to the origin shows the new.</p></div>
+<div><span class="fl">Fix</span><p>Purge the CDN's copies (Front Door and other CDNs offer a purge). Browsers' copies expire only on their own.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Long lifetimes only for versioned file names; short lifetimes plus ETags for anything that changes in place; purge as a release step.</p></div>
+</div></div>
+<div class="fcard" id="f-redirect"><div class="fcard-head"><span class="fname">After a path moved, submitted data goes missing</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>After an API's paths were reorganised with redirects, reads work but some writes vanish: callers report success or a 405, and no record exists.</p></div>
+<div><span class="fl">What is actually happening</span><p>The old paths answer 301 or 302. Clients that follow them turn the POST into a GET and drop the body, as the lab showed. Where the new path accepts GET, the caller even receives a 200.</p></div>
+<div><span class="fl">How to confirm</span><p>The server's log shows the POST to the old path answered 301, followed by a GET from the same client to the new path.</p></div>
+<div><span class="fl">Fix</span><p>Redirect API paths that accept writes with 308 (or 307 if temporary), which keeps the method and body.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Version APIs so old paths keep working until callers move; never rely on redirects to carry writes.</p></div>
+</div></div>
+<div class="fcard" id="f-throttle"><div class="fcard-head"><span class="fname">A short slowdown becomes an hour of refusals</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>After a brief incident, the gateway keeps returning 429 to one or more callers long after the server has recovered; their own logs show thousands of attempts a minute.</p></div>
+<div><span class="fl">What is actually happening</span><p>Callers retry immediately, ignoring <code>Retry-After</code>, so every retry spends their rate allowance and earns another 429. Their queues of pending work keep the rate above the limit.</p></div>
+<div><span class="fl">How to confirm</span><p>The gateway log shows 429s with no upstream status (the server never saw them), concentrated on a few client addresses or keys, at intervals far shorter than <code>Retry-After</code>.</p></div>
+<div><span class="fl">Fix</span><p>Ask the callers to honour <code>Retry-After</code> and back off with jitter; meanwhile, temporarily raise their limit or drain their queue slowly.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Send <code>Retry-After</code> on every 429 and 503, publish the limits and the retry rules (<a href="#ex-contract">Section 04</a>), and test callers' behaviour against them.</p></div>
+</div></div>
+</section>
+
+<!-- 07 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 07</div><h2 id="antipatterns">Anti-patterns</h2><p class="tagline">API habits that hide failures, waste capacity or leak data</p></div>
+<div class="ap"><div class="ap-label">Every response a 200</div><div class="ap-title">"Return 200 OK and put <code>{"error": …}</code> in the body; the client can check."</div>
+<p class="ap-row"><b>Assumption:</b> status codes are a detail; the body says what happened.</p>
+<p class="ap-row"><b>Damage:</b> every tool that reads status codes is now blind: gateways, CDNs, monitoring, alerting and retry logic all see success. At a 2% failure rate on 1.2 million calls a day, 24,000 failed calls a day, 720,000 a month, are counted as successes. Errors may even be cached as good responses.</p>
+<p class="ap-fix"><b>Fix:</b> the correct status code for every outcome, with problem details in the body for the reason.</p></div>
+<div class="ap"><div class="ap-label">Everything is a POST</div><div class="ap-title">"Make every call a POST to <code>/api</code> with the operation in the body; it's simpler."</div>
+<p class="ap-row"><b>Assumption:</b> the method does not matter if both ends agree.</p>
+<p class="ap-row"><b>Damage:</b> nothing can be cached and nothing can be retried safely, because every POST may change data. RVW's 5 million daily lookups would all reach the servers, 57.9 a second on average, instead of 8,640 a day, about 0.1 a second, as cached GETs. Gateways cannot apply rules by method, and logs show only <code>POST /api</code>.</p>
+<p class="ap-fix"><b>Fix:</b> resources with paths and methods that mean what they do; reserve POST for creating and for operations that genuinely change things.</p></div>
+<div class="ap"><div class="ap-label">Personal data in the URL</div><div class="ap-title">"Put the email address in the query string: <code>/accounts?email=…</code>."</div>
+<p class="ap-row"><b>Assumption:</b> HTTPS encrypts the URL, so it is private.</p>
+<p class="ap-row"><b>Damage:</b> HTTPS hides the URL on the network, but every hop that terminates it logs it in full: CDN, gateway, server and the log store behind them. At 1.2 million requests a day kept for 90 days on four hops, that is 108 million log lines per hop, 432 million in all, each holding personal data, all in scope for every data subject request and breach assessment. URLs also end up in browser history and in <code>Referer</code> headers sent to other sites.</p>
+<p class="ap-fix"><b>Fix:</b> identifiers that are not personal data in paths; search terms and personal data in a POST body or a header; logs that strip query strings where they cannot be avoided.</p></div>
+</section>
+
+<!-- 08 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 08</div><h2 id="assess">How to assess and investigate</h2><p class="tagline">Reviewing an API's HTTP contract, then attributing a failing call to the hop that failed</p></div>
+<h3 id="as-design">Assessing a design</h3>
+<ol class="diag">
+<li><p class="dq">Do the methods mean what they do?</p>The API description: every path and method.<p class="dread"><b>Judge:</b> no GET changes data; POST only where something is created or acted on; PUT and DELETE idempotent in the implementation.</p></li>
+<li><p class="dq">Can a program act on every error?</p>The list of status codes per operation and the error body.<p class="dread"><b>Judge:</b> specific codes; problem details with stable types; no 200 for an error; <code>Retry-After</code> on 429 and 503.</p></li>
+<li><p class="dq">Does every response state its caching?</p>Response headers per resource, and the CDN's and gateway's cache rules.<p class="dread"><b>Judge:</b> <code>no-store</code> on all personal data; lifetimes and ETags on shared data; no CDN rule that overrides a <code>private</code> path.</p></li>
+<li><p class="dq">Are the timeouts in order?</p>Each hop's setting, from the server's deadline to the client's.<p class="dread"><b>Judge:</b> each longer than the one behind it; slow operations asynchronous; defaults changed deliberately and written down.</p></li>
+<li><p class="dq">Are retries safe?</p>The retry rules given to callers, and idempotency keys on POSTs.<p class="dread"><b>Judge:</b> only idempotent requests retried after 502 or 504; backoff with jitter; keys kept longer than the retry window.</p></li>
+<li><p class="dq">Can one request be followed through every hop?</p>Logs at each hop.<p class="dread"><b>Judge:</b> a request ID created at the edge, forwarded, returned and logged everywhere, with each gateway logging both the status it sent and the status it received.</p></li>
+</ol>
+
+<h3 id="as-run">Investigating a failing call</h3>
+<p>The method establishes who wrote the response before asking why:</p>
+<div class="tw"><table><thead><tr><th>Step</th><th>Linux (curl)</th><th>Windows (PowerShell 7)</th><th>What it tells you</th></tr></thead><tbody>
+<tr><td>1. Get the exact response</td><td><code>curl -i URL</code>, or <code>-v</code> for the request too</td><td><code>$r = Invoke-WebRequest URL -SkipHttpErrorCheck</code>, then <code>$r.StatusCode</code> and <code>$r.Headers</code></td><td>The status, headers and body as the caller saw them, not as someone described them</td></tr>
+<tr><td>2. Who wrote it?</td><td>Read <code>Server</code>, <code>Content-Type</code>, the body's format, any cache or request-ID header</td><td>The same</td><td>Server, gateway, CDN or something in between</td></tr>
+<tr><td>3. How long did it take?</td><td><code>curl -w '%{http_code} %{time_total}\n'</code></td><td><code>Measure-Command { … }</code></td><td>A round number matching a timeout points to that hop</td></tr>
+<tr><td>4. What did the gateway see?</td><td>Gateway access log: sent status, upstream status, times</td><td>Application Gateway access log: <code>HttpStatus</code>, <code>ServerStatus</code>, <code>ServerResponseLatency</code></td><td>Whether the server answered, what, and how fast</td></tr>
+<tr><td>5. What did the server do?</td><td>Server log, searched by request ID</td><td>The same, in Application Insights, Azure's application monitoring service, or the log store</td><td>Whether the request arrived, and whether the work was done</td></tr>
+<tr><td>6. Does it fail without the hops?</td><td><code>curl</code> straight to the server, from inside its network</td><td><code>Invoke-WebRequest</code> from a VM in the virtual network (VNet)</td><td>Whether the fault is in the server or in a hop</td></tr>
+</tbody></table></div>
+<p>Read each answer for the same three things: the status code's class, the writer, and the time. A 4xx written by the server is the caller's to fix; a 4xx written by a gateway is a limit or a rule to check; a 5xx written by a gateway describes the server behind it, so the next step is that server's log; a 5xx written by the server is the server's own fault. In a browser, the developer tools' Network tab shows the same for every request a page makes, including whether a response came from the browser's cache.</p>
+</section>
+
+<!-- 09 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 09</div><h2 id="security-cost">Security, cost and compliance</h2><p class="tagline">What HTTP exposes, what each response costs, and the duties that follow</p></div>
+<p><strong>Security.</strong> Everything in an HTTP message is visible to every hop that handles it: HTTPS (P01-T13) protects it between hops, not from them. Credentials belong in the <code>Authorization</code> header, never in URLs, which are logged everywhere. Cookies that identify a signed-in user need the <code>Secure</code> attribute (sent only over HTTPS), <code>HttpOnly</code> (hidden from the page's scripts) and <code>SameSite</code> (not sent on requests started by other sites). Personal data needs <code>Cache-Control: no-store</code>, because a shared cache that keeps one customer's response can serve it to the next (Section 11). Gateways and WAFs enforce limits on body size and request rate, which blunts floods and abuse; detailed error messages, stack traces and server version numbers in <code>Server</code> headers help attackers, so production responses should say only what the caller needs. When a gateway and a server disagree about where a message ends, for example one trusting <code>Content-Length</code> and the other <code>Transfer-Encoding</code>, an attacker can hide a second request inside the first. This request smuggling is why gateways and servers must be kept patched and should reject ambiguous messages.</p>
+<p><strong>Cost.</strong> Every request a cache answers is one the servers do not, and every byte not sent is egress, data leaving the cloud, not paid for. RVW's lookups at 5 million a day and 20 KB each send 3,000 GB a month; from Azure to the internet, after the first 100 GB free, that is 2,900 GB × US$0.087 = US$252.30, about £194.08 a month (illustrative, December 2026, at £1 = US$1.30). Compression with <code>Content-Encoding</code> typically shrinks JSON to a quarter or less: 750 GB costs US$56.55, about £43.50, saving about £150.58 a month, £1,806.92 a year. A gateway is a cost of its own: Application Gateway WAF v2 in UK South costs £250.46 a month before traffic, about £290.61 at 5 capacity units, the measure of work it bills by (P01-T05). CDNs charge for their own traffic and requests, so caching moves cost rather than removing it, but it removes far more load from the servers than it adds in fees.</p>
+<p><strong>Compliance.</strong> UK GDPR requires personal data to be protected against unauthorised disclosure (Article 5(1)(f)) by appropriate technical measures (Article 32): a shared cache serving one customer's data to another is a personal data breach, reportable to the ICO (the Information Commissioner's Office) within 72 hours unless it is unlikely to result in a risk to people's rights and freedoms. Logs holding personal data in URLs need a purpose, a retention period and access control. In the public sector, the government's API technical and data standards ask for HTTPS, JSON, RESTful design (resources with methods that mean what they do, as this page teaches) and OpenAPI descriptions. This is information, not legal advice.</p>
+</section>
+
+<!-- 10 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 10</div><h2 id="project">Hands-on project</h2><p class="tagline">Run a gateway and an API, read their exchanges, and attribute every failure</p></div>
+<div class="project"><span class="tag">Project · 75 minutes · £0</span>
+<h3 id="proj">An API, a gateway, and who said what</h3>
+<p class="pmeta">Needs: Docker Desktop (or Docker Engine on Linux) at the current release, a terminal and about 350 MB of disk. Runs locally, so nothing is billed. The commands are for Bash; on Windows, run them in a WSL (Windows Subsystem for Linux) terminal. The lab image is built from <code>ubuntu:26.04</code> with <code>apt-get upgrade</code> (syllabus S6). Section 01's captures show each command with the container it ran in; here each is prefixed with <code>docker exec</code> and that container's name. Steps 4 to 8 are easiest from a shell inside the client (<code>docker exec -it client bash</code>), where you can set <code>TOK='Authorization: Bearer meter-app-token'</code> and <code>U=http://api.ribblevalewater.example</code> and use them as <code>-H "$TOK"</code> and <code>$U</code>. Before each step, write down what you expect to see.</p>
+<ol class="psteps">
+<li><strong>Build the lab image.</strong> In an empty folder, save the Dockerfile below and run <code>docker build -t p12lab .</code>.</li>
+<li><strong>Start the lab.</strong> Save <code>up.sh</code>, <code>down.sh</code>, <code>api.py</code> and <code>gw.conf</code> in the same folder, then run <code>bash up.sh</code>. It builds <a href="#dg-lab">Section 01's lab</a>: two networks, three containers, the API running and the gateway in front of it.</li>
+<li><strong>Type a request by hand.</strong> Run Section 01's <code>printf … | nc 10.40.16.20 8080</code> from <code>gw</code>. Send it again without the <code>Host</code> line, first to the API the same way, then from <code>client</code> to the gateway with <code>nc 203.0.113.4 80</code>. The API answers 200 and the gateway 400 Bad Request: which follows HTTP/1.1, and why does the standard require the header?</li>
+<li><strong>Methods.</strong> From <code>client</code>, GET the account, POST a reading twice without a key and twice with the same <code>Idempotency-Key</code>, and DELETE the account. Record each status and <code>Location</code>, and how many readings exist afterwards (the <code>Location</code> numbers tell you).</li>
+<li><strong>Status codes and their writers.</strong> Run each request in Section 01's status capture with the <code>-w</code> format shown. For each, write the code, the writer (API or gateway) and your evidence. Then run <code>docker exec gw tail -20 /var/log/nginx/gw.log</code> and <code>docker exec api tail -20 /var/log/api.log</code>, and match the request IDs.</li>
+<li><strong>The 504 that worked.</strong> Request <code>/reports/slow</code>, note the time and status, wait ten seconds, then find its request ID in both logs. What did the API do after the gateway gave up?</li>
+<li><strong>Caching.</strong> Request <code>/tariffs</code> three times a second apart and read <code>X-Cache-Status</code>; send <code>If-None-Match</code> with the ETag; wait a minute and request it again. Then request the account twice and explain why it is never a <code>HIT</code>.</li>
+<li><strong>Redirects.</strong> POST a reading to <code>$U/api/accounts/40012345/readings</code> and to <code>$U/v1/accounts/40012345/readings</code> with <code>curl -L</code> and the <code>-w</code> format from Section 01. Which reading was stored?</li>
+<li><strong>Fix the timeout chain.</strong> In <code>gw.conf</code>, change both <code>proxy_read_timeout 3s</code> lines to <code>10s</code>, copy it in with <code>docker cp gw.conf gw:/etc/nginx/conf.d/gw.conf</code>, run <code>docker exec gw nginx -s reload</code>, and request <code>/reports/slow</code> again.</li>
+<li><strong>Tear down.</strong> <code>bash down.sh</code>, then <code>docker image rm p12lab</code>, then <code>docker network ls</code> to confirm only <code>bridge</code>, <code>host</code> and <code>none</code> remain.</li>
+</ol>
+<div class="code"><div class="code-head"><span>Dockerfile · the lab image · RUN line tested 5 Dec 2026</span><span class="lang">dockerfile</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">FROM ubuntu:26.04</span>
+<span class="cmd">ENV DEBIAN_FRONTEND=noninteractive</span>
+<span class="cmd">RUN apt-get update &amp;&amp; apt-get upgrade -y &amp;&amp; \</span>
+<span class="cmd">    apt-get install -y --no-install-recommends nginx curl python3 tcpdump netcat-openbsd \</span>
+<span class="cmd">      iproute2 iputils-ping procps ca-certificates &amp;&amp; \</span>
+<span class="cmd">    rm -rf /var/lib/apt/lists/*</span>
+<span class="cmd">CMD ["sleep", "infinity"]</span></code></pre></div>
+<div class="code"><div class="code-head"><span>up.sh and down.sh · build and remove the lab · tested 5 Dec 2026 on Docker Engine 29.9.3</span><span class="lang">bash</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt">#!/usr/bin/env bash</span>
+<span class="cmt"># P01-T12 lab: a customer&#x27;s client, a gateway, and RVW&#x27;s accounts API</span>
+<span class="cmd">set -e</span>
+<span class="cmd">docker network create --subnet 203.0.113.0/24 internet &gt;/dev/null</span>
+<span class="cmd">docker network create --subnet 10.40.16.0/24 spoke &gt;/dev/null</span>
+<span class="cmd">run() { docker run -d --name $1 --hostname $1 --network $2 --ip $3 --cap-add NET_ADMIN --cap-add NET_RAW p12lab sleep infinity &gt;/dev/null; }</span>
+<span class="cmd">run client internet 203.0.113.100</span>
+<span class="cmd">run gw     internet 203.0.113.4</span>
+<span class="cmd">run api    spoke    10.40.16.20</span>
+<span class="cmd">docker network connect --ip 10.40.16.4 spoke gw</span>
+<span class="cmd">docker cp api.py api:/opt/api.py</span>
+<span class="cmd">docker exec -d api sh -c &#x27;python3 /opt/api.py &gt;&gt; /var/log/api.log 2&gt;&amp;1&#x27;</span>
+<span class="cmd">docker cp gw.conf gw:/etc/nginx/conf.d/gw.conf</span>
+<span class="cmd">docker exec gw rm -f /etc/nginx/sites-enabled/default</span>
+<span class="cmd">docker exec gw mkdir -p /var/cache/nginx</span>
+<span class="cmd">docker exec gw nginx</span>
+<span class="cmd">docker exec client sh -c &#x27;echo &quot;203.0.113.4 api.ribblevalewater.example&quot; &gt;&gt; /etc/hosts&#x27;</span>
+<span class="cmd">echo &quot;lab up: client 203.0.113.100 -&gt; gw 203.0.113.4 / 10.40.16.4 -&gt; api 10.40.16.20:8080&quot;</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- down.sh</span>
+<span class="cmt">#!/usr/bin/env bash</span>
+<span class="cmt"># P01-T12 lab teardown</span>
+<span class="cmd">docker rm -f client gw api &gt;/dev/null 2&gt;&amp;1</span>
+<span class="cmd">docker network rm internet spoke &gt;/dev/null 2&gt;&amp;1</span>
+<span class="cmd">echo &quot;lab down&quot;</span></code></pre></div>
+<div class="code"><div class="code-head"><span>gw.conf · the gateway's nginx configuration · tested 5 Dec 2026 with nginx 1.28.3</span><span class="lang">nginx</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt"># gw.conf - the gateway in front of RVW&#x27;s accounts API (stands in for Application Gateway or API Management)</span>
+<span class="cmd">log_format gw &#x27;$time_local rid=$request_id &quot;$request&quot; status=$status upstream=$upstream_status &#x27;</span>
+<span class="cmd">              &#x27;time=$request_time upstream_time=$upstream_response_time cache=$upstream_cache_status&#x27;;</span>
+<span class="cmd">access_log /var/log/nginx/gw.log gw;</span>
+<span class="cmd">proxy_cache_path /var/cache/nginx/rvw keys_zone=rvw:1m max_size=10m;</span>
+<span class="cmd">limit_req_zone $binary_remote_addr zone=perclient:1m rate=2r/s;</span>
+<span class="cmd"></span>
+<span class="cmd">upstream accounts {</span>
+<span class="cmd">    server 10.40.16.20:8080;</span>
+<span class="cmd">    keepalive 8;                       # reuse connections to the API</span>
+<span class="cmd">}</span>
+<span class="cmd"></span>
+<span class="cmd">server {</span>
+<span class="cmd">    listen 80;</span>
+<span class="cmd">    listen 81;  http2 on;              # port 81 also speaks HTTP/2 without TLS, for the lab only</span>
+<span class="cmd">    client_max_body_size 64k;          # larger request bodies are refused with 413</span>
+<span class="cmd">    add_header X-Request-ID $request_id always;</span>
+<span class="cmd">    proxy_hide_header X-Request-ID;     # the gateway&#x27;s ID replaces any the API echoes</span>
+<span class="cmd">    proxy_pass_header Server;           # keep the API&#x27;s Server header, so each response says who wrote it</span>
+<span class="cmd"></span>
+<span class="cmd">    location / {</span>
+<span class="cmd">        proxy_pass http://accounts;</span>
+<span class="cmd">        proxy_http_version 1.1;</span>
+<span class="cmd">        proxy_set_header Connection &quot;&quot;;</span>
+<span class="cmd">        proxy_set_header Host $host;</span>
+<span class="cmd">        proxy_set_header X-Request-ID $request_id;</span>
+<span class="cmd">        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;</span>
+<span class="cmd">        proxy_connect_timeout 2s;</span>
+<span class="cmd">        proxy_read_timeout 3s;         # wait at most 3 s for the API&#x27;s response</span>
+<span class="cmd">    }</span>
+<span class="cmd">    location /tariffs {</span>
+<span class="cmd">        proxy_pass http://accounts;</span>
+<span class="cmd">        proxy_http_version 1.1;</span>
+<span class="cmd">        proxy_set_header Connection &quot;&quot;;</span>
+<span class="cmd">        proxy_set_header X-Request-ID $request_id;</span>
+<span class="cmd">        proxy_cache rvw;               # a shared cache: obeys the API&#x27;s Cache-Control</span>
+<span class="cmd">        add_header X-Cache-Status $upstream_cache_status always;</span>
+<span class="cmd">        add_header X-Request-ID $request_id always;</span>
+<span class="cmd">    }</span>
+<span class="cmd">    location /accounts/ {</span>
+<span class="cmd">        limit_req zone=perclient burst=4 nodelay;</span>
+<span class="cmd">        limit_req_status 429;</span>
+<span class="cmd">        proxy_pass http://accounts;</span>
+<span class="cmd">        proxy_http_version 1.1;</span>
+<span class="cmd">        proxy_set_header Connection &quot;&quot;;</span>
+<span class="cmd">        proxy_set_header X-Request-ID $request_id;</span>
+<span class="cmd">        proxy_read_timeout 3s;</span>
+<span class="cmd">    }</span>
+<span class="cmd">}</span></code></pre></div>
+<div class="code"><div class="code-head"><span>api.py · RVW's accounts API · tested 5 Dec 2026 with Python 3.14.4</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt">#!/usr/bin/env python3</span>
+<span class="cmd">&quot;&quot;&quot;RVW accounts API for the P01-T12 lab: a small HTTP/1.1 server with real status codes.&quot;&quot;&quot;</span>
+<span class="cmd">import json, os, re, sys, time</span>
+<span class="cmd">from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer</span>
+<span class="cmd"></span>
+<span class="cmd">TOKENS = {&#x27;Bearer meter-app-token&#x27;: &#x27;write&#x27;, &#x27;Bearer read-only-token&#x27;: &#x27;read&#x27;}</span>
+<span class="cmd">ACCOUNTS = {&#x27;40012345&#x27;: {&#x27;account&#x27;: &#x27;40012345&#x27;, &#x27;name&#x27;: &#x27;A. Customer&#x27;, &#x27;tariff&#x27;: &#x27;standard-metered&#x27;,</span>
+<span class="cmd">                         &#x27;contact&#x27;: {&#x27;phone&#x27;: &#x27;01234 567890&#x27;}}}</span>
+<span class="cmd">TARIFFS = {&#x27;valid_from&#x27;: &#x27;2026-04-01&#x27;, &#x27;standing_charge_pence_per_day&#x27;: 41.2, &#x27;volume_pence_per_m3&#x27;: 187.6}</span>
+<span class="cmd">TARIFFS_ETAG = &#x27;&quot;tariffs-2026-04&quot;&#x27;</span>
+<span class="cmd">READINGS = []      # (account, reading)</span>
+<span class="cmd">SEEN_KEYS = {}     # Idempotency-Key -&gt; Location</span>
+<span class="cmd"></span>
+<span class="cmd">class Api(BaseHTTPRequestHandler):</span>
+<span class="cmd">    protocol_version = &#x27;HTTP/1.1&#x27;          # keep connections open between requests</span>
+<span class="cmd">    server_version = &#x27;rvw-accounts/1.4&#x27;</span>
+<span class="cmd">    sys_version = &#x27;&#x27;</span>
+<span class="cmd"></span>
+<span class="cmd">    def version_string(self):              # just the product name, no Python version</span>
+<span class="cmd">        return self.server_version</span>
+<span class="cmd"></span>
+<span class="cmd">    def log_message(self, fmt, *args):     # silence the default log; done() writes one line with the request ID</span>
+<span class="cmd">        pass</span>
+<span class="cmd"></span>
+<span class="cmd">    def done(self, status, started, note=&#x27;&#x27;):</span>
+<span class="cmd">        rid = self.headers.get(&#x27;X-Request-ID&#x27;, &#x27;-&#x27;)</span>
+<span class="cmd">        print(f&#x27;{time.strftime(&quot;%H:%M:%S&quot;)} api rid={rid} {self.command} {self.path} {status} &#x27;</span>
+<span class="cmd">              f&#x27;{(time.monotonic() - started) * 1000:.0f}ms{note}&#x27;, flush=True)</span>
+<span class="cmd"></span>
+<span class="cmd">    def send(self, status, body=None, ctype=&#x27;application/json&#x27;, headers=None, started=None):</span>
+<span class="cmd">        data = b&#x27;&#x27; if body is None else (json.dumps(body, indent=1) + &#x27;\n&#x27;).encode()</span>
+<span class="cmd">        self.send_response(status)</span>
+<span class="cmd">        if body is not None:</span>
+<span class="cmd">            self.send_header(&#x27;Content-Type&#x27;, ctype)</span>
+<span class="cmd">        self.send_header(&#x27;Content-Length&#x27;, str(len(data)))</span>
+<span class="cmd">        for k, v in (headers or {}).items():</span>
+<span class="cmd">            self.send_header(k, v)</span>
+<span class="cmd">        if self.headers.get(&#x27;X-Request-ID&#x27;):</span>
+<span class="cmd">            self.send_header(&#x27;X-Request-ID&#x27;, self.headers[&#x27;X-Request-ID&#x27;])</span>
+<span class="cmd">        try:</span>
+<span class="cmd">            self.end_headers()</span>
+<span class="cmd">            if self.command != &#x27;HEAD&#x27;:</span>
+<span class="cmd">                self.wfile.write(data)</span>
+<span class="cmd">                self.wfile.flush()</span>
+<span class="cmd">        except (BrokenPipeError, ConnectionResetError):   # the caller stopped waiting</span>
+<span class="cmd">            self.close_connection = True</span>
+<span class="cmd">            return self.done(status, started, &#x27; (caller had gone; response not delivered)&#x27;)</span>
+<span class="cmd">        self.done(status, started)</span>
+<span class="cmd"></span>
+<span class="cmd">    def problem(self, status, title, detail, started, headers=None):</span>
+<span class="cmt">        # RFC 9457 problem details: a standard JSON shape for errors</span>
+<span class="cmd">        self.send(status, {&#x27;type&#x27;: &#x27;https://api.ribblevalewater.example/problems/&#x27; + title.lower().replace(&#x27; &#x27;, &#x27;-&#x27;),</span>
+<span class="cmd">                           &#x27;title&#x27;: title, &#x27;status&#x27;: status, &#x27;detail&#x27;: detail},</span>
+<span class="cmd">                  &#x27;application/problem+json&#x27;, headers, started)</span>
+<span class="cmd"></span>
+<span class="cmd">    def body(self):</span>
+<span class="cmd">        return self.raw</span>
+<span class="cmd"></span>
+<span class="cmd">    def route(self):</span>
+<span class="cmd">        t = time.monotonic()</span>
+<span class="cmd">        n = int(self.headers.get(&#x27;Content-Length&#x27;) or 0)</span>
+<span class="cmd">        self.raw = self.rfile.read(n) if n else b&#x27;&#x27;   # always read the body, or it corrupts the next request</span>
+<span class="cmd">        path = self.path.split(&#x27;?&#x27;)[0]</span>
+<span class="cmd">        if os.path.exists(&#x27;/tmp/maintenance&#x27;) and path != &#x27;/health&#x27;:</span>
+<span class="cmd">            return self.problem(503, &#x27;Maintenance&#x27;, &#x27;Planned maintenance until 07:00.&#x27;, t, {&#x27;Retry-After&#x27;: &#x27;120&#x27;})</span>
+<span class="cmd">        if path.startswith(&#x27;/api/&#x27;):           # old prefix, moved permanently</span>
+<span class="cmd">            return self.send(301, None, headers={&#x27;Location&#x27;: path[4:]}, started=t)</span>
+<span class="cmd">        if path.startswith(&#x27;/v1/&#x27;):            # moved permanently, method kept</span>
+<span class="cmd">            return self.send(308, None, headers={&#x27;Location&#x27;: path[3:]}, started=t)</span>
+<span class="cmd">        if path == &#x27;/health&#x27;:</span>
+<span class="cmd">            return self.send(200, {&#x27;status&#x27;: &#x27;ok&#x27;}, started=t)</span>
+<span class="cmd">        if path == &#x27;/tariffs&#x27; and self.command in (&#x27;GET&#x27;, &#x27;HEAD&#x27;):</span>
+<span class="cmd">            if self.headers.get(&#x27;If-None-Match&#x27;) == TARIFFS_ETAG:</span>
+<span class="cmd">                return self.send(304, None, headers={&#x27;ETag&#x27;: TARIFFS_ETAG, &#x27;Cache-Control&#x27;: &#x27;public, max-age=60&#x27;}, started=t)</span>
+<span class="cmd">            return self.send(200, TARIFFS, headers={&#x27;ETag&#x27;: TARIFFS_ETAG, &#x27;Cache-Control&#x27;: &#x27;public, max-age=60&#x27;}, started=t)</span>
+<span class="cmd">        if path == &#x27;/reports/slow&#x27;:</span>
+<span class="cmd">            time.sleep(8)</span>
+<span class="cmd">            return self.send(200, {&#x27;report&#x27;: &#x27;monthly&#x27;, &#x27;rows&#x27;: 3500}, started=t)</span>
+<span class="cmd">        if path == &#x27;/reports/broken&#x27;:</span>
+<span class="cmd">            return self.problem(500, &#x27;Internal error&#x27;, &#x27;The report could not be produced.&#x27;, t)</span>
+<span class="cmd">        if path == &#x27;/export&#x27;:</span>
+<span class="cmd">            self.send_response(200)</span>
+<span class="cmd">            self.send_header(&#x27;Content-Type&#x27;, &#x27;text/csv&#x27;)</span>
+<span class="cmd">            self.send_header(&#x27;Transfer-Encoding&#x27;, &#x27;chunked&#x27;)</span>
+<span class="cmd">            self.end_headers()</span>
+<span class="cmd">            for row in [&#x27;account,date,m3\n&#x27;, &#x27;40012345,2026-11-01,11.2\n&#x27;, &#x27;40012345,2026-12-01,10.8\n&#x27;]:</span>
+<span class="cmd">                self.wfile.write(f&#x27;{len(row):x}\r\n{row}\r\n&#x27;.encode())</span>
+<span class="cmd">            self.wfile.write(b&#x27;0\r\n\r\n&#x27;)</span>
+<span class="cmd">            return self.done(200, t)</span>
+<span class="cmd">        m = re.fullmatch(r&#x27;/accounts/(\d+)(/readings|/contact)?&#x27;, path)</span>
+<span class="cmd">        if not m:</span>
+<span class="cmd">            return self.problem(404, &#x27;Not found&#x27;, f&#x27;No resource at {path}.&#x27;, t)</span>
+<span class="cmd">        acct, sub = m.groups()</span>
+<span class="cmd">        role = TOKENS.get(self.headers.get(&#x27;Authorization&#x27;, &#x27;&#x27;))</span>
+<span class="cmd">        if role is None:</span>
+<span class="cmd">            return self.problem(401, &#x27;Unauthorised&#x27;, &#x27;A valid bearer token is required.&#x27;, t,</span>
+<span class="cmd">                                {&#x27;WWW-Authenticate&#x27;: &#x27;Bearer realm=&quot;rvw-accounts&quot;&#x27;})</span>
+<span class="cmd">        if acct not in ACCOUNTS:</span>
+<span class="cmd">            return self.problem(404, &#x27;Not found&#x27;, f&#x27;No account {acct}.&#x27;, t)</span>
+<span class="cmd">        if sub is None:</span>
+<span class="cmd">            if self.command == &#x27;GET&#x27;:</span>
+<span class="cmd">                return self.send(200, ACCOUNTS[acct], headers={&#x27;Cache-Control&#x27;: &#x27;private, no-store&#x27;}, started=t)</span>
+<span class="cmd">            return self.send(405, None, headers={&#x27;Allow&#x27;: &#x27;GET&#x27;}, started=t)</span>
+<span class="cmd">        if sub == &#x27;/contact&#x27;:</span>
+<span class="cmd">            if self.command != &#x27;PUT&#x27;:</span>
+<span class="cmd">                return self.send(405, None, headers={&#x27;Allow&#x27;: &#x27;PUT&#x27;}, started=t)</span>
+<span class="cmd">            if role != &#x27;write&#x27;:</span>
+<span class="cmd">                return self.problem(403, &#x27;Forbidden&#x27;, &#x27;This token may only read.&#x27;, t)</span>
+<span class="cmd">            ACCOUNTS[acct][&#x27;contact&#x27;] = json.loads(self.body() or b&#x27;{}&#x27;)</span>
+<span class="cmd">            return self.send(200, ACCOUNTS[acct][&#x27;contact&#x27;], started=t)</span>
+<span class="cmt">        # /readings</span>
+<span class="cmd">        if self.command != &#x27;POST&#x27;:</span>
+<span class="cmd">            return self.send(405, None, headers={&#x27;Allow&#x27;: &#x27;POST&#x27;}, started=t)</span>
+<span class="cmd">        if role != &#x27;write&#x27;:</span>
+<span class="cmd">            return self.problem(403, &#x27;Forbidden&#x27;, &#x27;This token may only read.&#x27;, t)</span>
+<span class="cmd">        if not self.headers.get(&#x27;Content-Type&#x27;, &#x27;&#x27;).startswith(&#x27;application/json&#x27;):</span>
+<span class="cmd">            return self.problem(415, &#x27;Unsupported media type&#x27;, &#x27;Send the reading as application/json.&#x27;, t)</span>
+<span class="cmd">        raw = self.body()</span>
+<span class="cmd">        try:</span>
+<span class="cmd">            reading = json.loads(raw)</span>
+<span class="cmd">            assert isinstance(reading.get(&#x27;m3&#x27;), (int, float))</span>
+<span class="cmd">        except Exception:</span>
+<span class="cmd">            return self.problem(400, &#x27;Bad request&#x27;, &#x27;Expected {&quot;m3&quot;: &lt;number&gt;, &quot;date&quot;: &quot;YYYY-MM-DD&quot;}.&#x27;, t)</span>
+<span class="cmd">        key = self.headers.get(&#x27;Idempotency-Key&#x27;)</span>
+<span class="cmd">        if key and key in SEEN_KEYS:           # a retry of a request already done: same answer, no new reading</span>
+<span class="cmd">            return self.send(201, {&#x27;stored&#x27;: False, &#x27;duplicate_of&#x27;: SEEN_KEYS[key]},</span>
+<span class="cmd">                             headers={&#x27;Location&#x27;: SEEN_KEYS[key]}, started=t)</span>
+<span class="cmd">        READINGS.append((acct, reading))</span>
+<span class="cmd">        loc = f&#x27;/accounts/{acct}/readings/{len(READINGS)}&#x27;</span>
+<span class="cmd">        if key:</span>
+<span class="cmd">            SEEN_KEYS[key] = loc</span>
+<span class="cmd">        return self.send(201, {&#x27;stored&#x27;: True, &#x27;reading&#x27;: reading}, headers={&#x27;Location&#x27;: loc}, started=t)</span>
+<span class="cmd"></span>
+<span class="cmd">    do_GET = do_HEAD = do_POST = do_PUT = do_DELETE = route</span>
+<span class="cmd"></span>
+<span class="cmd">if __name__ == &#x27;__main__&#x27;:</span>
+<span class="cmd">    srv = ThreadingHTTPServer((&#x27;0.0.0.0&#x27;, 8080), Api)</span>
+<span class="cmd">    srv.daemon_threads = False</span>
+<span class="cmd">    print(&#x27;rvw-accounts listening on :8080&#x27;, flush=True)</span>
+<span class="cmd">    srv.serve_forever()</span></code></pre></div>
+<p class="pmeta">In <code>gw.conf</code>, <code>upstream</code> names the API and keeps up to eight connections to it open; <code>proxy_read_timeout</code> is how long nginx waits for the API's response; <code>limit_req</code> allows each client address 2 requests a second with a burst of 4 and answers the rest with 429; <code>proxy_cache</code> stores responses the API allows to be cached. In <code>api.py</code>, the handler reads every request body before answering, because a body left unread on a kept-open connection would be taken as the start of the next request.</p>
+<div class="deliv"><b>Deliverable:</b> a table of every response from steps 4 to 8 with its status, writer, evidence and the action it calls for (the caller, the gateway's settings or the server), like Section 04's; and four sentences: why the second POST without a key created a new reading, what the API did after the 504, why the account was never cached, and which redirect lost the reading.</div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 11</div><h2 id="scenarios">Real-world scenarios</h2><p class="tagline">Composite cases, each with a lesson of its own</p></div>
+<div class="scen-card"><div class="sh"><span class="sector">Utilities</span><span class="st">The account page everyone shared</span></div><div class="sb">
+<p><b>Situation:</b> an energy and water supplier put its customer website behind a CDN to cope with demand during a price change. Within an hour, customers began reporting that their account page showed someone else's name and balance.</p>
+<p><b>First reading:</b> a security breach of the account system.</p>
+<p><b>Real cause:</b> the account summary page sent no <code>Cache-Control</code> header. The CDN's default rule for that path cached pages that carried no instruction, so the first customer's page was stored and served to everyone who asked for the same URL until it expired.</p>
+<p><b>The numbers:</b> about 76 views a minute were served from cache for 25 minutes before the path was purged and the rule changed, about 1,900 page views, each potentially showing another customer's data. The supplier reported a personal data breach to the ICO.</p>
+<p class="lesson"><b>Lesson:</b> a response without <code>Cache-Control</code> is a decision left to every cache on the way. Mark personal data <code>private, no-store</code> in the application, and make the CDN's rules refuse to cache signed-in paths as a second line.</p>
+</div></div>
+<div class="scen-card"><div class="sh"><span class="sector">Health</span><span class="st">The bookings that only browsers could not make</span></div><div class="sb"><p><b>Situation:</b> a hospital trust's patient portal, at one web address, booked appointments through an API at another, behind the trust's gateway. A release added a custom request header carrying a correlation ID, an identifier that links one call's log lines across systems, to every booking call.</p><p><b>First reading:</b> a fault in the new portal release, because the API team's tests, run with a test tool, all passed.</p><p><b>Real cause:</b> booking calls carried a JSON body and a bearer token, so the browser already sent an OPTIONS preflight before each one, and the gateway's CORS policy answered it. The policy's list of allowed request headers named only Authorization and Content-Type, so its answer did not permit the new header, and the browser never sent the booking. The API never saw a failed request, and test tools, which do not enforce CORS, never sent a preflight.</p><p><b>The numbers:</b> for 26 hours every web booking failed, about 2,300 attempts, while telephone and test-tool bookings worked. The fix was one line in the gateway's CORS policy: add the custom header to the list it returns in Access-Control-Allow-Headers.</p><p class="lesson"><b>Lesson:</b> only browsers enforce CORS, so test browser-facing APIs from a browser, and treat a new request header as a change to the API's contract with its gateway.</p></div></div>
+<div class="scen-card"><div class="sh"><span class="sector">Public sector</span><span class="st">The 502s that came when it was quiet</span></div><div class="sb">
+<p><b>Situation:</b> a council moved its planning-applications portal, a Node.js application (JavaScript running on a server), behind an AWS Application Load Balancer. Users began to see occasional 502 errors, oddly more often in the evenings and at weekends when traffic was light.</p>
+<p><b>First reading:</b> an unstable application server, because the errors could not be reproduced under load testing.</p>
+<p><b>Real cause:</b> the load balancer kept idle connections to the servers open for up to 60 seconds, its default. The Node.js version the council ran closed an idle connection after 5 seconds by default; the default depends on the release, so check the one you run. When the load balancer sent a request on a connection at the moment Node.js closed it, the request failed and the load balancer answered 502. Under heavy load connections were never idle long enough, which is why load tests passed.</p>
+<p><b>The numbers:</b> about 0.3% of 1.1 million requests a month, some 3,300, failed, concentrated in quiet periods. Raising the application's keep-alive timeout to 65 seconds, above the load balancer's 60, ended them.</p>
+<p class="lesson"><b>Lesson:</b> where two connection pools meet, the server must keep idle connections open longer than the proxy in front of it, so the proxy always closes first.</p>
+</div></div>
+</section>
+
+<!-- 12 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 12</div><h2 id="misconceptions">Common misconceptions</h2><p class="tagline">Plausible, and wrong</p></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A 5xx means the application has a bug.</div><div class="reality"><span class="fl">Reality</span>502, 503 and 504 are usually written by a gateway describing the server behind it: down, unhealthy or slow. Only the server's own 500 is reliably its own fault. Read who wrote it first.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A 504 means the request did not happen.</div><div class="reality"><span class="fl">Reality</span>It means the gateway stopped waiting. The server may have completed it, as the lab's API did five seconds later.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span><code>Cache-Control: no-cache</code> stops a response being cached.</div><div class="reality"><span class="fl">Reality</span>It allows caching but requires revalidation before every reuse. <code>no-store</code> is the directive that forbids keeping a copy.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>401 and 403 mean the same thing.</div><div class="reality"><span class="fl">Reality</span>401 means the caller is not authenticated: send credentials. 403 means it is authenticated but not permitted: different credentials or a permission change are needed, and retrying will not help.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>PUT and POST are interchangeable.</div><div class="reality"><span class="fl">Reality</span>PUT replaces a resource at a known address and is idempotent, so it can be retried; POST usually creates something new and repeating it creates another.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Moving to HTTP/2 means changing the API.</div><div class="reality"><span class="fl">Reality</span>Methods, headers, status codes and caching mean the same in every version. Clients and gateways negotiate the version per hop; the lab's gateway spoke HTTP/2 to the client and HTTP/1.1 to the API.</div></div>
+</section>
+
+</div>
+
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T12 HTTP</span>
+  <span><a href="sa_curriculum.html#p01-t12">Syllabus entry</a> · <a href="p01-t12-http-questions.html">Question bank</a> · <a href="p01-t13-tls-certificates-and-public-key-cryptography.html">Next: P01-T13 TLS, certificates and public-key cryptography</a></span>
+</div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+<script>(function(){
+  /* Script-bound reveals: one mechanism per file. Never add an inline onclick to .toggle-btn. */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.toggle-btn').forEach(function(b){
+      var shown=b.textContent, panel=document.getElementById(b.getAttribute('aria-controls'));
+      if(!panel) return;
+      b.addEventListener('click',function(){
+        var open=b.getAttribute('aria-expanded')==='true';
+        b.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+        b.textContent=open?shown:shown.replace(/^Show/,'Hide');
+      });
+    });
+    document.querySelectorAll('.code .copy').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=b.closest('.code').querySelector('pre').innerText;
+        function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+        else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+      });
+    });
+    window.addEventListener('beforeprint',function(){document.querySelectorAll('.cq-answer[hidden]').forEach(function(p){p.dataset.wasHidden='1';p.hidden=false;});});
+    window.addEventListener('afterprint',function(){document.querySelectorAll('.cq-answer[data-was-hidden]').forEach(function(p){p.hidden=true;delete p.dataset.wasHidden;});});
+  });
+})();
+</script>
+</body>
+</html>

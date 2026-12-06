@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T09 Question bank — Reading network failures</title>
+<meta name="description" content="Solution Architecture · Question bank · P01-T09 Reading network failures">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T09 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p01-t09-reading-network-failures.html"><span class="n">←</span><span class="t">P01-T09 topic page</span></a><a href="sa_curriculum.html#p01-t09"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t10-hybrid-connectivity.html"><span class="n">→</span><span class="t">P01-T10</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T09 · Question bank · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">Reading network failures</span></h1>
+  <div class="meta"><span class="pill"><b>109</b> questions</span><span class="pill">Recall <b>53</b></span><span class="pill">Applied <b>23</b></span><span class="pill">Judgement <b>33</b></span><span class="pill">File <b>p01-t09-reading-network-failures-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:198">
+<div class="panel" id="startview">
+<p>Answer without looking anything up, and do the arithmetic on paper. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p01-t09-reading-network-failures.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T09 question bank</span>
+  <span><a href="p01-t09-reading-network-failures.html">Topic page</a> · <a href="p01-t10-hybrid-connectivity.html">Next: P01-T10</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Judgement", "anchor": "why", "label": "Why it matters to an architect", "stem": "Why does reading the full failure message matter so much in an incident?", "options": ["It is required for the incident record", "Only the full text includes the time", "Messages are always shorter than logs", "Each failure type has a different owner"], "answer": 3, "explanation": "Refused, timed out, unreachable, unresolvable and a gateway's 502 send the investigation to five different owners; the message usually says which, if read to the end."}, {"id": "Q02", "layer": "Judgement", "anchor": "why", "label": "Why it matters to an architect", "stem": "How does a firewall's choice between dropping and rejecting affect design?", "options": ["It decides whether TLS can be used at all", "It decides whether mistakes fail at once or hang", "It decides which ports a service can listen on", "It decides how much bandwidth a flow may use"], "answer": 1, "explanation": "Dropping makes a misconfigured flow hang until a timer runs out; rejecting makes it fail in a millisecond with a clear message."}, {"id": "Q03", "layer": "Recall", "anchor": "c-lab", "label": "The lab network used on this page", "stem": "In the lab, what does r2 do with traffic to web on port 8081?", "options": ["Forwards it to the backend on 8080", "Replies with a TCP reset on web's behalf", "Drops it silently, sending nothing back", "Replies with ICMP admin prohibited"], "answer": 1, "explanation": "r2 drops 8080, resets 8081 and rejects 8082 with ICMP administratively prohibited."}, {"id": "Q04", "layer": "Recall", "anchor": "c-lab", "label": "The lab network used on this page", "stem": "Why does the lab's link network have an MTU of 1,400 bytes?", "options": ["To act like a VPN tunnel mid-path", "To make the routers forward packets faster", "Because dnsmasq cannot answer large packets", "Because Docker limits every network to 1,400"], "answer": 0, "explanation": "The narrow link stands in for a tunnel whose added headers shrink the packets it can carry."}, {"id": "Q05", "layer": "Recall", "anchor": "c-ladder", "label": "The ladder: five questions in order", "stem": "What are the ladder's five rungs, from the bottom?", "options": ["Reach, name, port, application, encryption", "Port, name, reach, encryption, application", "Name, reach, port, encryption, application", "Name, port, reach, application, encryption"], "answer": 2, "explanation": "A request needs the name to resolve, packets to reach and return, a port to accept, encryption to be agreed and the application to answer, in that order."}, {"id": "Q06", "layer": "Recall", "anchor": "c-ladder", "label": "The ladder: five questions in order", "stem": "Why is curl's headline 'Could not connect to server' not enough?", "options": ["It is printed only when the TLS has failed", "It appears only for name-resolution failures", "Several failures share it; only detail differs", "It always means the port is closed for good"], "answer": 2, "explanation": "Refused, no route to host and others share curl's headline and exit code 7; only the detail line says which."}, {"id": "Q07", "layer": "Judgement", "anchor": "c-ladder", "label": "The ladder: five questions in order", "stem": "A request fails instantly. What does the speed suggest?", "options": ["The name server could not be reached", "Something answered with a refusal", "Something stayed silent and a timer ran out", "The server is slow to process requests"], "answer": 1, "explanation": "Instant failures mean something answered 'no'; failures after a round number of seconds mean silence and a timer."}, {"id": "Q08", "layer": "Judgement", "anchor": "c-ladder", "label": "The ladder: five questions in order", "stem": "An expired certificate error comes back. Which rungs does that prove are working?", "options": ["Name and application", "Only the name", "None of them", "Name, reach and port"], "answer": 3, "explanation": "An encryption failure proves the connection opened, so every rung below encryption works."}, {"id": "Q09", "layer": "Recall", "anchor": "c-names", "label": "Rung 1: names that do not resolve", "stem": "What does a DNS answer of NXDOMAIN mean?", "options": ["The name exists but has no IPv4 address", "The server could not get an answer upstream", "The server will not answer this question", "The name does not exist"], "answer": 3, "explanation": "NXDOMAIN is 'non-existent domain' from a server authoritative for the zone; REFUSED and SERVFAIL point at the DNS configuration instead."}, {"id": "Q10", "layer": "Recall", "anchor": "c-names", "label": "Rung 1: names that do not resolve", "stem": "A name server returns REFUSED. Where should you look?", "options": ["The spelling of the name being looked up", "The DNS server's setup, not the name", "The application's own connection pool", "The firewall on the target host itself"], "answer": 1, "explanation": "REFUSED means the server is reachable but will not answer this question, so the DNS configuration is at fault."}, {"id": "Q11", "layer": "Recall", "anchor": "c-names", "label": "Rung 1: names that do not resolve", "stem": "What does curl report for NXDOMAIN, REFUSED and an unreachable name server alike?", "options": ["Connection refused, exit code 7", "Connection timed out, exit code 28", "Could not resolve host, exit code 6", "No route to host, exit code 7"], "answer": 2, "explanation": "The application cannot tell the DNS answers apart, which is why dig or getent is the next step."}, {"id": "Q12", "layer": "Applied", "anchor": "c-names", "label": "Rung 1: names that do not resolve", "stem": "A resolver is set to wait 3 seconds per attempt and try twice, with one unreachable name server. How long until the lookup fails?", "options": ["About 9 seconds", "About 6 seconds", "About 10 seconds", "About 3 seconds"], "answer": 1, "explanation": "3 s × 2 attempts = 6 s. Linux's defaults are 5 s and 2 attempts, which gave 10 s in the lab."}, {"id": "Q13", "layer": "Recall", "anchor": "c-names", "label": "Rung 1: names that do not resolve", "stem": "How does getent hosts differ from dig?", "options": ["getent works on Windows only; dig on Linux", "getent: system resolver and hosts; dig: DNS", "getent caches answers; dig never asks any server", "getent asks DNS only; dig reads hosts files"], "answer": 1, "explanation": "getent asks exactly as an application does, hosts file included; dig bypasses it. Disagreement points at a hosts entry or cache."}, {"id": "Q14", "layer": "Recall", "anchor": "c-names", "label": "Rung 1: names that do not resolve", "stem": "Why can a corrected DNS record take time to reach everyone?", "options": ["Clients ignore changes until they reboot", "DNS servers only sync with each other once a day", "Answers are cached for each record's time to live", "Records are signed and must be re-approved"], "answer": 2, "explanation": "Resolvers, operating systems and applications cache answers, including negative ones, for the record's time to live."}, {"id": "Q15", "layer": "Recall", "anchor": "c-names", "label": "Rung 1: names that do not resolve", "stem": "Why might the short name 'web' resolve on one machine but not another?", "options": ["Short names are only valid inside Docker", "One machine has a faster network card fitted", "Different search domains are appended", "DNS refuses any name under four letters"], "answer": 2, "explanation": "Short names are tried with the configured search domains appended, so different lists give different results."}, {"id": "Q16", "layer": "Recall", "anchor": "c-names", "label": "Rung 1: names that do not resolve", "stem": "What is the Windows equivalent of dig used on the page?", "options": ["Resolve-DnsName", "Invoke-WebRequest", "Get-NetTCPConnection", "Test-NetConnection"], "answer": 0, "explanation": "Resolve-DnsName in PowerShell plays dig's part; Windows applications report 'No such host is known'."}, {"id": "Q17", "layer": "Applied", "anchor": "c-names", "label": "Rung 1: names that do not resolve", "stem": "dig shows status SERVFAIL from the organisation's resolver. What does that suggest?", "options": ["The resolver is unreachable from the client", "The record exists but the port is closed", "The name has been mistyped by the user", "The resolver could not get an answer upstream"], "answer": 3, "explanation": "SERVFAIL means the resolver tried and failed to get an answer from further up; the server itself answered."}, {"id": "Q18", "layer": "Recall", "anchor": "c-refused", "label": "Rung 3: \"connection refused\" means something answered", "stem": "What happens on the wire when a SYN reaches a host with nothing listening on that port?", "options": ["The host stays silent and the client retries", "The host answers with a SYN-ACK, then closes", "The host answers at once with a TCP reset", "The router answers with ICMP unreachable"], "answer": 2, "explanation": "The operating system answers with an RST; the client reports 'connection refused', instantly."}, {"id": "Q19", "layer": "Judgement", "anchor": "c-refused", "label": "Rung 3: \"connection refused\" means something answered", "stem": "What does a 'connection refused' prove?", "options": ["The service is running but overloaded", "The server's certificate is now invalid", "A firewall blocked the request on purpose", "The name and the route both ways work"], "answer": 3, "explanation": "A reset came back, so the name, the route there and the route back all work, and a machine answered."}, {"id": "Q20", "layer": "Applied", "anchor": "c-refused", "label": "Rung 3: \"connection refused\" means something answered", "stem": "A server is 3 hops away and starts packets at TTL 64. A reset arrives with TTL 63. What does that suggest?", "options": ["The reset was retransmitted once on the way", "The client's own local firewall sent it", "A device one hop away sent it", "The server sent it over a shorter route"], "answer": 2, "explanation": "From the server it would arrive with 64 − 3 = 61. TTL 63 means only one router was crossed: a device in between forged it."}, {"id": "Q21", "layer": "Recall", "anchor": "c-refused", "label": "Rung 3: \"connection refused\" means something answered", "stem": "Why does a service bound to 127.0.0.1 refuse other machines?", "options": ["127.0.0.1 is blocked by every firewall", "Loopback ports are limited to 1024 and below", "Loopback accepts only its own machine", "Loopback services only accept UDP traffic"], "answer": 2, "explanation": "The loopback address listens only to its own machine; everyone else is refused."}, {"id": "Q22", "layer": "Recall", "anchor": "c-refused", "label": "Rung 3: \"connection refused\" means something answered", "stem": "A name resolves to IPv6 and IPv4 addresses, but the service listens only on IPv4. What may clients see?", "options": ["A TLS error on every single connection", "An MTU black hole on the IPv4 path only", "A permanent NXDOMAIN for the whole name", "A refusal on IPv6, then IPv4 works"], "answer": 3, "explanation": "The client may try the address the service does not listen on first and be refused before falling back."}, {"id": "Q23", "layer": "Applied", "anchor": "c-refused", "label": "Rung 3: \"connection refused\" means something answered", "stem": "A Windows server two routers away starts packets at TTL 128. A reset arrives with TTL 126. Who most likely sent it?", "options": ["The server itself", "The client's own firewall", "A router three hops away", "A firewall one hop away"], "answer": 0, "explanation": "128 − 2 = 126: exactly what a reset from the server would carry after crossing two routers."}, {"id": "Q24", "layer": "Recall", "anchor": "c-timeout", "label": "Rung 3, or lower: \"timed out\" means nothing answered", "stem": "What does 'connection timed out' mean on the wire?", "options": ["A router replied that the host does not exist", "Nothing came back before the timer ran out", "The server reset the connection after a delay", "The server answered too slowly with its data"], "answer": 1, "explanation": "Silence: a drop, a host that is off, a route that leads nowhere, or a lost reply. The time is the client's own limit."}, {"id": "Q25", "layer": "Recall", "anchor": "c-timeout", "label": "Rung 3, or lower: \"timed out\" means nothing answered", "stem": "What does an Azure NSG deny send back to the client?", "options": ["An ICMP admin-prohibited message", "Nothing at all", "A TCP reset", "An HTTP 403 response"], "answer": 1, "explanation": "An NSG deny drops the packet without reply, so operators should expect timeouts rather than refusals."}, {"id": "Q26", "layer": "Recall", "anchor": "c-timeout", "label": "Rung 3, or lower: \"timed out\" means nothing answered", "stem": "On current Linux, when are a SYN's retransmissions sent?", "options": ["Every 3 seconds until the timeout", "Doubling from the first: 1, 2, 4 s", "Only once, after 1 second", "1 s apart five times, then doubling"], "answer": 3, "explanation": "The lab saw SYNs at 0, 1, 2, 3, 4, 5 and 7 s. Older kernels doubled from the first retry."}, {"id": "Q27", "layer": "Applied", "anchor": "c-timeout", "label": "Rung 3, or lower: \"timed out\" means nothing answered", "stem": "A client with a 4.5-second connect timeout sends to a silent address on current Linux. How many SYNs leave?", "options": ["4", "5", "3", "7"], "answer": 1, "explanation": "SYNs at 0, 1, 2, 3 and 4 s: five before the 4.5 s limit."}, {"id": "Q28", "layer": "Recall", "anchor": "c-timeout", "label": "Rung 3, or lower: \"timed out\" means nothing answered", "stem": "About how long does Linux keep trying a silent connection when the client sets no timeout?", "options": ["About 30 seconds, then it gives up", "About 8 seconds, then it gives up", "Over two minutes (135 s in the lab)", "Indefinitely, until the host reboots"], "answer": 2, "explanation": "The lab measured 135 s for Linux to give up on its own, which is why clients should set their own connect timeout."}, {"id": "Q29", "layer": "Judgement", "anchor": "c-timeout", "label": "Rung 3, or lower: \"timed out\" means nothing answered", "stem": "A capture on the server shows the SYN arriving and a SYN-ACK leaving, but the client times out. What is wrong?", "options": ["A filter drops the SYN on the way in", "The name resolves to the wrong address", "The service is not listening", "The reply is lost on its way back"], "answer": 3, "explanation": "If the SYN arrives and the server answers, the return path is the problem (P01-T07)."}, {"id": "Q30", "layer": "Judgement", "anchor": "c-timeout", "label": "Rung 3, or lower: \"timed out\" means nothing answered", "stem": "What can a connect timeout never prove?", "options": ["That the host is switched off", "That the route leads nowhere", "That the server is slow", "That a filter dropped the packet"], "answer": 2, "explanation": "If the connection was never established, the server never saw the request."}, {"id": "Q31", "layer": "Applied", "anchor": "c-timeout", "label": "Rung 3, or lower: \"timed out\" means nothing answered", "stem": "tcpdump shows SYNs at 0, 1, 2, 3, 4, 5 and 7 s, then curl reports error 28 at 8 s. What ended the attempt?", "options": ["Linux's built-in connection timeout", "An ICMP message from a router", "The server's reset after 8 seconds", "The client's own 8-second limit"], "answer": 3, "explanation": "Nothing came back; curl's -m 8 limit ran out. Linux alone would have kept trying for over two minutes."}, {"id": "Q32", "layer": "Recall", "anchor": "c-unreach", "label": "Rung 2: \"no route to host\" means a router answered", "stem": "What did curl's detail line say when r2 rejected port 8082 with ICMP admin prohibited?", "options": ["Connection timed out", "Network is unreachable", "No route to host", "Connection refused"], "answer": 2, "explanation": "Linux turns ICMP unreachable messages, including admin prohibited, into 'No route to host', which is misleading for a firewall rejection."}, {"id": "Q33", "layer": "Recall", "anchor": "c-unreach", "label": "Rung 2: \"no route to host\" means a router answered", "stem": "Why did the request to the missing host 10.60.9.99 take about 3 seconds to fail?", "options": ["r2 looked for the host, then reported", "The client's resolver waited for a DNS reply", "nginx waited 3 seconds before answering it", "The SYN was retransmitted three times first"], "answer": 0, "explanation": "r2 asked its network for the address, heard nothing, then sent ICMP host unreachable."}, {"id": "Q34", "layer": "Recall", "anchor": "c-unreach", "label": "Rung 2: \"no route to host\" means a router answered", "stem": "Where does 'Network is unreachable' usually come from?", "options": ["A remote firewall rejecting it with ICMP", "A name server returning SERVFAIL to it", "A service on the far end bound to loopback", "The client's own route table has no route"], "answer": 3, "explanation": "It appears instantly when the client has no route at all, often a missing default route; ip route get settles it."}, {"id": "Q35", "layer": "Recall", "anchor": "c-unreach", "label": "Rung 2: \"no route to host\" means a router answered", "stem": "Where should the investigation start after an ICMP unreachable message?", "options": ["At the destination service's own logs", "At the application's own connection pool", "At the router named as the ICMP source", "At the client's own DNS configuration"], "answer": 2, "explanation": "The ICMP source names the device that made the decision."}, {"id": "Q36", "layer": "Recall", "anchor": "c-mtu", "label": "Rung 2, hidden: MTU problems", "stem": "What is the path MTU?", "options": ["The MTU agreed in the TCP handshake", "The largest MTU of any link along the path", "The MTU of the client's own interface", "The smallest MTU of any link along the path"], "answer": 3, "explanation": "The path MTU is the smallest link MTU on the path, usually in the middle where neither end can see it."}, {"id": "Q37", "layer": "Recall", "anchor": "c-mtu", "label": "Rung 2, hidden: MTU problems", "stem": "How does path MTU discovery work for TCP traffic?", "options": ["Each end probes the path with ping every minute", "The TCP handshake measures every link's MTU first", "Routers drop oversize DF packets and say so by ICMP", "Routers silently fragment every oversize packet"], "answer": 2, "explanation": "With the don't-fragment flag set, a router drops the oversize packet and reports the smaller size by ICMP."}, {"id": "Q38", "layer": "Recall", "anchor": "c-mtu", "label": "Rung 2, hidden: MTU problems", "stem": "What is the classic sign of an MTU black hole?", "options": ["Every request fails instantly after a change", "Names resolve slowly for large host records", "Connections are refused for large requests", "Small requests work; large transfers hang"], "answer": 3, "explanation": "Small packets pass; full-size ones vanish because the ICMP message never reaches the sender."}, {"id": "Q39", "layer": "Applied", "anchor": "c-mtu", "label": "Rung 2, hidden: MTU problems", "stem": "ping -M do -s 1422 passes and -s 1423 fails. What is the path MTU?", "options": ["1,450 bytes", "1,500 bytes", "1,423 bytes", "1,422 bytes"], "answer": 0, "explanation": "1,422 bytes of data + 28 bytes of IP and ICMP headers = 1,450."}, {"id": "Q40", "layer": "Applied", "anchor": "c-mtu", "label": "Rung 2, hidden: MTU problems", "stem": "A link's MTU is 1,450 bytes. What MSS fits it with plain IPv4 and TCP headers?", "options": ["1,450 bytes", "1,410 bytes", "1,360 bytes", "1,422 bytes"], "answer": 1, "explanation": "1,450 − 40 bytes of IP and TCP headers = 1,410."}, {"id": "Q41", "layer": "Applied", "anchor": "c-mtu", "label": "Rung 2, hidden: MTU problems", "stem": "A PPPoE connection has a 1,492-byte MTU. What MSS fits it?", "options": ["1,464 bytes", "1,452 bytes", "1,412 bytes", "1,460 bytes"], "answer": 1, "explanation": "1,492 − 40 = 1,452."}, {"id": "Q42", "layer": "Recall", "anchor": "c-mtu", "label": "Rung 2, hidden: MTU problems", "stem": "What does MSS clamping change?", "options": ["The ICMP types that a firewall allows", "The size of the UDP datagrams being sent", "The MSS in TCP handshakes passing through", "The MTU of every interface on the path"], "answer": 2, "explanation": "Routers rewrite the MSS option in SYNs so both ends send packets that fit the path from the start."}, {"id": "Q43", "layer": "Recall", "anchor": "c-mtu", "label": "Rung 2, hidden: MTU problems", "stem": "Why does MSS clamping not protect QUIC traffic?", "options": ["QUIC packets are never larger than 576 bytes", "QUIC always uses jumbo frames", "QUIC runs over UDP, which has no MSS option", "QUIC disables the don't-fragment flag"], "answer": 2, "explanation": "Clamping rewrites TCP handshakes only; UDP traffic still depends on ICMP getting through or small packets."}, {"id": "Q44", "layer": "Recall", "anchor": "c-mtu", "label": "Rung 2, hidden: MTU problems", "stem": "Which ICMP message must be allowed for path MTU discovery in IPv4?", "options": ["Type 0: echo reply, used by ping", "Type 11: time exceeded, for traceroute", "Type 3 code 4: fragmentation needed", "Type 8: echo request, used by ping"], "answer": 2, "explanation": "Type 3 code 4 carries the smaller MTU back to the sender."}, {"id": "Q45", "layer": "Recall", "anchor": "c-mtu", "label": "Rung 2, hidden: MTU problems", "stem": "Why is path MTU discovery even more important with IPv6?", "options": ["IPv6 packets cannot cross tunnels", "IPv6 routers never fragment packets", "IPv6 has a fixed MTU of 576 bytes", "IPv6 does not use ICMP at all"], "answer": 1, "explanation": "IPv6 routers never fragment, so ICMPv6 'packet too big' must always get through."}, {"id": "Q46", "layer": "Recall", "anchor": "c-mtu", "label": "Rung 2, hidden: MTU problems", "stem": "What does Microsoft recommend for VPN devices connecting to Azure?", "options": ["An MTU of 9,000 on every tunnel", "MSS clamp 1,460; tunnel MTU 1,500", "Disabling path MTU discovery on VPNs", "MSS clamp 1,350; tunnel MTU 1,400"], "answer": 3, "explanation": "Clamp the TCP MSS to 1,350 bytes and set the tunnel interface MTU to 1,400."}, {"id": "Q47", "layer": "Applied", "anchor": "c-mtu", "label": "Rung 2, hidden: MTU problems", "stem": "Which Linux ping data size tests whether a 1,400-byte packet passes without fragmenting?", "options": ["-s 1372", "-s 1400", "-s 1360", "-s 1428"], "answer": 0, "explanation": "1,400 − 28 bytes of IP and ICMP headers = 1,372 bytes of data."}, {"id": "Q48", "layer": "Recall", "anchor": "c-app", "label": "Rung 5: when the network is fine and the application is not", "stem": "What does an HTTP 504 from a gateway mean?", "options": ["The backend did not answer in the gateway's time", "The client's connection to the gateway failed", "The gateway has no route to the client", "The request had a malformed header"], "answer": 0, "explanation": "504 Gateway Timeout: the gateway reached its backend, which took longer than the gateway would wait."}, {"id": "Q49", "layer": "Recall", "anchor": "c-app", "label": "Rung 5: when the network is fine and the application is not", "stem": "What does an HTTP 502 from a gateway mean?", "options": ["The client's network dropped the response", "The client sent a request without a host name", "It could not get a valid response from behind it", "The gateway's certificate has expired"], "answer": 2, "explanation": "502 Bad Gateway: the gateway answered, but could not get a valid response from its backend."}, {"id": "Q50", "layer": "Applied", "anchor": "c-app", "label": "Rung 5: when the network is fine and the application is not", "stem": "nginx returned 504 after exactly 3 seconds. Which setting most likely explains the time?", "options": ["proxy_read_timeout 3s", "proxy_connect_timeout 3s", "The backend's sleep of 3 seconds", "The client's 3-second curl -m"], "answer": 0, "explanation": "In the lab, proxy_read_timeout 3s turned the 10-second /slow answer into a 504 at 3 s."}, {"id": "Q51", "layer": "Recall", "anchor": "c-app", "label": "Rung 5: when the network is fine and the application is not", "stem": "What does Azure Application Gateway return when every backend server is unhealthy?", "options": ["503 Service Unavailable", "404 Not Found", "504 Gateway Timeout", "502 Bad Gateway"], "answer": 3, "explanation": "Microsoft documents a 502 when all servers in the backend pool are unhealthy."}, {"id": "Q52", "layer": "Judgement", "anchor": "c-app", "label": "Rung 5: when the network is fine and the application is not", "stem": "A 401 or 403 comes back from an internal API. Which team does it point to?", "options": ["The DNS team, for a wrong record", "The firewall team, for a missing rule", "The network team, for a routing fault", "Identity and permissions"], "answer": 3, "explanation": "401 and 403 refuse identity or permission; the network carried the request and the answer."}, {"id": "Q53", "layer": "Applied", "anchor": "c-app", "label": "Rung 5: when the network is fine and the application is not", "stem": "curl shows 502 in 0.6 ms from nginx, not after its 3-second timeout. What does the speed suggest?", "options": ["The client's route to nginx is missing", "The backend was slow and nginx gave up", "The backend refused at once: not running", "The name of the backend did not resolve"], "answer": 2, "explanation": "An instant 502 with 'Connection refused' in nginx's log means nothing was listening behind it; a 504 arrives at the timeout."}, {"id": "Q54", "layer": "Recall", "anchor": "compare", "label": "Failure messages compared", "stem": "Which Windows error code means 'actively refused'?", "options": ["10054", "10013", "10060", "10061"], "answer": 3, "explanation": "10061 is connection refused; 10060 is 'did not properly respond', a timeout."}, {"id": "Q55", "layer": "Recall", "anchor": "compare", "label": "Failure messages compared", "stem": "How fast does 'No route to host' usually appear?", "options": ["After exactly 10 seconds", "Only after the client's timer runs out", "Instantly, or after about 3 seconds", "After the TLS handshake completes"], "answer": 2, "explanation": "Instantly when a router or firewall rejects, or about 3 s when a router cannot find the host on its network."}, {"id": "Q56", "layer": "Judgement", "anchor": "experts", "label": "How experts think about it", "stem": "What should an expert ask first, before running any test?", "options": ["Which team owns the firewall on the path", "Whether ping works to the host right now", "Exactly what it said, and how long it took", "Whether the server can be restarted safely"], "answer": 2, "explanation": "The detailed error and the time to failure narrow the rung before any test."}, {"id": "Q57", "layer": "Judgement", "anchor": "experts", "label": "How experts think about it", "stem": "Why must tests run from the failing machine?", "options": ["Tests from elsewhere are blocked by the policy", "The failing machine always has the fastest link", "Only the failing machine has tcpdump installed", "Other machines differ in DNS, routes and rules"], "answer": 3, "explanation": "An administrator's laptop uses different DNS servers, routes, rules and MTU, so its result proves little."}, {"id": "Q58", "layer": "Recall", "anchor": "experts", "label": "How experts think about it", "stem": "In the phone-call analogy, what matches 'endless ringing'?", "options": ["A timeout: nobody or nothing answers", "A refusal: nobody is taking calls", "An MTU fault: long messages go silent", "A name failure: number not recognised"], "answer": 0, "explanation": "Ringing with no answer means the call went somewhere and nothing responded."}, {"id": "Q59", "layer": "Judgement", "anchor": "ex-ladder", "label": "Climbing the ladder for one timeout", "stem": "Ping to web failed, but nc to port 80 succeeded. What does that show?", "options": ["Only port 80 can ever cross the routers", "The host is up; ping is just blocked", "DNS is broken for web.rvw.internal now", "The host is down; nc gave a false result"], "answer": 1, "explanation": "A successful connection on any port proves the route works both ways and the host is up."}, {"id": "Q60", "layer": "Judgement", "anchor": "ex-ladder", "label": "Climbing the ladder for one timeout", "stem": "Port 80 connects, port 8080 times out, and ss shows 0.0.0.0:8080 listening. Where is the fault?", "options": ["A device between the two drops port 8080", "The name resolves to the wrong address", "The client has no default route", "The service on 8080 is bound to loopback"], "answer": 0, "explanation": "The service is listening on all addresses and the host is reachable, so a filter on the path drops that port."}, {"id": "Q61", "layer": "Recall", "anchor": "ex-ladder", "label": "Climbing the ladder for one timeout", "stem": "What does nc -vz do?", "options": ["Tries a TCP connection and reports how it went", "Resolves a name and prints all of its addresses", "Lists the ports that a server is listening on", "Sends ICMP echo requests to a host repeatedly"], "answer": 0, "explanation": "nc (netcat) reports whether the connection succeeded, was refused or timed out."}, {"id": "Q62", "layer": "Judgement", "anchor": "ex-messages", "label": "Placing six messages on the ladder", "stem": "Python's ReadTimeout arrives after the connection opened. Which rung is it?", "options": ["3: a filter dropped the first SYN", "5: the application is slow or stuck", "1: the name failed to resolve at all", "2: a router had no route to the host"], "answer": 1, "explanation": "A read timeout means the request was sent and no answer came: the network has been proved."}, {"id": "Q63", "layer": "Judgement", "anchor": "ex-messages", "label": "Placing six messages on the ladder", "stem": "Python's ConnectTimeout arrives after 10 seconds. What is the first check?", "options": ["Another port on that host, then filters", "The DNS record that is held for the host", "The service's slow-running database queries", "The service's own application error logs"], "answer": 0, "explanation": "The connection never opened, so something dropped the SYN or the reply: split it by testing another port."}, {"id": "Q64", "layer": "Recall", "anchor": "ex-messages", "label": "Placing six messages on the ladder", "stem": "What does java.net.UnknownHostException indicate?", "options": ["A TLS certificate failure", "An HTTP 404 from the server", "A refused TCP connection", "A name-resolution failure"], "answer": 3, "explanation": "Java's name-resolution failure: rung 1. Check with getent, then dig."}, {"id": "Q65", "layer": "Judgement", "anchor": "ex-messages", "label": "Placing six messages on the ladder", "stem": "Why is setting separate connect and read timeouts valuable?", "options": ["It halves the number of TCP retransmissions", "It removes the need for any DNS caching", "It turns a vague timeout into a placed one", "It stops gateways returning any 502 errors"], "answer": 2, "explanation": "A connect timeout points to rungs 2–3; a read timeout points to rung 5."}, {"id": "Q66", "layer": "Applied", "anchor": "ex-vpn", "label": "A VPN that carries only small packets", "stem": "ping -M do -s 1252 passes across a tunnel and -s 1253 fails. What is the tunnel's MTU?", "options": ["1,280 bytes", "1,252 bytes", "1,253 bytes", "1,300 bytes"], "answer": 0, "explanation": "1,252 + 28 = 1,280 bytes fit; 1,281 do not. The 28 bytes are the IP and ICMP headers."}, {"id": "Q67", "layer": "Judgement", "anchor": "ex-vpn", "label": "A VPN that carries only small packets", "stem": "Why clamp to 1,350 when the 1,400-byte tunnel strictly allows an MSS of 1,360?", "options": ["The clamp must sit below every ping size", "1,360 would switch off window scaling", "Microsoft's guidance, with a margin", "TCP needs the MSS to be a multiple of 50"], "answer": 2, "explanation": "1,350 is Microsoft's recommendation, leaving room for any further encapsulation."}, {"id": "Q68", "layer": "Judgement", "anchor": "ex-vpn", "label": "A VPN that carries only small packets", "stem": "Why ask the supplier to allow ICMP type 3 code 4 even after clamping?", "options": ["It speeds up the TLS handshake on the tunnel", "It is required for MSS clamping to work at all", "It lets ping work right across the internet", "It also protects UDP, which clamping cannot"], "answer": 3, "explanation": "Clamping fixes TCP only; UDP still needs the ICMP message to get through."}, {"id": "Q69", "layer": "Judgement", "anchor": "ex-vpn", "label": "A VPN that carries only small packets", "stem": "What full-size test belongs in a tunnel's acceptance?", "options": ["A DNS lookup of the far-side hosts", "A large upload, or a full-size DF ping", "A single ping with the default size", "A small API call through the tunnel"], "answer": 1, "explanation": "A small call proves nothing about MTU; a full-size test exposes a black hole."}, {"id": "Q70", "layer": "Applied", "anchor": "ex-vpn", "label": "A VPN that carries only small packets", "stem": "A tunnel's path MTU is measured at 1,380 bytes. What is the largest MSS that fits?", "options": ["1,352 bytes", "1,340 bytes", "1,380 bytes", "1,350 bytes"], "answer": 1, "explanation": "1,380 − 40 bytes of IP and TCP headers = 1,340, below Microsoft's 1,350 for Azure VPNs, so clamp lower here."}, {"id": "Q71", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "Where should a firewall drop rather than reject?", "options": ["On management networks only", "Nowhere: rejecting is always best", "Inside the estate, between tiers", "At the internet edge"], "answer": 3, "explanation": "Silence gives scanners nothing at the edge; inside, rejecting makes mistakes fail fast and clearly."}, {"id": "Q72", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "Three dependencies each wait 135 s when silent. A 3 s connect timeout with one retry costs at most about how long per call?", "options": ["About 3 seconds", "About 6 seconds", "About 9 seconds", "About 135 seconds"], "answer": 1, "explanation": "Two attempts of 3 s each: about 6 s, with a clear 'connect timed out' error."}, {"id": "Q73", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "How should timeouts relate across a browser, a gateway and a service?", "options": ["Only the outermost layer sets any timeout", "Each waits a little less than its caller", "Each waits a little longer than its caller", "Every layer uses exactly the same timeout"], "answer": 1, "explanation": "Then the layer closest to the fault reports it, with the most specific message."}, {"id": "Q74", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "A gateway waits 60 s, but its backend sometimes needs 75 s. What will callers see?", "options": ["A connection refused from the backend", "A successful answer after 75 seconds", "An NXDOMAIN for the backend's own name", "A gateway timeout; the backend works on"], "answer": 3, "explanation": "The gateway gives up first and reports an error, while the backend carries on with a request nobody is waiting for."}, {"id": "Q75", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "What do gateway health checks add to failure behaviour?", "options": ["Lower latency for every healthy request", "Automatic retries of every failed request", "Encryption of all traffic to the backends", "Fast, explicit errors, not slow timeouts"], "answer": 3, "explanation": "A gateway that stops sending to failed backends answers at once with a 502 or 503, depending on the product."}, {"id": "Q76", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "A client uses a 2-second connect timeout and 2 retries. At most how long does a silent dependency cost per call?", "options": ["About 6 seconds", "About 135 seconds", "About 2 seconds", "About 4 seconds"], "answer": 0, "explanation": "Three attempts of 2 s each: about 6 s, plus any gap between retries."}, {"id": "Q77", "layer": "Judgement", "anchor": "f-ping", "label": "A server is declared down because ping fails", "stem": "Ping to a server fails. What is the next test before declaring it down?", "options": ["A traceroute to its default gateway", "A TCP connection to a port it serves", "A reboot of the server", "A DNS lookup of its reverse name"], "answer": 1, "explanation": "ICMP is often blocked; if any port connects, the host is up and reachable."}, {"id": "Q78", "layer": "Recall", "anchor": "f-mtu", "label": "Small requests work; large uploads hang", "stem": "Which Windows command tests whether a 1,500-byte packet passes without fragmenting?", "options": ["ping -f -l 1472", "ping -M do -s 1472", "Test-NetConnection -Mtu 1500", "tracert -h 1472"], "answer": 0, "explanation": "Windows uses -f (don't fragment) and -l (size); Linux uses -M do and -s."}, {"id": "Q79", "layer": "Judgement", "anchor": "f-mtu", "label": "Small requests work; large uploads hang", "stem": "Why are some users affected by an MTU black hole and others not?", "options": ["It depends on whether they send full-size packets", "It depends on which DNS server each of them uses", "It hits only the users with expired certificates", "It affects only the users with IPv6 addresses"], "answer": 0, "explanation": "Logins and small calls pass; large transfers and pages fail, so it depends on what each user does."}, {"id": "Q80", "layer": "Recall", "anchor": "f-pedns", "label": "A private endpoint is reached at its public address", "stem": "After public access is disabled, on-premises clients cannot reach a private endpoint. What is the usual cause?", "options": ["Their DNS still returns the public address", "The service's certificate does not match", "The NSG on the endpoint drops all traffic", "The private endpoint has no route to Azure"], "answer": 0, "explanation": "Only networks whose DNS uses the service's private DNS zone get the private address."}, {"id": "Q81", "layer": "Judgement", "anchor": "f-pedns", "label": "A private endpoint is reached at its public address", "stem": "What is the fix for private endpoint resolution from on-premises?", "options": ["Give the private endpoint a public IP address too", "Forward the private zone to a resolver in Azure", "Add the public address to on-premises hosts files", "Re-enable public network access on the service"], "answer": 1, "explanation": "On-premises DNS must forward queries for the private zone to a resolver in Azure; link the zone to the virtual networks that need it."}, {"id": "Q82", "layer": "Applied", "anchor": "f-localhost", "label": "Refused from everywhere except the server itself", "stem": "ss -tln shows a service at 127.0.0.1:5432. What will clients on other machines see?", "options": ["Could not resolve host", "Connection timed out", "Connection refused", "No route to host"], "answer": 2, "explanation": "Loopback accepts only the same machine; everyone else gets a reset."}, {"id": "Q83", "layer": "Judgement", "anchor": "f-localhost", "label": "Refused from everywhere except the server itself", "stem": "Why did the service's owner find it working when everyone else was refused?", "options": ["They used IPv6 instead of IPv4 to connect", "They tested on the server, over loopback", "Their laptop had a much faster network link", "Their account had extra permissions granted"], "answer": 1, "explanation": "Testing on the server uses loopback, which is the only address listening."}, {"id": "Q84", "layer": "Recall", "anchor": "f-slowdns", "label": "Every new connection is five seconds slow", "stem": "Every new outbound connection takes an extra 5 seconds. What fits?", "options": ["The server's TCP window is much too small", "The first name server listed is dead", "The application's worker pool is too small", "The firewall resets every first SYN sent"], "answer": 1, "explanation": "Each lookup waits 5 seconds for the dead first server before asking the second."}, {"id": "Q85", "layer": "Applied", "anchor": "f-slowdns", "label": "Every new connection is five seconds slow", "stem": "time getent hosts api takes 5.0 s; dig @first api times out; dig @second api answers. What do you change?", "options": ["Remove or replace the first resolver", "Add api to the hosts file everywhere", "Lower the record's time to live", "Raise the client's connect timeout"], "answer": 0, "explanation": "Fix the resolver list in DHCP, virtual network DNS settings or resolv.conf, then restart services that cached it."}, {"id": "Q86", "layer": "Applied", "anchor": "f-slowdns", "label": "Every new connection is five seconds slow", "stem": "A resolver list has three servers; the first two are dead, at 5 s each. How long does each lookup wait before the third answers?", "options": ["About 5 seconds", "About 10 seconds", "About 2 seconds", "About 15 seconds"], "answer": 1, "explanation": "Each dead server costs its 5-second timeout in turn: about 10 s before the working one is asked."}, {"id": "Q87", "layer": "Recall", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "What breaks when all ICMP is blocked?", "options": ["Path MTU discovery, ping and traceroute", "TCP handshakes on every port of every host", "TLS certificate validation on every server", "DNS lookups made over UDP to name servers"], "answer": 0, "explanation": "Tunnels become black holes, operators lose ping and traceroute, and 'no route to host' becomes a slow timeout."}, {"id": "Q88", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Four layers each make 1 attempt plus 2 retries. How many attempts can one user action cause?", "options": ["27", "12", "9", "81"], "answer": 3, "explanation": "3 attempts per layer, four layers: 3⁴ = 81."}, {"id": "Q89", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Which failures are worth retrying?", "options": ["Certificate errors and 401", "Connection refused and NXDOMAIN", "Every failure, three times", "Timeouts, 502, 503 and 504"], "answer": 3, "explanation": "Retry only failures that can be temporary; refusals and NXDOMAIN will not change in a second."}, {"id": "Q90", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Two layers each make 1 attempt plus 3 retries. How many attempts can one user action cause?", "options": ["16", "64", "8", "6"], "answer": 0, "explanation": "4 attempts per layer, two layers: 4 × 4 = 16."}, {"id": "Q91", "layer": "Judgement", "anchor": "as-design", "label": "Assessing a design for diagnosable failure", "stem": "What should a design record about each zone's firewalls?", "options": ["Their CPU and memory sizes and their load", "How many rules each of the devices holds", "Whether they drop or reject denied traffic", "The make and model of each separate device"], "answer": 2, "explanation": "Operators then know whether to expect refusals or timeouts."}, {"id": "Q92", "layer": "Judgement", "anchor": "as-design", "label": "Assessing a design for diagnosable failure", "stem": "Which ICMP should be allowed from monitoring and management networks?", "options": ["Only time exceeded, for traceroute", "None: monitoring should use HTTP only", "Redirects, so routes can be changed", "Echo, so ping works for operators"], "answer": 3, "explanation": "Allow echo from monitoring and management; 'fragmentation needed' everywhere."}, {"id": "Q93", "layer": "Recall", "anchor": "as-run", "label": "Tools for each rung", "stem": "Which Azure tool checks whether NSG rules allow a specific packet?", "options": ["IP flow verify", "Connection Monitor", "Packet capture", "Next hop"], "answer": 0, "explanation": "IP flow verify (and NSG diagnostics) say whether a packet is allowed and which rule decided."}, {"id": "Q94", "layer": "Recall", "anchor": "as-run", "label": "Tools for each rung", "stem": "What does Network Watcher's connection troubleshoot need on the source VM?", "options": ["A public IP address on the source VM", "An application security group membership", "The Network Watcher agent extension", "Accelerated networking switched on"], "answer": 2, "explanation": "The agent extension is needed on the source VM, not on the destination."}, {"id": "Q95", "layer": "Recall", "anchor": "as-run", "label": "Tools for each rung", "stem": "Which of these does connection troubleshoot detect?", "options": ["Slow database queries behind the target", "DNS resolution failures and blocking NSG rules", "Expired TLS certificates on the destination", "Memory leaks in the destination service"], "answer": 1, "explanation": "It detects guest firewall rules, DNS failures, missing routes, blocking NSG rules and socket failures."}, {"id": "Q96", "layer": "Judgement", "anchor": "as-run", "label": "Tools for each rung", "stem": "Why write down each command, output and time during an investigation?", "options": ["So the commands can be re-run automatically", "So it can be handed over and checked", "Because logs are deleted after one hour", "Because Azure requires it for support cases"], "answer": 1, "explanation": "A placed, evidenced record goes to the right owner and shows over time which rungs fail most."}, {"id": "Q97", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What does a TCP reset reveal to an outsider scanning your network?", "options": ["A host is there; nothing on that port", "The firewall's whole rule set in full", "Nothing at all, just like a silent drop", "The host's operating system version"], "answer": 0, "explanation": "A reset says a host is present; silence says nothing, which is why the edge should drop."}, {"id": "Q98", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What does nginx's server_tokens off change?", "options": ["Its version is hidden on error pages", "It stops logging the client addresses", "It blocks requests without a host header", "It disables keep-alive on connections"], "answer": 0, "explanation": "Error pages should not reveal software versions; nginx prints its version unless server_tokens is off."}, {"id": "Q99", "layer": "Judgement", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Which compliance framework's incident objective does a tested ladder runbook support for RVW?", "options": ["The Procurement Act 2023", "The NCSC Cyber Assessment Framework", "The Welsh language toolkit", "Cyber Essentials' patching control"], "answer": 1, "explanation": "The CAF has an objective on minimising the impact of incidents, expecting tested response plans."}, {"id": "Q100", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "Why do the lab's routers use 10.99.9.2 and .3 on the link?", "options": ["Routers must use the highest addresses", "Odd addresses are reserved for hosts", "The /29 has only two usable addresses", "Docker reserves the first address"], "answer": 3, "explanation": "Docker reserves the first address of each network, so .1 was refused."}, {"id": "Q101", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "In the project, what makes dnsmasq answer only for rvw.internal?", "options": ["local= and no-resolv: no upstream", "A firewall rule blocking other names", "nginx rewriting the DNS queries", "The client's search domain setting"], "answer": 0, "explanation": "local=/rvw.internal/ keeps the zone local and no-resolv removes upstream servers, so other names get REFUSED."}, {"id": "Q102", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "Which three firewall behaviours does r2-filter.nft demonstrate?", "options": ["Drop, reset, and ICMP reject", "Allow, drop, and log every packet", "Reset, redirect, and translate", "Drop, rate-limit, and redirect"], "answer": 0, "explanation": "drop, reject with tcp reset and reject with icmp admin-prohibited."}, {"id": "Q103", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A collector has 10 workers, an attempt every 10 s, and each blocked attempt holds a worker for 135 s. When is the pool full?", "options": ["After about 135 seconds", "After about 1,350 seconds", "After about 10 seconds", "After about 90 seconds"], "answer": 3, "explanation": "The tenth attempt starts at 9 × 10 = 90 s, before the first worker is released at 135 s, so all ten are held."}, {"id": "Q104", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "What was the lesson of the firewall swap at the water company?", "options": ["Drop and reject change how clients fail", "Firewalls should be changed only at night", "Historians should not use TCP", "Newer firewalls are always slower"], "answer": 0, "explanation": "The old firewall rejected and the new one dropped; with no client timeout, workers hung."}, {"id": "Q105", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Why were the trust's 502 errors not a network fault?", "options": ["The query outlasted the 20 s gateway timeout", "The gateway's certificate expired every week", "The NSG dropped traffic on Monday mornings", "DNS returned the wrong backend address then"], "answer": 0, "explanation": "The backend completed each request after the v1 gateway had given up and answered 502."}, {"id": "Q106", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Staff at home saw 'server not found' for internal systems only. Which rung?", "options": ["5, the applications", "3, ports on the servers", "1, name resolution", "2, routing over the VPN"], "answer": 2, "explanation": "The VPN profile stopped supplying internal DNS servers; routing was fine throughout."}, {"id": "Q107", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "What does 'connection refused' usually mean?", "options": ["A firewall dropped the request silently", "The DNS name being used does not exist", "Nothing listens on that port and address", "The server is too slow to answer in time"], "answer": 2, "explanation": "Most firewalls drop, giving a timeout; a refusal usually means nothing is listening."}, {"id": "Q108", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Which statement about 'No route to host' is true?", "options": ["It means the DNS server is unreachable", "It can come from a firewall rejecting with ICMP", "It always means a missing route on the client", "It is only ever caused by MTU problems"], "answer": 1, "explanation": "It can be a firewall's ICMP rejection or a host missing from its network; the ICMP type and source say which."}, {"id": "Q109", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "With Linux's defaults, how long does a connection attempt to a host that drops every packet take to fail?", "options": ["Over two minutes, after repeated SYNs", "At once, with connection refused", "About 1 second, after one lost SYN", "60 seconds, the TIME_WAIT period"], "answer": 0, "explanation": "The client retransmits its SYN with growing gaps; the lab measured 135 seconds, so clients must set their own connection timeout."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p01-t09-reading-network-failures.html';
+    var KEY='sa-qb-p01-t09';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id];
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>

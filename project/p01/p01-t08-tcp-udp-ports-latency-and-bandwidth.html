@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T08 TCP, UDP, ports, latency and bandwidth — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Topic page · P01-T08 TCP, UDP, ports, latency and bandwidth · template v1.3-SA">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T08</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a class="on" href="sa_curriculum.html#p01-t08"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t08-tcp-udp-ports-latency-and-bandwidth-questions.html"><span class="n">QB</span><span class="t">Question bank</span></a><a href="p01-t09-reading-network-failures.html"><span class="n">→</span><span class="t">P01-T09 Reading network failures</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#concept" data-id="concept" style="--h:198"><span class="no">01</span>The concept</a><a href="#why" data-id="why" style="--h:198"><span class="no">02</span>Why it matters</a><a href="#experts" data-id="experts" style="--h:198"><span class="no">03</span>How experts think</a><a href="#examples" data-id="examples" style="--h:198"><span class="no">04</span>Worked examples</a><a href="#decision" data-id="decision" style="--h:198"><span class="no">05</span>Making the decision</a><a href="#fails" data-id="fails" style="--h:198"><span class="no">06</span>How it fails</a><a href="#antipatterns" data-id="antipatterns" style="--h:198"><span class="no">07</span>Anti-patterns</a><a href="#assess" data-id="assess" style="--h:198"><span class="no">08</span>Assess and investigate</a><a href="#security-cost" data-id="security-cost" style="--h:198"><span class="no">09</span>Security, cost, compliance</a><a href="#project" data-id="project" style="--h:198"><span class="no">10</span>Hands-on project</a><a href="#scenarios" data-id="scenarios" style="--h:198"><span class="no">11</span>Real-world scenarios</a><a href="#misconceptions" data-id="misconceptions" style="--h:198"><span class="no">12</span>Misconceptions</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"concept": {"h": 198, "label": "Section 01", "items": [["The lab", "c-lab"], ["Ports", "c-ports"], ["TCP", "c-tcp"], ["UDP", "c-udp"], ["Latency", "c-latency"], ["Bandwidth", "c-bandwidth"], ["Round trips", "c-trips"], ["Loss", "c-loss"], ["Artefacts table", "c-artefacts"], ["Key terms", "key-terms"], ["The layers", "build-up"], ["Compared", "compare"]]}, "why": {"h": 198, "label": "Section 02", "items": []}, "experts": {"h": 198, "label": "Section 03", "items": [["Expert frame", "expert-frame"]]}, "examples": {"h": 198, "label": "Section 04", "items": [["Latency budget", "ex-budget"], ["Bulk transfer", "ex-transfer"], ["Telemetry transport", "ex-transport"]]}, "decision": {"h": 198, "label": "Section 05", "items": []}, "fails": {"h": 198, "label": "Section 06", "items": [["Chatty in production", "f-chatty"], ["Idle timeouts", "f-idle"], ["Window-limited", "f-window"], ["Silent UDP loss", "f-udp"], ["Full backlog", "f-backlog"]]}, "antipatterns": {"h": 198, "label": "Section 07", "items": []}, "assess": {"h": 198, "label": "Section 08", "items": [["Assessing a design", "as-design"], ["Measuring", "as-run"]]}, "security-cost": {"h": 198, "label": "Section 09", "items": []}, "project": {"h": 198, "label": "Section 10", "items": []}, "scenarios": {"h": 198, "label": "Section 11", "items": []}, "misconceptions": {"h": 198, "label": "Section 12", "items": []}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T08 · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">TCP, UDP, ports, latency and bandwidth</span></h1>
+  <div class="meta"><span class="pill"><span class="tier t-working">Working</span></span><span class="pill">Study time <b>≈ 2 h 45 min</b></span><span class="pill">File <b>p01-t08-tcp-udp-ports-latency-and-bandwidth.html</b></span></div>
+  <div class="tags"><span class="tl">Prerequisites</span><a class="chip" href="p01-t05-layers-and-protocols.html">P01-T05</a><a class="chip" href="p01-t07-routing-nat-firewalls-and-segmentation.html">P01-T07</a></div>
+  <div class="tags"><span class="tl">Key concepts</span><span class="chip">Ports and sockets</span><span class="chip">The TCP handshake</span><span class="chip">UDP datagrams</span><span class="chip">Round-trip time</span><span class="chip">Bandwidth-delay product</span><span class="chip">Latency budgets</span></div>
+</div>
+<div class="content">
+<!-- 01 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 01</div><h2 id="concept">The concept from first principles</h2><p class="tagline">How two programs hold a conversation across a network, and why distance, not speed, usually sets the pace</p></div>
+
+<h3 id="c-lab">The lab network used on this page</h3>
+<p>Every capture on this page comes from three Docker containers (P01-T04). A container called <code>app</code> stands for a server in UK South, one of the regions (groups of data centres in one area) of Microsoft's Azure cloud, where Ribble Vale Water (RVW), the fictional north-west water company this curriculum designs for, runs its systems. A container called <code>api</code>, running a small meter-reading API (application programming interface: a service that other programs call), stands for a server somewhere else: another region, another continent or a partner's data centre. Between them sits <code>wan</code>, which passes every packet from one network to the other after a fixed wait, set in milliseconds (ms, thousandths of a second). That wait stands in for distance. The lab's address ranges are stand-ins, not RVW's address plan from P01-T06. Each link is also capped at 100 megabits per second (Mbit/s, P01-T02), so the lab has both a distance and a speed, which can be changed independently.</p>
+<p>The delay is added by a short Python program, <code>wan.py</code>, shown in Section 10. Linux has a built-in tool for this, <code>tc netem</code>, but the kernel the captures were taken on was built without it, and the program works on any Docker installation. The packets it delays are real, and so is everything the two ends do with them: the handshakes, retransmissions and timings below are Linux's own TCP (Transmission Control Protocol, P01-T05) behaving as it would over a real long link.</p>
+<figure class="diagram" id="dg-lab">
+<svg viewBox="0 0 900 220" role="img" aria-labelledby="dgl-t dgl-d"><title id="dgl-t">The lab: app and api joined by wan, which adds delay</title><desc id="dgl-d">On the left, the network uks, 10.20.8.0/24, holds app at 10.20.8.10. On the right, the network far, 10.60.8.0/24, holds api at 10.60.8.20, which runs a small meter-reading API on TCP port 8080 and an iperf3 server on port 5201. In the middle, wan has an address in each network, 10.20.8.254 and 10.60.8.254, and holds every packet for a set delay in each direction, optionally dropping a share of them. Each server's link is limited to 100 Mbit/s.</desc>
+<rect class="svg-box" x="20" y="50" width="250" height="110" rx="10"/><text class="svg-tb" x="36" y="78">uks 10.20.8.0/24</text><text class="svg-t" x="36" y="104">app 10.20.8.10</text><text class="svg-tm" x="36" y="126">"here": UK South</text><text class="svg-tm" x="36" y="146">link limited to 100 Mbit/s</text>
+<rect class="svg-acc" x="335" y="40" width="230" height="130" rx="12"/><text class="svg-tb" x="352" y="68">wan</text><text class="svg-t" x="352" y="94">holds each packet for</text><text class="svg-t" x="352" y="114">DELAY ms, each direction</text><text class="svg-tm" x="352" y="138">optional random loss</text><text class="svg-tm" x="352" y="158">.254 in both networks</text>
+<rect class="svg-alt" x="630" y="50" width="250" height="110" rx="10"/><text class="svg-tb" x="646" y="78">far 10.60.8.0/24</text><text class="svg-t" x="646" y="104">api 10.60.8.20</text><text class="svg-tm" x="646" y="126">API on TCP 8080</text><text class="svg-tm" x="646" y="146">iperf3 server on TCP 5201</text>
+<path class="svg-line" d="M270 105 H335"/><path class="svg-line" d="M565 105 H630"/>
+<text class="svg-tm" x="280" y="200">round trip = 2 × DELAY + a fraction of a millisecond of processing</text>
+</svg>
+<figcaption>The two servers know only their own network and a route via <code>wan</code>. Notice that the delay is added once in each direction, so the round trip is twice the setting.</figcaption>
+</figure>
+
+<h3 id="c-ports">Ports and sockets: who is talking to whom</h3>
+<p>An IP address (P01-T06) gets a packet to a machine. A <dfn class="term">port</dfn> gets it to the right program on that machine. A port is a 16-bit number, 0 to 65535, carried in the transport header (P01-T05) of every TCP packet and every packet of UDP, the other transport protocol this page explains. A server program asks the operating system to <dfn class="term">listen</dfn> on a port, and clients send to that address and port; the operating system hands each arriving packet to whichever program owns the port. The combination of an address, a port and a protocol is a <dfn class="term">socket</dfn>, the handle a program reads and writes through.</p>
+<p>The Internet Assigned Numbers Authority (IANA), which keeps the internet's registries of names and numbers, divides the range into three parts. Ports 0 to 1023 are <dfn class="term">well-known ports</dfn> for long-established services: 22 for SSH (Secure Shell, remote login), 53 for DNS (P01-T11), 80 for HTTP and 443 for HTTPS (P01-T12). Ports 1024 to 49151 are <dfn class="term">registered ports</dfn>, which vendors record for their products: 1433 for the SQL Server database, 5432 for the PostgreSQL database, 8883 for MQTT over TLS (Transport Layer Security, the encryption covered in P01-T13), MQTT being the messaging protocol many sensors use. Ports 49152 to 65535 are <dfn class="term">dynamic</dfn> or <dfn class="term">ephemeral</dfn>: the operating system picks one for the client's end of each new connection (P01-T07 noted that Linux uses 32768 to 60999 instead). A registration is a convention, not a guarantee: anything can listen on any port, and a firewall rule for port 443 allows whatever program is listening there.</p>
+<p>The lab's API server lists its listening sockets with <code>ss</code>, the Linux socket statistics tool:</p>
+<div class="code"><div class="code-head"><span>Listening sockets on the API server · iproute2 6.19.0 · captured 2 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ ss -tlnu</span>
+<span class="out">Netid State  Recv-Q Send-Q Local Address:Port  Peer Address:Port</span>
+<span class="out hl">udp   UNCONN 0      0         127.0.0.11:38960      0.0.0.0:*   <span class="mk">1</span></span>
+<span class="out hl">tcp   LISTEN 0      64           0.0.0.0:8080       0.0.0.0:*   <span class="mk">2</span></span>
+<span class="out hl">tcp   LISTEN 0      4096      127.0.0.11:36465      0.0.0.0:*   <span class="mk">3</span></span>
+<span class="out hl">tcp   LISTEN 0      4096         0.0.0.0:5201       0.0.0.0:*   <span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>What it shows</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Docker's DNS, UDP</td><td><code>-t</code> lists TCP, <code>-u</code> UDP, <code>-l</code> listening sockets only and <code>-n</code> numbers instead of names. 127.0.0.11 is Docker's built-in name server inside every container on a user-defined network; it uses a random high port. A UDP socket has no connection state, so <code>ss</code> shows it as <code>UNCONN</code>.</td></tr>
+<tr><td><span class="mk">2</span></td><td>The meter API</td><td>Listening on TCP port 8080 on every address (<code>0.0.0.0</code>). <code>Send-Q</code> on a listening socket is its <dfn class="term">backlog</dfn>: how many finished handshakes can wait for the program to accept them. This one was raised to 64; Python's default is 5.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Docker's DNS, TCP</td><td>The same name server's TCP side, for answers too large for one datagram.</td></tr>
+<tr><td><span class="mk">4</span></td><td>iperf3</td><td>The throughput-testing tool used below, on its default port 5201.</td></tr>
+</tbody></table></div>
+<p>One connection is identified by its five-tuple (P01-T05): protocol, source address, source port, destination address and destination port. That is why one server port can carry thousands of connections at once: each client end has a different address or ephemeral port, so every tuple is different.</p>
+
+<h3 id="c-tcp">TCP: a connection, a handshake and a promise</h3>
+<p>TCP turns a network that may lose, duplicate or reorder packets into a reliable, ordered stream of bytes between two programs. It does this with a <dfn class="term">connection</dfn>: both ends keep state about the conversation. Every byte sent is numbered with a <dfn class="term">sequence number</dfn>; the receiver sends back <dfn class="term">acknowledgements</dfn> (ACKs) saying which bytes have arrived; the sender keeps a copy of everything unacknowledged and sends it again if no acknowledgement comes in time, which is <dfn class="term">retransmission</dfn>. The receiver puts bytes back in order before handing them to the program, so the program never sees a gap or a duplicate. The receiver also advertises a <dfn class="term">window</dfn>, how many more bytes it is ready to accept, which stops a fast sender overrunning a slow receiver.</p>
+<p>Before any data moves, the two ends agree starting sequence numbers in the <dfn class="term">three-way handshake</dfn>: the client sends a segment with the SYN (synchronise) flag, the server replies with SYN and ACK, and the client acknowledges that. Only then can the client send its request. The handshake costs one full round trip: the <dfn class="term">round-trip time</dfn> (RTT) is how long a packet takes to reach the other end and an answer to come back. Here is one request to the lab's API with 20 ms added in each direction:</p>
+<div class="code"><div class="code-head"><span>One request over a new connection, 20 ms each way · curl 8.18.0, tcpdump 4.99.6, iproute2 6.19.0 ss in ubuntu:26.04.1 · captured 2 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ curl -s -o /dev/null -w "connect %{time_connect}s  first byte %{time_starttransfer}s  total %{time_total}s\n" http://10.60.8.20:8080/m1</span>
+<span class="out hl">connect 0.041042s  first byte 0.082960s  total 0.083031s<span class="mk">1</span></span>
+<span class="cmd">$ tcpdump -n -ttttt -i eth0 "tcp port 8080"</span>
+<span class="out hl"> 00:00:00.000000 IP 10.20.8.10.44468 &gt; 10.60.8.20.8080: Flags [S], seq 3558859766, win 64240, options [mss 1460,sackOK,TS val 175021464 ecr 0,nop,wscale 10], length 0<span class="mk">2</span></span>
+<span class="out hl"> 00:00:00.040813 IP 10.60.8.20.8080 &gt; 10.20.8.10.44468: Flags [S.], seq 1382960229, ack 3558859767, win 65160, options [mss 1460,sackOK,TS val 3029098986 ecr 175021464,nop,wscale 10], length 0<span class="mk">3</span></span>
+<span class="out hl"> 00:00:00.040861 IP 10.20.8.10.44468 &gt; 10.60.8.20.8080: Flags [.], ack 1, win 63, options [nop,nop,TS val 175021505 ecr 3029098986], length 0<span class="mk">4</span></span>
+<span class="out hl"> 00:00:00.041001 IP 10.20.8.10.44468 &gt; 10.60.8.20.8080: Flags [P.], seq 1:82, ack 1, win 63, options [nop,nop,TS val 175021505 ecr 3029098986], length 81: HTTP: GET /m1 HTTP/1.1<span class="mk">5</span></span>
+<span class="out"> 00:00:00.081587 IP 10.60.8.20.8080 &gt; 10.20.8.10.44468: Flags [.], ack 82, win 64, options [nop,nop,TS val 3029099027 ecr 175021505], length 0</span>
+<span class="out hl"> 00:00:00.082712 IP 10.60.8.20.8080 &gt; 10.20.8.10.44468: Flags [P.], seq 1:172, ack 82, win 64, options [nop,nop,TS val 3029099028 ecr 175021505], length 171: HTTP: HTTP/1.1 200 OK<span class="mk">6</span></span>
+<span class="out"> 00:00:00.082742 IP 10.20.8.10.44468 &gt; 10.60.8.20.8080: Flags [.], ack 172, win 63, options [nop,nop,TS val 175021546 ecr 3029099028], length 0</span>
+<span class="out hl"> 00:00:00.082995 IP 10.20.8.10.44468 &gt; 10.60.8.20.8080: Flags [F.], seq 82, ack 172, win 63, options [nop,nop,TS val 175021547 ecr 3029099028], length 0<span class="mk">7</span></span>
+<span class="out"> 00:00:00.123590 IP 10.60.8.20.8080 &gt; 10.20.8.10.44468: Flags [F.], seq 172, ack 83, win 64, options [nop,nop,TS val 3029099069 ecr 175021547], length 0</span>
+<span class="out"> 00:00:00.123622 IP 10.20.8.10.44468 &gt; 10.60.8.20.8080: Flags [.], ack 173, win 63, options [nop,nop,TS val 175021587 ecr 3029099069], length 0</span>
+<span class="cmd">$ ss -tan "( dport = 8080 )"</span>
+<span class="out">State     Recv-Q Send-Q Local Address:Port  Peer Address:Port</span>
+<span class="out hl">TIME-WAIT 0      0         10.20.8.10:44468   10.60.8.20:8080<span class="mk">8</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>curl's timings</td><td>curl measures each stage. <code>connect</code>, 41 ms, is when the handshake finished: one round trip. <code>first byte</code>, 83 ms, is when the first byte of the answer arrived: a second round trip. The server's own work took well under a millisecond, so the whole request cost two round trips and almost nothing else.</td></tr>
+<tr><td><span class="mk">2</span></td><td>SYN</td><td><code>-ttttt</code> prints time since the first packet. Flag <code>S</code> is SYN, with a random starting sequence number. <code>mss 1460</code> is the client's maximum segment size, the most data it will accept in one segment, 1,500 bytes less 40 bytes of IP and TCP headers (P01-T05); <code>wscale</code> lets the window grow beyond 64 KiB, which matters later.</td></tr>
+<tr><td><span class="mk">3</span></td><td>SYN-ACK</td><td><code>S.</code> is SYN with ACK, arriving 40.8 ms later: the server's answer, with its own starting number.</td></tr>
+<tr><td><span class="mk">4</span></td><td>ACK</td><td>The client acknowledges. From here on tcpdump shows sequence numbers relative to the start, so <code>ack 1</code> means "send me byte 1 next": the SYN itself used up number 0.</td></tr>
+<tr><td><span class="mk">5</span></td><td>The request</td><td>Sent at once, without waiting for anything: bytes 1 to 81, an HTTP <code>GET</code> (P01-T12). <code>P</code> is push, "hand this to the program now".</td></tr>
+<tr><td><span class="mk">6</span></td><td>The answer</td><td>171 bytes, arriving one round trip after the request left. The bare ACK just before it is the server acknowledging the request.</td></tr>
+<tr><td><span class="mk">7</span></td><td>Closing</td><td>Each side sends FIN (finish) and acknowledges the other's. This costs another round trip, but curl had its answer already, so it did not wait.</td></tr>
+<tr><td><span class="mk">8</span></td><td><code>TIME-WAIT</code></td><td>The side that closes first keeps the connection's tuple in <dfn class="term">TIME_WAIT</dfn> for a while (60 seconds on Linux), so that a late packet from this connection cannot be mistaken for part of a new one using the same ports.</td></tr>
+</tbody></table></div>
+<figure class="diagram" id="dg-hs">
+<svg viewBox="0 0 900 360" role="img" aria-labelledby="dgh-t dgh-d"><title id="dgh-t">One request over a new TCP connection, against time</title><desc id="dgh-d">Two vertical time lines, app on the left and api on the right, with time running downward. At 0 ms app sends SYN; it reaches api at about 20 ms, which answers SYN-ACK; that reaches app at 41 ms, when the connection is open. App sends ACK and the request together at 41 ms; they reach api at about 61 ms, which answers; the answer reaches app at 83 ms. FINs follow, finishing at 124 ms. Brackets mark the first round trip as the handshake and the second as the request.</desc>
+<text class="svg-tb" x="140" y="26">app (here)</text><text class="svg-tb" x="660" y="26">api (far away)</text>
+<path class="svg-line" d="M170 40 V340"/><path class="svg-line" d="M690 40 V340"/>
+<path class="svg-line" d="M170 50 L690 100"/><text class="svg-t" x="300" y="52">SYN</text>
+<path class="svg-line" d="M690 100 L170 150"/><text class="svg-t" x="470" y="138">SYN-ACK</text>
+<path class="svg-line" d="M170 156 L690 206"/><text class="svg-t" x="230" y="154">ACK + request (GET)</text>
+<path class="svg-line" d="M690 206 L170 256"/><text class="svg-t" x="450" y="246">answer (200 OK)</text>
+<path class="svg-line" d="M170 262 L690 312"/><text class="svg-t" x="300" y="266">FIN</text>
+<text class="svg-tm" x="88" y="54">0 ms</text><text class="svg-tm" x="80" y="154">41 ms</text><text class="svg-tm" x="80" y="260">83 ms</text>
+<rect class="svg-acc" x="720" y="50" width="160" height="100" rx="8"/><text class="svg-tb" x="732" y="96">Round trip 1</text><text class="svg-tm" x="732" y="116">handshake</text>
+<rect class="svg-alt" x="720" y="156" width="160" height="100" rx="8"/><text class="svg-tb" x="732" y="202">Round trip 2</text><text class="svg-tm" x="732" y="222">request and answer</text>
+<text class="svg-tm" x="190" y="350">Each arrow takes half a round trip. The server's work is too small to see at this scale.</text>
+</svg>
+<figcaption>A new connection costs a round trip before the first byte of the request can travel. Notice that nothing here depends on bandwidth: a faster link would draw exactly the same picture.</figcaption>
+</figure>
+<p>Over HTTPS, which wraps the conversation in TLS, the client and server also exchange keys before the request. TLS 1.3, the current version, adds one more round trip; the older TLS 1.2 adds two. A new HTTPS connection therefore costs at least three round trips before the first byte of an answer arrives, and four with TLS 1.2.</p>
+
+<h3 id="c-udp">UDP: datagrams without a promise</h3>
+<p>UDP (User Datagram Protocol) is TCP's opposite. A program hands the operating system a <dfn class="term">datagram</dfn>, a self-contained message, and it is sent as one packet. There is no handshake, no connection state, no numbering, no acknowledgement and no retransmission. A datagram arrives once, or not at all; datagrams can arrive out of order. If the program needs any of TCP's guarantees, it must build them itself. In return, UDP costs nothing before the first message, keeps no state on the server and never makes later data wait behind a lost packet.</p>
+<p>That suits several kinds of traffic. DNS lookups (P01-T11) are one small question and one small answer: a handshake would double their cost, so DNS uses UDP and retries itself. Time synchronisation with NTP (Network Time Protocol, port 123) and voice and video calls prefer a late or missing packet to a delayed stream. And QUIC, the transport under HTTP/3 (P01-T05), runs over UDP and builds its own reliability, encryption and connection handling on top, so that it can combine the transport and TLS handshakes into one round trip and change how it recovers from loss without waiting for every operating system to be updated. The lab sends 1,000 numbered datagrams with 2% of packets dropped on the way, then one to a port where nothing listens:</p>
+<div class="code"><div class="code-head"><span>UDP datagrams with 2% loss, then one to a closed port · Python 3.14.4, tcpdump 4.99.6 · captured 2 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ bash setdelay.sh 20 0.02</span>
+<span class="cmt"># on app</span>
+<span class="out">wan: eth0 &lt;-&gt; eth1, 20 ms each way, loss 2.0%</span>
+<span class="cmd">$ python3 /udp.py send 10.60.8.20 9000 1000</span>
+<span class="out hl">sent 1000<span class="mk">1</span></span>
+<span class="cmt"># on api</span>
+<span class="cmd">$ python3 udp.py recv 9000 3</span>
+<span class="out hl">received 976, missing 24, first missing [36, 88, 181, 212, 232]<span class="mk">2</span></span>
+<span class="cmt"># on app, loss back to 0</span>
+<span class="cmd">$ python3 /udp.py send 10.60.8.20 9999 1</span>
+<span class="out">sent 1</span>
+<span class="cmt"># on app, at the same time</span>
+<span class="cmd">$ tcpdump -n -i eth0 "udp port 9999 or icmp"</span>
+<span class="out hl">04:03:04.381548 IP 10.20.8.10.50080 &gt; 10.60.8.20.9999: UDP, length 9<span class="mk">3</span></span>
+<span class="out hl">04:03:04.422300 IP 10.60.8.20 &gt; 10.20.8.10: ICMP 10.60.8.20 udp port 9999 unreachable, length 45<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Sent</td><td>The sender reports success for all 1,000. For UDP, "sent" means only that the datagram left this machine.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Received</td><td>976 arrived and 24 did not, 2.4% against the 2% configured. Nothing was resent and nothing reported the gaps: only the numbers inside the messages show which are missing.</td></tr>
+<tr><td><span class="mk">3</span></td><td>A datagram to a closed port</td><td>Nine bytes, sent with no handshake.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Port unreachable</td><td>The receiving machine answers with an ICMP (Internet Control Message Protocol, P01-T05) "port unreachable" error. Many firewalls block these, in which case the sender hears nothing at all; P01-T09 reads such failures in detail.</td></tr>
+</tbody></table></div>
+
+<h3 id="c-latency">Latency: where the time goes</h3>
+<p><dfn class="term">Latency</dfn> is the time a packet takes to get from one end to the other; architects usually quote the round trip, because every request needs an answer. It has four parts. <dfn class="term">Propagation</dfn> is the time the signal spends travelling: light in optical fibre covers about 200 km per millisecond, so each 1,000 km of cable adds about 5 ms one way, 10 ms to the round trip. <dfn class="term">Serialisation</dfn> is the time to put the bits on the wire: a 1,500-byte packet takes 0.12 ms at 100 Mbit/s and 0.012 ms at 1 Gbit/s. <dfn class="term">Queuing</dfn> is time spent waiting in buffers behind other traffic, which grows when a link is busy. <dfn class="term">Processing</dfn> is the work done by each router, firewall and server along the way.</p>
+<p>Inside one data centre, all four are tiny and round trips are a fraction of a millisecond. Between places, propagation dominates and cannot be engineered away: no product makes light faster, and cables do not run in straight lines. Microsoft publishes the median (P50) round trips its own probes measure between Azure regions; from UK South, in London, they were these over the 30 days to 30 July 2026:</p>
+<div class="tw"><table><thead><tr><th>From UK South to</th><th>Where</th><th>Median round trip</th><th>Straight-line fibre minimum</th></tr></thead><tbody>
+<tr><td>Another availability zone in UK South</td><td>Same region, a few km to under 100 km</td><td>Under about 2 ms (Microsoft's design target)</td><td>Under 1 ms</td></tr>
+<tr><td>UK West</td><td>Cardiff</td><td>7 ms</td><td>About 2 ms</td></tr>
+<tr><td>West Europe</td><td>Netherlands</td><td>11 ms</td><td>About 4 ms</td></tr>
+<tr><td>North Europe</td><td>Ireland</td><td>12 ms</td><td>About 5 ms</td></tr>
+<tr><td>East US</td><td>Virginia</td><td>78 ms</td><td>About 58 ms</td></tr>
+<tr><td>West US</td><td>California</td><td>140 ms</td><td>About 85 ms</td></tr>
+<tr><td>Southeast Asia</td><td>Singapore</td><td>167 ms</td><td>About 106 ms</td></tr>
+</tbody></table></div>
+<p>An <dfn class="term">availability zone</dfn> is one of the separate groups of data centres inside an Azure region, each with its own power, cooling and network, placed far enough apart that one local disaster should not take out two. The minimum column is the great-circle distance at 200 km per millisecond, there and back; real routes are longer and pass through equipment, so measured times are higher. The lesson of the table is its shape: a region next door costs a few milliseconds per round trip, another continent costs tens to hundreds, and those figures apply to every single exchange a design makes. Microsoft notes that latency can differ by direction and that the figures are medians, so a design should leave room above them.</p>
+
+<h3 id="c-bandwidth">Bandwidth, throughput and the window</h3>
+<p><dfn class="term">Bandwidth</dfn> is how many bits per second a link can carry: its width. <dfn class="term">Throughput</dfn> is how many bits per second a particular transfer actually achieves. They differ, and over distance they can differ enormously, because of the window. A TCP sender may have only one window's worth of unacknowledged data in flight; then it must wait for acknowledgements, which take a round trip to come back. So a single connection can never go faster than <em>window ÷ round-trip time</em>, whatever the link's bandwidth.</p>
+<p>To keep a link full, the window must be at least the <dfn class="term">bandwidth-delay product</dfn> (BDP): bandwidth × round-trip time, the amount of data "in the pipe" at once. The lab's 100 Mbit/s link with a 41 ms round trip holds 100,000,000 ÷ 8 × 0.041 = 512,500 bytes, about 0.5 MB. A 1 Gbit/s link to East US at 78 ms holds 9.75 MB. Modern operating systems grow the window automatically (window scaling, the <code>wscale</code> option in the handshake, lets it exceed 64 KiB), up to a maximum set by the socket buffers: 32 MiB by default for receiving on the lab's Linux kernel. But programs that set a small fixed buffer, old protocols and some appliances still cap it. The lab's <code>iperf3</code>, a standard tool for measuring throughput, asks for a 64 KiB buffer at two distances:</p>
+<div class="code"><div class="code-head"><span>The same window at two distances · iperf 3.20 · captured 2 Dec 2026 · link limited to 100 Mbit/s · ping shows its summary line only</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ bash setdelay.sh 5</span>
+<span class="out">wan: eth0 &lt;-&gt; eth1, 5 ms each way, loss 0.0%</span>
+<span class="out hl">rtt min/avg/max/mdev = 10.843/10.871/10.907/0.026 ms</span>
+<span class="cmd">$ iperf3 -c 10.60.8.20 -t 5 -f m -w 64K</span>
+<span class="out hl">[  5]   0.00-5.01   sec  35.6 MBytes  59.6 Mbits/sec                  receiver<span class="mk">1</span></span>
+<span class="cmd">$ bash setdelay.sh 20</span>
+<span class="out">wan: eth0 &lt;-&gt; eth1, 20 ms each way, loss 0.0%</span>
+<span class="out hl">rtt min/avg/max/mdev = 40.819/40.979/41.162/0.140 ms</span>
+<span class="cmd">$ iperf3 -c 10.60.8.20 -t 5 -f m -w 64K</span>
+<span class="out hl">[  5]   0.00-5.04   sec  8.50 MBytes  14.1 Mbits/sec                  receiver<span class="mk">2</span></span>
+<span class="cmd">$ iperf3 -c 10.60.8.20 -t 5 -f m</span>
+<span class="out hl">[  5]   0.00-5.04   sec  55.0 MBytes  91.5 Mbits/sec                  receiver<span class="mk">3</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>11 ms round trip</td><td>59.6 Mbit/s through a link that can carry 100: the window is already the limit. <code>-w 64K</code> sets the socket buffers; Linux doubles the request and keeps part for its own use, so the window actually in flight was about 81 KB (59.6 Mbit/s ÷ 8 × 0.0109 s).</td></tr>
+<tr><td><span class="mk">2</span></td><td>41 ms round trip</td><td>14.1 Mbit/s with the same buffer: about a quarter of the rate for about four times the distance. Throughput fell in proportion to the round trip, as window ÷ RTT predicts.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Window left to grow</td><td>Without <code>-w</code>, Linux grows the window as needed and the transfer fills the link: 91.5 Mbit/s, the rest being headers and the link limiter's accounting.</td></tr>
+</tbody></table></div>
+<figure class="diagram" id="dg-bdp">
+<svg viewBox="0 0 900 250" role="img" aria-labelledby="dgb-t dgb-d"><title id="dgb-t">A window smaller than the bandwidth-delay product leaves the link idle</title><desc id="dgb-d">Two pipes of the same width, each 41 ms of round trip long. In the top pipe, the window of 512 KB fills the whole length: data is always in flight and the link runs at its full 100 Mbit/s. In the bottom pipe, a window of about 72 KB fills only the first seventh of the length; after sending it, the sender waits for acknowledgements, so the link is busy only about a seventh of the time and the transfer achieves about 14 Mbit/s.</desc>
+<text class="svg-tb" x="20" y="30">Window = bandwidth × RTT (512 KB)</text>
+<rect class="svg-box" x="20" y="44" width="760" height="50" rx="8"/><rect class="svg-acc" x="20" y="44" width="760" height="50" rx="8"/><text class="svg-t" x="40" y="74">data in flight the whole time: link full, about 100 Mbit/s</text>
+<text class="svg-tb" x="20" y="140">Window about 72 KB</text>
+<rect class="svg-box" x="20" y="154" width="760" height="50" rx="8"/><rect class="svg-acc" x="20" y="154" width="107" height="50" rx="8"/><text class="svg-t" x="140" y="184">sender waits for acknowledgements: link idle, about 14 Mbit/s</text>
+<text class="svg-tm" x="20" y="232">The length of each pipe is one round trip, 41 ms. A wider pipe (more bandwidth) would not help the lower case at all.</text>
+</svg>
+<figcaption>Throughput of one connection is at most window ÷ round trip. Notice that adding bandwidth widens both pipes but does nothing for a transfer that is waiting on acknowledgements.</figcaption>
+</figure>
+
+<h3 id="c-trips">Counting round trips</h3>
+<p>Most of what users feel as slowness in distributed systems is not bandwidth at all. Typical calls between services carry a few kilobytes; at any modern link speed, putting them on the wire takes microseconds. What they cannot avoid is waiting for answers. The cost of a design over distance is therefore close to <em>number of sequential round trips × round-trip time</em>, and the useful skill is counting the round trips. A new TCP connection costs one before the request; TLS adds one or two; each request and answer costs one; and any call that must wait for the previous one's answer adds its round trips to the total instead of overlapping with them.</p>
+<p>The lab's <code>calls.py</code> makes 20 calls to the API in three ways: a new connection for each call, as a careless client does; one connection reused for all twenty, which HTTP calls <dfn class="term">keep-alive</dfn> and client libraries provide as a <dfn class="term">connection pool</dfn>; and ten at a time in parallel, each on a new connection. It runs first with no added delay, then with 20 ms each way:</p>
+<div class="code"><div class="code-head"><span>Twenty calls three ways, near and far · Python 3.14.4 · captured 2 Dec 2026 · ping shows its summary line only</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ bash setdelay.sh 0</span>
+<span class="out">wan: eth0 &lt;-&gt; eth1, 0 ms each way, loss 0.0%</span>
+<span class="cmd">$ ping -c 3 -q 10.60.8.20</span>
+<span class="out hl">rtt min/avg/max/mdev = 0.448/0.543/0.658/0.086 ms<span class="mk">1</span></span>
+<span class="cmd">$ python3 calls.py 10.60.8.20 20</span>
+<span class="out hl">20 calls, new connection each      19.8 ms     1.0 ms per call<span class="mk">2</span></span>
+<span class="out">20 calls, one connection            5.7 ms     0.3 ms per call</span>
+<span class="out">20 calls, 10 in parallel           14.2 ms     0.7 ms per call</span>
+<span class="cmd">$ bash setdelay.sh 20</span>
+<span class="out">wan: eth0 &lt;-&gt; eth1, 20 ms each way, loss 0.0%</span>
+<span class="cmd">$ ping -c 3 -q 10.60.8.20</span>
+<span class="out hl">rtt min/avg/max/mdev = 40.835/40.856/40.892/0.025 ms<span class="mk">3</span></span>
+<span class="cmd">$ python3 calls.py 10.60.8.20 20</span>
+<span class="out hl">20 calls, new connection each    1655.5 ms    82.8 ms per call<span class="mk">4</span></span>
+<span class="out hl">20 calls, one connection          870.4 ms    43.5 ms per call<span class="mk">5</span></span>
+<span class="out hl">20 calls, 10 in parallel          168.4 ms     8.4 ms per call<span class="mk">6</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Near: 0.5 ms</td><td>The lab's own round trip with no delay added, about what two servers in one data centre see.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Near: every way is fast</td><td>Twenty calls in 20 ms even with a new connection each. Testing here would suggest the design is fine.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Far: 41 ms</td><td>The same servers with 20 ms each way: about a cross-Channel region pair, or a third of the way to the United States.</td></tr>
+<tr><td><span class="mk">4</span></td><td>New connection each</td><td>1,655 ms: twenty times two round trips (handshake, then request), 20 × 2 × 40.86 = 1,634 ms predicted.</td></tr>
+<tr><td><span class="mk">5</span></td><td>One connection</td><td>870 ms: one handshake, then one round trip per call, 21 × 40.9 = 859 ms predicted. Half the time, for one line of client configuration.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Ten in parallel</td><td>168 ms: two waves of ten, each wave two round trips, 4 × 40.9 = 164 ms predicted. The calls still take as long each; they simply stop waiting for one another.</td></tr>
+</tbody></table></div>
+<p>The predictions match the measurements to within a few per cent, which is the point: once the round trip is known, the network cost of a design can be calculated on paper, before anything is built. Moving the same twenty calls from 0.5 ms to 41 ms made the slowest pattern 84 times slower and changed nothing else. There are four ways to shrink it: make fewer calls (batch twenty requests into one), make the calls overlap (parallel or asynchronous), avoid the setup (reuse connections), or reduce the round trip itself (put the two ends closer together, or cache the answer near the caller).</p>
+
+<h3 id="c-loss">Loss and congestion control</h3>
+<p>Packets are lost when a buffer somewhere is full, when a link is faulty, or when a wireless signal fades. TCP recovers by retransmitting, but it also treats loss as a signal that the network is overloaded. Its <dfn class="term">congestion control</dfn> decides how much data to keep in flight, the <dfn class="term">congestion window</dfn>, as distinct from the receiver's window, and the sender uses whichever is smaller. The common algorithm, <dfn class="term">CUBIC</dfn>, is the default in Linux, Windows and Apple's systems: it grows the window steadily and cuts it sharply whenever a loss is detected. On a long path, regrowing the window takes many round trips, so even a small rate of random loss keeps it permanently small. <dfn class="term">BBR</dfn> (Bottleneck Bandwidth and Round-trip propagation time), an algorithm developed by Google, instead estimates the path's bandwidth and minimum round trip, and does not treat each loss as a sign to slow down. The build lab's kernel happens to use BBR by default, so the lab names the algorithm for each run with <code>-C</code>:</p>
+<div class="code"><div class="code-head"><span>Random loss against two congestion-control algorithms · iperf 3.20 · captured 2 Dec 2026 · 41 ms round trip, 100 Mbit/s link</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ bash setdelay.sh 20</span>
+<span class="out">wan: eth0 &lt;-&gt; eth1, 20 ms each way, loss 0.0%</span>
+<span class="cmd">$ iperf3 -c 10.60.8.20 -t 10 -f m -C cubic</span>
+<span class="out hl">[  5]   0.00-10.05  sec   112 MBytes  93.6 Mbits/sec                  receiver<span class="mk">1</span></span>
+<span class="cmd">$ iperf3 -c 10.60.8.20 -t 10 -f m -C bbr</span>
+<span class="out">[  5]   0.00-10.04  sec   112 MBytes  93.5 Mbits/sec                  receiver</span>
+<span class="cmd">$ bash setdelay.sh 20 0.001</span>
+<span class="out">wan: eth0 &lt;-&gt; eth1, 20 ms each way, loss 0.1%</span>
+<span class="cmd">$ iperf3 -c 10.60.8.20 -t 10 -f m -C cubic</span>
+<span class="out hl">[  5]   0.00-10.04  sec  20.4 MBytes  17.0 Mbits/sec                  receiver<span class="mk">2</span></span>
+<span class="cmd">$ iperf3 -c 10.60.8.20 -t 10 -f m -C bbr</span>
+<span class="out hl">[  5]   0.00-10.04  sec   112 MBytes  93.5 Mbits/sec                  receiver<span class="mk">3</span></span>
+<span class="cmd">$ bash setdelay.sh 20 0.01</span>
+<span class="out">wan: eth0 &lt;-&gt; eth1, 20 ms each way, loss 1.0%</span>
+<span class="cmd">$ iperf3 -c 10.60.8.20 -t 10 -f m -C cubic</span>
+<span class="out hl">[  5]   0.00-10.04  sec  4.25 MBytes  3.55 Mbits/sec                  receiver<span class="mk">4</span></span>
+<span class="cmd">$ iperf3 -c 10.60.8.20 -t 10 -f m -C bbr</span>
+<span class="out hl">[  5]   0.00-10.04  sec   110 MBytes  91.8 Mbits/sec                  receiver<span class="mk">5</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>No loss</td><td>Both algorithms fill the 100 Mbit/s link.</td></tr>
+<tr><td><span class="mk">2</span></td><td>CUBIC, 0.1% loss</td><td>One packet in a thousand lost, and CUBIC falls to 17 Mbit/s: a sixth of the link.</td></tr>
+<tr><td><span class="mk">3</span></td><td>BBR, 0.1% loss</td><td>Unaffected.</td></tr>
+<tr><td><span class="mk">4</span></td><td>CUBIC, 1% loss</td><td>3.55 Mbit/s, under 4% of the link. Every lost packet was retransmitted, so nothing was missing; the transfer was simply 26 times slower.</td></tr>
+<tr><td><span class="mk">5</span></td><td>BBR, 1% loss</td><td>91.8 Mbit/s. BBR has its own trade-offs, including how fairly it shares a busy link with CUBIC traffic, and it is not the default for most servers; but it shows that the collapse comes from how CUBIC interprets loss, not from the loss itself.</td></tr>
+</tbody></table></div>
+<p>A widely used rule of thumb for loss-based algorithms, from Mathis and colleagues, is that throughput is proportional to the segment size divided by the round trip and by the square root of the loss rate. Its consequence for design is what matters: at a given loss rate, doubling the distance halves the throughput, and the same 0.1% loss that is harmless inside a data centre cripples a transfer between continents. Traffic between Azure regions stays on Microsoft's own backbone network, which is built to keep loss very low; the internet, wireless links and busy on-premises links are where loss usually appears.</p>
+
+<h4 id="c-artefacts">Artefacts table</h4>
+<div class="tw"><table><thead><tr><th>Artefact or command</th><th>What it tells you</th><th>It is read in</th></tr></thead><tbody>
+<tr><td><code>ss -tlnu</code>, <code>ss -tan</code></td><td>Listening sockets and the state of each connection</td><td>Ports; TCP</td></tr>
+<tr><td><code>tcpdump</code> with time stamps</td><td>The handshake, each round trip, retransmissions</td><td>TCP; UDP</td></tr>
+<tr><td><code>curl -w</code> timings</td><td>Connect, TLS, first byte and total time for one request</td><td>TCP; Section 08</td></tr>
+<tr><td><code>ping</code></td><td>The round trip to a host, if ICMP is allowed</td><td>Counting round trips</td></tr>
+<tr><td><code>iperf3</code></td><td>Throughput of one or more connections, and retransmissions</td><td>Bandwidth; Loss</td></tr>
+<tr><td><code>ss -ti</code></td><td>One connection's round trip, windows, retransmissions and delivery rate</td><td>Section 08</td></tr>
+<tr><td>Azure region latency statistics</td><td>Median round trips between regions</td><td>Latency; Section 04</td></tr>
+<tr><td>Latency budget</td><td>Round trips per user action × round trip, against a target</td><td>Section 04</td></tr>
+</tbody></table></div>
+
+<h3 id="key-terms">Key terms</h3>
+<dl class="defs">
+<dt>Port</dt><dd>A 16-bit number that picks the program on a machine; with an address and protocol, it forms a socket.</dd>
+<dt>Ephemeral port</dt><dd>The client's temporary port for one connection, chosen by the operating system.</dd>
+<dt>Three-way handshake</dt><dd>SYN, SYN-ACK, ACK: one round trip before a TCP connection can carry data.</dd>
+<dt>Round-trip time (RTT)</dt><dd>Time for a packet to reach the far end and an answer to return.</dd>
+<dt>Latency</dt><dd>Delay: propagation, serialisation, queuing and processing.</dd>
+<dt>Bandwidth</dt><dd>What a link can carry per second; throughput is what a transfer achieves.</dd>
+<dt>Window</dt><dd>How much unacknowledged data may be in flight; caps one connection at window ÷ RTT.</dd>
+<dt>Bandwidth-delay product</dt><dd>Bandwidth × RTT: the window needed to keep a link full.</dd>
+<dt>Congestion control</dt><dd>The sender's algorithm for how much to keep in flight; CUBIC cuts back on each loss.</dd>
+<dt>UDP</dt><dd>Single datagrams: no handshake, no acknowledgement, no retransmission, no ordering.</dd>
+</dl>
+
+<h3 id="build-up">From one packet to a design's response time: the layers</h3>
+<ol class="chain">
+<li><span class="c-name">A packet</span><span class="c-desc">Crosses the path in half a round trip, mostly propagation.</span></li>
+<li><span class="c-name">A connection</span><span class="c-desc">A handshake (and TLS) before any request: one to three round trips.</span></li>
+<li><span class="c-name">A call</span><span class="c-desc">Request and answer: one more round trip, plus the server's work.</span></li>
+<li><span class="c-name">A transfer</span><span class="c-desc">Limited by window ÷ RTT and by loss, as well as by bandwidth.</span></li>
+<li><span class="c-name">A user action</span><span class="c-desc">The sum of every call that must wait for another: round trips × RTT.</span></li>
+</ol>
+
+<h3 id="compare">Transport protocols compared</h3>
+<div class="tw"><table><thead><tr><th>Property</th><th>TCP</th><th>UDP</th><th>QUIC (over UDP)</th></tr></thead><tbody>
+<tr><td>Set-up before data</td><td>1 round trip, plus 1 for TLS 1.3</td><td>None</td><td>1 round trip including encryption; 0 when resuming</td></tr>
+<tr><td>Delivery</td><td>Reliable, ordered byte stream</td><td>Each datagram once or not at all, any order</td><td>Reliable, ordered within each stream</td></tr>
+<tr><td>One lost packet</td><td>Holds up everything behind it</td><td>Affects only that datagram</td><td>Holds up only its own stream</td></tr>
+<tr><td>State on the server</td><td>Per connection</td><td>None</td><td>Per connection</td></tr>
+<tr><td>Encryption</td><td>Added by TLS</td><td>None built in</td><td>Built in, always on</td></tr>
+<tr><td>Typical uses</td><td>HTTP/1.1 and HTTP/2, databases, SSH, MQTT, file transfer</td><td>DNS, NTP, voice and video, telemetry, VPN tunnels (P01-T10)</td><td>HTTP/3</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 02 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 02</div><h2 id="why">Why it matters to an architect</h2><p class="tagline">Distance is a cost that every call pays, and design decides how many calls there are</p></div>
+<p>Architects place things: this service in that region, this database on-premises, that supplier's platform in another country. Every placement fixes the round trip between the parts, and the round trip multiplies every exchange the design makes. A design that makes forty sequential calls between two services is fine when they sit in one zone at half a millisecond and unusable when one of them moves to another continent at 80 ms, with no change to the code, the servers or the bandwidth. The classic failures of "lift and shift" migrations, where an application moves to the cloud and its database stays behind, are this arithmetic, discovered after go-live.</p>
+<p>The same knowledge settles arguments that otherwise go round in circles. Buying a faster link does nothing for a chatty design, because chatty designs wait on round trips, not on bandwidth. A bulk transfer that crawls across the Atlantic may need a different tool, not a bigger circuit. A protocol choice between TCP and UDP is a choice about who handles loss. Port numbers are what firewall rules, load balancers and partner agreements are written in. Being able to estimate the latency cost of a design from a diagram and a table of round trips, before it is built, is exactly what design authorities and interviewers test.</p>
+</section>
+
+<!-- 03 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 03</div><h2 id="experts">How experts think about it</h2><p class="tagline">The questions they ask about every arrow that crosses a distance</p></div>
+<ol>
+<li><strong>What is the round trip on this arrow?</strong> Same zone, same region, another region or another continent: a number in milliseconds, written on the diagram.</li>
+<li><strong>How many times does one user action cross it, one after another?</strong> Calls that wait for each other add up; calls that overlap do not.</li>
+<li><strong>Does each crossing open a new connection?</strong> Handshakes and TLS can triple the cost of every call.</li>
+<li><strong>Is this transfer limited by bandwidth, window or loss?</strong> Only the first is fixed by a bigger link.</li>
+<li><strong>What happens when a packet is lost?</strong> TCP waits and retransmits; UDP leaves it to the application, which must know what to do.</li>
+<li><strong>What closes idle connections on the way?</strong> Load balancers, NAT gateways (P01-T07) and firewalls forget quiet connections after a few minutes.</li>
+</ol>
+<p>The beginner looks at bandwidth figures and assumes that a fast network makes a fast system. The expert counts round trips first, because for most request-and-answer traffic the link speed hardly matters and the distance decides everything. Experts also measure: a median from a published table is a starting point, and the design is checked against the slow tail of real measurements.</p>
+<div class="callout frame" id="expert-frame"><div class="clabel">Expert frame</div>
+<p>A design over distance is a conversation by post. Each letter takes days to arrive whatever the van's size: a bigger van (more bandwidth) carries more per trip, but no letter arrives sooner. Asking twenty questions one letter at a time, waiting for each reply before writing the next, takes forty journeys. Putting all twenty in one envelope takes two. Agreeing the terms before every letter ("may I write to you?", "yes, go ahead") doubles the journeys again; keeping the correspondence open avoids it. And when one letter is lost, a careful correspondent stops sending until it is resent, while a casual one carries on and lets the gap be.</p>
+<p class="limit">Where the analogy breaks: the post has no window. TCP limits how much may be in transit unanswered, so even a large shipment over a long distance can be held back by the paperwork, not the van.</p>
+</div>
+</section>
+
+<!-- 04 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 04</div><h2 id="examples">Worked examples</h2><p class="tagline">A latency budget for calls across regions, a bulk transfer across an ocean, and a transport for telemetry</p></div>
+<h3 id="ex-budget">A latency budget for the bill-history page</h3>
+<p>RVW's customer portal runs in UK South. A supplier proposes to run the new billing engine on its shared platform in Azure North Europe, Ireland, which is cheaper to license. The portal's bill-history page makes one call to the billing engine, which then fetches twelve months of meter readings from RVW's meter-data API, back in UK South, one month at a time, opening a new HTTPS connection for each. The portal's target for this page's API is 300 ms. The budget below counts round trips, using the published median of 12 ms between the two regions and assuming each meter call takes 15 ms of server work.</p>
+<div class="code"><div class="code-head"><span>Latency budget · bill-history page · illustrative design, round trips from Microsoft's published medians</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">Round trip UK South ↔ North Europe (P50): 12 ms     Target: 300 ms</span>
+<span class="out">Portal → billing      new HTTPS: TCP 1 + TLS 1.3 1 + request 1 = 3 RTT    36 ms</span><span class="mk">1</span>
+<span class="out hl">Billing → meter API   12 calls × 3 RTT = 36 RTT                          432 ms<span class="mk">2</span></span>
+<span class="out">Meter API work        12 × 15 ms                                          180 ms</span>
+<span class="out hl">Total as proposed                                                          648 ms<span class="mk">3</span></span>
+<span class="cmt"># remedies, same placement</span>
+<span class="out">A  reuse one connection   3 + 11 = 14 RTT = 168 ms; + 36 + 180           384 ms</span><span class="mk">4</span>
+<span class="out">B  one call, 12 months    3 RTT = 36 ms; + 36 + 180                      252 ms</span><span class="mk">5</span>
+<span class="out">C  12 calls in parallel   3 RTT = 36 ms; + 36 + 15                        87 ms</span><span class="mk">6</span>
+<span class="cmt"># or move billing to UK South, another zone, round trip under 2 ms</span>
+<span class="out">D  co-located, unchanged  12 × 3 × 2 = 72 ms; + 6 + 180                  258 ms</span><span class="mk">7</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>What it establishes</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>The first crossing</td><td>A new HTTPS connection costs a TCP handshake, a TLS 1.3 handshake and the request itself: three round trips. With TLS 1.2 it would be four.</td></tr>
+<tr><td><span class="mk">2</span></td><td>The multiplier</td><td>Twelve calls that each wait for the last, each with its own connection: thirty-six round trips, two-thirds of the total. This line is the design problem.</td></tr>
+<tr><td><span class="mk">3</span></td><td>More than twice the target</td><td>648 ms against 300, before any queuing, retries or a slow day. In a single region the same code would take about 260 ms and pass, which is why testing in one region does not reveal it.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Reuse</td><td>Keeping one connection open removes 22 round trips: a client-library setting. Still over the target.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Batch</td><td>One call that asks for twelve months: one crossing, and the API does the twelve lookups locally. 252 ms, within the target, if the meter API team adds that operation.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Parallel</td><td>Twelve calls at once; the page waits only for the slowest. Fastest on paper, but twelve times the concurrent load on the meter API per page view, and the time depends on the slowest of twelve.</td></tr>
+<tr><td><span class="mk">7</span></td><td>Move it</td><td>With the billing engine in UK South, every arrow, including the portal's own call, costs at most about 2 ms per round trip, and even the unchanged chatty code meets the target. The licensing saving has to be weighed against this.</td></tr>
+</tbody></table></div>
+<p>The budget turns a vague worry ("Ireland is a bit far") into a decision with numbers: the proposal as written fails its target by more than double; it can pass if the meter API offers a batch operation (B) or if billing runs in UK South (D). Reuse alone (A) is worth doing anyway but is not enough. The same method works for any design: list the calls one user action makes, mark which must wait for which, count round trips on each arrow, multiply by that arrow's round trip, and add the server time. A budget like this belongs in the design document, with the round-trip figures dated, because providers' measurements change.</p>
+
+<h3 id="ex-transfer">Sizing a nightly transfer across the Atlantic</h3>
+<p>RVW sends 200 GB of meter data every night to an analytics partner whose platform runs in Azure East US. The two regions are joined by Microsoft's backbone, and RVW's servers have 1 Gbit/s of network capacity. The supplier's transfer tool uses one connection with a fixed 64 KiB buffer. The nightly window for the job is six hours.</p>
+<ol>
+<li><strong>The ideal.</strong> 200 GB is 1,600 gigabits; at 1 Gbit/s that is 1,600 seconds, about 27 minutes. If bandwidth were the limit, the job would finish easily.</li>
+<li><strong>The window limit.</strong> The round trip is 78 ms. One connection with a 64 KiB window can move at most 65,536 × 8 ÷ 0.078 = 6.7 Mbit/s. At that rate, 200 GB takes about 66 hours: eleven nights' work every night.</li>
+<li><strong>What the link needs.</strong> The bandwidth-delay product is 1,000,000,000 ÷ 8 × 0.078 = 9.75 MB. A connection needs a window that large to fill the link, which an operating system's automatic tuning provides only if the program does not fix its own small buffer.</li>
+<li><strong>The options.</strong> Configure or replace the tool so the window can grow (the operating system's default maximum on the lab's Linux, 32 MiB, would allow over 3 Gbit/s at 78 ms); or use several connections at once: sixteen window-limited streams give about 107 Mbit/s, about 4.1 hours. Azure's own copy tool, AzCopy, uses many parallel connections for this reason.</li>
+<li><strong>Loss.</strong> Between Azure regions loss is very low. If the same transfer ran over the internet, loss would matter as much as the window: the lab's 0.1% loss cut CUBIC to 17 Mbit/s at 41 ms, and at 78 ms it would fall further. Measure with <code>iperf3</code> on the real path before committing to a schedule.</li>
+<li><strong>Cost.</strong> Data moved between Azure regions in different continents is charged at US$0.05 per GB leaving Europe, about £0.038 at £1 = US$1.30: 6,000 GB a month is about £231, whichever tool moves it.</li>
+</ol>
+<p>The finding for the design review is that the job, as specified, cannot meet its window on any size of link, because the tool's buffer, not the network, sets its speed. The requirement to write into the supplier contract is "uses window scaling or parallel streams, tested at 78 ms", not "1 Gbit/s connectivity".</p>
+
+<h3 id="ex-transport">Choosing a transport for pressure-logger telemetry</h3>
+<p>RVW has 3,500 pressure loggers on its water mains, connected over a mobile network. Each sends a small reading every 15 minutes, and an alarm at once if pressure falls sharply, which can mean a burst main. The readings feed regulatory reports, which must be complete; the alarms must reach the control room within seconds. The decision record for the transport:</p>
+<div class="code"><div class="code-head"><span>Decision record · logger transport · illustrative design</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">Decision    MQTT over TLS on TCP port 8883, one long-lived connection per logger</span><span class="mk">1</span>
+<span class="out">Readings    Acknowledged by the broker; the logger keeps unsent readings until acknowledged</span><span class="mk">2</span>
+<span class="out">Alarms      Sent on the open connection at once: no handshake when it matters</span><span class="mk">3</span>
+<span class="out">Keep-alive  Every 60 s, below the shortest idle timeout on the path</span><span class="mk">4</span>
+<span class="out">Rejected    Plain UDP datagrams: no acknowledgement, so losses go unnoticed</span><span class="mk">5</span>
+<span class="out">Considered  CoAP over UDP with confirmable messages: viable; fewer libraries in our stack</span>
+<span class="out">Load        3,500 open connections; about 3.9 readings a second on average</span><span class="mk">6</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Why</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>TCP, kept open</td><td>MQTT is a publish-and-subscribe messaging protocol widely used for sensors; a <dfn class="term">broker</dfn> receives each message and passes it to subscribers. Over TCP, delivery to the broker is reliable, and TLS encrypts it. Keeping the connection open pays the three round trips of set-up once, not every 15 minutes, which matters on mobile networks where round trips of 50 ms to several hundred are common.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Completeness</td><td>TCP guarantees the bytes reach the broker while the connection lasts; MQTT's acknowledgements cover a connection that breaks mid-message, so the logger can resend after reconnecting.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Timeliness</td><td>An alarm on an open connection costs half a round trip. On a new connection it would wait for the TCP and TLS handshakes first.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Idle timeouts</td><td>Mobile operators' NAT devices and Azure's load balancers forget connections that stay silent (Azure Load Balancer after 4 minutes by default). A small message every 60 s keeps the path's state alive.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Why not UDP</td><td>The lab lost 24 of 1,000 datagrams without anyone noticing. For readings that must be complete, the application would have to number, acknowledge and resend them, rebuilding the part of TCP it needs. CoAP (Constrained Application Protocol), a lightweight web-style protocol for small devices, does this with confirmable messages over UDP, which is why it was considered.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Size</td><td>3,500 loggers × 4 readings an hour ÷ 3,600 s = 3.9 a second: trivial throughput. The design pressure is the number of open connections the broker must hold, not bandwidth.</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 05 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">Estimating what distance will cost, and choosing where to pay it</p></div>
+<p>The inputs are the user actions or jobs that matter, with their targets; the calls each one makes and which ones wait for which; where each component runs; and the volumes of data moved. The steps:</p>
+<ol>
+<li><strong>Put a round trip on every arrow.</strong> Same host or zone: under 1 ms; another zone: up to about 2 ms; another region or on-premises: from the provider's published figures or a measurement; another continent or a mobile network: tens to hundreds of milliseconds.</li>
+<li><strong>Count sequential round trips per user action.</strong> Include connection set-up (TCP, TLS) for each new connection, and any calls the called service makes in turn.</li>
+<li><strong>Multiply and compare with the target.</strong> Round trips × RTT + server time, against the target, with headroom for the slow tail.</li>
+<li><strong>If it fails, choose the cheapest remedy that fixes the biggest term.</strong> Reuse connections (always); batch or aggregate calls; run independent calls in parallel; cache near the caller; make the work asynchronous so the user does not wait; or move the components closer.</li>
+<li><strong>For bulk data, check window and loss.</strong> Bandwidth × RTT gives the window needed; confirm the tools can reach it, or use parallel streams; measure throughput on the real path.</li>
+<li><strong>Choose the transport per flow.</strong> TCP where every byte must arrive in order; UDP where late is as bad as lost, or where a protocol such as QUIC or DNS handles loss itself.</li>
+<li><strong>Write down ports and timeouts.</strong> The ports each flow uses, for firewall rules; and every idle timeout on the path, so keep-alives and pool settings fit inside them.</li>
+</ol>
+<p>Distance also has a price per gigabyte. Data moved between two Azure regions in Europe costs £0.0153 per GB (US$0.02); between Europe and another continent, US$0.05 per GB. Data between availability zones in one region is not charged. So replicating 3 TB a month from UK South to UK West for disaster recovery costs 3,000 × £0.0153 = £45.90 a month in transfer, while running the same application across three zones in UK South costs nothing extra in transfer and keeps every round trip under about 2 ms. That is why most designs spread across zones for resilience within a region and use a second region for recovery from the loss of a whole region, rather than splitting one live application across regions. Prices: Azure Retail Prices API and Azure bandwidth pricing, 2 December 2026; illustrative, excluding VAT (value added tax); check at time of use.</p>
+</section>
+
+<!-- 06 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 06</div><h2 id="fails">How it fails</h2><p class="tagline">What you see, what is happening, how to confirm and fix it</p></div>
+<div class="fcard" id="f-chatty"><div class="fcard-head"><span class="fname">The page that was quick in testing is slow in production</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>A page or API that took 200 ms in the test environment takes well over a second in production. The servers' CPU and memory are low, the network links are nowhere near full, and nothing in the logs is an error.</p></div>
+<div><span class="fl">What is actually happening</span><p>In test, every component ran in one region; in production, one of them is elsewhere: a database left on-premises, a service in another region, a supplier's platform abroad. Each user action makes many sequential calls across that gap, often with a new connection each, so the round trip is multiplied by the number of calls.</p></div>
+<div><span class="fl">How to confirm</span><p>Measure the round trip between the two places (<code>ping</code>, or <code>curl -w</code> connect time). Count the calls per user action from the application's dependency traces or logs. Calls × round trips per call × RTT should account for most of the difference between test and production.</p></div>
+<div><span class="fl">Fix</span><p>Reuse connections at once; then batch the calls, run independent ones in parallel, or cache results near the caller; or move the far component next to its callers.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Write a latency budget for each important user action at design time, using the real round trips of the intended placement (<a href="#ex-budget">Section 04</a>), and run a performance test with the far component really far away, or with delay added as in this page's lab.</p></div>
+</div></div>
+
+<div class="fcard" id="f-idle"><div class="fcard-head"><span class="fname">Pooled connections fail after a quiet spell</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>The first request after a quiet period, overnight or at lunchtime, hangs and then fails with a timeout or "connection reset"; the retry succeeds at once. Busy periods are fine.</p></div>
+<div><span class="fl">What is actually happening</span><p>A connection pool keeps idle connections open for longer than a device on the path remembers them. Azure Load Balancer and NAT Gateway forget a TCP connection after 4 minutes of silence by default; firewalls and mobile networks have their own timeouts. The client still believes the connection is open and sends on it; the device has forgotten it and drops the packets, or, if it is set to, answers with a reset.</p></div>
+<div><span class="fl">How to confirm</span><p>Failures follow idle gaps longer than the timeout and never follow busy periods. A capture shows the request retransmitted with no answer, or a reset arriving. The load balancer rule or gateway shows the idle timeout.</p></div>
+<div><span class="fl">Fix</span><p>Set the pool's maximum idle time below the shortest timeout on the path, or enable TCP keep-alives with an interval below it; or raise the timeout (Azure Load Balancer allows 4 to 100 minutes) and enable its TCP reset option so failures are immediate rather than slow.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>List every idle timeout on each long-lived flow's path at design time (Section 05, step 7), and configure clients to fit inside the shortest.</p></div>
+</div></div>
+
+<div class="fcard" id="f-window"><div class="fcard-head"><span class="fname">A transfer that fills the local link crawls across the ocean</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>A bulk copy that runs at hundreds of megabits per second between servers in one region manages a few megabits to the United States. Nothing fails; the job simply overruns its window, and a request for a bigger circuit follows.</p></div>
+<div><span class="fl">What is actually happening</span><p>One connection can carry at most window ÷ round trip. The tool fixes a small buffer, or a device on the path removes the window-scaling option, so the window stays at tens of kilobytes; at 78 ms that caps it at a few megabits per second whatever the link.</p></div>
+<div><span class="fl">How to confirm</span><p>Throughput × RTT gives the window actually in use: if it is near 64 KiB or another round figure, the window is the limit. <code>ss -ti</code> on the sender shows the peer's advertised window (<code>snd_wnd</code>); <code>iperf3</code> on the same path without a fixed buffer shows what the path can really do.</p></div>
+<div><span class="fl">Fix</span><p>Let the operating system tune the window (remove the tool's fixed buffer, or set it to at least the bandwidth-delay product); or use parallel connections, as AzCopy and many transfer tools do.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Size bulk transfers with bandwidth × RTT (<a href="#ex-transfer">Section 04</a>) and test the chosen tool at the real distance before the schedule is agreed.</p></div>
+</div></div>
+
+<div class="fcard" id="f-udp"><div class="fcard-head"><span class="fname">Readings go missing and nothing reports an error</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>A monthly reconciliation finds gaps in telemetry or log data sent over UDP: a fraction of a per cent normally, several per cent on bad days. Senders and receivers report no errors.</p></div>
+<div><span class="fl">What is actually happening</span><p>UDP has no acknowledgement and no retransmission. Datagrams dropped by a congested link, a full receive buffer on a busy server, or a lossy mobile network are simply gone, and neither end is told. The application assumed delivery because sending succeeded.</p></div>
+<div><span class="fl">How to confirm</span><p>Number the messages and count gaps at the receiver, as the lab's <code>udp.py</code> does. On a Linux receiver, <code>nstat</code>, which prints the kernel's network counters, shows <code>UdpRcvbufErrors</code>, datagrams dropped because the program did not read them fast enough.</p></div>
+<div><span class="fl">Fix</span><p>Where every message matters, use a protocol that acknowledges: MQTT or HTTP over TCP, or a UDP protocol with confirmations; where some loss is acceptable, record it as a stated tolerance.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>For every flow, write down whether loss is acceptable before choosing the transport (<a href="#ex-transport">Section 04</a>).</p></div>
+</div></div>
+
+<div class="fcard" id="f-backlog"><div class="fcard-head"><span class="fname">Some requests take exactly one second longer under bursts</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Response times are normally a few milliseconds, but during bursts some requests take about 1 second more, and a few take 2 or more. The pattern of round seconds is the clue. This page's own lab showed it: ten parallel calls to an API with Python's default backlog took 1,020 ms instead of about 20.</p></div>
+<div><span class="fl">What is actually happening</span><p>The server's listen backlog is full: more handshakes have completed than the program has accepted. Linux then ignores further connection attempts, and the client's TCP waits for its retransmission timeout, before trying again: on current Linux, 1 second before each of the first five retries, then doubling (older kernels doubled from the first retry).</p></div>
+<div><span class="fl">How to confirm</span><p><code>ss -tln</code> shows the listening socket's <code>Recv-Q</code> reaching its <code>Send-Q</code> during bursts; <code>nstat</code> on the server counts <code>TcpExtListenOverflows</code>; a capture shows SYNs repeated after 1 second.</p></div>
+<div><span class="fl">Fix</span><p>Raise the program's backlog (the system ceiling, <code>net.core.somaxconn</code>, is 4096 on current Linux), add workers so connections are accepted faster, or put connection reuse in front so fewer new connections arrive.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Load-test with bursts of new connections, not only steady request rates, and alert on listen-queue overflows.</p></div>
+</div></div>
+</section>
+
+<!-- 07 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 07</div><h2 id="antipatterns">Anti-patterns</h2><p class="tagline">Designs and fixes that feel reasonable and leave the real limit in place</p></div>
+<div class="ap"><div class="ap-label">Buying bandwidth to fix latency</div><div class="ap-title">"The application is slow over the link, so upgrade the link."</div>
+<p class="ap-row"><b>Assumption:</b> slowness means the pipe is too narrow.</p>
+<p class="ap-row"><b>Damage:</b> an application making 200 sequential calls of 4 KB each over a 10 ms round trip spends 2 seconds waiting on round trips. Going from 100 Mbit/s to 1 Gbit/s saves the serialisation of 200 × 4 KB, about 58 ms in total, so the user sees 2.06 s become 2.01 s, while the larger circuit is paid for every month.</p>
+<p class="ap-fix"><b>Fix:</b> measure link utilisation and count round trips before buying capacity; fix chattiness with batching, reuse, parallel calls or placement.</p></div>
+
+<div class="ap"><div class="ap-label">A new connection for every call</div><div class="ap-title">"Open a connection, make the call, close it: simple and stateless."</div>
+<p class="ap-row"><b>Assumption:</b> connections are free.</p>
+<p class="ap-row"><b>Damage:</b> every call pays the TCP and TLS handshakes, two or three extra round trips, which the lab showed doubles the time even without TLS. Each closed connection also sits in TIME_WAIT for 60 seconds on the closing side: 500 calls a second leaves about 30,000 sockets waiting, and through a NAT gateway every new connection to the same partner consumes a source port (P01-T07).</p>
+<p class="ap-fix"><b>Fix:</b> use the client library's connection pool and keep-alive, sized for the expected concurrency and with idle times inside the path's timeouts.</p></div>
+
+<div class="ap"><div class="ap-label">Synchronous writes across regions</div><div class="ap-title">"Commit every transaction in both regions before answering, so we never lose data."</div>
+<p class="ap-row"><b>Assumption:</b> the second region is close enough not to notice.</p>
+<p class="ap-row"><b>Damage:</b> every commit now waits for at least one round trip to the far region: 7 ms to UK West, 78 ms to East US. A request that commits five times gains 35 ms or 390 ms, and every transaction holds its locks that much longer, which cuts how many the database can process. When the far region is unreachable, the primary stops accepting writes or must abandon the guarantee.</p>
+<p class="ap-fix"><b>Fix:</b> replicate synchronously across availability zones, where the round trip is about 2 ms, and asynchronously to a second region, accepting a stated window of possible data loss for a regional disaster.</p></div>
+</section>
+
+<!-- 08 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 08</div><h2 id="assess">How to assess and investigate</h2><p class="tagline">Reviewing a design's distances, then measuring what the network actually does</p></div>
+<h3 id="as-design">Assessing latency and transport in a design</h3>
+<ol class="diag">
+<li><p class="dq">Does every arrow that crosses a distance have a round trip on it?</p>The architecture diagram and placement decisions.<p class="dread"><b>Judge:</b> each cross-zone, cross-region, on-premises and partner arrow labelled in milliseconds, with the source and date of the figure.</p></li>
+<li><p class="dq">Is there a latency budget for the important user actions?</p>The budget table.<p class="dread"><b>Judge:</b> calls counted with set-up round trips, sequential calls added, total within the target with headroom.</p></li>
+<li><p class="dq">Do clients reuse connections?</p>Client configuration, connection-pool settings.<p class="dread"><b>Judge:</b> pooling on for every service-to-service client; pool idle times inside the path's idle timeouts.</p></li>
+<li><p class="dq">Are bulk transfers sized for the distance?</p>Volumes, schedules, the transfer tool.<p class="dread"><b>Judge:</b> bandwidth × RTT computed; tool tested at the real distance; loss on the path known.</p></li>
+<li><p class="dq">Does each flow use the right transport, and is loss handled?</p>The flow list.<p class="dread"><b>Judge:</b> TCP or an acknowledging protocol where completeness matters; any UDP flow has a stated loss tolerance.</p></li>
+<li><p class="dq">Are ports and timeouts recorded?</p>The flow list and network design.<p class="dread"><b>Judge:</b> each flow's ports match its firewall rules (P01-T07); every idle timeout on long-lived paths is listed.</p></li>
+</ol>
+
+<h3 id="as-run">Measuring the network</h3>
+<p>Four measurements answer most questions. <code>ping</code> gives the round trip, where ICMP is allowed. <code>curl -w</code> splits one HTTPS request into its stages: <code>time_connect</code> (TCP handshake done), <code>time_appconnect</code> (TLS done), <code>time_starttransfer</code> (first byte of the answer) and <code>time_total</code>; subtracting them shows whether time goes on set-up, the network or the server. <code>iperf3</code> measures throughput between two machines you control. And <code>ss -ti</code> shows what TCP itself knows about a live connection:</p>
+<div class="code"><div class="code-head"><span>A connection's TCP state mid-transfer · iproute2 6.19.0 ss · captured 2 Dec 2026 · iperf3's control connection omitted; header spacing collapsed</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ ss -ti dst 10.60.8.20</span>
+<span class="out">State Recv-Q Send-Q Local Address:Port Peer Address:Port</span>
+<span class="out">ESTAB 0      4092048    10.20.8.10:53592   10.60.8.20:5201</span>
+<span class="out hl">cubic wscale:10,10 rto:248 rtt:45.11/0.289 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:930 ssthresh:930 bytes_sent:32591621 bytes_acked:32016766 segs_out:22511 segs_in:5866 data_segs_out:22509 send 239Mbps lastrcv:2924 pacing_rate 287Mbps delivery_rate 98.2Mbps delivered:22113 busy:2924ms unacked:397 rcv_space:14480 rcv_ssthresh:64088 notsent:3517192 minrtt:40.224 snd_wnd:2733056 rcv_wnd:64512<span class="mk">1</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>Field</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>cubic</code></td><td>The congestion-control algorithm in use for this connection.</td></tr>
+<tr><td><code>rtt:45.11/0.289</code></td><td>TCP's own smoothed round-trip estimate and its variation, in ms. <code>minrtt:40.224</code> is the lowest seen: the path without queuing. The 5 ms difference is time spent waiting in the link limiter's queue.</td></tr>
+<tr><td><code>cwnd:930</code></td><td>The congestion window, in segments of <code>mss:1448</code> bytes: about 1.35 MB may be in flight.</td></tr>
+<tr><td><code>snd_wnd:2733056</code></td><td>The receiver's advertised window, 2.7 MB, so the receiver is not the limit.</td></tr>
+<tr><td><code>delivery_rate 98.2Mbps</code></td><td>What is actually being delivered: the link's 100 Mbit/s, so the link is the limit.</td></tr>
+<tr><td><code>unacked:397</code></td><td>Segments sent and not yet acknowledged. A <code>retrans</code> field appears when segments have been resent; none had been at this moment.</td></tr>
+</tbody></table></div>
+<p>In Azure, Network Watcher's Connection Monitor runs these checks continuously between chosen endpoints, such as a virtual machine (VM) in UK South and an on-premises server, recording round-trip time and the share of failed checks over time. Microsoft's published region-to-region figures are a planning input; Connection Monitor shows what a specific deployment actually gets, including its slow tail. Applications' own dependency tracing, which records how long each outbound call took, is what connects these network numbers to a slow page.</p>
+</section>
+
+<!-- 09 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 09</div><h2 id="security-cost">Security, cost and compliance</h2><p class="tagline">What ports, transports and distances decide about risk, money and duties</p></div>
+<p><strong>Security.</strong> Every listening socket is a door. Check what is actually listening (<code>ss -tlnu</code> on Linux, <code>Get-NetTCPConnection -State Listen</code> in PowerShell on Windows) against what the design says should be, and expose only the ports the flow list needs (P01-T07). A port number identifies a convention, not a program: a rule allowing 443 allows anything listening there, which is why layer 7 controls exist (P01-T05). Neither TCP nor UDP encrypts anything; TLS, or QUIC, which always encrypts, does. Handshakes create attack surfaces of their own: a SYN flood fills a server's queue of half-open connections, which Linux resists with SYN cookies (encoding the handshake's state in the SYN-ACK's sequence number instead of storing it) and Azure's DDoS (distributed denial of service) Protection absorbs at the edge; and public UDP services such as open DNS or NTP servers can be abused to reflect and amplify attack traffic at someone else, because UDP does not check that the sender's address is real. Do not expose UDP services to the internet unless they are meant to be public.</p>
+<p><strong>Cost.</strong> Distance has a per-gigabyte price as well as a time price. Between availability zones in one Azure region, nothing; between regions within Europe, £0.0153 per GB (US$0.02); from Europe to another continent, US$0.05 per GB; to the internet, more (P01-T02). A chatty design split across regions pays twice: in latency on every call and in transfer charges on every byte. Prices: Azure Retail Prices API and Azure bandwidth pricing, 2 December 2026; illustrative, check at time of use.</p>
+<p><strong>Compliance.</strong> Moving a component to another region to save money or reach users can move personal data out of the UK. Under UK GDPR (P01-T06), sending personal data outside the UK is a restricted transfer, permitted to countries covered by UK adequacy regulations, which include the countries of the European Economic Area, or with appropriate safeguards; a move to Ireland or the Netherlands is a different question from a move to the United States, and the data protection officer should see the placement before it is decided. Telemetry that feeds regulatory reports must be complete, which is a requirement on the transport (Section 04), not just on the database. Cyber Essentials (v3.3) requires boundary firewalls to block unauthenticated inbound connections by default and unnecessary services to be removed or disabled, which the listening-socket check above supports. This is information, not legal advice.</p>
+</section>
+
+<!-- 10 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 10</div><h2 id="project">Hands-on project</h2><p class="tagline">Put a distance between two servers, then measure what it costs</p></div>
+<div class="project"><span class="tag">Project · 75 minutes · £0</span>
+<h3 id="proj">Handshakes, round trips, windows and loss over a simulated distance</h3>
+<p class="pmeta">Needs: Docker Desktop (or Docker Engine on Linux) at the current release, a terminal and about 300 MB of disk. Runs locally, so nothing is billed. The commands are for Bash; on Windows, run them in a WSL (Windows Subsystem for Linux) terminal. The lab image is built from <code>ubuntu:26.04</code> with <code>apt-get upgrade</code> (syllabus S6). Section 01's captures show commands as run inside each container; here each is prefixed with <code>docker exec</code> and the container's name. Write down a prediction before every measurement.</p>
+<ol class="psteps">
+<li><strong>Build the lab image.</strong> In an empty folder, save the Dockerfile below and run <code>docker build -t p08lab .</code>. It adds <code>iproute2</code> (for <code>ip</code>, <code>ss</code> and <code>tc</code>), <code>tcpdump</code>, <code>curl</code>, <code>python3</code>, <code>iperf3</code>, <code>ping</code>, <code>ethtool</code> and <code>procps</code>.</li>
+<li><strong>Start the lab.</strong> Save <code>up.sh</code>, <code>down.sh</code>, <code>setdelay.sh</code>, <code>wan.py</code>, <code>api.py</code>, <code>calls.py</code> and <code>udp.py</code> from below in the same folder, then run <code>bash up.sh 20</code>. It builds <a href="#dg-lab">Section 01's lab</a> with 20 ms each way and prints <code>wan</code>'s start-up line. <code>--cap-add NET_ADMIN</code> lets each container change its routes and link settings; the two <code>-o</code> options stop Docker blocking and rewriting traffic routed between its networks, as in P01-T07.</li>
+<li><strong>Measure the round trip.</strong> <code>docker exec app ping -c 5 10.60.8.20</code>. Predict the time from the setting first.</li>
+<li><strong>Watch a connection.</strong> In a second terminal, run <code>docker exec app tcpdump -n -ttttt -i eth0 "tcp port 8080"</code>. In the first, run <code>docker exec app curl -s -o /dev/null -w "connect %{time_connect}s  first byte %{time_starttransfer}s  total %{time_total}s\n" http://10.60.8.20:8080/m1</code>. Label each tcpdump line SYN, SYN-ACK, ACK, request, answer or close, and mark where each round trip ends. Stop tcpdump with Ctrl+C, then run <code>docker exec app ss -tan "( dport = 8080 )"</code> to see the connection in <code>TIME-WAIT</code>.</li>
+<li><strong>Count round trips.</strong> Predict the three times <code>calls.py</code> will print at 41 ms. Then run <code>bash setdelay.sh 0</code> and <code>docker exec app python3 /calls.py 10.60.8.20 20</code>, followed by <code>bash setdelay.sh 20</code> and the same <code>calls.py</code> command. Compare with your prediction.</li>
+<li><strong>Find the window limit.</strong> Run <code>bash setdelay.sh 5</code>, then <code>docker exec app iperf3 -c 10.60.8.20 -t 5 -f m -w 64K</code>; then <code>bash setdelay.sh 20</code> and the same command; then once more without <code>-w 64K</code>. For each, work out the window in use: throughput in bits per second ÷ 8 × round trip in seconds.</li>
+<li><strong>Add loss.</strong> Run <code>bash setdelay.sh 20 0.01</code> for 1% loss, then <code>docker exec app iperf3 -c 10.60.8.20 -t 10 -f m -C cubic</code> and the same with <code>-C bbr</code>. If your kernel has no BBR, iperf3 reports an error for that run; compare CUBIC at 0, 0.001 and 0.01 instead. Finish with <code>bash setdelay.sh 20</code>.</li>
+<li><strong>Send UDP.</strong> Run <code>bash setdelay.sh 20 0.02</code>. Start the receiver with <code>docker exec -d api sh -c 'python3 /udp.py recv 9000 3 &gt; /tmp/udp.txt'</code>, send with <code>docker exec app python3 /udp.py send 10.60.8.20 9000 1000</code>, wait five seconds and read the result with <code>docker exec api cat /tmp/udp.txt</code>. Then run <code>bash setdelay.sh 20</code>, start <code>docker exec app tcpdump -n -i eth0 "udp port 9999 or icmp"</code> in the second terminal, send one datagram to a closed port with <code>docker exec app python3 /udp.py send 10.60.8.20 9999 1</code>, and note what comes back.</li>
+<li><strong>Tear down.</strong> <code>bash down.sh</code>, then <code>docker image rm p08lab</code>, then <code>docker network ls</code> to confirm only <code>bridge</code>, <code>host</code> and <code>none</code> remain.</li>
+</ol>
+<div class="code"><div class="code-head"><span>Dockerfile · the lab image · RUN line tested 2 Dec 2026</span><span class="lang">dockerfile</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">FROM ubuntu:26.04</span>
+<span class="cmd">ENV DEBIAN_FRONTEND=noninteractive</span>
+<span class="cmd">RUN apt-get update &amp;&amp; apt-get upgrade -y &amp;&amp; \</span>
+<span class="cmd">    apt-get install -y --no-install-recommends iproute2 tcpdump curl python3 iperf3 iputils-ping ethtool procps &amp;&amp; \</span>
+<span class="cmd">    rm -rf /var/lib/apt/lists/*</span></code></pre></div>
+<div class="code"><div class="code-head"><span>up.sh · builds the lab · tested 2 Dec 2026 on Docker Engine 29.9.3</span><span class="lang">bash</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">#!/usr/bin/env bash</span>
+<span class="cmd"># P01-T08 lab: app (here) and api (far away), joined by wan, which adds delay in each direction</span>
+<span class="cmd">set -e</span>
+<span class="cmd">DELAY=${1:-20}                                   # milliseconds each way</span>
+<span class="cmd">opts="-o com.docker.network.bridge.gateway_mode_ipv4=nat-unprotected -o com.docker.network.bridge.enable_ip_masquerade=false"</span>
+<span class="cmd">docker network create $opts --subnet 10.20.8.0/24 uks &gt;/dev/null</span>
+<span class="cmd">docker network create $opts --subnet 10.60.8.0/24 far &gt;/dev/null</span>
+<span class="cmd">run() { docker run -d --name $1 --hostname $1 --network $2 --ip $3 --cap-add NET_ADMIN ${@:4} p08lab sleep infinity &gt;/dev/null; }</span>
+<span class="cmd">run app uks 10.20.8.10</span>
+<span class="cmd">run api far 10.60.8.20</span>
+<span class="cmd">run wan uks 10.20.8.254 --sysctl net.ipv4.ip_forward=0</span>
+<span class="cmd">docker network connect --ip 10.60.8.254 far wan</span>
+<span class="cmd"># offloads off, so wan.py sees ordinary packets of at most 1,500 bytes with finished checksums</span>
+<span class="cmd">for c in app api wan; do</span>
+<span class="cmd">  for i in $(docker exec $c ls /sys/class/net | grep eth); do docker exec $c ethtool -K $i tx off rx off tso off gso off gro off &gt;/dev/null 2&gt;&amp;1 || true; done</span>
+<span class="cmd">done</span>
+<span class="cmd">docker exec app tc qdisc add dev eth0 root tbf rate 100mbit burst 64kb latency 50ms   # a 100 Mbit/s link</span>
+<span class="cmd">docker exec api tc qdisc add dev eth0 root tbf rate 100mbit burst 64kb latency 50ms</span>
+<span class="cmd">docker exec app ip route add 10.60.8.0/24 via 10.20.8.254</span>
+<span class="cmd">docker exec api ip route add 10.20.8.0/24 via 10.60.8.254</span>
+<span class="cmd">docker exec wan ping -c1 -W1 10.20.8.10 &gt;/dev/null; docker exec wan ping -c1 -W1 10.60.8.20 &gt;/dev/null</span>
+<span class="cmd">docker cp wan.py wan:/wan.py; docker cp api.py api:/api.py; docker cp calls.py app:/calls.py; docker cp udp.py app:/udp.py; docker cp udp.py api:/udp.py</span>
+<span class="cmd">docker exec -d wan sh -c "exec python3 /wan.py eth0 eth1 $DELAY &gt;/tmp/wan.log 2&gt;&amp;1"</span>
+<span class="cmd">docker exec -d api sh -c 'exec python3 /api.py &gt;/tmp/api.log 2&gt;&amp;1'</span>
+<span class="cmd">docker exec -d api iperf3 -s -D</span>
+<span class="cmd">sleep 1; docker exec wan cat /tmp/wan.log</span></code></pre></div>
+<div class="code"><div class="code-head"><span>down.sh and setdelay.sh · tested 2 Dec 2026</span><span class="lang">bash</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">#!/usr/bin/env bash</span>
+<span class="cmd"># down.sh - remove the lab containers and networks</span>
+<span class="cmd">docker rm -f app api wan &gt;/dev/null 2&gt;&amp;1</span>
+<span class="cmd">docker network rm uks far &gt;/dev/null 2&gt;&amp;1</span>
+<span class="cmd">echo removed</span>
+<span class="cmd"></span>
+<span class="cmd">#!/usr/bin/env bash</span>
+<span class="cmd"># setdelay.sh MS [LOSS] - restart wan with a new one-way delay and optional loss (0 to 1)</span>
+<span class="cmd">docker exec wan pkill -INT -f wan.py; sleep 0.5</span>
+<span class="cmd">docker exec -d wan sh -c "exec python3 /wan.py eth0 eth1 $1 ${2:-0} &gt;/tmp/wan.log 2&gt;&amp;1"; sleep 1</span>
+<span class="cmd">docker exec wan cat /tmp/wan.log</span></code></pre></div>
+<div class="code"><div class="code-head"><span>wan.py · forwards packets between two networks after a delay · tested 2 Dec 2026</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">#!/usr/bin/env python3</span>
+<span class="cmd">"""wan.py - forward IPv4 packets between two interfaces after a fixed delay.</span>
+<span class="cmd"></span>
+<span class="cmd">Stands in for distance: every packet waits DELAY_MS before it is sent on,</span>
+<span class="cmd">in each direction, so the round trip grows by 2 x DELAY_MS.</span>
+<span class="cmd">Optional LOSS (0 to 1) drops that share of packets at random.</span>
+<span class="cmd">Usage: python3 wan.py eth0 eth1 DELAY_MS [LOSS]</span>
+<span class="cmd">"""</span>
+<span class="cmd">import socket, sys, threading, time, random, collections</span>
+<span class="cmd"></span>
+<span class="cmd">A, B = sys.argv[1], sys.argv[2]</span>
+<span class="cmd">DELAY = float(sys.argv[3]) / 1000                            # seconds each way</span>
+<span class="cmd">LOSS = float(sys.argv[4]) if len(sys.argv) &gt; 4 else 0.0</span>
+<span class="cmd">ETH_P_ALL, PACKET_HOST = 0x0003, 0</span>
+<span class="cmd"></span>
+<span class="cmd">def mac(ifname):</span>
+<span class="cmd">    return bytes.fromhex(open(f"/sys/class/net/{ifname}/address").read().strip().replace(":", ""))</span>
+<span class="cmd"></span>
+<span class="cmd">def my_ips():</span>
+<span class="cmd">    import subprocess</span>
+<span class="cmd">    out = set()</span>
+<span class="cmd">    for w in subprocess.run(["ip", "-4", "-o", "addr"], capture_output=True, text=True).stdout.split():</span>
+<span class="cmd">        if "/" in w and w[0].isdigit():</span>
+<span class="cmd">            out.add(socket.inet_aton(w.split("/")[0]))</span>
+<span class="cmd">    return out</span>
+<span class="cmd"></span>
+<span class="cmd">def neighbours():</span>
+<span class="cmd">    table = {}</span>
+<span class="cmd">    for line in open("/proc/net/arp").read().splitlines()[1:]:</span>
+<span class="cmd">        f = line.split()</span>
+<span class="cmd">        if f[3] != "00:00:00:00:00:00":</span>
+<span class="cmd">            table[socket.inet_aton(f[0])] = bytes.fromhex(f[3].replace(":", ""))</span>
+<span class="cmd">    return table</span>
+<span class="cmd"></span>
+<span class="cmd">LOCAL = my_ips()</span>
+<span class="cmd">MAC = {A: mac(A), B: mac(B)}</span>
+<span class="cmd">NEIGH = neighbours()                                        # IP -&gt; MAC, learned as packets arrive</span>
+<span class="cmd">socks = {}</span>
+<span class="cmd">for ifn in (A, B):</span>
+<span class="cmd">    s = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, socket.htons(ETH_P_ALL))</span>
+<span class="cmd">    s.bind((ifn, 0))</span>
+<span class="cmd">    socks[ifn] = s</span>
+<span class="cmd">queues = {A: collections.deque(), B: collections.deque()}   # (due time, frame) to send on that interface</span>
+<span class="cmd">cv = {A: threading.Condition(), B: threading.Condition()}</span>
+<span class="cmd">count = collections.Counter()</span>
+<span class="cmd"></span>
+<span class="cmd">def receive(src, dst):</span>
+<span class="cmd">    s = socks[src]</span>
+<span class="cmd">    while True:</span>
+<span class="cmd">        frame, addr = s.recvfrom(65535)</span>
+<span class="cmd hl">        if addr[2] != PACKET_HOST or frame[12:14] != b"\x08\x00":<span class="mk">1</span></span>
+<span class="cmd">            continue                                        # only IPv4 sent to this box</span>
+<span class="cmd">        NEIGH[frame[26:30]] = frame[6:12]                   # remember sender's MAC</span>
+<span class="cmd">        if frame[30:34] in LOCAL:</span>
+<span class="cmd">            continue                                        # addressed to this box: leave it to the kernel</span>
+<span class="cmd">        count["in"] += 1</span>
+<span class="cmd hl">        if LOSS and random.random() &lt; LOSS:<span class="mk">2</span></span>
+<span class="cmd">            count["dropped"] += 1</span>
+<span class="cmd">            continue</span>
+<span class="cmd">        with cv[dst]:</span>
+<span class="cmd hl">            queues[dst].append((time.monotonic() + DELAY, frame))<span class="mk">3</span></span>
+<span class="cmd">            cv[dst].notify()</span>
+<span class="cmd"></span>
+<span class="cmd">def send(dst):</span>
+<span class="cmd">    s, q = socks[dst], queues[dst]</span>
+<span class="cmd">    while True:</span>
+<span class="cmd">        with cv[dst]:</span>
+<span class="cmd">            while not q:</span>
+<span class="cmd">                cv[dst].wait()</span>
+<span class="cmd">            due, frame = q.popleft()</span>
+<span class="cmd">        wait = due - time.monotonic()</span>
+<span class="cmd">        if wait &gt; 0:</span>
+<span class="cmd">            time.sleep(wait)</span>
+<span class="cmd">        nh = NEIGH.get(frame[30:34])</span>
+<span class="cmd">        if nh is None:</span>
+<span class="cmd">            count["no neighbour"] += 1</span>
+<span class="cmd">            continue</span>
+<span class="cmd hl">        s.send(nh + MAC[dst] + frame[12:])                 # new Ethernet header, same IP packet<span class="mk">4</span></span>
+<span class="cmd"></span>
+<span class="cmd">for x, y in ((A, B), (B, A)):</span>
+<span class="cmd">    threading.Thread(target=receive, args=(x, y), daemon=True).start()</span>
+<span class="cmd">    threading.Thread(target=send, args=(y,), daemon=True).start()</span>
+<span class="cmd">print(f"wan: {A} &lt;-&gt; {B}, {DELAY*1000:.0f} ms each way, loss {LOSS:.1%}", flush=True)</span>
+<span class="cmd">try:</span>
+<span class="cmd">    while True:</span>
+<span class="cmd">        time.sleep(3600)</span>
+<span class="cmd">except KeyboardInterrupt:</span>
+<span class="cmd">    print(f"wan: forwarded {count['in'] - count['dropped']}, dropped {count['dropped']}")</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Why it is there</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Only packets passing through</td><td>An <code>AF_PACKET</code> socket receives every frame on the interface, including those <code>wan</code> sends itself; <code>PACKET_HOST</code> keeps only frames addressed to it, and <code>08 00</code> is the type code for IPv4. Packets addressed to <code>wan</code>'s own addresses, such as its pings in <code>up.sh</code>, are left to its kernel, which has forwarding switched off.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Loss</td><td>Drops the set share of packets at random, in both directions.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Delay</td><td>Each packet is queued with the time it may leave; a second thread sends it then. A constant delay keeps packets in order.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Forwarding</td><td>The IP packet is sent on unchanged inside a new Ethernet header addressed to the destination's network card, learned from earlier traffic. Because <code>wan.py</code> copies packets rather than routing them, the time to live is not reduced, so <code>wan</code> does not appear in a <code>traceroute</code>.</td></tr>
+</tbody></table></div>
+<div class="code"><div class="code-head"><span>api.py · the meter API · tested 2 Dec 2026</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd"># api.py - a small meter-reading API on port 8080 that keeps connections open</span>
+<span class="cmd">from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler</span>
+<span class="cmd"></span>
+<span class="cmd">class Handler(BaseHTTPRequestHandler):</span>
+<span class="cmd">    protocol_version = "HTTP/1.1"                          # allows keep-alive</span>
+<span class="cmd">    wbufsize = 65536                                       # send headers and body together</span>
+<span class="cmd">    def do_GET(self):</span>
+<span class="cmd">        body = b'{"meter":"%s","kWh":412.7}\n' % self.path[1:].encode()</span>
+<span class="cmd">        self.send_response(200)</span>
+<span class="cmd">        self.send_header("Content-Type", "application/json")</span>
+<span class="cmd">        self.send_header("Content-Length", str(len(body)))</span>
+<span class="cmd">        self.end_headers()</span>
+<span class="cmd">        self.wfile.write(body)</span>
+<span class="cmd">    def log_message(self, *a):</span>
+<span class="cmd">        pass</span>
+<span class="cmd"></span>
+<span class="cmd">ThreadingHTTPServer.request_queue_size = 64                  # room for many new connections at once</span>
+<span class="cmd">ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()</span></code></pre></div>
+<div class="code"><div class="code-head"><span>calls.py · times twenty calls three ways · tested 2 Dec 2026</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd"># calls.py - time N calls to the API: new connection each, one reused connection, or in parallel</span>
+<span class="cmd">import http.client, sys, time</span>
+<span class="cmd">from concurrent.futures import ThreadPoolExecutor</span>
+<span class="cmd"></span>
+<span class="cmd">HOST, N = sys.argv[1], int(sys.argv[2])</span>
+<span class="cmd"></span>
+<span class="cmd">def new_connection(i):</span>
+<span class="cmd">    c = http.client.HTTPConnection(HOST, 8080)</span>
+<span class="cmd">    c.request("GET", f"/m{i}")</span>
+<span class="cmd">    c.getresponse().read()</span>
+<span class="cmd">    c.close()</span>
+<span class="cmd"></span>
+<span class="cmd">def timed(label, fn):</span>
+<span class="cmd">    t = time.perf_counter()</span>
+<span class="cmd">    fn()</span>
+<span class="cmd">    ms = (time.perf_counter() - t) * 1000</span>
+<span class="cmd">    print(f"{label:&lt;30} {ms:8.1f} ms  {ms / N:6.1f} ms per call")</span>
+<span class="cmd"></span>
+<span class="cmd">def reused():</span>
+<span class="cmd">    c = http.client.HTTPConnection(HOST, 8080)</span>
+<span class="cmd">    for i in range(N):</span>
+<span class="cmd">        c.request("GET", f"/m{i}")</span>
+<span class="cmd">        c.getresponse().read()</span>
+<span class="cmd">    c.close()</span>
+<span class="cmd"></span>
+<span class="cmd">timed(f"{N} calls, new connection each", lambda: [new_connection(i) for i in range(N)])</span>
+<span class="cmd">timed(f"{N} calls, one connection", reused)</span>
+<span class="cmd">timed(f"{N} calls, 10 in parallel", lambda: list(ThreadPoolExecutor(10).map(new_connection, range(N))))</span></code></pre></div>
+<div class="code"><div class="code-head"><span>udp.py · numbered datagrams · tested 2 Dec 2026</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd"># udp.py - send numbered datagrams, or count them as they arrive</span>
+<span class="cmd">#   python3 udp.py recv PORT SECONDS      python3 udp.py send HOST PORT COUNT</span>
+<span class="cmd">import socket, sys, time</span>
+<span class="cmd">s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)        # UDP: no connection, no handshake</span>
+<span class="cmd">if sys.argv[1] == "recv":</span>
+<span class="cmd">    s.bind(("0.0.0.0", int(sys.argv[2])))</span>
+<span class="cmd">    s.settimeout(float(sys.argv[3]))</span>
+<span class="cmd">    seen = set()</span>
+<span class="cmd">    try:</span>
+<span class="cmd">        while True:</span>
+<span class="cmd">            seen.add(int(s.recv(2048).split()[0]))</span>
+<span class="cmd">    except socket.timeout:</span>
+<span class="cmd">        pass</span>
+<span class="cmd">    missing = sorted(set(range(1, max(seen) + 1)) - seen) if seen else []</span>
+<span class="cmd">    print(f"received {len(seen)}, missing {len(missing)}, first missing {missing[:5]}")</span>
+<span class="cmd">else:</span>
+<span class="cmd">    host, port, n = sys.argv[2], int(sys.argv[3]), int(sys.argv[4])</span>
+<span class="cmd">    for i in range(1, n + 1):</span>
+<span class="cmd">        s.sendto(b"%d reading" % i, (host, port))</span>
+<span class="cmd">        time.sleep(0.001)</span>
+<span class="cmd">    print(f"sent {n}")</span></code></pre></div>
+<p class="pmeta">In <code>up.sh</code>, <code>ethtool</code> switches off the network cards' offloads, features that let the kernel hand the card oversized packets or leave checksums for the card to finish; <code>wan.py</code> would otherwise copy unfinished packets. <code>tc qdisc add … tbf</code> limits each server's outgoing traffic to 100 Mbit/s with a token-bucket filter. <code>wbufsize</code> in <code>api.py</code> makes the server send headers and body in one write, and <code>request_queue_size</code> raises its backlog from Python's default of 5 (<a href="#f-backlog">Section 06</a>). <code>calls.py</code> uses Python's own HTTP client, which opens a new connection per <code>HTTPConnection</code> object.</p>
+<div class="deliv"><b>Deliverable:</b> a journal note with your predicted and measured round trip; the tcpdump output from step 4 labelled line by line; your prediction and the result for each of the three patterns in step 5, with the arithmetic; the window you calculated for each run in step 6; the throughput for each algorithm in step 7; and how many datagrams were lost in step 8, how you knew, and what the closed port sent back.</div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 11</div><h2 id="scenarios">Real-world scenarios</h2><p class="tagline">Composite cases, each with a lesson of its own</p></div>
+<div class="scen-card"><div class="sh"><span class="sector">Utilities</span><span class="st">Polling remote sites one at a time over satellite</span></div><div class="sb">
+<p><b>Situation:</b> a water company connected 60 remote reservoir and borehole sites by satellite where no mobile or fixed line reached. After the change, the control room's view of those sites refreshed every couple of minutes instead of every 30 seconds, and operators began driving out to check levels.</p>
+<p><b>First reading:</b> the satellite service was too slow, and a higher-bandwidth package was quoted.</p>
+<p><b>Real cause:</b> the telemetry master polled each site in turn, three request-and-answer exchanges per site, and waited for each answer before the next. A geostationary satellite orbits about 36,000 km up, so every round trip goes up and down twice: about 600 ms in practice. The protocol had been designed for local radio links with round trips of a few milliseconds.</p>
+<p><b>The numbers:</b> 60 sites × 3 exchanges × 0.6 s = 108 s per cycle, against a 30-second requirement. Each exchange carried a few hundred bytes, so a faster package would have changed almost nothing. Polling ten sites at a time brought the cycle to about 11 s; switching the outstations to report changes as they happen made most updates arrive within a second.</p>
+<p class="lesson"><b>Lesson:</b> when the round trip changes by a factor of a hundred, re-examine every protocol that waits for answers in sequence. Overlap the exchanges or stop asking.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Health</span><span class="st">Video consultations that froze over the VPN</span></div><div class="sb">
+<p><b>Situation:</b> a community health trust's clinicians held video consultations from home. Calls froze for a second or two several times an hour, while web browsing and email were fine.</p>
+<p><b>First reading:</b> clinicians' home broadband was not good enough.</p>
+<p><b>Real cause:</b> the trust's remote-access VPN sent all traffic through the trust's data centre in a TCP-based tunnel. The video application used UDP so that a lost packet would cost one glitch; inside a TCP tunnel, every lost packet on the home connection stopped the whole tunnel until it was retransmitted, freezing everything behind it, and every call made a detour through the data centre.</p>
+<p><b>The numbers:</b> about 0.5% loss on typical home connections caused stalls of a few hundred milliseconds to over a second. Sending the video service's media directly from the device, outside the tunnel, as Microsoft advises for its Teams calling service, removed the stalls and took about a third of the load off the VPN concentrators.</p>
+<p class="lesson"><b>Lesson:</b> real-time media chooses UDP for a reason. Carrying it inside a reliable transport re-creates the waiting it was built to avoid.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Public sector</span><span class="st">The case system that moved without its database</span></div><div class="sb">
+<p><b>Situation:</b> a council migrated its case-management application servers to Azure UK South in one weekend. Its SQL Server database, shared with three other systems, was to follow in a later wave. On Monday, opening a case took over three seconds instead of under half a second.</p>
+<p><b>First reading:</b> the new virtual machines were undersized.</p>
+<p><b>Real cause:</b> the case screen ran about 350 small database queries one after another. On-premises, application and database were a fraction of a millisecond apart; now every query crossed the VPN to the council's data centre and back.</p>
+<p><b>The numbers:</b> the round trip over the VPN was 9 ms, so 350 × 9 ms = 3.15 s of waiting per screen. The application servers' CPU stayed under 15%. The council moved the database forward into the same wave and the screen returned to 0.4 s.</p>
+<p class="lesson"><b>Lesson:</b> plan migration waves by dependency, not by server: components that talk to each other in sequence move together, and every split a wave leaves behind gets a latency budget first.</p></div></div>
+</section>
+
+<!-- 12 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 12</div><h2 id="misconceptions">Common misconceptions</h2><p class="tagline">Plausible, and wrong</p></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>When a program closes a connection, the connection is gone at once.</div><div class="reality"><span class="fl">Reality</span>The side that closes first keeps it in TIME_WAIT, 60 seconds on Linux, so that a late packet cannot be mistaken for part of a new connection on the same ports. It is normal TCP, not a leak: ss lists such connections as TIME-WAIT, and they clear themselves.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>The ping time is how long a request takes.</div><div class="reality"><span class="fl">Reality</span>A new HTTPS request needs at least three round trips before the first byte of the answer, plus the server's work.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>UDP is unreliable, so it is only for traffic that does not matter.</div><div class="reality"><span class="fl">Reality</span>DNS and HTTP/3 run on UDP. UDP leaves reliability to the application, which can provide exactly as much as it needs.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>The port number tells you what is running.</div><div class="reality"><span class="fl">Reality</span>Port numbers are conventions. Any program can listen on any port, and a rule for 443 admits whatever is there.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Inside one cloud provider, where things run makes little difference.</div><div class="reality"><span class="fl">Reality</span>Light in fibre covers about 200 km per millisecond. Another zone costs about 2 ms per round trip; another continent, 80 ms or more.</div></div>
+</section>
+
+</div>
+
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T08 TCP, UDP, ports, latency and bandwidth</span>
+  <span><a href="sa_curriculum.html#p01-t08">Syllabus entry</a> · <a href="p01-t08-tcp-udp-ports-latency-and-bandwidth-questions.html">Question bank</a> · <a href="p01-t09-reading-network-failures.html">Next: P01-T09 Reading network failures</a></span>
+</div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+<script>(function(){
+  /* Script-bound reveals: one mechanism per file. Never add an inline onclick to .toggle-btn. */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.toggle-btn').forEach(function(b){
+      var shown=b.textContent, panel=document.getElementById(b.getAttribute('aria-controls'));
+      if(!panel) return;
+      b.addEventListener('click',function(){
+        var open=b.getAttribute('aria-expanded')==='true';
+        b.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+        b.textContent=open?shown:shown.replace(/^Show/,'Hide');
+      });
+    });
+    document.querySelectorAll('.code .copy').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=b.closest('.code').querySelector('pre').innerText;
+        function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+        else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+      });
+    });
+    window.addEventListener('beforeprint',function(){document.querySelectorAll('.cq-answer[hidden]').forEach(function(p){p.dataset.wasHidden='1';p.hidden=false;});});
+    window.addEventListener('afterprint',function(){document.querySelectorAll('.cq-answer[data-was-hidden]').forEach(function(p){p.hidden=true;delete p.dataset.wasHidden;});});
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T04 Question bank — Virtualisation and containers</title>
+<meta name="description" content="Solution Architecture · Question bank · P01-T04 Virtualisation and containers">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T04 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p01-t04-virtualisation-and-containers.html"><span class="n">←</span><span class="t">P01-T04 topic page</span></a><a href="sa_curriculum.html#p01-t04"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t05-layers-and-protocols.html"><span class="n">→</span><span class="t">P01-T05</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T04 · Question bank · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">Virtualisation and containers</span></h1>
+  <div class="meta"><span class="pill"><b>81</b> questions</span><span class="pill">Recall <b>48</b></span><span class="pill">Applied <b>24</b></span><span class="pill">Judgement <b>9</b></span><span class="pill">File <b>p01-t04-virtualisation-and-containers-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:198">
+<div class="panel" id="startview">
+<p>Answer without looking anything up. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p01-t04-virtualisation-and-containers.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T04 question bank</span>
+  <span><a href="p01-t04-virtualisation-and-containers.html">Topic page</a> · <a href="p01-t05-layers-and-protocols.html">Next: P01-T05</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Recall", "anchor": "c-sharing", "label": "Two ways to share a computer", "stem": "What does virtualisation divide between workloads, as opposed to containerisation?", "options": ["The storage, giving each its own disk only", "The operating system, giving each its own view", "The hardware, giving each workload its own kernel", "The network, giving each its own address range"], "answer": 2, "explanation": "Virtualisation simulates whole computers, each booting its own kernel. Containerisation divides one OS's view between workloads that share its kernel."}, {"id": "Q02", "layer": "Recall", "anchor": "c-hypervisor", "label": "Hypervisors and virtual machines", "stem": "What is a hypervisor?", "options": ["A registry service that stores and distributes container images", "Software that creates VMs and shares a host's hardware between them", "The first process a Linux kernel starts at boot time", "A kernel feature that limits a process's memory and processor use"], "answer": 1, "explanation": "The hypervisor runs the VMs; Hyper-V, ESXi and KVM are type 1 examples."}, {"id": "Q03", "layer": "Recall", "anchor": "c-hypervisor", "label": "Hypervisors and virtual machines", "stem": "Which of these is a type 2 (hosted) hypervisor?", "options": ["KVM", "Oracle VirtualBox", "Microsoft Hyper-V", "VMware ESXi"], "answer": 1, "explanation": "Type 2 hypervisors run as applications on a desktop OS. ESXi, Hyper-V and KVM run directly on the hardware (type 1)."}, {"id": "Q04", "layer": "Recall", "anchor": "c-hypervisor", "label": "Hypervisors and virtual machines", "stem": "What do Intel VT-x and AMD-V provide?", "options": ["Hardware help that lets guest code run at full speed", "Extra processor cores reserved for the hypervisor", "A way to run Windows programs inside Linux containers", "Encryption of each VM's memory against the host"], "answer": 0, "explanation": "Hardware-assisted virtualisation runs guest code directly on the processor, trapping to the hypervisor only for sensitive operations."}, {"id": "Q05", "layer": "Recall", "anchor": "c-hypervisor", "label": "Hypervisors and virtual machines", "stem": "According to Microsoft, what is the Azure hypervisor based on?", "options": ["Kernel-based VM", "VMware ESXi", "Firecracker", "Windows Hyper-V"], "answer": 3, "explanation": "Microsoft documents that the Azure hypervisor is based on Hyper-V. AWS's Nitro hypervisor is built on KVM."}, {"id": "Q06", "layer": "Recall", "anchor": "c-hypervisor", "label": "Hypervisors and virtual machines", "stem": "Why can a VM run a different operating system from its host?", "options": ["The hypervisor translates every system call", "VM images include drivers for every OS", "The host kernel loads a module for each guest", "Each VM boots its own kernel"], "answer": 3, "explanation": "The guest kernel is the point: a Windows guest can sit beside a Linux guest on one hypervisor."}, {"id": "Q07", "layer": "Recall", "anchor": "c-container", "label": "Containers: isolated processes on a shared kernel", "stem": "Which two Linux kernel features make a container?", "options": ["Signals and exit codes", "Hypervisors and partitions", "Layers and registries", "Namespaces and control groups"], "answer": 3, "explanation": "Namespaces give a process its own view; cgroups limit and account for what it uses."}, {"id": "Q08", "layer": "Recall", "anchor": "c-container", "label": "Containers: isolated processes on a shared kernel", "stem": "What does a PID namespace give a container?", "options": ["Its own process numbering, starting at 1", "Its own network ports and interfaces", "Its own set of users mapped to the host", "Its own copy of the kernel's memory"], "answer": 0, "explanation": "Inside its PID namespace the container's first process is PID 1 and it cannot see the host's processes."}, {"id": "Q09", "layer": "Recall", "anchor": "c-container", "label": "Containers: isolated processes on a shared kernel", "stem": "What do control groups (cgroups) do?", "options": ["Sign images so that registries can verify them", "Limit and account for what a group of processes uses", "Give a group of processes its own file system tree", "Restart processes that exit with a failure code"], "answer": 1, "explanation": "cgroups enforce memory, processor and process-count limits; namespaces handle views."}, {"id": "Q10", "layer": "Recall", "anchor": "c-container", "label": "Containers: isolated processes on a shared kernel", "stem": "Which systemd release removed support for cgroup version 1?", "options": ["258", "259", "256", "262"], "answer": 0, "explanation": "systemd deprecated cgroup v1 in 256 and removed it in 258; Ubuntu 26.04 ships systemd 259 and runs version 2 only."}, {"id": "Q11", "layer": "Applied", "anchor": "c-container", "label": "Containers: isolated processes on a shared kernel", "stem": "A container from ubuntu:26.04 runs on a host whose uname -r prints 6.18.44. What does uname -r print inside the container?", "options": ["The Docker Engine's version number", "Nothing: containers have no kernel version", "7.0, Ubuntu 26.04's own kernel", "6.18.44, the host's kernel"], "answer": 3, "explanation": "Containers share the host kernel. The image brings Ubuntu's files and libraries, not its kernel."}, {"id": "Q12", "layer": "Applied", "anchor": "c-container", "label": "Containers: isolated processes on a shared kernel", "stem": "A container's sleep process is PID 1 inside it. What does the host see?", "options": ["Nothing: the process is hidden from the host", "A VM process that contains the sleep command", "The same process under an ordinary, larger PID", "PID 1, shared between host and container"], "answer": 2, "explanation": "The PID namespace hides the host from the container, not the container from the host; the lab showed PID 1456."}, {"id": "Q13", "layer": "Applied", "anchor": "c-container", "label": "Containers: isolated processes on a shared kernel", "stem": "A container has --memory 256m, but free inside it shows 8,023 MiB total. Why?", "options": ["Docker rounds limits up to the host's memory", "The memory limit failed to apply to the container", "free reads the host's totals; the limit still applies", "The container is quietly using swap space on the host"], "answer": 2, "explanation": "Many tools and runtimes read host totals inside a container; docker stats reads the cgroup and shows 256 MiB."}, {"id": "Q14", "layer": "Applied", "anchor": "c-container", "label": "Containers: isolated processes on a shared kernel", "stem": "docker inspect shows NanoCpus 1500000000 for a container. What processor limit was set?", "options": ["150 processors", "0.15 of a processor", "15 processors", "1.5 processors"], "answer": 3, "explanation": "NanoCpus counts billionths of a processor: 1,500,000,000 ÷ 1,000,000,000 = 1.5."}, {"id": "Q15", "layer": "Applied", "anchor": "c-container", "label": "Containers: isolated processes on a shared kernel", "stem": "A container started with --pids-limit 50 runs a loop starting 100 background processes. What happens?", "options": ["The host's whole process table fills up", "fork fails at 50 processes; the host is fine", "The container restarts automatically each time", "All 100 start, then the oldest 50 are killed"], "answer": 1, "explanation": "The cgroup refuses further process creation inside that container only."}, {"id": "Q16", "layer": "Recall", "anchor": "c-container", "label": "Containers: isolated processes on a shared kernel", "stem": "By default, how does root inside a Docker container relate to root on the host?", "options": ["Container root has no rights outside its image files", "Container root is always mapped to an unprivileged user", "They are the same user: no separate user namespace", "Docker removes the root account from every image"], "answer": 2, "explanation": "Docker shares the host's user namespace unless configured otherwise, so container root is host root."}, {"id": "Q17", "layer": "Recall", "anchor": "c-images", "label": "Images, layers and registries", "stem": "What is a container image?", "options": ["A read-only, layered bundle of a program's files", "A snapshot of a running VM's memory and disks", "A log of every command run inside a container", "A compressed copy of the host's kernel and drivers"], "answer": 0, "explanation": "Containers start from images; the runtime adds one thin writable layer on top."}, {"id": "Q18", "layer": "Recall", "anchor": "c-images", "label": "Images, layers and registries", "stem": "What happens to files a container writes outside any volume when the container is removed?", "options": ["They remain on the host until the next reboot", "They are deleted with its writable layer", "They move to the registry as a new tag", "They are saved into the image automatically"], "answer": 1, "explanation": "The writable layer belongs to that container; only volumes and external services outlive it."}, {"id": "Q19", "layer": "Recall", "anchor": "c-images", "label": "Images, layers and registries", "stem": "How do a tag and a digest differ?", "options": ["A digest can be moved to another image; a tag cannot", "A tag can be moved to another image; a digest cannot", "A tag names layers; a digest names whole hosts", "They are two names for the same fixed value"], "answer": 1, "explanation": "The digest is a SHA-256 hash of the image's contents, so it always identifies exactly one image."}, {"id": "Q20", "layer": "Recall", "anchor": "c-images", "label": "Images, layers and registries", "stem": "What does the OCI standard make possible?", "options": ["Images to include their own kernel for portability", "Containers to run Windows and Linux on one kernel", "Registries to scan every image for vulnerabilities", "One image runs on any compliant runtime or platform"], "answer": 3, "explanation": "OCI images built with Docker run unchanged on containerd, Kubernetes, Container Apps or Fargate."}, {"id": "Q21", "layer": "Applied", "anchor": "c-images", "label": "Images, layers and registries", "stem": "In docker history, a step shows 0B. What kind of step is it most likely to be?", "options": ["One whose layer failed to build correctly", "One inherited from the base image", "A settings-only step, such as ENV or USER", "One that copied a file of exactly zero bytes"], "answer": 2, "explanation": "Settings steps add no files, so no layer content; steps like COPY and RUN that change files add size."}, {"id": "Q22", "layer": "Applied", "anchor": "c-images", "label": "Images, layers and registries", "stem": "Ten services are built FROM the same 4-layer base image and each adds 3 layers. How many distinct layers does a host store for all ten?", "options": ["40", "13", "70", "34"], "answer": 3, "explanation": "Shared base layers are stored once: 4 + 10 × 3 = 34."}, {"id": "Q23", "layer": "Recall", "anchor": "c-images", "label": "Images, layers and registries", "stem": "Why do smaller base images reduce security work?", "options": ["Registries patch small images automatically", "Small images run with a stronger kernel boundary", "Fewer libraries mean fewer flaws to track and fix", "Smaller images cannot be scanned by attackers"], "answer": 2, "explanation": "Every library is code that may later have a flaw, and it stays until the image is rebuilt."}, {"id": "Q24", "layer": "Recall", "anchor": "c-runtimes", "label": "Runtimes: Docker, containerd and runc", "stem": "Which component makes the final request to the kernel for namespaces and cgroups?", "options": ["runc", "Docker Hub", "docker CLI", "containerd"], "answer": 0, "explanation": "Docker Engine calls containerd, which calls runc to create the container process."}, {"id": "Q25", "layer": "Recall", "anchor": "c-runtimes", "label": "Runtimes: Docker, containerd and runc", "stem": "How does Docker Desktop run Linux containers on a Windows laptop?", "options": ["Directly on the Windows kernel", "Inside a separate cloud service", "Inside a small Linux VM it starts", "By translating Linux system calls to Windows"], "answer": 2, "explanation": "A Linux container needs a Linux kernel, so Docker Desktop provides one in a VM."}, {"id": "Q26", "layer": "Recall", "anchor": "c-runtimes", "label": "Runtimes: Docker, containerd and runc", "stem": "Which organisation needs a paid subscription for Docker Desktop?", "options": ["A sole developer using it for personal projects", "A school using it to teach students", "One with 300 employees and US$8 million revenue", "A firm of 40 people with US$3 million revenue"], "answer": 2, "explanation": "It is free only for fewer than 250 employees AND less than US$10 million revenue, personal use, education and non-commercial open source."}, {"id": "Q27", "layer": "Recall", "anchor": "c-runtimes", "label": "Runtimes: Docker, containerd and runc", "stem": "Under Windows process isolation, what must match the host?", "options": ["The number of processor cores", "The container's memory limit", "The image's Windows version", "The registry the image came from"], "answer": 2, "explanation": "Process-isolated Windows containers share the host's kernel, so versions must match; Hyper-V isolation removes that need."}, {"id": "Q28", "layer": "Recall", "anchor": "c-runtimes", "label": "Runtimes: Docker, containerd and runc", "stem": "How many Hyper-V-isolated containers does a Windows Server Standard licence allow per host?", "options": ["Sixteen", "Unlimited", "One", "Two"], "answer": 3, "explanation": "Standard allows two Hyper-V-isolated containers; Datacenter allows unlimited. Process-isolated containers are unlimited on both."}, {"id": "Q29", "layer": "Recall", "anchor": "c-tradeoffs", "label": "Isolation, start-up, density and operations", "stem": "What is the NCSC's view of the separation a container runtime typically provides?", "options": ["Equivalent to a VM when containers run as non-root", "Stronger than a hypervisor because it is simpler", "Not usually enough to form a strong security boundary", "Adequate for any data below OFFICIAL-SENSITIVE"], "answer": 2, "explanation": "The NCSC's containerisation guidance says kernel-enforced separation is not usually considered a strong security boundary."}, {"id": "Q30", "layer": "Recall", "anchor": "c-tradeoffs", "label": "Isolation, start-up, density and operations", "stem": "In November 2025, three runc flaws allowed what?", "options": ["Registries to serve modified images", "Full container breakouts to the host", "Containers to exceed their memory limits", "Images to be pulled without authentication"], "answer": 1, "explanation": "CVE-2025-31133, CVE-2025-52565 and CVE-2025-52881 allowed escapes; fixed in runc 1.2.8, 1.3.3 and 1.4.0-rc.3."}, {"id": "Q31", "layer": "Applied", "anchor": "c-tradeoffs", "label": "Isolation, start-up, density and operations", "stem": "Five container runs took 0.228, 0.188, 0.200, 0.204 and 0.217 s. What is the mean?", "options": ["0.207 s", "0.188 s", "0.200 s", "1.037 s"], "answer": 0, "explanation": "(0.228 + 0.188 + 0.200 + 0.204 + 0.217) ÷ 5 = 1.037 ÷ 5 = 0.207 s."}, {"id": "Q32", "layer": "Applied", "anchor": "c-tradeoffs", "label": "Isolation, start-up, density and operations", "stem": "Starting 30 idle containers raises a host's used memory by 240 MiB. About how much is that per container?", "options": ["24 MiB", "80 MiB", "8 MiB", "0.8 MiB"], "answer": 2, "explanation": "240 ÷ 30 = 8 MiB, close to the 7.7 MiB the lab measured; most of it is per-container helper processes."}, {"id": "Q33", "layer": "Recall", "anchor": "c-tradeoffs", "label": "Isolation, start-up, density and operations", "stem": "Why can a host fit far more containers than VMs?", "options": ["Containers use the registry's memory, not the host's", "Containers carry no OS or kernel of their own in memory", "Containers compress their memory automatically", "Containers run only when a request arrives"], "answer": 1, "explanation": "Each VM holds a whole OS before its workload starts; a container is one process plus a small helper."}, {"id": "Q34", "layer": "Recall", "anchor": "c-tradeoffs", "label": "Isolation, start-up, density and operations", "stem": "How is a security fix applied to a container's libraries?", "options": ["Patch the host kernel, which updates all containers", "Rebuild the image and replace every container from it", "Log into each container and run the package manager", "Restart the containers so they fetch new libraries"], "answer": 1, "explanation": "Containers are not patched in place; the image is the thing that changes."}, {"id": "Q35", "layer": "Recall", "anchor": "c-between", "label": "Between the two: sandboxes and microVMs", "stem": "What is a microVM?", "options": ["A VM that runs on a single processor core", "A minimal VM that boots in well under a second", "A container with a memory limit under 128 MiB", "A Windows container in process isolation"], "answer": 1, "explanation": "MicroVMs strip out firmware and most devices; Firecracker reaches user space in as little as 125 ms (AWS)."}, {"id": "Q36", "layer": "Recall", "anchor": "c-between", "label": "Between the two: sandboxes and microVMs", "stem": "What memory overhead does AWS document per Firecracker microVM?", "options": ["No memory at all", "About 1 GiB of memory", "Under 5 MiB of memory", "About 128 MiB of memory"], "answer": 2, "explanation": "AWS documents under 5 MiB of memory overhead per microVM; the guest's own memory is extra."}, {"id": "Q37", "layer": "Recall", "anchor": "c-between", "label": "Between the two: sandboxes and microVMs", "stem": "What does Kata Containers (AKS Pod Sandboxing) change about a container?", "options": ["It removes all root capabilities from the container", "It encrypts the container image in the registry", "It runs the container directly on the hardware", "It runs the pod in its own small VM and kernel"], "answer": 3, "explanation": "The image and workflow stay the same; the boundary moves from the shared kernel to a hypervisor."}, {"id": "Q38", "layer": "Recall", "anchor": "c-hosting", "label": "How the choice appears in hosting", "stem": "What do serverless container services such as Azure Container Apps bill for?", "options": ["Each developer seat, billed by the month", "Each image stored, by the gigabyte", "Each VM in the environment, billed by the hour", "Each replica's vCPU and memory, per second"], "answer": 3, "explanation": "The consumption plan bills vCPU-seconds and GiB-seconds per replica, plus requests, after a monthly free grant."}, {"id": "Q39", "layer": "Recall", "anchor": "c-hosting", "label": "How the choice appears in hosting", "stem": "What is the Azure Container Apps monthly free grant for vCPU?", "options": ["360,000 vCPU-seconds", "2 million vCPU-seconds", "18,000 vCPU-seconds", "180,000 vCPU-seconds"], "answer": 3, "explanation": "180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests per subscription per month."}, {"id": "Q40", "layer": "Recall", "anchor": "c-hosting", "label": "How the choice appears in hosting", "stem": "In the cloud, what do containers almost always run on?", "options": ["Bare-metal servers dedicated to each customer", "The provider's storage service directly", "VMs, adding a second layer of sharing", "Customers' own on-premises hardware"], "answer": 2, "explanation": "Managed and serverless container services run on VMs under the provider's hypervisor."}, {"id": "Q41", "layer": "Recall", "anchor": "compare", "label": "Virtual machines and containers compared", "stem": "Who patches the kernel under containers on a managed container platform?", "options": ["The registry that stores the images", "Nobody: containers do not use a kernel", "Each container's developer, inside the image", "The platform's owner, often the cloud provider"], "answer": 3, "explanation": "Images carry libraries; the host kernel belongs to the host's owner."}, {"id": "Q42", "layer": "Recall", "anchor": "ex-decision", "label": "Placing three RVW workloads", "stem": "Why was RVW's field-work scheduler placed in a VM?", "options": ["It handles customer data that containers cannot store", "It is too busy to fit inside a container", "It needs an installed agent; vendor supports VMs only", "It must scale to zero overnight to save cost"], "answer": 2, "explanation": "OS needs and vendor support decide it; containerising would make RVW its own unsupported vendor."}, {"id": "Q43", "layer": "Recall", "anchor": "ex-decision", "label": "Placing three RVW workloads", "stem": "Why do a contractor's data-cleansing scripts need a hypervisor boundary?", "options": ["They must run on Windows Server 2016", "They are written in a language containers cannot run", "They are third-party code run against personal data", "They need more memory than containers allow"], "answer": 2, "explanation": "Untrusted code beside sensitive data needs more than a shared kernel (NCSC)."}, {"id": "Q44", "layer": "Recall", "anchor": "ex-image", "label": "Containerising the ingest service", "stem": "Why does the Dockerfile use CMD [\"python\", \"ingest.py\"] rather than CMD python ingest.py?", "options": ["The JSON form runs Python with root privileges", "The JSON form runs Python as PID 1, so SIGTERM arrives", "The plain form cannot run Python programs at all", "The JSON form makes the image several megabytes smaller"], "answer": 1, "explanation": "The plain-text form starts a shell first, which does not pass signals on."}, {"id": "Q45", "layer": "Applied", "anchor": "ex-image", "label": "Containerising the ingest service", "stem": "The ingest container is run with --read-only. Where can it still write?", "options": ["Nowhere at all, including the volume", "Only to its mounted volume at /data", "Anywhere under /app, where its program lives", "Only to the host's /tmp folder"], "answer": 1, "explanation": "--read-only makes the image's files unwritable; declared volumes remain writable."}, {"id": "Q46", "layer": "Applied", "anchor": "ex-image", "label": "Containerising the ingest service", "stem": "After docker stop, the ingest container's exit code is 0 and its log says \"stopped cleanly\". What does that show?", "options": ["SIGTERM reached it and its work finished in time", "The program crashed and Docker reset the code", "Docker killed the program with SIGKILL after 10 s", "The container never received any signal"], "answer": 0, "explanation": "Exit 0 plus the clean-stop line means the handler ran and waited for requests in progress before Docker's 10-second timeout."}, {"id": "Q47", "layer": "Recall", "anchor": "ex-image", "label": "Containerising the ingest service", "stem": "Why must P01-T03's ingest service listen on 0.0.0.0 in a container?", "options": ["Docker blocks programs that listen on one address", "127.0.0.1 there is the container's own address", "0.0.0.0 encrypts the traffic between host and container", "Containers cannot use addresses that start with 127"], "answer": 1, "explanation": "Published ports arrive on the container's network interface, which a 127.0.0.1 listener never sees."}, {"id": "Q48", "layer": "Recall", "anchor": "ex-windows", "label": "The same choice on Windows Server", "stem": "What does --isolation=hyperv allow on a Windows Server 2025 host?", "options": ["Running an older ltsc2022 image", "Running Linux containers on the Windows kernel", "Running a container without any image", "Running more than two containers on Standard"], "answer": 0, "explanation": "Hyper-V isolation gives each container a small VM, so the version need not match the host's."}, {"id": "Q49", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "On Container Apps, 1 vCPU and 2 GiB cost US$0.000034 per vCPU-second and US$0.000004 per GiB-second. What is that per active hour?", "options": ["US$0.0378", "US$0.1368", "US$0.4320", "US$0.1512"], "answer": 3, "explanation": "(0.000034 + 2 × 0.000004) × 3,600 = 0.000042 × 3,600 = US$0.1512."}, {"id": "Q50", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "A container costs £0.12 per active hour; the smallest suitable VM costs £0.09 an hour always on. Below what active fraction is the container cheaper?", "options": ["133%", "75%", "57%", "25%"], "answer": 1, "explanation": "0.09 ÷ 0.12 = 0.75: active less than 75% of hours, the container costs less."}, {"id": "Q51", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "Two replicas of 0.5 vCPU each run 8 hours a day for 20 days. How many vCPU-seconds is that?", "options": ["1,152,000", "288,000", "57,600", "576,000"], "answer": 3, "explanation": "2 × 0.5 × 8 × 3,600 × 20 = 576,000 vCPU-seconds, before the 180,000 free grant."}, {"id": "Q52", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A vendor's Windows application needs an installed device driver. Which host fits?", "options": ["A Windows Server VM", "Azure Container Apps scaled to zero", "A Linux container with Wine installed", "A process-isolated Windows container"], "answer": 0, "explanation": "A driver loads into the kernel; only a VM gives the workload its own kernel."}, {"id": "Q53", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "RVW's own stateless Python API is busy 06:00–22:00 and idle overnight. Which host fits best?", "options": ["A container on a per-second platform", "A sandboxed pod on its own node pool", "A dedicated host with no other customers", "A VM per replica, billed by the hour"], "answer": 0, "explanation": "Own reviewed code, no OS needs, spiky load: a shared kernel is acceptable and per-second billing helps."}, {"id": "Q54", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A service writes session files to its own disk and cannot be changed. What do the decision steps advise?", "options": ["Move state out first, or use a VM", "Run it in a container; volumes are optional", "Run it in a container with --read-only", "Run it scaled to zero to limit the data"], "answer": 0, "explanation": "A container should be replaceable at any moment; state in its own file system is lost on replacement."}, {"id": "Q55", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A SaaS platform will run customers' uploaded scripts. What boundary should the design require?", "options": ["A VM shared by all customers' scripts", "One container per customer on a shared kernel", "Containers run as non-root with dropped capabilities", "A hypervisor per customer workload, e.g. microVMs"], "answer": 3, "explanation": "Code from strangers needs a hypervisor between it and others' data; hardening alone does not change the neighbours."}, {"id": "Q56", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A container platform chosen for spiky load now runs at steady load all day. What should happen?", "options": ["Re-price it: the break-even moves with load", "Scale it to zero overnight anyway to save cost", "Move it to a dedicated host immediately", "Nothing: a hosting decision is permanent once made"], "answer": 0, "explanation": "The decision record should name triggers; a change in load pattern is one."}, {"id": "Q57", "layer": "Recall", "anchor": "f-data", "label": "Data vanishes after a redeployment", "stem": "Which command lists files a container has changed in its writable layer?", "options": ["docker stats", "docker history", "docker diff", "docker top"], "answer": 2, "explanation": "docker diff shows changes in the container layer; docker history shows image layers."}, {"id": "Q58", "layer": "Judgement", "anchor": "f-data", "label": "Data vanishes after a redeployment", "stem": "What prevents data silently disappearing at the next redeployment?", "options": ["Pinning images by digest rather than tag", "Testing every container with --read-only", "Using larger base images with more storage", "Restarting containers instead of replacing them"], "answer": 1, "explanation": "With a read-only file system, any write outside a declared volume fails at once in testing."}, {"id": "Q59", "layer": "Applied", "anchor": "f-limits", "label": "One container slows every other on the host", "stem": "docker stats shows a container's memory limit as 7.836 GiB on an 8 GiB host. What does that mean?", "options": ["No memory limit was set", "Docker reserved that much memory for it", "The container has used almost all its memory", "The container is limited to 7.836 GiB exactly"], "answer": 0, "explanation": "With no limit, the reported limit is the host's whole memory."}, {"id": "Q60", "layer": "Applied", "anchor": "f-arch", "label": "\"exec format error\" on the first production start", "stem": "An image fails with \"exec format error\"; docker image inspect shows linux/arm64 and the host is x86-64. What is the fix?", "options": ["Run the container with --privileged", "Rebuild for linux/amd64, or for both platforms", "Raise the container's memory and process limits", "Pull the same tag again from the registry"], "answer": 1, "explanation": "Containers share the host's processor; Arm code cannot run on x86-64. docker buildx --platform builds for each."}, {"id": "Q61", "layer": "Applied", "anchor": "f-winver", "label": "Windows containers will not start after a host upgrade", "stem": "Windows containers built for Server 2022 fail on a new Server 2025 host. Which option avoids rebuilding?", "options": ["Run them with --isolation=process", "Pull the images again by digest", "Run them with --isolation=hyperv", "Add --read-only to every container"], "answer": 2, "explanation": "Hyper-V isolation gives each container its own kernel, within the licence's limit."}, {"id": "Q62", "layer": "Recall", "anchor": "f-socket", "label": "A compromised container takes over its host", "stem": "Why is mounting /var/run/docker.sock into a container dangerous?", "options": ["It exposes the registry's credentials to the container", "Its user can start root containers on the host", "It doubles the container's memory use", "It disables the container's network namespace"], "answer": 1, "explanation": "Control of the Docker Engine is control of the host: a new container can mount the host's disk."}, {"id": "Q63", "layer": "Applied", "anchor": "f-socket", "label": "A compromised container takes over its host", "stem": "docker inspect shows priv=true for a container. What does that mean for a review?", "options": ["A finding: most protections are off", "The container is pinned to a private registry", "Normal for any container that uses the network", "A sign the container runs as a non-root user"], "answer": 0, "explanation": "--privileged bypasses most of the controls that separate the container from the host."}, {"id": "Q64", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "An engineer hotfixes three replicas with docker exec. Load adds two replicas from the image. What share of replicas runs the faulty code?", "options": ["0%", "100%", "40%", "60%"], "answer": 2, "explanation": "The two new replicas start from the unchanged image: 2 of 5 = 40%."}, {"id": "Q65", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Why is deploying meter-ingest:latest a problem?", "options": ["latest tags are always slower to start", "latest images cannot be pulled from private registries", "latest disables the image's non-root user", "Hosts that pulled at different times run different code"], "answer": 3, "explanation": "A tag is moved by every build; deploy explicit versions and record the digest."}, {"id": "Q66", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Twelve services move from 12 VMs at £0.0846/h to 3 hosts at £0.1693/h, 730 h a month. What is the monthly saving?", "options": ["£123.52", "£741.10", "£370.77", "£370.33"], "answer": 3, "explanation": "12 × 0.0846 × 730 = 741.10; 3 × 0.1693 × 730 = 370.77; 741.10 − 370.77 = £370.33."}, {"id": "Q67", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Twelve VMs patched monthly against three container hosts patched monthly: how many fewer OS patch cycles a year?", "options": ["108", "9", "144", "36"], "answer": 0, "explanation": "12 × 12 = 144 against 3 × 12 = 36: 108 fewer."}, {"id": "Q68", "layer": "Recall", "anchor": "as-design", "label": "Assessing hosting in a design", "stem": "In a hosting design review, what is the first thing to check for each workload?", "options": ["The number of replicas it starts with at launch", "Its trust: whose code, what data, which neighbours", "Its container image size in megabytes, per layer", "Its preferred programming language"], "answer": 1, "explanation": "Trust decides the boundary before cost or packaging."}, {"id": "Q69", "layer": "Applied", "anchor": "as-run", "label": "Checking a running container host", "stem": "docker inspect shows user= (empty), mem=0 and pids=<nil>. What do they mean?", "options": ["Runs as root, with no memory or process limits", "The container has stopped and freed its memory", "Docker could not read the container's settings", "Runs as a system account with default limits"], "answer": 0, "explanation": "An empty user means root; 0 and nil mean no limit was set."}, {"id": "Q70", "layer": "Recall", "anchor": "as-run", "label": "Checking a running container host", "stem": "Which docker inspect field shows a Windows container's isolation mode?", "options": ["HostConfig.Isolation", "HostConfig.Privileged", "Config.User", "HostConfig.Memory"], "answer": 0, "explanation": "It prints process or hyperv: the boundary a review needs to know."}, {"id": "Q71", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "A container runs as UID 999 with the host's / mounted. Reading /host/etc/shadow fails. Why?", "options": ["The host mount is read-only by default in Docker", "File permissions refuse a non-root user", "Containers cannot see host files at all", "shadow is hidden by the PID namespace"], "answer": 1, "explanation": "The same mount as root succeeded; non-root limits the damage of a mistake."}, {"id": "Q72", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What is membership of the docker group equivalent to on a Linux host?", "options": ["Root", "An ordinary user", "Administrator of the registry", "Read-only access to images"], "answer": 0, "explanation": "It allows running a container that mounts the host's disk as root."}, {"id": "Q73", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What does Docker's rootless mode do?", "options": ["Prevents images from setting a USER line", "Removes the root account from every image", "Runs the Docker Engine as an ordinary user", "Runs containers without any kernel at all"], "answer": 2, "explanation": "An escape then lands as that user rather than as root; it does not replace a hypervisor boundary for untrusted code."}, {"id": "Q74", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "How is VMware vSphere Foundation licensed?", "options": ["Per VM, by perpetual licence with annual support", "Per running container, by monthly subscription", "Per socket, with each licence covering 32 cores", "Per core by subscription, 16-core minimum per CPU"], "answer": 3, "explanation": "Broadcom's programme documentation sets a 16-core minimum per processor on a per-core subscription."}, {"id": "Q75", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Why must container images never contain secrets or personal data?", "options": ["Images are always published publicly by default", "Images are copied to registries and every host", "Registries delete images that contain text files", "Secrets in images slow container start-up"], "answer": 1, "explanation": "Every copy is a new location for the data; pass secrets in at run time."}, {"id": "Q76", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Which NCSC cloud security principle asks about the boundary between your workloads and other customers'?", "options": ["Principle 3: separation between customers", "Principle 8: supply chain security", "Principle 1: data in transit protection", "Principle 14: secure use of the service"], "answer": 0, "explanation": "Ask a provider which boundary separates your containers from others', not only whether they are isolated."}, {"id": "Q77", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Two contractors spend 60 days at £650 a day before a system moves to a VM. What did the attempt cost?", "options": ["£78,000", "£156,000", "£39,000", "£7,800"], "answer": 0, "explanation": "2 × 650 × 60 = £78,000."}, {"id": "Q78", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Pod Sandboxing adds 600 MiB of node memory to each sandboxed pod. How much extra memory do 20 pods need?", "options": ["600 MiB", "About 1.2 GiB", "About 117 GiB", "About 11.7 GiB"], "answer": 3, "explanation": "20 × 600 = 12,000 MiB; ÷ 1,024 = 11.7 GiB."}, {"id": "Q79", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A scaled-to-zero API fails first requests after idle because callers time out at 5 s. What is the fix?", "options": ["Remove the callers' timeout entirely", "Lower the replica's memory limit to start faster", "Move the API to a sandboxed pod on its own pool", "Keep one minimum replica at the idle rate"], "answer": 3, "explanation": "Scale-to-zero trades cost for start-up delay; one idle replica costs about £12 a month in the scenario."}, {"id": "Q80", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "An Ubuntu 26.04 image runs on a host with kernel 6.18. Which kernel runs it?", "options": ["A kernel downloaded with the image", "Ubuntu 26.04's 7.0 kernel", "The host's 6.18 kernel", "Docker's own built-in kernel"], "answer": 2, "explanation": "Images carry files and libraries only; the kernel is always the host's."}, {"id": "Q81", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Which statement about containers and Docker is correct?", "options": ["OCI images run on containerd without Docker", "Docker is the kernel feature that creates containers", "Containers can only be built and run with Docker", "Kubernetes requires Docker on every node"], "answer": 0, "explanation": "Docker is one tool; the image format and runtimes are open standards."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p01-t04-virtualisation-and-containers.html';
+    var KEY='sa-qb-p01-t04';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id];
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>

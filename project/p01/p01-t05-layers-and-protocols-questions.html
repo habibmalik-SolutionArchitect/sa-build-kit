@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T05 Question bank — Layers and protocols</title>
+<meta name="description" content="Solution Architecture · Question bank · P01-T05 Layers and protocols">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T05 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p01-t05-layers-and-protocols.html"><span class="n">←</span><span class="t">P01-T05 topic page</span></a><a href="sa_curriculum.html#p01-t05"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t06-ip-addressing-subnets-and-address-planning.html"><span class="n">→</span><span class="t">P01-T06</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T05 · Question bank · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">Layers and protocols</span></h1>
+  <div class="meta"><span class="pill"><b>73</b> questions</span><span class="pill">Recall <b>45</b></span><span class="pill">Applied <b>20</b></span><span class="pill">Judgement <b>8</b></span><span class="pill">File <b>p01-t05-layers-and-protocols-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:198">
+<div class="panel" id="startview">
+<p>Answer without looking anything up. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p01-t05-layers-and-protocols.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T05 question bank</span>
+  <span><a href="p01-t05-layers-and-protocols.html">Topic page</a> · <a href="p01-t06-ip-addressing-subnets-and-address-planning.html">Next: P01-T06</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Recall", "anchor": "c-why-layers", "label": "Why networks are built in layers", "stem": "Why are networks built in layers?", "options": ["Layers make every packet travel faster", "Layers let one device read all traffic", "Each layer encrypts the data of the one above it", "Each layer can change without the others"], "answer": 3, "explanation": "Each layer uses the one below as a service, so fibre can replace copper, or IPv6 replace IPv4, without changing applications."}, {"id": "Q02", "layer": "Recall", "anchor": "c-why-layers", "label": "Why networks are built in layers", "stem": "What limits what a network device can filter or route on?", "options": ["Its layer and the layers below it", "The vendor's name for the product", "The speed of its own network interfaces", "The number of rules it can hold"], "answer": 0, "explanation": "A device can only act on fields that exist at its layer or below."}, {"id": "Q03", "layer": "Recall", "anchor": "c-models", "label": "The TCP/IP model and the OSI numbers", "stem": "How many layers does the TCP/IP model have?", "options": ["Seven", "Five", "Three", "Four"], "answer": 3, "explanation": "Link, internet, transport and application. OSI has seven."}, {"id": "Q04", "layer": "Recall", "anchor": "c-models", "label": "The TCP/IP model and the OSI numbers", "stem": "Why do engineers say \"layer 4\" and \"layer 7\" when the internet runs on TCP/IP?", "options": ["They borrow OSI's numbers as names", "Layers 4 and 7 are the only ones in use", "TCP/IP also numbers its layers 1 to 7", "The internet switched to OSI in 1984"], "answer": 0, "explanation": "OSI's protocols never caught on but its numbering became the common vocabulary."}, {"id": "Q05", "layer": "Recall", "anchor": "c-models", "label": "The TCP/IP model and the OSI numbers", "stem": "Which OSI layer number do IP addresses belong to?", "options": ["3", "4", "7", "2"], "answer": 0, "explanation": "Layer 3, the network layer (TCP/IP's internet layer)."}, {"id": "Q06", "layer": "Recall", "anchor": "c-models", "label": "The TCP/IP model and the OSI numbers", "stem": "What is the unit of data at layer 2 called?", "options": ["A message", "A segment", "A frame", "A packet"], "answer": 2, "explanation": "Frames at layer 2, packets at 3, segments or datagrams at 4, messages at 7."}, {"id": "Q07", "layer": "Recall", "anchor": "c-models", "label": "The TCP/IP model and the OSI numbers", "stem": "Which addresses does layer 4 add?", "options": ["MAC addresses", "Host names", "Port numbers", "IP addresses"], "answer": 2, "explanation": "Ports identify the program on each machine."}, {"id": "Q08", "layer": "Recall", "anchor": "c-encap", "label": "Encapsulation: headers inside headers", "stem": "What is encapsulation?", "options": ["Each layer wrapping data in its own header", "Removing headers that a device does not need", "Combining several small packets into one frame", "Encrypting each packet before it is sent"], "answer": 0, "explanation": "The message becomes a TCP payload, then an IP payload, then an Ethernet payload."}, {"id": "Q09", "layer": "Applied", "anchor": "c-encap", "label": "Encapsulation: headers inside headers", "stem": "A frame is 165 bytes: Ethernet 14, IP 20, TCP 32. How many bytes of application data does it carry?", "options": ["133", "99", "165", "119"], "answer": 1, "explanation": "165 − (14 + 20 + 32) = 99, as in the lab's HTTP request."}, {"id": "Q10", "layer": "Applied", "anchor": "c-encap", "label": "Encapsulation: headers inside headers", "stem": "A frame carries 50 bytes of data with 66 bytes of headers. What share of the frame is headers?", "options": ["About 132%", "About 57%", "About 76%", "About 43%"], "answer": 1, "explanation": "66 ÷ 116 = 0.569."}, {"id": "Q11", "layer": "Applied", "anchor": "c-encap", "label": "Encapsulation: headers inside headers", "stem": "On standard Ethernet a full TCP segment frame is 1,514 bytes with 66 bytes of headers. About what overhead is that?", "options": ["40%", "14%", "0.4%", "4.4%"], "answer": 3, "explanation": "66 ÷ 1,514 = 0.0436. Small messages pay far more overhead than large ones."}, {"id": "Q12", "layer": "Recall", "anchor": "c-encap", "label": "Encapsulation: headers inside headers", "stem": "What is the default MTU on ordinary Ethernet and in Azure virtual networks?", "options": ["1,500 bytes", "9,000 bytes", "576 bytes", "1,514 bytes"], "answer": 0, "explanation": "The MTU is the largest packet a link carries; each extra header leaves less room for data."}, {"id": "Q13", "layer": "Recall", "anchor": "c-each", "label": "What each layer is responsible for", "stem": "What does a switch use to forward frames?", "options": ["Host names", "IP addresses", "MAC addresses", "Port numbers"], "answer": 2, "explanation": "Switches work at layer 2."}, {"id": "Q14", "layer": "Recall", "anchor": "c-each", "label": "What each layer is responsible for", "stem": "What does a router read to forward a packet?", "options": ["The destination IP address", "The destination MAC address", "The HTTP Host header", "The destination port"], "answer": 0, "explanation": "Routers work at layer 3 and do not look at what the packet carries."}, {"id": "Q15", "layer": "Recall", "anchor": "c-each", "label": "What each layer is responsible for", "stem": "What is the five-tuple?", "options": ["Five headers that the five layers add to the data", "Source and destination IP and port, plus protocol", "Five rules every firewall must contain", "Five fields in every HTTP request"], "answer": 1, "explanation": "It identifies one flow and is everything a layer 4 device decides on."}, {"id": "Q16", "layer": "Recall", "anchor": "c-each", "label": "What each layer is responsible for", "stem": "How does UDP differ from TCP?", "options": ["No connection and no delivery guarantee", "UDP works only inside one local network", "UDP encrypts its datagrams by default", "UDP cannot carry more than one port"], "answer": 0, "explanation": "UDP sends independent datagrams; TCP sets up a connection, orders bytes and resends losses."}, {"id": "Q17", "layer": "Recall", "anchor": "c-each", "label": "What each layer is responsible for", "stem": "Which transport does HTTP/3 run over?", "options": ["UDP, with no encryption", "TCP, on port 443", "QUIC, which runs over UDP", "TLS directly over IP"], "answer": 2, "explanation": "QUIC builds its own reliable, encrypted connections on UDP; HTTP/3 runs on QUIC."}, {"id": "Q18", "layer": "Recall", "anchor": "c-each", "label": "What each layer is responsible for", "stem": "Why do layer 4 devices find UDP flows harder to track than TCP?", "options": ["UDP flows are always encrypted from end to end", "UDP packets carry no port numbers at all", "UDP is used only on private networks", "UDP flows have no open or close to track"], "answer": 3, "explanation": "Devices guess the end of a UDP flow by an idle timeout."}, {"id": "Q19", "layer": "Recall", "anchor": "c-visibility", "label": "What a device at each layer can see", "stem": "Which of these can a layer 4 load balancer use to choose a server?", "options": ["The HTTP method used", "The client's IP address and port", "The URL path requested", "A cookie set by the application"], "answer": 1, "explanation": "It sees only the five-tuple and connection state."}, {"id": "Q20", "layer": "Applied", "anchor": "c-visibility", "label": "What a device at each layer can see", "stem": "A layer 4 capture shows a 165-byte packet from port 39860 to 8080 with the push flag. What can a layer 4 device tell about it?", "options": ["That it is a GET for /readings/MTR-000417", "Its addresses, ports and size, not what it says", "That the user is logged in as an administrator", "That the server will answer with status 200"], "answer": 1, "explanation": "Only a device that reads layer 7 knows the request's meaning."}, {"id": "Q21", "layer": "Recall", "anchor": "c-visibility", "label": "What a device at each layer can see", "stem": "What can flow data, which records five-tuples and byte counts, never answer?", "options": ["How many bytes went each way", "Which addresses were talking to each other", "When each connection started", "What was sent: which page or record"], "answer": 3, "explanation": "Flow data records the outside of each envelope."}, {"id": "Q22", "layer": "Recall", "anchor": "c-tls", "label": "Encryption moves the line", "stem": "With TLS in use, which of these stays visible to a device on the path?", "options": ["The URL path", "The destination port", "The request headers", "The response body"], "answer": 1, "explanation": "Layers 2–4 stay in the clear so packets can be delivered."}, {"id": "Q23", "layer": "Recall", "anchor": "c-tls", "label": "Encryption moves the line", "stem": "What does the SNI field reveal?", "options": ["The name of the site requested", "The full URL being requested", "The client's account password", "The server's private key"], "answer": 0, "explanation": "SNI is sent in clear text in the ClientHello so the server can pick a certificate."}, {"id": "Q24", "layer": "Recall", "anchor": "c-tls", "label": "Encryption moves the line", "stem": "What does Encrypted Client Hello (ECH) hide?", "options": ["The client's own IP address", "The number of bytes sent each way", "The server name sent in SNI", "The destination port"], "answer": 2, "explanation": "ECH, RFC 9849, encrypts the ClientHello including the server name."}, {"id": "Q25", "layer": "Recall", "anchor": "c-tls", "label": "Encryption moves the line", "stem": "What must a device do to act on the path of an HTTPS request?", "options": ["Terminate TLS: hold the key, decrypt", "Inspect the TCP sequence numbers", "Read the SNI field more carefully", "Increase the logging level to debug"], "answer": 0, "explanation": "Paths exist only inside the encrypted stream."}, {"id": "Q26", "layer": "Applied", "anchor": "c-tls", "label": "Encryption moves the line", "stem": "A TLS record header reads 17 03 03 00 7a. How long is the encrypted record?", "options": ["23 bytes", "122 bytes", "303 bytes", "7 bytes"], "answer": 1, "explanation": "The last two bytes give the length: 0x007a = 122."}, {"id": "Q27", "layer": "Recall", "anchor": "c-tls", "label": "Encryption moves the line", "stem": "Why is a TLS-terminating device a security concern?", "options": ["It can only handle one site per device", "It removes the client's IP address", "It holds plain-text data and a private key", "It slows every packet to dial-up speeds"], "answer": 2, "explanation": "Every termination point is somewhere the data exists decrypted."}, {"id": "Q28", "layer": "Recall", "anchor": "c-proxies", "label": "Layer 4 and layer 7 devices in the path", "stem": "What does a layer 4 proxy do with each connection?", "options": ["Decrypts the traffic, then inspects it", "Reads each request and sends a new one", "Rewrites the HTTP headers before forwarding", "Forwards its bytes without reading them"], "answer": 3, "explanation": "A layer 7 proxy reads requests; a layer 4 proxy only forwards bytes."}, {"id": "Q29", "layer": "Applied", "anchor": "c-proxies", "label": "Layer 4 and layer 7 devices in the path", "stem": "Behind a layer 4 proxy, the server's TCP peer is the proxy's address. Where is the client's address?", "options": ["In the TLS SNI field of the handshake", "Nowhere in what the server receives", "In the Host header", "In the X-Forwarded-For request header"], "answer": 1, "explanation": "A layer 4 proxy cannot add a header; the address is simply lost. A pass-through layer 4 load balancer, such as Azure Load Balancer, keeps the client's address; a layer 4 proxy does not."}, {"id": "Q30", "layer": "Applied", "anchor": "c-proxies", "label": "Layer 4 and layer 7 devices in the path", "stem": "Behind a layer 7 proxy, how can the server learn the client's address?", "options": ["From the TCP peer address of the connection", "From the destination MAC address of the frame", "It cannot learn it by any means", "From a header the proxy adds"], "answer": 3, "explanation": "The lab's layer 7 proxy added X-Forwarded-For: 172.28.0.30."}, {"id": "Q31", "layer": "Applied", "anchor": "c-proxies", "label": "Layer 4 and layer 7 devices in the path", "stem": "A proxy log line reads \"L4 172.28.0.30:55730 -> 172.28.0.10:8443 TCP sent=3290 received=1783\". What can it not tell you?", "options": ["Which path was requested", "Which client address connected", "Which server was used", "How many bytes went each way"], "answer": 0, "explanation": "A layer 4 log has addresses, ports and byte counts only."}, {"id": "Q32", "layer": "Applied", "anchor": "c-proxies", "label": "Layer 4 and layer 7 devices in the path", "stem": "The lab's layer 7 proxy answered a request for /tariffs/2026 with \"no route\". Why?", "options": ["Port 80 blocks all GET requests by default", "The server was down for maintenance", "Layer 7 proxies refuse paths containing numbers", "It routes by path; only /readings/ is set up"], "answer": 3, "explanation": "Routing by path is a layer 7 decision."}, {"id": "Q33", "layer": "Recall", "anchor": "c-cloud", "label": "Cloud components on the layers", "stem": "On what does an Azure network security group filter?", "options": ["Request bodies", "User identities", "The five-tuple", "URL paths and host names"], "answer": 2, "explanation": "Source, source port, destination, destination port and protocol."}, {"id": "Q34", "layer": "Recall", "anchor": "c-cloud", "label": "Cloud components on the layers", "stem": "Which Azure service is a layer 4 load balancer?", "options": ["Front Door", "API Management", "Azure Load Balancer", "Application Gateway"], "answer": 2, "explanation": "Application Gateway and Front Door are layer 7."}, {"id": "Q35", "layer": "Recall", "anchor": "c-cloud", "label": "Cloud components on the layers", "stem": "What does Azure Firewall Standard use to allow outbound HTTPS by domain name?", "options": ["Full TLS inspection of each session", "The SNI name, without decrypting", "A DNS lookup of each packet", "The HTTP Host header after decryption"], "answer": 1, "explanation": "TLS inspection is a Premium feature; Standard reads SNI."}, {"id": "Q36", "layer": "Recall", "anchor": "c-cloud", "label": "Cloud components on the layers", "stem": "What does Azure Firewall Premium add for HTTPS traffic?", "options": ["Faster TCP handshakes for clients", "TLS inspection, to filter by full URL", "Free outbound data transfer to the internet", "Layer 2 switching between its subnets"], "answer": 1, "explanation": "Premium decrypts, inspects and re-encrypts using a certificate authority the organisation provides."}, {"id": "Q37", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "At which layers does Azure DDoS Protection absorb attacks?", "options": ["Layers 3 and 4", "Layers 5 and 6", "Layer 7 only", "Layer 2 only"], "answer": 0, "explanation": "Application-layer floods of valid HTTP requests need a WAF or the application."}, {"id": "Q38", "layer": "Recall", "anchor": "compare", "label": "Devices compared by what they can see", "stem": "What can a firewall with SNI-based rules not see, even today?", "options": ["The site's name", "The destination port", "The client's source address", "The path within the site"], "answer": 3, "explanation": "It reads one TLS field; the path is inside the encrypted stream."}, {"id": "Q39", "layer": "Recall", "anchor": "ex-place", "label": "Placing the components of RVW's customer portal", "stem": "In RVW's portal design, why is an NSG used for \"only the gateway may reach port 443\"?", "options": ["Only NSGs can see encrypted traffic", "A WAF cannot filter by IP address", "NSGs read paths more cheaply than a WAF", "Addresses and ports are enough"], "answer": 3, "explanation": "Use the lowest layer that meets the requirement."}, {"id": "Q40", "layer": "Recall", "anchor": "ex-place", "label": "Placing the components of RVW's customer portal", "stem": "Why does blocking /admin from the internet belong on the edge WAF?", "options": ["The WAF is the cheapest component", "It needs the path, a layer 7 field", "NSGs cannot filter internet traffic", "The load balancer is inside the network"], "answer": 1, "explanation": "Only a device that terminates TLS and reads HTTP sees the path."}, {"id": "Q41", "layer": "Applied", "anchor": "ex-rules", "label": "The same intent at two layers", "stem": "An NSG rule allows TCP 443 only from 203.0.113.0/24 to protect /admin. What happens to the public portal on the same port?", "options": ["Customers are redirected to /admin", "Only /admin is restricted as intended", "Nothing: NSGs ignore port 443", "Every outside customer is locked out"], "answer": 3, "explanation": "An NSG has no path field, so it restricts the whole port."}, {"id": "Q42", "layer": "Recall", "anchor": "ex-rules", "label": "The same intent at two layers", "stem": "Why does the WAF rule lower-case the URI before matching?", "options": ["To make the rule run faster", "Because all paths must be lower case", "To hide the path from the logs", "To catch /ADMIN as well as /admin"], "answer": 3, "explanation": "Layer 7 rules must allow for many spellings of the same request."}, {"id": "Q43", "layer": "Recall", "anchor": "ex-termination", "label": "Choosing where TLS ends", "stem": "Which TLS option gives WAF protection and encryption on every network hop?", "options": ["Terminate at the load balancer only", "Pass-through to the servers", "Terminate at the gateway only", "Terminate at gateway, then re-encrypt"], "answer": 3, "explanation": "Also called end-to-end TLS; plain text exists only inside the gateway and servers."}, {"id": "Q44", "layer": "Recall", "anchor": "ex-termination", "label": "Choosing where TLS ends", "stem": "What is the main drawback of TLS pass-through at the edge?", "options": ["Clients must install a custom certificate", "The gateway must hold every server's key", "No layer 7 controls, such as a WAF, at the edge", "Data crosses the internal network in plain text"], "answer": 2, "explanation": "The edge sees layer 4 and SNI only."}, {"id": "Q45", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "An Azure Load Balancer costs £0.0191 an hour for up to five rules. What is that for a 730-hour month?", "options": ["£13.94", "£139.43", "£1.39", "£19.10"], "answer": 0, "explanation": "0.0191 × 730 = 13.943."}, {"id": "Q46", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "Application Gateway WAF v2 costs £0.3431 an hour plus £0.011 per capacity unit-hour. What is a 730-hour month at 4 units?", "options": ["£250.46", "£290.61", "£32.12", "£282.58"], "answer": 3, "explanation": "0.3431 × 730 = 250.46; 4 × 0.011 × 730 = 32.12; total 282.58."}, {"id": "Q47", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "Firewall Premium costs £1.3344 an hour and Standard £0.9531. What is the difference over a 730-hour month?", "options": ["£381.30", "£974.11", "£278.35", "£27.84"], "answer": 2, "explanation": "(1.3344 − 0.9531) × 730 = 0.3813 × 730 = 278.35."}, {"id": "Q48", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A requirement says \"only the payroll subnet may connect to the HR database\". Which layer of control fits?", "options": ["A layer 3–4 rule such as an NSG", "An application-level login check", "TLS inspection on the firewall", "A WAF custom rule on the gateway"], "answer": 0, "explanation": "Addresses and ports are enough; use the lowest layer that meets it."}, {"id": "Q49", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A requirement says \"block uploads containing malware to the portal\". Which layer must the control work at?", "options": ["Layer 7, after TLS termination", "Layer 4, by blocking the upload port", "Layer 3, by blocking the uploader's address", "Layer 2, by filtering MAC addresses"], "answer": 0, "explanation": "File content exists only in the decrypted application data."}, {"id": "Q50", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "Field devices send MQTT over TLS on port 8883. What should balance them across brokers?", "options": ["A layer 4 load balancer", "A web content filter with TLS inspection", "An HTTP application gateway with WAF", "A content delivery network edge"], "answer": 0, "explanation": "An HTTP device cannot proxy MQTT; layer 4 forwards any TCP protocol."}, {"id": "Q51", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "Outbound traffic from servers must reach only two partner domains. What is the lowest layer that can do it?", "options": ["A route table entry per partner", "An NSG with the partners' names", "A firewall rule on the SNI name", "A layer 7 proxy decrypting all traffic"], "answer": 2, "explanation": "SNI-based rules need no decryption; NSGs use addresses, not names."}, {"id": "Q52", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "What should a design record whenever it adds a TLS-terminating device?", "options": ["The colour of the device on the network diagram", "The MAC address of each of its interfaces", "The number of layers it skips", "Re-encryption, key custody, lost client IPs"], "answer": 3, "explanation": "Termination creates a plain-text point and hides the client from the next hop."}, {"id": "Q53", "layer": "Recall", "anchor": "f-l4-rule", "label": "The admin pages are still open to the internet", "stem": "Why can't an NSG enforce \"restrict /admin to the office\"?", "options": ["NSGs cannot filter by source address", "Paths are encrypted by the NSG itself", "NSGs only apply to outbound traffic", "It has no field for the path"], "answer": 3, "explanation": "Paths are layer 7; NSGs work at layers 3–4."}, {"id": "Q54", "layer": "Applied", "anchor": "f-sourceip", "label": "Rate limiting blocks every customer at once", "stem": "An application rate-limits by TCP peer address and sits behind a layer 7 gateway. What happens?", "options": ["All customers share one address and limit", "Only customers using IPv6 are limited", "Each customer gets a separate limit as intended", "The gateway removes all rate limits"], "answer": 0, "explanation": "Every connection to the app comes from the gateway."}, {"id": "Q55", "layer": "Recall", "anchor": "f-sourceip", "label": "Rate limiting blocks every customer at once", "stem": "When should an application trust X-Forwarded-For?", "options": ["Never: the header is always wrong", "Only for requests sent over plain HTTP", "Only when its own proxy set it", "Always: the header cannot be forged"], "answer": 2, "explanation": "Anyone can send the header; only your proxy's value is meaningful."}, {"id": "Q56", "layer": "Applied", "anchor": "f-health", "label": "The load balancer keeps sending traffic to a broken server", "stem": "A load balancer's TCP probe reports a server healthy, but it returns 500 to every request. Why?", "options": ["The load balancer cached an old result", "A TCP probe only checks the port is open", "The probe is reading the wrong server's logs", "A 500 response counts as healthy at layer 7"], "answer": 1, "explanation": "A TCP probe succeeds whenever the handshake completes. Use an HTTP or HTTPS probe on a health path; Azure marks non-200 as down."}, {"id": "Q57", "layer": "Applied", "anchor": "f-quic", "label": "Web traffic slips past the outbound filter", "stem": "Users reach a blocked site in some browsers. Flow logs show growing UDP 443 traffic. What is happening?", "options": ["HTTP/3 over QUIC uses UDP, unfiltered", "The site moved to a different TCP port", "The filter's certificate has expired", "DNS is resolving the site to a new address now"], "answer": 0, "explanation": "Block UDP 443 to force TCP, or use a QUIC-aware filter."}, {"id": "Q58", "layer": "Recall", "anchor": "f-pinning", "label": "An application fails only on the corporate network", "stem": "Why do some applications fail after TLS inspection is enabled?", "options": ["Inspection removes the SNI field from packets", "Inspection blocks all traffic on port 443", "They reject the inspector's certificate", "Inspection limits each user to one connection"], "answer": 2, "explanation": "Certificate pinning or private trust stores reject the inspector's substitute certificate."}, {"id": "Q59", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Why is \"allow outbound 443 to anywhere\" weak?", "options": ["Port 443 cannot carry HTTPS traffic", "Port 443 is always encrypted with weak keys", "Any protocol can run on port 443", "Outbound rules are ignored by default"], "answer": 2, "explanation": "A port is only an agreed number; tunnels and remote-control tools use 443 too."}, {"id": "Q60", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Four internal APIs use WAF gateways at £290.61 a month instead of layer 4 balancers at £15.84. What is the extra cost a year?", "options": ["£12,089.88", "£1,099.08", "£3,487.32", "£13,188.96"], "answer": 3, "explanation": "4 × (290.61 − 15.84) = 1,099.08 a month; × 12 = 13,188.96."}, {"id": "Q61", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "A firewall capable of TLS inspection is installed but never configured for it. What does it see in HTTPS?", "options": ["Only traffic to Microsoft services", "Only the five-tuple and the SNI name", "Every URL and request body, by default", "Nothing at all, including addresses"], "answer": 1, "explanation": "Inspection needs a certificate authority, client trust and rules that enable it."}, {"id": "Q62", "layer": "Recall", "anchor": "experts", "label": "How experts think about it", "stem": "What do experts replace words like \"load balancer\" or \"gateway\" with in a review?", "options": ["The name of the team that owns it", "What the component reads and changes", "The component's monthly price", "The vendor's model number and software version"], "answer": 1, "explanation": "The same word covers devices at different layers."}, {"id": "Q63", "layer": "Recall", "anchor": "as-design", "label": "Assessing layer placement in a design", "stem": "In a design review, what must be stated at every TLS termination point?", "options": ["Re-encryption onward and who holds the key", "The colour of the connection on the diagram", "The MTU of every interface", "The number of open ports"], "answer": 0, "explanation": "Every termination point holds plain text."}, {"id": "Q64", "layer": "Applied", "anchor": "as-run", "label": "Reading a capture to find the layer", "stem": "A capture at the server shows SYN packets arriving but no SYN-ACK replies. Which layer should you investigate first?", "options": ["Layer 2: the switch's MAC table", "TLS: the server's certificate", "Layer 4: nothing listening, or a filter", "Layer 7: the application's error messages"], "answer": 2, "explanation": "The connection never opened, so layer 7 never started."}, {"id": "Q65", "layer": "Applied", "anchor": "as-run", "label": "Reading a capture to find the layer", "stem": "A capture shows a full TLS session and the gateway log shows 502 for the request. Where is the problem?", "options": ["In the TCP handshake with the gateway", "Behind the gateway, on its server call", "In the client's network connection", "In the switch between client and gateway"], "answer": 1, "explanation": "The network delivered the request; 502 Bad Gateway is the layer 7 answer that the gateway's own call to the server behind it failed."}, {"id": "Q66", "layer": "Recall", "anchor": "as-run", "label": "Reading a capture to find the layer", "stem": "What replaces Azure NSG flow logs, which retire on 30 September 2027?", "options": ["Virtual network flow logs", "Application Gateway access logs", "Packet capture", "Azure Firewall IDPS logs"], "answer": 0, "explanation": "No new NSG flow logs can be created since 30 June 2025."}, {"id": "Q67", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Which kind of denial-of-service attack can only a layer 7 control distinguish from real users?", "options": ["A flood of UDP datagrams", "A flood of TCP SYN packets from many hosts", "A flood of ICMP messages", "Valid but costly HTTP requests"], "answer": 3, "explanation": "Floods at layers 3–4 are absorbed by network protection; valid requests look normal there."}, {"id": "Q68", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Why does TLS inspection of staff traffic raise data protection duties?", "options": ["It is illegal in the United Kingdom", "It removes encryption from the internet", "Inspected content can include personal data", "It reveals the staff's passwords to the ISP"], "answer": 2, "explanation": "Inspection is processing; it needs a lawful basis and often a data protection impact assessment and exclusions."}, {"id": "Q69", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Which UK GDPR article names encryption as a security measure?", "options": ["Article 6", "Article 5", "Article 32", "Article 16"], "answer": 2, "explanation": "Article 32(1)(a) lists pseudonymisation and encryption."}, {"id": "Q70", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A firewall logged 40 sessions totalling 3.2 GB to one address. What was the average per session?", "options": ["8 MB", "800 MB", "80 MB", "128 MB"], "answer": 2, "explanation": "3.2 GB ÷ 40 = 0.08 GB = 80 MB."}, {"id": "Q71", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "After the council's audit, what closed the finding about the internal network?", "options": ["Switching the site from HTTPS to HTTP/3", "Re-encrypting from gateway to servers", "Removing the gateway altogether", "Adding a second NSG to the subnet"], "answer": 1, "explanation": "HTTPS ended at the gateway; the next hop needed its own encryption."}, {"id": "Q72", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Which statement about the OSI model is correct?", "options": ["Only OSI layers 6 and 7 are still in use", "OSI numbers are names; the internet uses TCP/IP", "OSI replaced TCP/IP in the 1990s", "The internet runs on all seven OSI layers today"], "answer": 1, "explanation": "OSI's protocols did not catch on; its numbering did."}, {"id": "Q73", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Which of these stays visible under HTTPS without ECH?", "options": ["The form fields", "The site's name", "The URL path", "The response body"], "answer": 1, "explanation": "Addresses, ports, sizes, timing and SNI remain visible."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p01-t05-layers-and-protocols.html';
+    var KEY='sa-qb-p01-t05';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id];
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>

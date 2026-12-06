@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T08 Question bank — TCP, UDP, ports, latency and bandwidth</title>
+<meta name="description" content="Solution Architecture · Question bank · P01-T08 TCP, UDP, ports, latency and bandwidth">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T08 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p01-t08-tcp-udp-ports-latency-and-bandwidth.html"><span class="n">←</span><span class="t">P01-T08 topic page</span></a><a href="sa_curriculum.html#p01-t08"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t09-reading-network-failures.html"><span class="n">→</span><span class="t">P01-T09</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T08 · Question bank · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">TCP, UDP, ports, latency and bandwidth</span></h1>
+  <div class="meta"><span class="pill"><b>114</b> questions</span><span class="pill">Recall <b>61</b></span><span class="pill">Applied <b>31</b></span><span class="pill">Judgement <b>22</b></span><span class="pill">File <b>p01-t08-tcp-udp-ports-latency-and-bandwidth-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:198">
+<div class="panel" id="startview">
+<p>Answer without looking anything up, and do the arithmetic on paper. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p01-t08-tcp-udp-ports-latency-and-bandwidth.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T08 question bank</span>
+  <span><a href="p01-t08-tcp-udp-ports-latency-and-bandwidth.html">Topic page</a> · <a href="p01-t09-reading-network-failures.html">Next: P01-T09</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Judgement", "anchor": "why", "label": "Why it matters to an architect", "stem": "A design makes 40 sequential calls between two services. What happens if one service moves to another continent?", "options": ["Each call pays the long round trip, so it slows badly", "It fails at once, because calls cannot cross continents", "Nothing changes as long as the bandwidth is the same", "Only the first call is slower; the rest are cached"], "answer": 0, "explanation": "Every placement fixes the round trip between the parts, and the round trip multiplies every sequential exchange. The code, servers and bandwidth can stay the same and the design still becomes unusable."}, {"id": "Q02", "layer": "Recall", "anchor": "why", "label": "Why it matters to an architect", "stem": "Why does a faster link do little for a chatty design?", "options": ["Faster links always add their own extra latency", "Bandwidth upgrades take effect only at night", "Chatty designs wait on round trips, not bandwidth", "Chatty designs only ever use UDP, not TCP"], "answer": 2, "explanation": "A chatty design spends its time waiting for answers. A wider link puts bits on the wire faster but does not shorten the round trip."}, {"id": "Q03", "layer": "Recall", "anchor": "c-lab", "label": "The lab network used on this page", "stem": "In the lab, what does the wan container stand for?", "options": ["A load balancer spreading calls between servers", "A NAT gateway hiding app's private address", "A firewall that filters traffic between networks", "Distance: it holds each packet for a set delay"], "answer": 3, "explanation": "wan passes every packet from one network to the other after a fixed wait, in each direction. That wait stands in for distance."}, {"id": "Q04", "layer": "Applied", "anchor": "c-lab", "label": "The lab network used on this page", "stem": "The lab's delay is set to 35 ms each way. What round trip should ping show?", "options": ["About 17.5 ms", "About 70 ms", "About 140 ms", "About 35 ms"], "answer": 1, "explanation": "The delay is added once in each direction, so the round trip is twice the setting, plus a fraction of a millisecond of processing."}, {"id": "Q05", "layer": "Recall", "anchor": "c-lab", "label": "The lab network used on this page", "stem": "Why does the lab add delay with wan.py instead of tc netem?", "options": ["netem cannot delay TCP, only UDP traffic", "netem only works between physical hosts", "The build kernel was compiled without netem", "netem needs a paid Docker subscription"], "answer": 2, "explanation": "Linux's built-in tool is tc netem, but the kernel the captures were taken on was built without it, and wan.py works on any Docker installation."}, {"id": "Q06", "layer": "Recall", "anchor": "c-ports", "label": "Ports and sockets: who is talking to whom", "stem": "How large is a port number?", "options": ["8 bits: 0 to 255", "16 bits: 0 to 65535", "32 bits: 0 to about 4.3 billion", "10 bits: 0 to 1023"], "answer": 1, "explanation": "A port is a 16-bit number, 0 to 65535, carried in the TCP or UDP header."}, {"id": "Q07", "layer": "Recall", "anchor": "c-ports", "label": "Ports and sockets: who is talking to whom", "stem": "Which range does IANA call the well-known ports?", "options": ["0 to 1023", "49152 to 65535", "1024 to 49151", "32768 to 60999"], "answer": 0, "explanation": "0–1023 are well-known, 1024–49151 registered, 49152–65535 dynamic or ephemeral. Linux uses 32768–60999 for its ephemeral ports."}, {"id": "Q08", "layer": "Applied", "anchor": "c-ports", "label": "Ports and sockets: who is talking to whom", "stem": "How many ports are in IANA's dynamic range, 49152 to 65535?", "options": ["16,383", "16,384", "15,384", "65,535"], "answer": 1, "explanation": "65535 − 49152 + 1 = 16,384 ports."}, {"id": "Q09", "layer": "Recall", "anchor": "c-ports", "label": "Ports and sockets: who is talking to whom", "stem": "Which port is registered for MQTT over TLS?", "options": ["1883", "8883", "8080", "5671"], "answer": 1, "explanation": "The page lists 8883 for MQTT over TLS, alongside 1433 for SQL Server and 5432 for PostgreSQL."}, {"id": "Q10", "layer": "Judgement", "anchor": "c-ports", "label": "Ports and sockets: who is talking to whom", "stem": "A firewall rule allows TCP 443 to a server. What does that guarantee about the traffic?", "options": ["Nothing: any program on 443 is reached", "Only HTTPS traffic can pass through the rule", "Only a web server can ever listen on that port", "The traffic is encrypted with TLS end to end"], "answer": 0, "explanation": "A registration is a convention, not a guarantee: anything can listen on any port, and a rule for 443 allows whatever program is listening there."}, {"id": "Q11", "layer": "Recall", "anchor": "c-ports", "label": "Ports and sockets: who is talking to whom", "stem": "Why can one server port carry thousands of connections at once?", "options": ["TCP multiplexes them inside one connection", "The operating system queues them one by one", "Each connection's five-tuple is different", "The server opens a new port for each client"], "answer": 2, "explanation": "A connection is identified by protocol, source address and port, and destination address and port. Each client end differs, so every tuple is different."}, {"id": "Q12", "layer": "Applied", "anchor": "c-ports", "label": "Ports and sockets: who is talking to whom", "stem": "ss -tlnu shows `tcp LISTEN 0 64 0.0.0.0:8080`. What does 64 mean on a listening socket?", "options": ["The maximum number of clients ever allowed", "The kilobytes of data still waiting to be sent", "The number of connections currently established", "The backlog of handshakes waiting to be accepted"], "answer": 3, "explanation": "On a listening socket, Send-Q is the backlog: how many finished handshakes can wait for the program to accept them. The lab raised it from Python's default of 5 to 64."}, {"id": "Q13", "layer": "Recall", "anchor": "c-ports", "label": "Ports and sockets: who is talking to whom", "stem": "Why does ss show a UDP socket as UNCONN?", "options": ["The firewall blocked its handshake", "The socket has been closed already", "The program crashed before connecting", "UDP has no connection state"], "answer": 3, "explanation": "A UDP socket has no connection state, so ss shows it as UNCONN."}, {"id": "Q14", "layer": "Recall", "anchor": "c-tcp", "label": "TCP: a connection, a handshake and a promise", "stem": "How does TCP recover a lost segment?", "options": ["It does not: the application must notice the gap", "The sender resends anything not acknowledged in time", "The receiver asks a neighbouring router for a copy", "The network keeps a copy and replays it on request"], "answer": 1, "explanation": "The sender keeps a copy of everything unacknowledged and sends it again if no acknowledgement comes in time: retransmission."}, {"id": "Q15", "layer": "Recall", "anchor": "c-tcp", "label": "TCP: a connection, a handshake and a promise", "stem": "What does the receive window advertised by a TCP receiver control?", "options": ["How much more data it is ready to accept", "How long it waits before closing the connection", "How large each IP packet may be on the link", "How many connections it will accept at once"], "answer": 0, "explanation": "The window says how many more bytes the receiver is ready to accept, which stops a fast sender overrunning a slow receiver."}, {"id": "Q16", "layer": "Recall", "anchor": "c-tcp", "label": "TCP: a connection, a handshake and a promise", "stem": "What are the three segments of the TCP handshake, in order?", "options": ["SYN, FIN, ACK", "SYN, ACK, FIN", "ACK, SYN, SYN-ACK", "SYN, SYN-ACK, ACK"], "answer": 3, "explanation": "The client sends SYN, the server replies with SYN and ACK, and the client acknowledges."}, {"id": "Q17", "layer": "Recall", "anchor": "c-tcp", "label": "TCP: a connection, a handshake and a promise", "stem": "How many round trips does a new TCP connection cost before the client can send its request?", "options": ["Three", "One", "Two", "Half of one"], "answer": 1, "explanation": "The handshake costs one full round trip; the request can then go with or just after the final ACK."}, {"id": "Q18", "layer": "Applied", "anchor": "c-tcp", "label": "TCP: a connection, a handshake and a promise", "stem": "curl reports connect 0.060 s and first byte 0.121 s for a plain HTTP request to a fast server. What is the round trip?", "options": ["About 181 ms", "About 60 ms", "About 121 ms", "About 30 ms"], "answer": 1, "explanation": "connect marks the end of the handshake, one round trip; first byte arrives a second round trip later. Both point to about 60 ms."}, {"id": "Q19", "layer": "Applied", "anchor": "c-tcp", "label": "TCP: a connection, a handshake and a promise", "stem": "A SYN shows `mss 1460`. What does that tell you?", "options": ["The window size in bytes for the connection", "The largest data segment this end will accept", "The port the server will answer from", "The maximum packets in flight at once"], "answer": 1, "explanation": "MSS is the maximum segment size: 1,500 bytes less 40 bytes of IP and TCP headers."}, {"id": "Q20", "layer": "Recall", "anchor": "c-tcp", "label": "TCP: a connection, a handshake and a promise", "stem": "What does the wscale option in a SYN allow?", "options": ["The segment size to exceed 1,460 bytes", "Data to be sent inside the SYN itself", "The window to grow beyond 64 KiB", "Several connections to share one port"], "answer": 2, "explanation": "Window scaling lets the advertised window exceed 64 KiB, which long, fast paths need."}, {"id": "Q21", "layer": "Recall", "anchor": "c-tcp", "label": "TCP: a connection, a handshake and a promise", "stem": "Why does the side that closes a connection first keep it in TIME_WAIT?", "options": ["So late packets cannot join a new connection", "So the firewall has time to log the closed connection", "So the connection can be reopened instantly if needed", "So the server can finish sending queued data afterwards"], "answer": 0, "explanation": "TIME_WAIT keeps the tuple reserved for a while (60 s on Linux) so a late packet from the old connection cannot be mistaken for part of a new one."}, {"id": "Q22", "layer": "Recall", "anchor": "c-tcp", "label": "TCP: a connection, a handshake and a promise", "stem": "How long does Linux keep a closed connection in TIME_WAIT?", "options": ["4 minutes", "1 second", "60 seconds", "65 seconds"], "answer": 2, "explanation": "60 seconds on Linux. (65 seconds is Azure NAT Gateway's hold on a closed connection's port, from P01-T07.)"}, {"id": "Q23", "layer": "Recall", "anchor": "c-tcp", "label": "TCP: a connection, a handshake and a promise", "stem": "How many round trips does a new HTTPS connection with TLS 1.3 need before the first byte of the answer?", "options": ["Three", "One", "Two", "Four"], "answer": 0, "explanation": "TCP handshake one, TLS 1.3 one, request and answer one: three. TLS 1.2 adds one more, making four."}, {"id": "Q24", "layer": "Applied", "anchor": "c-tcp", "label": "TCP: a connection, a handshake and a promise", "stem": "A client opens 15 new HTTPS connections in sequence, TLS 1.3, one call each, at a 30 ms round trip. What is the network time?", "options": ["1,800 ms", "1,350 ms", "900 ms", "450 ms"], "answer": 1, "explanation": "Three round trips per call: 15 × 3 × 30 ms = 1,350 ms."}, {"id": "Q25", "layer": "Recall", "anchor": "c-udp", "label": "UDP: datagrams without a promise", "stem": "Which of these does UDP provide?", "options": ["Retransmission only for the first datagram", "None of TCP's guarantees: no handshake or resend", "Acknowledgements for each datagram, but no resend", "Ordered delivery, but no acknowledgement of it"], "answer": 1, "explanation": "UDP sends each datagram as one packet: no handshake, no connection state, no numbering, no acknowledgement, no retransmission."}, {"id": "Q26", "layer": "Recall", "anchor": "c-udp", "label": "UDP: datagrams without a promise", "stem": "Why does DNS normally use UDP?", "options": ["UDP encrypts both the question and the answer", "TCP cannot reach port 53 through firewalls", "A handshake would double a tiny lookup's cost", "DNS answers are too large to fit inside TCP"], "answer": 2, "explanation": "DNS lookups are one small question and one small answer: a handshake would double their cost, so DNS uses UDP and retries itself."}, {"id": "Q27", "layer": "Recall", "anchor": "c-udp", "label": "UDP: datagrams without a promise", "stem": "Why does QUIC run over UDP rather than TCP?", "options": ["Because HTTP/3 does not need reliable delivery", "To avoid encrypting the traffic on the wire", "To build its own reliability and handshakes", "Because UDP is always faster through firewalls"], "answer": 2, "explanation": "QUIC builds reliability, encryption and connection handling on UDP, so it can combine the transport and TLS handshakes into one round trip and evolve without operating-system updates."}, {"id": "Q28", "layer": "Applied", "anchor": "c-udp", "label": "UDP: datagrams without a promise", "stem": "A sender reports 10,000 datagrams sent; the receiver counted 9,850. What share was lost?", "options": ["15%", "1.5%", "98.5%", "0.15%"], "answer": 1, "explanation": "150 missing of 10,000 is 1.5%. For UDP, 'sent' only means the datagram left the machine."}, {"id": "Q29", "layer": "Applied", "anchor": "c-udp", "label": "UDP: datagrams without a promise", "stem": "A datagram goes to a port where nothing listens, and no firewall interferes. What comes back?", "options": ["An ICMP port unreachable error", "A TCP reset from the server", "Nothing at all, by design", "A UDP datagram with an error code"], "answer": 0, "explanation": "The receiving machine answers with ICMP port unreachable. Many firewalls block these, in which case the sender hears nothing."}, {"id": "Q30", "layer": "Judgement", "anchor": "c-udp", "label": "UDP: datagrams without a promise", "stem": "Why do voice and video calls usually prefer UDP?", "options": ["UDP uses less bandwidth per frame", "Video codecs cannot run over TCP", "UDP guarantees every frame arrives", "A late packet is as bad as a lost one"], "answer": 3, "explanation": "Real-time media prefers a missing packet to a delayed stream; with TCP, one loss holds up everything behind it."}, {"id": "Q31", "layer": "Recall", "anchor": "c-latency", "label": "Latency: where the time goes", "stem": "About how far does light travel in optical fibre per millisecond?", "options": ["300 km", "200 km", "100 km", "20 km"], "answer": 1, "explanation": "About 200 km per millisecond, so each 1,000 km of cable adds about 5 ms one way, 10 ms to the round trip."}, {"id": "Q32", "layer": "Applied", "anchor": "c-latency", "label": "Latency: where the time goes", "stem": "Two sites are 3,000 km apart in a straight line. What is the minimum fibre round trip?", "options": ["About 10 ms", "About 30 ms", "About 15 ms", "About 60 ms"], "answer": 1, "explanation": "2 × 3,000 km ÷ 200 km per ms = 30 ms. Real routes are longer and pass through equipment, so measured times are higher."}, {"id": "Q33", "layer": "Applied", "anchor": "c-latency", "label": "Latency: where the time goes", "stem": "How long does it take to serialise a 1,500-byte packet at 10 Mbit/s?", "options": ["0.012 ms", "0.12 ms", "12 ms", "1.2 ms"], "answer": 3, "explanation": "1,500 × 8 = 12,000 bits ÷ 10,000,000 bit/s = 0.0012 s = 1.2 ms."}, {"id": "Q34", "layer": "Recall", "anchor": "c-latency", "label": "Latency: where the time goes", "stem": "Which part of latency dominates between distant places?", "options": ["Queuing", "Processing", "Propagation", "Serialisation"], "answer": 2, "explanation": "Inside one data centre all four parts are tiny; between places, propagation dominates and cannot be engineered away."}, {"id": "Q35", "layer": "Recall", "anchor": "c-latency", "label": "Latency: where the time goes", "stem": "What was the median round trip from UK South to East US in Microsoft's published figures?", "options": ["12 ms", "167 ms", "78 ms", "140 ms"], "answer": 2, "explanation": "UK West 7 ms, West Europe 11, North Europe 12, East US 78, West US 140, Southeast Asia 167, for the 30 days to 30 July 2026."}, {"id": "Q36", "layer": "Recall", "anchor": "c-latency", "label": "Latency: where the time goes", "stem": "What round trip does Microsoft aim for between availability zones in one region?", "options": ["Under about 0.1 ms", "Under about 12 ms", "Under about 7 ms", "Under about 2 ms"], "answer": 3, "explanation": "Microsoft strives for inter-zone round trips under about 2 ms; zones are typically a few km to under 100 km apart."}, {"id": "Q37", "layer": "Judgement", "anchor": "c-latency", "label": "Latency: where the time goes", "stem": "Why should a design leave room above Microsoft's published region-to-region figures?", "options": ["They are only estimates from the fibre distance", "They include TLS set-up for every measurement", "They are medians; latency varies by direction", "They are maximums measured on quiet weekends"], "answer": 2, "explanation": "The figures are medians (P50) and Microsoft notes that latency can differ by direction, so the slow tail is higher."}, {"id": "Q38", "layer": "Recall", "anchor": "c-bandwidth", "label": "Bandwidth, throughput and the window", "stem": "What is the most one TCP connection can carry, whatever the link?", "options": ["Bandwidth × round-trip time", "Window × bandwidth", "Bandwidth ÷ window", "Window ÷ round-trip time"], "answer": 3, "explanation": "A sender may have only one window of unacknowledged data in flight, then waits a round trip, so throughput ≤ window ÷ RTT."}, {"id": "Q39", "layer": "Recall", "anchor": "c-bandwidth", "label": "Bandwidth, throughput and the window", "stem": "What is the bandwidth-delay product?", "options": ["Bandwidth ÷ RTT: the maximum packet rate allowed", "The time taken to send one window on the link", "Bandwidth × RTT: data in flight to fill a link", "The delay added by a slow link's full queues"], "answer": 2, "explanation": "Bandwidth × round-trip time is the amount of data in the pipe at once; the window must be at least that to keep the link full."}, {"id": "Q40", "layer": "Applied", "anchor": "c-bandwidth", "label": "Bandwidth, throughput and the window", "stem": "What window is needed to fill a 500 Mbit/s link with a 30 ms round trip?", "options": ["About 16.7 MB", "About 62 KB", "About 1.9 MB", "About 15 MB"], "answer": 2, "explanation": "500,000,000 ÷ 8 × 0.030 = 1,875,000 bytes, about 1.9 MB."}, {"id": "Q41", "layer": "Applied", "anchor": "c-bandwidth", "label": "Bandwidth, throughput and the window", "stem": "A connection's window is fixed at 128 KiB and the round trip is 20 ms. What is its maximum throughput?", "options": ["About 2.6 Mbit/s", "About 105 Mbit/s", "About 52 Mbit/s", "About 6.4 Mbit/s"], "answer": 2, "explanation": "131,072 × 8 ÷ 0.020 = 52.4 Mbit/s."}, {"id": "Q42", "layer": "Applied", "anchor": "c-bandwidth", "label": "Bandwidth, throughput and the window", "stem": "A transfer achieves 24 Mbit/s over a 50 ms round trip. What window is it actually using?", "options": ["About 1.2 MB", "About 150 KB", "About 60 KB", "About 480 KB"], "answer": 1, "explanation": "24,000,000 ÷ 8 × 0.050 = 150,000 bytes. Throughput × RTT gives the window in use."}, {"id": "Q43", "layer": "Applied", "anchor": "c-bandwidth", "label": "Bandwidth, throughput and the window", "stem": "In the lab, iperf3 -w 64K gave 59.6 Mbit/s at 11 ms and 14.1 at 41 ms. What does that show?", "options": ["Loss rose as the round trip increased", "The window shrank as the distance grew", "Throughput fell in proportion to the round trip", "The link limiter slowed down at greater distance"], "answer": 2, "explanation": "About four times the distance gave about a quarter of the rate, as window ÷ RTT predicts with a fixed window."}, {"id": "Q44", "layer": "Recall", "anchor": "c-bandwidth", "label": "Bandwidth, throughput and the window", "stem": "Why did iperf3 -w 64K put about 72–81 KB in flight, not exactly 64 KiB?", "options": ["iperf3 rounds every window to the nearest 8 KB", "Window scaling multiplies the request by 1.2", "The link limiter added extra buffering", "Linux doubles the buffer request and keeps part"], "answer": 3, "explanation": "-w sets the socket buffers; Linux doubles the request and keeps part for its own use."}, {"id": "Q45", "layer": "Recall", "anchor": "c-bandwidth", "label": "Bandwidth, throughput and the window", "stem": "What is the default maximum receive buffer on the lab's Linux kernel?", "options": ["32 MiB", "64 KiB", "128 KiB", "4 MiB"], "answer": 0, "explanation": "tcp_rmem's maximum was 33,554,432 bytes, 32 MiB, which lets an automatically tuned window exceed 3 Gbit/s at 78 ms."}, {"id": "Q46", "layer": "Recall", "anchor": "c-trips", "label": "Counting round trips", "stem": "What is the network cost of a design over distance, to a first approximation?", "options": ["Total bytes ÷ the link's bandwidth", "Parallel calls × the link's bandwidth", "Number of servers × round-trip time", "Sequential round trips × RTT"], "answer": 3, "explanation": "Typical service calls carry a few kilobytes; what they cannot avoid is waiting for answers. Count the sequential round trips and multiply."}, {"id": "Q47", "layer": "Applied", "anchor": "c-trips", "label": "Counting round trips", "stem": "Twenty calls over one reused connection at a 30 ms round trip, plain TCP. About how long?", "options": ["About 630 ms", "About 1,200 ms", "About 60 ms", "About 30 ms"], "answer": 0, "explanation": "One handshake plus one round trip per call: 21 × 30 ms = 630 ms."}, {"id": "Q48", "layer": "Applied", "anchor": "c-trips", "label": "Counting round trips", "stem": "Twenty plain-TCP calls at 30 ms, run ten at a time on new connections. About how long?", "options": ["About 120 ms", "About 600 ms", "About 1,200 ms", "About 60 ms"], "answer": 0, "explanation": "Two waves of ten, each wave two round trips: 4 × 30 ms = 120 ms."}, {"id": "Q49", "layer": "Recall", "anchor": "c-trips", "label": "Counting round trips", "stem": "In the lab, what happened to twenty calls with a new connection each when the round trip went from 0.5 ms to 41 ms?", "options": ["No change, since bandwidth was the same", "From about 20 ms to about 870 ms", "From about 6 ms to about 168 ms", "From about 20 ms to about 1,655 ms"], "answer": 3, "explanation": "The slowest pattern became 84 times slower, matching 20 × 2 × 40.9 = 1,634 ms predicted."}, {"id": "Q50", "layer": "Recall", "anchor": "c-trips", "label": "Counting round trips", "stem": "Which of these is NOT one of the page's four ways to shrink a design's round-trip cost?", "options": ["Reuse connections instead of opening new ones", "Move the two ends closer together", "Batch many requests into one call", "Upgrade the link's bandwidth"], "answer": 3, "explanation": "The four: fewer calls (batch), overlapping calls (parallel or asynchronous), avoiding set-up (reuse), and a smaller round trip (placement or caching)."}, {"id": "Q51", "layer": "Recall", "anchor": "c-trips", "label": "Counting round trips", "stem": "What do HTTP and client libraries call reusing one connection for many requests?", "options": ["Multicast, through one shared socket", "Window scaling, through the TCP kernel", "Pipelining, through a load balancer pool", "Keep-alive, through a connection pool"], "answer": 3, "explanation": "Reusing one connection is HTTP keep-alive; client libraries provide it as a connection pool."}, {"id": "Q52", "layer": "Recall", "anchor": "c-loss", "label": "Loss and congestion control", "stem": "How does CUBIC respond when it detects a lost packet?", "options": ["It closes and reopens the connection", "It ignores the loss and keeps sending", "It cuts the congestion window sharply", "It switches the connection to UDP"], "answer": 2, "explanation": "CUBIC grows the window steadily and cuts it sharply whenever a loss is detected; on a long path, regrowing takes many round trips."}, {"id": "Q53", "layer": "Recall", "anchor": "c-loss", "label": "Loss and congestion control", "stem": "Which congestion-control algorithm is the default in Linux, Windows and Apple systems?", "options": ["Compound TCP", "CUBIC", "Reno", "BBR"], "answer": 1, "explanation": "CUBIC (RFC 9438) is the default in all three. The build lab's kernel happened to default to BBR, so each run named its algorithm."}, {"id": "Q54", "layer": "Recall", "anchor": "c-loss", "label": "Loss and congestion control", "stem": "In the lab, what did 1% random loss do to CUBIC at a 41 ms round trip?", "options": ["Lost 1% of the transferred data", "Cut it to 3.55 Mbit/s from about 94", "Cut it to about 47 Mbit/s from 94", "Made no measurable difference"], "answer": 1, "explanation": "CUBIC fell to 3.55 Mbit/s; every lost packet was retransmitted, so nothing was missing, but the transfer was 26 times slower."}, {"id": "Q55", "layer": "Recall", "anchor": "c-loss", "label": "Loss and congestion control", "stem": "Why did BBR keep its throughput under the same loss?", "options": ["It retransmits every packet twice in advance", "It reduces the segment size until loss stops", "It switches to a second path around the loss", "It models bandwidth and RTT, not each loss"], "answer": 3, "explanation": "BBR estimates the path's bandwidth and minimum round trip, and does not treat each loss as a sign to slow down."}, {"id": "Q56", "layer": "Judgement", "anchor": "c-loss", "label": "Loss and congestion control", "stem": "By the Mathis rule of thumb, what happens to a loss-based transfer if the distance doubles at the same loss rate?", "options": ["Throughput roughly quarters", "Throughput stays the same", "Throughput roughly halves", "Throughput roughly doubles"], "answer": 2, "explanation": "Throughput is proportional to segment size ÷ RTT ÷ √loss: doubling the round trip halves it."}, {"id": "Q57", "layer": "Recall", "anchor": "c-loss", "label": "Loss and congestion control", "stem": "What is the congestion window?", "options": ["The sender's own limit on data in flight", "The receiver's advertised buffer space", "The time a sender waits after a loss", "The router's queue size for the flow"], "answer": 0, "explanation": "Congestion control decides the congestion window; the sender uses whichever is smaller of it and the receiver's window."}, {"id": "Q58", "layer": "Recall", "anchor": "compare", "label": "Transport protocols compared", "stem": "What happens to a QUIC connection when one packet is lost?", "options": ["Every stream on the connection waits", "Nothing waits; the data is skipped", "Only the stream it belongs to waits", "The connection restarts its handshake"], "answer": 2, "explanation": "QUIC is reliable and ordered within each stream, so a loss holds up only its own stream; TCP holds up everything behind it."}, {"id": "Q59", "layer": "Recall", "anchor": "compare", "label": "Transport protocols compared", "stem": "Which transport has encryption built in and always on?", "options": ["TCP", "None of them", "QUIC", "UDP"], "answer": 2, "explanation": "TCP needs TLS added; UDP has none built in; QUIC always encrypts."}, {"id": "Q60", "layer": "Judgement", "anchor": "experts", "label": "How experts think about it", "stem": "What should an expert write on every arrow that crosses a distance?", "options": ["Its round trip, in ms", "Its port number, only", "Its bandwidth in megabits", "Its cloud provider's name"], "answer": 0, "explanation": "The first expert question is the round trip on the arrow: a number in milliseconds, written on the diagram."}, {"id": "Q61", "layer": "Recall", "anchor": "experts", "label": "How experts think about it", "stem": "Where does the conversation-by-post analogy break down?", "options": ["No window limits letters in transit", "Bigger vans make the letters arrive sooner", "The post has no round trips in it at all", "Letters cannot ever be lost in the post"], "answer": 0, "explanation": "TCP limits how much may be in transit unanswered, so a large shipment can be held back by the paperwork, not the van."}, {"id": "Q62", "layer": "Applied", "anchor": "ex-budget", "label": "A latency budget for the bill-history page", "stem": "A page makes 8 sequential calls, each on a new HTTPS connection (TLS 1.3), over an 11 ms round trip. What is the network time?", "options": ["88 ms", "176 ms", "352 ms", "264 ms"], "answer": 3, "explanation": "Three round trips per call: 8 × 3 × 11 ms = 264 ms."}, {"id": "Q63", "layer": "Recall", "anchor": "ex-budget", "label": "A latency budget for the bill-history page", "stem": "In the bill-history budget, which line was most of the 648 ms?", "options": ["Twelve sequential meter calls, each 3 round trips", "TLS certificate checks on the portal's side", "The portal's single call to the billing engine", "The meter API's server-side processing time"], "answer": 0, "explanation": "Twelve calls × 3 round trips × 12 ms = 432 ms, two-thirds of the total."}, {"id": "Q64", "layer": "Judgement", "anchor": "ex-budget", "label": "A latency budget for the bill-history page", "stem": "Why did reusing one connection (option A) not solve the bill-history problem on its own?", "options": ["Reuse only works within one region", "Reuse adds a TLS handshake per call", "Twelve sequential round trips remained", "The meter API cannot keep connections open"], "answer": 2, "explanation": "Reuse removed 22 round trips, leaving 384 ms, still over the 300 ms target. Batching or co-location was needed."}, {"id": "Q65", "layer": "Judgement", "anchor": "ex-budget", "label": "A latency budget for the bill-history page", "stem": "What is the drawback of option C, twelve calls in parallel?", "options": ["It can only run with TLS 1.2, never with TLS 1.3", "Twelve times the load, and waits on the slowest", "It needs twelve separate public IP addresses", "It doubles the transfer charges per page view"], "answer": 1, "explanation": "Parallel is fastest on paper but multiplies concurrent load on the meter API and makes the page as slow as the slowest of twelve calls."}, {"id": "Q66", "layer": "Judgement", "anchor": "ex-budget", "label": "A latency budget for the bill-history page", "stem": "Why did testing in one region not reveal the bill-history problem?", "options": ["The test region had a larger link to the API", "TLS is switched off in all test environments", "Test data held fewer than twelve months", "There, the same code took about 260 ms"], "answer": 3, "explanation": "In a single region every round trip is about 2 ms or less, so the chatty code met the target; only the placement change exposed it."}, {"id": "Q67", "layer": "Applied", "anchor": "ex-transfer", "label": "Sizing a nightly transfer across the Atlantic", "stem": "A tool with a fixed 64 KiB window moves 50 GB at 10 Mbit/s window-limited throughput. How long does it take?", "options": ["About 11 hours", "About 1.1 hours", "About 4 hours", "About 40 hours"], "answer": 0, "explanation": "50 × 8 = 400 gigabits ÷ 0.01 gigabits a second = 40,000 s, about 11.1 hours."}, {"id": "Q68", "layer": "Applied", "anchor": "ex-transfer", "label": "Sizing a nightly transfer across the Atlantic", "stem": "One window-limited stream manages 6.7 Mbit/s. About what do 8 parallel streams manage?", "options": ["About 54 Mbit/s", "About 13 Mbit/s", "About 840 Mbit/s", "About 6.7 Mbit/s"], "answer": 0, "explanation": "Each stream has its own window: 8 × 6.7 ≈ 54 Mbit/s, if the link and the path allow it."}, {"id": "Q69", "layer": "Judgement", "anchor": "ex-transfer", "label": "Sizing a nightly transfer across the Atlantic", "stem": "What requirement belongs in the supplier contract for the nightly transfer?", "options": ["A dedicated private circuit to the East US", "1 Gbit/s of connectivity to the partner", "Transfer only between midnight and 6 a.m.", "Window scaling or parallel streams, at 78 ms"], "answer": 3, "explanation": "The tool's buffer, not the network, sets its speed; the requirement is about the tool's behaviour at the real distance."}, {"id": "Q70", "layer": "Applied", "anchor": "ex-transfer", "label": "Sizing a nightly transfer across the Atlantic", "stem": "2,000 GB a month crosses from Europe to another continent at US$0.05 per GB. What is that in pounds at £1 = US$1.30?", "options": ["About £77", "About £100", "About £130", "About £31"], "answer": 0, "explanation": "2,000 × $0.05 = $100 ÷ 1.30 ≈ £76.92."}, {"id": "Q71", "layer": "Recall", "anchor": "ex-transport", "label": "Choosing a transport for pressure-logger telemetry", "stem": "Why does each pressure logger keep one long-lived connection?", "options": ["Set-up round trips are paid once, not per reading", "UDP cannot cross the mobile operator's network", "Mobile networks charge per new connection made", "Brokers refuse connections that close quickly"], "answer": 0, "explanation": "Keeping the connection open pays TCP and TLS set-up once rather than every 15 minutes, which matters on mobile networks with long round trips."}, {"id": "Q72", "layer": "Recall", "anchor": "ex-transport", "label": "Choosing a transport for pressure-logger telemetry", "stem": "Why do the loggers send a keep-alive every 60 seconds?", "options": ["To measure the round trip continuously", "To refresh the TLS certificate each minute", "To prove the logger's battery is charged", "To stay within idle timeouts on the path"], "answer": 3, "explanation": "NAT devices and load balancers forget silent connections (Azure Load Balancer after 4 minutes by default)."}, {"id": "Q73", "layer": "Applied", "anchor": "ex-transport", "label": "Choosing a transport for pressure-logger telemetry", "stem": "12,000 loggers each send a reading every 5 minutes. What is the average message rate?", "options": ["4 a second", "2,400 a second", "40 a second", "400 a second"], "answer": 2, "explanation": "12,000 ÷ 300 s = 40 a second: small. The design pressure is open connections, not throughput."}, {"id": "Q74", "layer": "Judgement", "anchor": "ex-transport", "label": "Choosing a transport for pressure-logger telemetry", "stem": "Why was plain UDP rejected for the readings?", "options": ["UDP connections always time out after 60 s", "Readings must be complete; UDP has no acks", "UDP cannot carry messages as small as a reading", "Mobile networks block all UDP traffic outright"], "answer": 1, "explanation": "For complete readings, the application would have to number, acknowledge and resend them, rebuilding the part of TCP it needs."}, {"id": "Q75", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "What is the first step in the page's decision method?", "options": ["Choose TCP for every flow", "Buy the largest available link", "Price the transfer charges", "Put a round trip on every arrow"], "answer": 3, "explanation": "Put a round trip on every arrow, then count sequential round trips per action, multiply, compare and remedy."}, {"id": "Q76", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "Does Azure charge for data transfer between availability zones in one region?", "options": ["Only above 100 GB a month", "Yes, US$0.05 per GB", "No", "Yes, £0.0153 per GB"], "answer": 2, "explanation": "Azure does not charge for transfer between zones in a region. Between European regions it is £0.0153 (US$0.02) per GB."}, {"id": "Q77", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "5 TB (5,000 GB) a month is replicated between two European Azure regions at £0.0153 per GB. What is the monthly charge?", "options": ["£15.30", "£76.50", "£7.65", "£250.00"], "answer": 1, "explanation": "5,000 × £0.0153 = £76.50."}, {"id": "Q78", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "Why do most designs spread across zones and use a second region only for recovery?", "options": ["Regions are cheaper per hour to run than zones", "Zones are always encrypted and regions are not", "Zones: resilience at about 2 ms, no transfer fee", "Splitting across regions removes all latency"], "answer": 2, "explanation": "Zones keep round trips under about 2 ms with no transfer charge; a live application split across regions pays latency on every call and per gigabyte."}, {"id": "Q79", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "When is UDP the right transport for a flow?", "options": ["When the data must arrive complete and in order", "When late is as bad as lost, or loss is handled", "When the flow crosses a very long distance", "When the firewall only allows the high ports"], "answer": 1, "explanation": "TCP where every byte must arrive in order; UDP where late is as bad as lost, or where a protocol such as QUIC or DNS handles loss itself."}, {"id": "Q80", "layer": "Recall", "anchor": "f-chatty", "label": "The page that was quick in testing is slow in production", "stem": "Production is slow but CPU, memory and links are quiet. What is the likely cause?", "options": ["A shortage of server memory under load", "An expired TLS certificate on the API", "Packets dropped by a full link", "Sequential calls across a long round trip"], "answer": 3, "explanation": "In test everything ran in one region; in production one component is far away and each user action makes many sequential calls across the gap."}, {"id": "Q81", "layer": "Judgement", "anchor": "f-chatty", "label": "The page that was quick in testing is slow in production", "stem": "What prevents the chatty-in-production failure?", "options": ["A latency budget, tested with the far part far", "A larger test environment with more servers", "Moving all of the internal traffic over to UDP", "Disabling TLS between all internal services"], "answer": 0, "explanation": "Write a latency budget using the real round trips of the intended placement, and performance-test with the far component far away or with delay added."}, {"id": "Q82", "layer": "Recall", "anchor": "f-idle", "label": "Pooled connections fail after a quiet spell", "stem": "The first request after a quiet hour fails, and the retry works. What fits?", "options": ["The server process restarts itself every hour", "DNS records for the API expire after an hour", "A device on the path forgot the idle connection", "TLS sessions cannot be reused at all, ever"], "answer": 2, "explanation": "The pool keeps connections longer than a load balancer or NAT remembers them; the client sends on a connection the device has forgotten."}, {"id": "Q83", "layer": "Recall", "anchor": "f-idle", "label": "Pooled connections fail after a quiet spell", "stem": "What is Azure Load Balancer's default TCP idle timeout?", "options": ["60 seconds", "30 minutes", "4 minutes", "100 minutes"], "answer": 2, "explanation": "Default 4 minutes, configurable from 4 to 100. By default idle flows are dropped silently unless TCP reset is enabled."}, {"id": "Q84", "layer": "Judgement", "anchor": "f-idle", "label": "Pooled connections fail after a quiet spell", "stem": "Which fix makes idle-timeout failures fast instead of slow?", "options": ["Lowering the server's own listen backlog", "The load balancer's TCP reset on idle", "Raising the client's own request timeout", "Adding a second load balancer in front"], "answer": 1, "explanation": "With TCP reset enabled, the device tells both ends the connection is gone, so they fail immediately instead of waiting."}, {"id": "Q85", "layer": "Applied", "anchor": "f-window", "label": "A transfer that fills the local link crawls across the ocean", "stem": "A transfer to the US achieves 6.7 Mbit/s at 78 ms. What window does that imply, and what does it suggest?", "options": ["About 65 KB: a 64 KiB window", "About 650 KB: link congestion", "About 6.5 KB: a broken path, lossy", "About 6.5 MB: a full link, maxed"], "answer": 0, "explanation": "6,700,000 ÷ 8 × 0.078 ≈ 65,000 bytes: near 64 KiB, so the window, not the link, is the limit."}, {"id": "Q86", "layer": "Recall", "anchor": "f-window", "label": "A transfer that fills the local link crawls across the ocean", "stem": "Which ss -ti field shows the peer's advertised window?", "options": ["rtt", "unacked", "cwnd", "snd_wnd"], "answer": 3, "explanation": "snd_wnd is the receiver's advertised window; cwnd is the congestion window."}, {"id": "Q87", "layer": "Recall", "anchor": "f-udp", "label": "Readings go missing and nothing reports an error", "stem": "On a Linux receiver, which counter shows UDP datagrams dropped because the program read too slowly?", "options": ["TIME_WAIT", "snd_wnd", "UdpRcvbufErrors", "TcpExtListenOverflows"], "answer": 2, "explanation": "nstat shows UdpRcvbufErrors for datagrams dropped because the receive buffer was full."}, {"id": "Q88", "layer": "Judgement", "anchor": "f-udp", "label": "Readings go missing and nothing reports an error", "stem": "How should a UDP flow's loss be handled in a design?", "options": ["Switch the firewall over to stateful mode", "Acknowledge it, or state a tolerance", "Add more bandwidth until the loss stops", "Assume none, because sending succeeded"], "answer": 1, "explanation": "Where every message matters, use an acknowledging protocol; where some loss is acceptable, record it as a stated tolerance."}, {"id": "Q89", "layer": "Recall", "anchor": "f-backlog", "label": "Some requests take exactly one second longer under bursts", "stem": "Why do some requests take about one second extra when the listen backlog is full?", "options": ["The server sleeps one second per queued client", "TLS adds a one-second pause under load", "The load balancer delays new flows by a second", "The client's SYN retry waits its 1-second timeout"], "answer": 3, "explanation": "Linux ignores further connection attempts; the client's TCP retransmits its SYN after 1 second, and current Linux spaces its first five retries 1 second apart before doubling."}, {"id": "Q90", "layer": "Applied", "anchor": "f-backlog", "label": "Some requests take exactly one second longer under bursts", "stem": "A request's SYN is ignored twice before being accepted. Roughly how much delay does that add?", "options": ["About 3 seconds", "About 1 second", "About 2 seconds", "About 4 seconds"], "answer": 2, "explanation": "Current Linux waits 1 s before each of its first five SYN retries, so two ignored SYNs cost about 2 s. Older kernels doubled from the start, which would give 3 s."}, {"id": "Q91", "layer": "Recall", "anchor": "f-backlog", "label": "Some requests take exactly one second longer under bursts", "stem": "What is the system ceiling for listen backlogs on current Linux?", "options": ["tcp_fin_timeout, 60", "ip_local_port_range, 28,232", "tcp_rmem, 32 MiB", "net.core.somaxconn, 4096"], "answer": 3, "explanation": "net.core.somaxconn is 4096 on current Linux; the program's own backlog setting also matters (Python's default is 5)."}, {"id": "Q92", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "100 sequential calls of 2 KB each run at a 10 ms round trip on a 50 Mbit/s link. About how much of the time is serialisation?", "options": ["About 3 ms of about 1 s", "About 500 ms of about 1.5 s", "About 32 ms of about 1 s", "About 320 ms of about 1.3 s"], "answer": 2, "explanation": "100 × 2 KB = 200 KB = 1.6 Mbit ÷ 50 Mbit/s = 32 ms, against 1 s of round trips. A faster link barely helps."}, {"id": "Q93", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "A service closes 200 connections a second. About how many sockets sit in TIME_WAIT on Linux?", "options": ["3,200", "200", "48,000", "12,000"], "answer": 3, "explanation": "200 × 60 s = 12,000."}, {"id": "Q94", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "A request commits 4 times, each waiting for a region 7 ms away. How much is added per request?", "options": ["56 ms", "28 ms", "7 ms", "14 ms"], "answer": 1, "explanation": "4 × 7 ms = 28 ms, and locks are held that much longer for each transaction."}, {"id": "Q95", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "What does the page recommend instead of synchronous writes across regions?", "options": ["Asynchronous everywhere, with no replica in-region", "Sync across zones, async to a second region", "Nightly backups copied between regions only", "Synchronous to three regions for a majority vote"], "answer": 1, "explanation": "Replicate synchronously across zones (about 2 ms) and asynchronously to a second region, accepting a stated window of possible data loss."}, {"id": "Q96", "layer": "Judgement", "anchor": "as-design", "label": "Assessing latency and transport in a design", "stem": "In a design review, what should a latency budget include for each important user action?", "options": ["Calls with set-up round trips, against a target", "The TLS version used by each separate client", "Only the bandwidth that each call needs", "The number of servers on each separate tier"], "answer": 0, "explanation": "Calls counted with set-up round trips, sequential calls added, total within the target with headroom."}, {"id": "Q97", "layer": "Judgement", "anchor": "as-design", "label": "Assessing latency and transport in a design", "stem": "What should a reviewer check about connection pools?", "options": ["Pools are disabled to keep services stateless", "Pools reconnect after every single request", "Every pool holds at least 1,000 connections", "Pooling is on; idle times fit path timeouts"], "answer": 3, "explanation": "Pooling on for every service-to-service client, with pool idle times inside the path's idle timeouts."}, {"id": "Q98", "layer": "Recall", "anchor": "as-run", "label": "Measuring the network", "stem": "Which curl -w field marks the end of the TLS handshake?", "options": ["time_connect", "time_appconnect", "time_total", "time_starttransfer"], "answer": 1, "explanation": "time_connect is the TCP handshake, time_appconnect TLS, time_starttransfer the first byte, time_total the whole request."}, {"id": "Q99", "layer": "Applied", "anchor": "as-run", "label": "Measuring the network", "stem": "ss -ti shows rtt:45.11 and minrtt:40.224. What does the difference suggest?", "options": ["About 5 ms lost to retransmissions", "About 5 ms of server processing", "About 5 ms of TLS overhead per packet", "About 5 ms spent waiting in a queue"], "answer": 3, "explanation": "minrtt is the path without queuing; the extra 5 ms was time spent in the link limiter's queue."}, {"id": "Q100", "layer": "Applied", "anchor": "as-run", "label": "Measuring the network", "stem": "ss -ti shows delivery_rate 98.2Mbps on a 100 Mbit/s link and snd_wnd of 2.7 MB. What is the limit?", "options": ["The link", "The receiver's window", "The congestion window", "Packet loss on the path"], "answer": 0, "explanation": "The receiver's window is large and the delivery rate equals the link's capacity, so the link is the limit."}, {"id": "Q101", "layer": "Recall", "anchor": "as-run", "label": "Measuring the network", "stem": "What does Azure Network Watcher's Connection Monitor record?", "options": ["The BGP routes learned from on-premises", "Every packet's contents between two VMs", "The NSG rule that allowed each of the flows", "Round trips and failed checks over time"], "answer": 3, "explanation": "Connection Monitor runs checks continuously between chosen endpoints and records round-trip time and the share of failed checks."}, {"id": "Q102", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Why can public UDP services such as open DNS be abused in attacks?", "options": ["UDP does not check the sender's address", "UDP services always run as the administrator", "UDP packets are always larger than TCP packets", "UDP traffic cannot be filtered by firewalls"], "answer": 0, "explanation": "Attackers spoof the victim's address; the service's larger replies are reflected and amplified at the victim."}, {"id": "Q103", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "How does Linux resist a SYN flood?", "options": ["Dropping every SYN from an unknown address", "SYN cookies: handshake state in the SYN-ACK", "Doubling the TIME_WAIT period automatically", "Switching listening sockets over to UDP mode"], "answer": 1, "explanation": "SYN cookies encode the handshake's state in the SYN-ACK's sequence number instead of storing it."}, {"id": "Q104", "layer": "Judgement", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Moving a service holding personal data from UK South to East US raises which compliance question?", "options": ["None, inside one cloud provider", "A restricted transfer under UK GDPR", "A change of NIS designation", "A Cyber Essentials recertification"], "answer": 1, "explanation": "Sending personal data outside the UK is a restricted transfer, permitted to adequate countries (including the EEA) or with safeguards."}, {"id": "Q105", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "Why does up.sh switch off the network cards' offloads with ethtool?", "options": ["So wan.py copies finished, normal packets", "So the containers can all reach the internet", "So the link limiter can measure bandwidth", "So tcpdump can decode the encrypted packets"], "answer": 0, "explanation": "Offloads let the kernel hand oversized packets or unfinished checksums to the card; wan.py would otherwise copy unfinished packets."}, {"id": "Q106", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "Why does wan not appear in a traceroute through the lab?", "options": ["wan.py copies packets and keeps the TTL", "wan uses UDP to forward every single packet", "traceroute cannot run inside the containers", "wan blocks all ICMP time-exceeded messages"], "answer": 0, "explanation": "Because wan.py copies packets rather than routing them, the time to live is not reduced."}, {"id": "Q107", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "Why does api.py set wbufsize?", "options": ["To cache answers between requests", "To enlarge the TCP window to 64 KiB", "To send headers and body in one write", "To allow more than 5 waiting connections"], "answer": 2, "explanation": "wbufsize makes the server send headers and body together; request_queue_size raises the backlog."}, {"id": "Q108", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "40 satellite sites are polled in turn with 2 exchanges each at 0.6 s per round trip. How long is a cycle?", "options": ["48 seconds", "4.8 seconds", "80 seconds", "24 seconds"], "answer": 0, "explanation": "40 × 2 × 0.6 s = 48 s. Overlapping polls or report-by-exception shortens it; more bandwidth does not."}, {"id": "Q109", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Why did video consultations freeze inside the trust's TCP-based VPN?", "options": ["Home broadband blocked all of the UDP traffic", "Each loss stalled the tunnel until resent", "The video service capped calls per user", "The VPN encrypted the video twice per frame"], "answer": 1, "explanation": "Inside a TCP tunnel, every loss on the home connection stopped everything behind it until retransmitted, re-creating the waiting UDP avoids."}, {"id": "Q110", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A screen runs 120 sequential queries to a database now 12 ms away. What waiting does that add?", "options": ["1.44 s", "14.4 s", "0.72 s", "0.12 s"], "answer": 0, "explanation": "120 × 12 ms = 1,440 ms."}, {"id": "Q111", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "What was the lesson of the council's case-system migration?", "options": ["Plan migration waves by dependency, not by server", "Always move to the region with most capacity", "Upgrade the VPN before moving any servers", "Migrate databases first, then the applications"], "answer": 0, "explanation": "Components that talk to each other in sequence move together, and every split a wave leaves gets a latency budget first."}, {"id": "Q112", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Which statement about ping is correct?", "options": ["A new HTTPS request needs 3+ ping times", "Ping time includes the server's processing", "Ping measures available bandwidth to a host", "A request takes about one ping time in total"], "answer": 0, "explanation": "A new HTTPS request needs at least three round trips before the first byte of the answer, plus the server's work."}, {"id": "Q113", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Inside one cloud provider, does placement matter for latency?", "options": ["No: the provider's backbone makes it negligible", "Only for UDP traffic, never for TCP traffic", "Only when crossing over the public internet", "Yes: about 2 ms per zone, 80+ ms per continent"], "answer": 3, "explanation": "Light in fibre covers about 200 km per millisecond; another zone costs about 2 ms per round trip, another continent 80 ms or more."}, {"id": "Q114", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "How long does Linux keep a closed connection in TIME_WAIT, and on which side?", "options": ["Until the other side acknowledges the FIN", "60 seconds, on the side that closed first", "120 seconds, on both sides of the connection", "Not at all once the FIN has been sent"], "answer": 1, "explanation": "The side that closes first holds the connection's tuple for 60 seconds on Linux, so a late packet cannot be taken for part of a new connection on the same ports."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p01-t08-tcp-udp-ports-latency-and-bandwidth.html';
+    var KEY='sa-qb-p01-t08';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id];
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>

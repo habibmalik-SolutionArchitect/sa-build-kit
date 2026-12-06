@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T06 Question bank — IP addressing, subnets and address planning</title>
+<meta name="description" content="Solution Architecture · Question bank · P01-T06 IP addressing, subnets and address planning">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T06 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p01-t06-ip-addressing-subnets-and-address-planning.html"><span class="n">←</span><span class="t">P01-T06 topic page</span></a><a href="sa_curriculum.html#p01-t06"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t07-routing-nat-firewalls-and-segmentation.html"><span class="n">→</span><span class="t">P01-T07</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T06 · Question bank · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">IP addressing, subnets and address planning</span></h1>
+  <div class="meta"><span class="pill"><b>93</b> questions</span><span class="pill">Recall <b>54</b></span><span class="pill">Applied <b>30</b></span><span class="pill">Judgement <b>9</b></span><span class="pill">File <b>p01-t06-ip-addressing-subnets-and-address-planning-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:198">
+<div class="panel" id="startview">
+<p>Answer without looking anything up, and do the subnet arithmetic on paper. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p01-t06-ip-addressing-subnets-and-address-planning.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T06 question bank</span>
+  <span><a href="p01-t06-ip-addressing-subnets-and-address-planning.html">Topic page</a> · <a href="p01-t07-routing-nat-firewalls-and-segmentation.html">Next: P01-T07</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Recall", "anchor": "why", "label": "Why it matters to an architect", "stem": "Why is an address plan hard to change once systems run on it?", "options": ["Subnets can never be deleted once in use", "IPv4 addresses expire after one year of use", "Clouds charge a fee to change address spaces", "Addresses are embedded in every rule and route"], "answer": 3, "explanation": "VMs, endpoints, firewall rules, routes, VPNs and allow lists all carry them."}, {"id": "Q02", "layer": "Recall", "anchor": "c-address", "label": "What an IP address is", "stem": "How many bits long is an IPv4 address?", "options": ["128", "16", "32", "64"], "answer": 2, "explanation": "Four 8-bit octets: 32 bits, about 4.3 billion addresses."}, {"id": "Q03", "layer": "Recall", "anchor": "c-address", "label": "What an IP address is", "stem": "Why does each octet of a dotted-decimal address run from 0 to 255?", "options": ["The internet allows 256 sites", "Addresses use base 255", "Routers count only to 255", "8 bits hold 256 values"], "answer": 3, "explanation": "2⁸ = 256 values, 0 to 255."}, {"id": "Q04", "layer": "Recall", "anchor": "c-address", "label": "What an IP address is", "stem": "What do the left-hand bits of an IPv4 address identify?", "options": ["The provider's registry", "The single host itself", "The network the host is in", "The port of the program"], "answer": 2, "explanation": "Network bits on the left, host bits on the right; the prefix says where the line falls."}, {"id": "Q05", "layer": "Recall", "anchor": "c-cidr", "label": "Prefixes, masks and CIDR notation", "stem": "What does the /26 in 10.40.17.130/26 state?", "options": ["26 hosts can use the network", "26 subnets exist in the range", "26 leading bits are the network", "The address is 26th in its subnet"], "answer": 2, "explanation": "The prefix length counts network bits from the left; 32 − 26 = 6 host bits remain."}, {"id": "Q06", "layer": "Applied", "anchor": "c-cidr", "label": "Prefixes, masks and CIDR notation", "stem": "Which subnet mask matches a /21 prefix?", "options": ["255.255.252.0", "255.255.248.0", "255.255.255.248", "255.255.240.0"], "answer": 1, "explanation": "21 ones: 8 + 8 + 5. In the third octet, 11111000 = 248."}, {"id": "Q07", "layer": "Applied", "anchor": "c-cidr", "label": "Prefixes, masks and CIDR notation", "stem": "What prefix length does the mask 255.255.255.240 give?", "options": ["/28", "/30", "/24", "/26"], "answer": 0, "explanation": "240 = 11110000, four ones in the last octet: 24 + 4 = 28."}, {"id": "Q08", "layer": "Recall", "anchor": "c-cidr", "label": "Prefixes, masks and CIDR notation", "stem": "What is the network address of a range?", "options": ["The address with all host bits 1", "The first address a host receives", "The address with all host bits 0", "The address of the default gateway"], "answer": 2, "explanation": "It names the range and is not given to a host; all host bits 1 is the broadcast address."}, {"id": "Q09", "layer": "Recall", "anchor": "c-cidr", "label": "Prefixes, masks and CIDR notation", "stem": "What did CIDR replace in 1993?", "options": ["The use of subnet masks entirely", "Dotted-decimal address notation", "The private 10.0.0.0/8 range", "Fixed class A, B and C sizes"], "answer": 3, "explanation": "Classes fixed /8, /16 and /24 by an address's first bits; CIDR allows any prefix length."}, {"id": "Q10", "layer": "Recall", "anchor": "c-cidr", "label": "Prefixes, masks and CIDR notation", "stem": "What does ipcalc's Wildcard line show?", "options": ["The broadcast address in binary", "A list of the addresses still free", "The range of every possible host", "The mask inverted: host bits set"], "answer": 3, "explanation": "Some rule languages take the inverse mask; 0.0.0.63 for a /26."}, {"id": "Q11", "layer": "Applied", "anchor": "c-cidr", "label": "Prefixes, masks and CIDR notation", "stem": "ipcalc shows Network 10.20.33.64/29 for 10.20.33.70/29. What is its broadcast address?", "options": ["10.20.33.72", "10.20.33.79", "10.20.33.71", "10.20.33.255"], "answer": 2, "explanation": "A /29 is a block of 8: .64 to .71."}, {"id": "Q12", "layer": "Applied", "anchor": "c-arith", "label": "Subnet arithmetic by hand", "stem": "What is the network address of 192.168.45.77/27?", "options": ["192.168.45.76", "192.168.45.64", "192.168.45.32", "192.168.45.96"], "answer": 1, "explanation": "Block size 32 in the fourth octet; 77 rounds down to 64."}, {"id": "Q13", "layer": "Applied", "anchor": "c-arith", "label": "Subnet arithmetic by hand", "stem": "What is the broadcast address of 172.20.130.9/18?", "options": ["172.20.191.255", "172.20.255.255", "172.20.159.255", "172.20.130.255"], "answer": 0, "explanation": "Third octet block 64: 130 lies in 128–191, so the range is 172.20.128.0 to 172.20.191.255."}, {"id": "Q14", "layer": "Applied", "anchor": "c-arith", "label": "Subnet arithmetic by hand", "stem": "How many addresses does a /21 hold?", "options": ["512", "2,048", "4,096", "1,024"], "answer": 1, "explanation": "2³²⁻²¹ = 2¹¹ = 2,048."}, {"id": "Q15", "layer": "Applied", "anchor": "c-arith", "label": "Subnet arithmetic by hand", "stem": "Which of these is a valid network address?", "options": ["10.8.102.0/22", "10.8.40.0/20", "10.8.80.0/19", "10.8.96.0/19"], "answer": 3, "explanation": "A /19 has a block of 32 in the third octet; 96 is a multiple of 32. 80, 40 and 102 are not multiples of 32, 16 and 4."}, {"id": "Q16", "layer": "Recall", "anchor": "c-arith", "label": "Subnet arithmetic by hand", "stem": "Where can a /26 start inside a /24?", "options": ["At any address ending in 0", "At any even-numbered address", ".0 and .128 only", "Only at .0, .64, .128 or .192"], "answer": 3, "explanation": "A prefix must start on a multiple of its own size, here 64."}, {"id": "Q17", "layer": "Applied", "anchor": "c-arith", "label": "Subnet arithmetic by hand", "stem": "What single prefix summarises 10.12.4.0/24 to 10.12.7.0/24?", "options": ["10.12.4.0/22", "10.12.4.0/21", "10.12.4.0/23", "10.12.0.0/22"], "answer": 0, "explanation": "Four aligned /24s starting at a multiple of 4 combine into one /22."}, {"id": "Q18", "layer": "Applied", "anchor": "c-arith", "label": "Subnet arithmetic by hand", "stem": "How many /27 subnets fit in a /24?", "options": ["8", "4", "16", "32"], "answer": 0, "explanation": "Three more prefix bits: 2³ = 8."}, {"id": "Q19", "layer": "Recall", "anchor": "c-arith", "label": "Subnet arithmetic by hand", "stem": "What is the one rule of variable-length subnet masking?", "options": ["Give every subnet the same size", "Leave one free block between each", "Start with the smallest subnet", "Allocate the largest subnet first"], "answer": 3, "explanation": "Largest first keeps every block aligned and the free space contiguous."}, {"id": "Q20", "layer": "Recall", "anchor": "c-arith", "label": "Subnet arithmetic by hand", "stem": "What does Python's ipaddress module do with \"10.40.17.64/25\" by default?", "options": ["Accepts it as written", "Rounds it to 10.40.17.0/25", "Treats it as a single host", "Refuses it: host bits are set"], "answer": 3, "explanation": "strict parsing refuses a prefix that is not a network address; strict=False rounds down instead."}, {"id": "Q21", "layer": "Recall", "anchor": "c-special", "label": "Private and special ranges", "stem": "Which range is the RFC 1918 private block starting 172?", "options": ["172.31.0.0/16", "172.16.0.0/16", "172.0.0.0/8", "172.16.0.0/12"], "answer": 3, "explanation": "172.16.0.0 to 172.31.255.255."}, {"id": "Q22", "layer": "Recall", "anchor": "c-special", "label": "Private and special ranges", "stem": "What is 100.64.0.0/10 reserved for?", "options": ["Carrier-grade NAT in provider networks", "Addresses a device gives itself", "Loopback traffic inside one machine", "Documentation and training examples"], "answer": 0, "explanation": "RFC 6598 shared address space; carriers may already use it."}, {"id": "Q23", "layer": "Recall", "anchor": "c-special", "label": "Private and special ranges", "stem": "A host shows an address in 169.254.0.0/16. What does that usually mean?", "options": ["Address assignment failed", "It is on a carrier network", "It is a public internet host", "It is using IPv6 instead"], "answer": 0, "explanation": "Link-local addresses are self-assigned when nothing hands out an address."}, {"id": "Q24", "layer": "Recall", "anchor": "c-special", "label": "Private and special ranges", "stem": "Why are 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24 safe in examples?", "options": ["They belong to the RIPE NCC", "They are private to every company", "Routers drop them at the border", "They are never assigned to anyone"], "answer": 3, "explanation": "RFC 5737 documentation ranges."}, {"id": "Q25", "layer": "Recall", "anchor": "c-special", "label": "Private and special ranges", "stem": "What does 0.0.0.0/0 mean in a route table or rule?", "options": ["No address at all: an empty rule", "Any private address, but no public", "Every address: the default route", "The local machine's own loopback"], "answer": 2, "explanation": "A prefix of length 0 matches everything."}, {"id": "Q26", "layer": "Recall", "anchor": "c-special", "label": "Private and special ranges", "stem": "What does \"private\" mean for an RFC 1918 address?", "options": ["It is encrypted while on the wire", "Internet routers carry no route to it", "Firewalls block it automatically", "Only one organisation may ever use it"], "answer": 1, "explanation": "Reachability inside a network is still decided by routes and filters."}, {"id": "Q27", "layer": "Recall", "anchor": "c-special", "label": "Private and special ranges", "stem": "When did the RIPE NCC hand out its last free IPv4 block?", "options": ["30 June 2025", "1 January 2011", "25 November 2019", "4 June 2012"], "answer": 2, "explanation": "New public IPv4 now comes from recovered space or the market."}, {"id": "Q28", "layer": "Recall", "anchor": "c-cloud", "label": "Addresses the cloud keeps for itself", "stem": "How many addresses does Azure reserve in each IPv4 subnet?", "options": ["3", "5", "4", "2"], "answer": 1, "explanation": "The first four and the last."}, {"id": "Q29", "layer": "Applied", "anchor": "c-cloud", "label": "Addresses the cloud keeps for itself", "stem": "How many usable addresses does a /26 have in Google Cloud?", "options": ["62", "64", "59", "60"], "answer": 3, "explanation": "Google Cloud reserves 4: 64 − 4 = 60."}, {"id": "Q30", "layer": "Applied", "anchor": "c-cloud", "label": "Addresses the cloud keeps for itself", "stem": "How many usable addresses does a /20 subnet have in Azure?", "options": ["4,094", "4,091", "4,096", "4,092"], "answer": 1, "explanation": "4,096 − 5 = 4,091."}, {"id": "Q31", "layer": "Recall", "anchor": "c-cloud", "label": "Addresses the cloud keeps for itself", "stem": "What does AWS reserve the .2 address of a subnet for?", "options": ["The DNS server", "The VPC router", "Broadcast", "Future use"], "answer": 0, "explanation": ".1 is the VPC router, .2 DNS, .3 future use."}, {"id": "Q32", "layer": "Recall", "anchor": "c-cloud", "label": "Addresses the cloud keeps for itself", "stem": "What is the smallest IPv4 subnet AWS allows?", "options": ["/29", "/30", "/28", "/24"], "answer": 2, "explanation": "AWS VPCs and subnets range from /16 to /28."}, {"id": "Q33", "layer": "Recall", "anchor": "c-cloud", "label": "Addresses the cloud keeps for itself", "stem": "What subnet does Azure Firewall require?", "options": ["Any subnet of /29 or larger", "One named FirewallSubnet, /24", "One named AzureFirewallSubnet, /26", "One shared with the VPN gateway"], "answer": 2, "explanation": "Each instance takes an address as the firewall scales."}, {"id": "Q34", "layer": "Recall", "anchor": "c-cloud", "label": "Addresses the cloud keeps for itself", "stem": "Why does Microsoft recommend a /24 for Application Gateway v2?", "options": ["Its WAF requires 256 addresses", "Smaller subnets cannot use TLS", "Up to 131 addresses at full scale", "It needs a whole class C network"], "answer": 2, "explanation": "125 instances + 1 private front end + 5 reserved = 131."}, {"id": "Q35", "layer": "Recall", "anchor": "c-cloud", "label": "Addresses the cloud keeps for itself", "stem": "When can an Azure subnet be resized?", "options": ["At any time, with no downtime at all", "Never, once it has been created", "Only when nothing is deployed in it", "Only through a Microsoft support case"], "answer": 2, "explanation": "A full subnet in use means a new subnet and a migration."}, {"id": "Q36", "layer": "Applied", "anchor": "c-cloud", "label": "Addresses the cloud keeps for itself", "stem": "What is the first address a VM can receive in the Azure subnet 10.50.6.0/24?", "options": ["10.50.6.1", "10.50.6.0", "10.50.6.5", "10.50.6.4"], "answer": 3, "explanation": "Azure keeps .0 to .3."}, {"id": "Q37", "layer": "Recall", "anchor": "c-cloud", "label": "Addresses the cloud keeps for itself", "stem": "In ip route output, what does \"10.20.1.0/24 dev eth0 proto kernel scope link\" mean?", "options": ["It is a route learned from a router", "The subnet is blocked by the kernel", "That subnet is delivered directly", "Traffic goes via the gateway"], "answer": 2, "explanation": "The kernel adds a connected route for the interface's own subnet; no gateway is used."}, {"id": "Q38", "layer": "Recall", "anchor": "c-plan", "label": "Planning address space that never overlaps", "stem": "Why can't a depot PC at 10.40.17.25/24 reach an Azure VM at 10.40.17.20 over a VPN?", "options": ["The VM's NSG denies the depot's address", "It sees .20 as local and asks on its own network", "Azure blocks all 10.x traffic arriving by VPN", "The VPN encrypts addresses in that range"], "answer": 1, "explanation": "The host's own prefix says .20 is next door, so the router and VPN are never used."}, {"id": "Q39", "layer": "Recall", "anchor": "c-plan", "label": "Planning address space that never overlaps", "stem": "What does Azure do when asked to peer two virtual networks whose address spaces overlap?", "options": ["Asks you to pick a primary range", "Peers them and drops duplicates", "Translates the addresses itself", "Refuses the peering"], "answer": 3, "explanation": "Peering needs non-overlapping address spaces."}, {"id": "Q40", "layer": "Recall", "anchor": "c-plan", "label": "Planning address space that never overlaps", "stem": "Which range does every AWS account's default VPC use?", "options": ["172.17.0.0/16", "172.31.0.0/16", "192.168.0.0/16", "10.0.0.0/16"], "answer": 1, "explanation": "So two estates built on defaults overlap each other."}, {"id": "Q41", "layer": "Recall", "anchor": "c-plan", "label": "Planning address space that never overlaps", "stem": "Why should each level of an address plan be one summarisable block?", "options": ["It removes the need for subnets underneath", "It hides the shape of the plan from attackers", "Routes and rules can name it in one prefix", "Clouds charge for each separate address space"], "answer": 2, "explanation": "Scattered ranges multiply route and rule entries."}, {"id": "Q42", "layer": "Recall", "anchor": "c-plan", "label": "Planning address space that never overlaps", "stem": "Which Azure service hands out non-overlapping ranges from pools?", "options": ["Network Watcher's topology view", "Azure Front Door's routing rules", "Azure Firewall Manager's policies", "Virtual Network Manager's IPAM"], "answer": 3, "explanation": "Generally available since June 2025."}, {"id": "Q43", "layer": "Applied", "anchor": "c-ipv6", "label": "IPv6 and dual stack", "stem": "How is 2001:0db8:0000:0000:0042:0000:0000:0001 written in compressed form?", "options": ["2001:db8::42:0:0:1", "2001:0db8::0042::0001", "2001:db8:0:0:42::1:0", "2001:db8::42::1"], "answer": 0, "explanation": "Drop leading zeros; replace one run of zero groups with ::, only once."}, {"id": "Q44", "layer": "Recall", "anchor": "c-ipv6", "label": "IPv6 and dual stack", "stem": "How large is every IPv6 subnet?", "options": ["/48", "/128", "/64", "/56"], "answer": 2, "explanation": "The /64 line never moves, so planning numbers subnets."}, {"id": "Q45", "layer": "Applied", "anchor": "c-ipv6", "label": "IPv6 and dual stack", "stem": "How many /64 subnets fit in a /56?", "options": ["256", "64", "16", "65,536"], "answer": 0, "explanation": "64 − 56 = 8 bits: 2⁸ = 256."}, {"id": "Q46", "layer": "Recall", "anchor": "c-ipv6", "label": "IPv6 and dual stack", "stem": "Which IPv6 range holds unique local addresses (ULA)?", "options": ["fd00::/8", "2000::/3", "fe80::/10", "2001:db8::/32"], "answer": 0, "explanation": "fe80::/10 is link-local; 2000::/3 global unicast; 2001:db8::/32 documentation."}, {"id": "Q47", "layer": "Recall", "anchor": "c-ipv6", "label": "IPv6 and dual stack", "stem": "What does dual stack mean?", "options": ["IPv6 packets tunnelled inside IPv4", "IPv4 and IPv6 on the same interfaces", "Two IPv4 addresses on each interface", "Two separate subnets for every network"], "answer": 1, "explanation": "Clients use whichever the destination offers."}, {"id": "Q48", "layer": "Recall", "anchor": "c-ipv6", "label": "IPv6 and dual stack", "stem": "Which of these is an Azure rule for dual-stack networks?", "options": ["Every NIC still needs an IPv4 address", "Azure Firewall's subnet must be IPv6-only", "IPv6 subnets can be any size you choose", "Public IPv6 addresses cost more than IPv4"], "answer": 0, "explanation": "IPv6-only VMs are not supported; subnets are exactly /64; public IPv6 is free; Firewall is IPv4-only."}, {"id": "Q49", "layer": "Recall", "anchor": "c-ipv6", "label": "IPv6 and dual stack", "stem": "Which IPv6 documentation prefix did RFC 9637 add in 2024?", "options": ["fd00::/8", "2001:db8::/32", "3fff::/20", "fe80::/10"], "answer": 2, "explanation": "It adds a larger block alongside 2001:db8::/32."}, {"id": "Q50", "layer": "Recall", "anchor": "compare", "label": "Kinds of address space compared", "stem": "Which kind of address space is routed on the internet to someone else?", "options": ["Shared address space 100.64/10", "A public range used privately", "RFC 1918 private space", "IPv6 unique local space"], "answer": 1, "explanation": "Its real owner's services become unreachable from inside."}, {"id": "Q51", "layer": "Recall", "anchor": "experts", "label": "How experts think about it", "stem": "What is the beginner's mistake experts avoid with addressing?", "options": ["Leaving free space beside subnets for growth", "Allocating every range from one register", "Keeping each environment in a unique range", "Accepting defaults and sizing for release one"], "answer": 3, "explanation": "Experts allocate from one register and size for the peak with headroom."}, {"id": "Q52", "layer": "Applied", "anchor": "ex-spoke", "label": "Subnetting RVW's meter-data spoke by hand", "stem": "An Azure subnet must hold 26 private endpoints at its planned peak. What is the smallest subnet?", "options": ["/26", "/27", "/28", "/29"], "answer": 1, "explanation": "A /27 holds 32 − 5 = 27; a /28 only 11."}, {"id": "Q53", "layer": "Recall", "anchor": "ex-spoke", "label": "Subnetting RVW's meter-data spoke by hand", "stem": "Why does the spoke plan record the rejected /26 for the API subnet?", "options": ["59 against 60 is the error a reader repeats", "It documents the cost difference", "The /26 is kept as a spare block", "Azure requires every rejected size listed"], "answer": 0, "explanation": "Recording the near miss makes the reason checkable."}, {"id": "Q54", "layer": "Applied", "anchor": "ex-review", "label": "Reviewing an inherited address register", "stem": "Which range overlaps 10.30.0.0/20?", "options": ["10.31.0.0/20", "10.30.32.0/20", "10.30.12.0/22", "10.30.16.0/22"], "answer": 2, "explanation": "10.30.0.0/20 runs to 10.30.15.255, containing 10.30.12.0–10.30.15.255."}, {"id": "Q55", "layer": "Applied", "anchor": "ex-review", "label": "Reviewing an inherited address register", "stem": "On-premises uses 10.0.0.0/12. Which address is inside it?", "options": ["10.16.0.1", "10.20.4.1", "10.15.200.1", "10.128.0.1"], "answer": 2, "explanation": "A /12 has a block of 16 in the second octet: 10.0 to 10.15."}, {"id": "Q56", "layer": "Applied", "anchor": "ex-review", "label": "Reviewing an inherited address register", "stem": "A register lists 10.60.4.70/27. What network does it really describe?", "options": ["10.60.4.70/32", "10.60.4.64/27", "10.60.4.96/27", "10.60.4.32/27"], "answer": 1, "explanation": "Block of 32: 70 rounds down to 64."}, {"id": "Q57", "layer": "Judgement", "anchor": "ex-review", "label": "Reviewing an inherited address register", "stem": "A supplier's VPN presents 10.40.64.0/20, inside your region's 10.40.0.0/16. What do you do?", "options": ["Ignore it until a subnet clashes", "Record it and never allocate that block", "Ask Azure to translate it automatically", "Delete the supplier's VPN definition"], "answer": 1, "explanation": "RVW can no longer use that part of its region; the register must say so."}, {"id": "Q58", "layer": "Applied", "anchor": "ex-ipv6", "label": "Reading an IPv6 requirement", "stem": "What is the longest an IP address can be as text, IPv6 included?", "options": ["39 characters", "32 characters", "45 characters", "15 characters"], "answer": 2, "explanation": "39 in full hexadecimal, 45 with an embedded IPv4 part; IPv4 is at most 15."}, {"id": "Q59", "layer": "Recall", "anchor": "ex-ipv6", "label": "Reading an IPv6 requirement", "stem": "Why are IPv6 allow lists and rate limits written per /64?", "options": ["One client may use many addresses in its /64", "IPv6 addresses cannot be matched one by one", "A /64 entry is cheaper to store in a WAF", "Routers ignore the last 64 bits of a packet"], "answer": 0, "explanation": "Matching the /64 treats the client's subnet as the unit."}, {"id": "Q60", "layer": "Judgement", "anchor": "ex-ipv6", "label": "Reading an IPv6 requirement", "stem": "A tender says the service must be reachable over IPv6. What is the strongest response?", "options": ["Promise IPv6 after go-live", "Make every subnet and service dual stack", "State that Azure supports IPv6", "Name each hop, its IPv6 support and gaps"], "answer": 3, "explanation": "Usually the customer-facing edge; name IPv4-only components such as Azure Firewall."}, {"id": "Q61", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "A scale set may reach 168 instances and growth of a half is expected. Which Azure subnet fits?", "options": ["/22", "/23", "/25", "/24"], "answer": 1, "explanation": "168 × 1.5 = 252; a /24 holds 251, one short; a /23 holds 507."}, {"id": "Q62", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "Which /23 is a valid network?", "options": ["10.40.37.0/23", "10.40.36.0/23", "10.40.35.0/23", "10.40.39.0/23"], "answer": 1, "explanation": "A /23 needs an even third octet."}, {"id": "Q63", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "When counting a subnet's peak, what must be added to the maximum instance count?", "options": ["Spare addresses for the default route", "The average daily instance count, doubled", "Upgrade surges, platform and endpoints", "Only the provider's reserved addresses"], "answer": 2, "explanation": "Then growth, then compare with usable addresses."}, {"id": "Q64", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A new region's top-level range is being chosen. What must it be checked against?", "options": ["The provider's list of public address ranges", "Only the ranges already used in production", "Only the other Azure regions in the estate", "On-premises, partners, carriers and defaults"], "answer": 3, "explanation": "Everything below inherits it, so it is checked against everything that might connect."}, {"id": "Q65", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A scale set may reach 100 instances, plus 10 during upgrades. Which subnet do you choose in Azure?", "options": ["/27 and add a second subnet later", "/26, sized to today's average", "/25, with free space left beside it", "/24 per instance group, always"], "answer": 2, "explanation": "110 needs more than 59 usable; a /25 gives 123 with room to grow next to it."}, {"id": "Q66", "layer": "Recall", "anchor": "f-full", "label": "Scale-out fails at the busiest moment", "stem": "What error code does Azure return when a subnet has no addresses left?", "options": ["SubnetIsFull", "QuotaExceeded", "AddressSpaceExhausted", "InvalidCIDRNotation"], "answer": 0, "explanation": "With a message that the subnet does not have enough capacity."}, {"id": "Q67", "layer": "Applied", "anchor": "f-full", "label": "Scale-out fails at the busiest moment", "stem": "A scale set's subnet is a /26 and its maximum is 70 instances. When does scaling fail?", "options": ["At the 70th instance", "At the 62nd instance", "At the 60th instance", "At the 64th instance"], "answer": 2, "explanation": "59 usable addresses: the 60th instance has nowhere to go."}, {"id": "Q68", "layer": "Recall", "anchor": "f-docker", "label": "A server is unreachable from some machines only", "stem": "Why can a Docker host fail to reach a corporate server at 172.19.40.12?", "options": ["A Docker bridge route captures 172.19.0.0/16", "The server rejects any traffic from containers", "Docker rewrites every destination address", "Docker blocks all outbound traffic on port 443"], "answer": 0, "explanation": "Each network created without a range takes a /16 from 172.16.0.0/12."}, {"id": "Q69", "layer": "Applied", "anchor": "f-docker", "label": "A server is unreachable from some machines only", "stem": "Which command shows which interface the kernel would use for one address?", "options": ["ipcalc 172.21.9.4", "ip route get 172.21.9.4", "ip addr show 172.21.9.4", "ping -I 172.21.9.4"], "answer": 1, "explanation": "It chooses a route without sending anything."}, {"id": "Q70", "layer": "Recall", "anchor": "f-docker", "label": "A server is unreachable from some machines only", "stem": "Which Docker settings move its networks to a registered range?", "options": ["default-address-pools and bip", "subnet-pools and default-gateway", "ipam-driver and dns-search", "network-range and bridge-mtu"], "answer": 0, "explanation": "Set in /etc/docker/daemon.json, then restart and recreate networks."}, {"id": "Q71", "layer": "Judgement", "anchor": "f-docker", "label": "A server is unreachable from some machines only", "stem": "Build agents run Docker on a network that uses 172.16.0.0/12. What is the lasting fix?", "options": ["Avoid ever creating more than three networks", "Move the corporate servers to 192.168.0.0/16", "Register and configure a container range", "Run every container on the host network only"], "answer": 2, "explanation": "Software-chosen ranges are allocations too."}, {"id": "Q72", "layer": "Recall", "anchor": "f-misaligned", "label": "An allow-list entry admits far more than intended", "stem": "Someone typed 10.40.17.200/25 for one host. What did a tool that rounds silently store?", "options": ["10.40.17.128/25: 128 addresses", "10.40.17.0/25: 128 addresses", "Nothing: the entry is dropped", "10.40.17.200/32: one address"], "answer": 0, "explanation": "Rounding down to the network; one host should be /32."}, {"id": "Q73", "layer": "Recall", "anchor": "f-v6", "label": "The IPv6 acceptance test fails at go-live", "stem": "The IPv6 test fails although the VNet is dual stack. What should be checked first?", "options": ["Whether the name has an AAAA record", "Whether the NSG allows ICMP echo", "Whether the VNet uses a /48 prefix", "Whether TLS 1.3 is enabled at the edge"], "answer": 0, "explanation": "No AAAA record means clients never try IPv6."}, {"id": "Q74", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "On-premises uses 10.0.0.0/11 and each workload takes four /16s. How many workloads fit in the rest of 10.0.0.0/8?", "options": ["48", "60", "64", "56"], "answer": 3, "explanation": "256 − 32 = 224 /16s; 224 ÷ 4 = 56."}, {"id": "Q75", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "A spoke uses 500 addresses of a /16. About what share is that?", "options": ["1.5%", "0.76%", "0.05%", "7.6%"], "answer": 1, "explanation": "500 ÷ 65,536 = 0.0076."}, {"id": "Q76", "layer": "Recall", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Why is routing 1.0.0.0/8 internally harmful?", "options": ["Its real internet hosts become unreachable", "It overlaps the private range 10.0.0.0/8", "Every cloud refuses any public range outright", "It is reserved for documentation examples"], "answer": 0, "explanation": "16,777,216 real addresses, including the public resolver 1.1.1.1."}, {"id": "Q77", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Development, test and production are \"never connected\". What should their ranges be?", "options": ["Public ranges, to avoid any clash with private", "Unique blocks, passed to templates as parameters", "The same range everywhere, for simpler templates", "Random ranges, chosen afresh at each deployment"], "answer": 1, "explanation": "The first shared service or hybrid link would need all three to be reachable."}, {"id": "Q78", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "A team has exhausted its 10.x allocation. Which response is sound?", "options": ["Shrink the subnets already in use", "Use an unannounced public range privately", "Give every new VNet a /16 from 172.16/12", "Plan IPv6 or reuse ranges behind translation"], "answer": 3, "explanation": "Borrowing public space breaks reachability to its real owner; 172.16/12 collides with defaults."}, {"id": "Q79", "layer": "Recall", "anchor": "as-design", "label": "Assessing an address plan", "stem": "In an address plan review, which finding matters most?", "options": ["A region that is summarised in one prefix", "A deployed range missing from the register", "A spoke given a range smaller than a /16", "A subnet with unused free space beside it"], "answer": 1, "explanation": "Nobody has checked an unregistered range against anything."}, {"id": "Q80", "layer": "Applied", "anchor": "as-run", "label": "Checking a register and a host", "stem": "plan_check.py prints \"FULL web 10.1.2.0/25 128 addresses, 123 usable, need 130\". What is the fix?", "options": ["Move the subnet to a /24", "Change the need to 123", "Split it into two /26s", "Lower the reserved count to 2"], "answer": 0, "explanation": "130 needs more than 123 usable; a /24 gives 251."}, {"id": "Q81", "layer": "Recall", "anchor": "as-run", "label": "Checking a register and a host", "stem": "Why does plan_check.py exit with a non-zero code when it finds problems?", "options": ["So Python frees the memory", "So the terminal shows the output in red", "So the CSV is deleted afterwards", "So a pipeline can stop the deployment"], "answer": 3, "explanation": "Exit codes signal failure to whatever ran the script."}, {"id": "Q82", "layer": "Recall", "anchor": "as-run", "label": "Checking a register and a host", "stem": "Why does the checker compare only ranges with the same parent?", "options": ["A subnet always overlaps its own parent", "Parent ranges never need to be checked", "Only subnets, not spaces, can ever overlap", "Python cannot compare across two levels"], "answer": 0, "explanation": "Address spaces are compared with each other, and subnets within one space."}, {"id": "Q83", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Twelve Azure Standard static public IPv4 addresses cost £0.0038 an hour each. What is a 730-hour month?", "options": ["£2.77", "£332.88", "£33.29", "£27.74"], "answer": 2, "explanation": "12 × 0.0038 × 730 = 33.288."}, {"id": "Q84", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "AWS charges US$0.005 an hour per public IPv4 address. What do 8 addresses cost in 730 hours?", "options": ["US$3.65", "US$40.00", "US$292.00", "US$29.20"], "answer": 3, "explanation": "8 × 0.005 × 730 = 29.20, idle or in use."}, {"id": "Q85", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Azure Virtual Network Manager IPAM costs US$0.00027 an hour per active address. About what is 1,000 addresses for 730 hours, at £1 = US$1.30?", "options": ["£197.10", "£151.62", "£256.23", "£15.16"], "answer": 1, "explanation": "1,000 × 0.00027 × 730 = US$197.10; ÷ 1.30 = £151.62."}, {"id": "Q86", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Under UK GDPR, why can logs of IP addresses be personal data?", "options": ["Recital 30 names them as online identifiers", "They become personal data once encrypted", "Only IPv6 addresses can identify a person", "Article 32 bans storing them in any log"], "answer": 0, "explanation": "Logs holding customers' addresses inherit retention and access duties."}, {"id": "Q87", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What does NCSC CAF principle A3 expect that an address register helps evidence?", "options": ["All operational networks are IPv6 only", "Assets for essential functions are understood", "Public IPv4 addresses are never used at all", "Every subnet is encrypted from end to end"], "answer": 1, "explanation": "Ranges nobody can explain are a finding."}, {"id": "Q88", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Which is a limit of Azure NSGs with IPv6?", "options": ["They filter IPv6 traffic only by its port", "No ICMPv6 rules; no mixed IPv4/IPv6 prefixes", "They block all IPv6 traffic by default", "They cannot apply to a dual-stack subnet"], "answer": 1, "explanation": "Enabling IPv6 opens a second path that needs its own rules."}, {"id": "Q89", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "In the project, why is the Bastion subnet's size checked by eye?", "options": ["Bastion subnets cannot be listed in a CSV", "Bastion subnets have no reserved addresses", "The checker rejects every /26 subnet given", "The script cannot know a minimum-size rule"], "answer": 3, "explanation": "The checker compares need with usable addresses; a minimum size is a separate rule."}, {"id": "Q90", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A VNet of 100.64.0.0/22 overlaps a carrier's 100.64.0.0/19 pool used by 3,200 devices. About how many devices are affected?", "options": ["1,600", "200", "800", "400"], "answer": 3, "explanation": "1,024 of 8,192 addresses = 12.5%; 12.5% of 3,200 = 400, if spread evenly."}, {"id": "Q91", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Two merged organisations overlap and choose NAT over re-addressing. What cost should the decision record?", "options": ["Lost traceability and a rule per new flow", "Nothing: translation removes the overlap", "Loss of encryption on links between sites", "Much higher latency on every single packet"], "answer": 0, "explanation": "Logs show translated addresses; every new shared service needs a rule."}, {"id": "Q92", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Two teams allocated the same /20 from copies of a spreadsheet. What prevents a repeat?", "options": ["Letting each team pick its own private range", "One register, one owner, allocated before build", "Peering every network to every other network", "A larger shared spreadsheet with more columns"], "answer": 1, "explanation": "Allocation is a transaction; an IPAM that hands out ranges makes it one."}, {"id": "Q93", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "How many usable addresses does a /24 have on a traditional network?", "options": ["254", "252", "256", "251"], "answer": 0, "explanation": "Network and broadcast are excluded; Azure and AWS leave 251, Google Cloud 252."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p01-t06-ip-addressing-subnets-and-address-planning.html';
+    var KEY='sa-qb-p01-t06';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id];
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T06 IP addressing, subnets and address planning — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Topic page · P01-T06 IP addressing, subnets and address planning · template v1.3-SA">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T06</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a class="on" href="sa_curriculum.html#p01-t06"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t06-ip-addressing-subnets-and-address-planning-questions.html"><span class="n">QB</span><span class="t">Question bank</span></a><a href="p01-t07-routing-nat-firewalls-and-segmentation.html"><span class="n">→</span><span class="t">P01-T07 Routing, NAT, firewalls and segmentation</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#concept" data-id="concept" style="--h:198"><span class="no">01</span>The concept</a><a href="#why" data-id="why" style="--h:198"><span class="no">02</span>Why it matters</a><a href="#experts" data-id="experts" style="--h:198"><span class="no">03</span>How experts think</a><a href="#examples" data-id="examples" style="--h:198"><span class="no">04</span>Worked examples</a><a href="#decision" data-id="decision" style="--h:198"><span class="no">05</span>Making the decision</a><a href="#fails" data-id="fails" style="--h:198"><span class="no">06</span>How it fails</a><a href="#antipatterns" data-id="antipatterns" style="--h:198"><span class="no">07</span>Anti-patterns</a><a href="#assess" data-id="assess" style="--h:198"><span class="no">08</span>Assess and investigate</a><a href="#security-cost" data-id="security-cost" style="--h:198"><span class="no">09</span>Security, cost, compliance</a><a href="#project" data-id="project" style="--h:198"><span class="no">10</span>Hands-on project</a><a href="#scenarios" data-id="scenarios" style="--h:198"><span class="no">11</span>Real-world scenarios</a><a href="#misconceptions" data-id="misconceptions" style="--h:198"><span class="no">12</span>Misconceptions</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"concept": {"h": 198, "label": "Section 01", "items": [["What an address is", "c-address"], ["Prefixes and CIDR", "c-cidr"], ["Arithmetic", "c-arith"], ["Special ranges", "c-special"], ["Cloud reservations", "c-cloud"], ["Planning", "c-plan"], ["IPv6", "c-ipv6"], ["Artefacts table", "c-artefacts"], ["Key terms", "key-terms"], ["The layers", "build-up"], ["Compared", "compare"]]}, "why": {"h": 198, "label": "Section 02", "items": []}, "experts": {"h": 198, "label": "Section 03", "items": [["Expert frame", "expert-frame"]]}, "examples": {"h": 198, "label": "Section 04", "items": [["Subnetting a spoke", "ex-spoke"], ["Reviewing a register", "ex-review"], ["An IPv6 requirement", "ex-ipv6"]]}, "decision": {"h": 198, "label": "Section 05", "items": []}, "fails": {"h": 198, "label": "Section 06", "items": [["Subnet full", "f-full"], ["Docker clash", "f-docker"], ["Widened entry", "f-misaligned"], ["IPv6 test", "f-v6"]]}, "antipatterns": {"h": 198, "label": "Section 07", "items": []}, "assess": {"h": 198, "label": "Section 08", "items": [["Assessing a plan", "as-design"], ["Checking a register", "as-run"]]}, "security-cost": {"h": 198, "label": "Section 09", "items": []}, "project": {"h": 198, "label": "Section 10", "items": []}, "scenarios": {"h": 198, "label": "Section 11", "items": []}, "misconceptions": {"h": 198, "label": "Section 12", "items": []}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T06 · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">IP addressing, subnets and address planning</span></h1>
+  <div class="meta"><span class="pill"><span class="tier t-working">Working</span></span><span class="pill">Study time <b>≈ 2 h 45 min</b></span><span class="pill">File <b>p01-t06-ip-addressing-subnets-and-address-planning.html</b></span></div>
+  <div class="tags"><span class="tl">Prerequisites</span><a class="chip" href="p01-t02-data-representation-and-units.html">P01-T02</a><a class="chip" href="p01-t05-layers-and-protocols.html">P01-T05</a></div>
+  <div class="tags"><span class="tl">Key concepts</span><span class="chip">CIDR and prefixes</span><span class="chip">Subnet arithmetic</span><span class="chip">RFC 1918</span><span class="chip">Cloud reserved addresses</span><span class="chip">Non-overlapping plans</span><span class="chip">IPv6 and dual stack</span></div>
+</div>
+<div class="content">
+<!-- 01 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 01</div><h2 id="concept">The concept from first principles</h2><p class="tagline">Thirty-two bits, a line drawn through them, and a plan that never draws the same line twice</p></div>
+
+<h3 id="c-address">What an IP address is</h3>
+<p>Every device that talks across a network built on the Internet Protocol (IP), from a laptop to a cloud server to a telemetry outstation at a treatment works, needs an <dfn class="term">IP address</dfn>: the number that routers read to deliver packets to it (layer 3, P01-T05). In version 4 of the protocol, <dfn class="term">IPv4</dfn>, an address is a 32-bit number. Written in binary it is unreadable, so people split it into four 8-bit groups called <dfn class="term">octets</dfn> and write each one in decimal, separated by dots: <code>10.40.17.130</code>. Each octet runs from 0 to 255, because 8 bits hold 2<sup>8</sup> = 256 values (P01-T02). 32 bits give 2<sup>32</sup> = 4,294,967,296 possible addresses, which is fewer than the number of devices now connected to the internet.</p>
+<p>An address has two parts. The left-hand bits name the <dfn class="term">network</dfn>, a group of addresses that can reach each other directly without passing through a router; the right-hand bits name one <dfn class="term">host</dfn>, one device or network interface, inside that network. A post code and a house number work the same way: the sorting office routes on the post code and only the last delivery round reads the house number. The question this whole page turns on is where the line between the two parts falls, because it decides how many hosts a network can hold, which addresses belong together, and whether two networks can ever be joined.</p>
+
+<h3 id="c-cidr">Prefixes, masks and CIDR notation</h3>
+<p>The position of the line is written as a <dfn class="term">prefix length</dfn>: the number of bits, counted from the left, that belong to the network. <code>10.40.17.130/26</code> means the first 26 bits are the network and the remaining 6 are the host. The same information can be written as a <dfn class="term">subnet mask</dfn>, a 32-bit number with a 1 for every network bit and a 0 for every host bit, written in dotted decimal: 26 ones followed by 6 zeros is <code>255.255.255.192</code>. Writing an address range as a starting address plus a prefix length is called <dfn class="term">CIDR notation</dfn> (Classless Inter-Domain Routing), and a range written that way is often just called <em>a CIDR</em> or <em>a prefix</em>.</p>
+<p>"Classless" refers to what came before. Until 1993 the first few bits of an address fixed its network size: class A networks were /8, class B /16 and class C /24. CIDR replaced that with prefixes of any length so that addresses were not wasted. The classes survive only as slang ("a class C" for any /24) and in old tools; nothing in a modern design depends on them.</p>
+<p>The tool <code>ipcalc</code> shows all of this for one address. It was run in the lab container, built from <code>ubuntu:26.04</code> as the hands-on project in Section 10 describes:</p>
+<div class="code"><div class="code-head"><span>One address and its /26 network · ipcalc 0.51 in ubuntu:26.04.1 · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ ipcalc 10.40.17.130/26</span>
+<span class="out hl">Address:   10.40.17.130         00001010.00101000.00010001.10 000010<span class="mk">1</span></span>
+<span class="out hl">Netmask:   255.255.255.192 = 26 11111111.11111111.11111111.11 000000<span class="mk">2</span></span>
+<span class="out">Wildcard:  0.0.0.63             00000000.00000000.00000000.00 111111<span class="mk">3</span></span>
+<span class="out">=&gt;</span>
+<span class="out hl">Network:   10.40.17.128/26      00001010.00101000.00010001.10 000000<span class="mk">4</span></span>
+<span class="out">HostMin:   10.40.17.129         00001010.00101000.00010001.10 000001</span>
+<span class="out">HostMax:   10.40.17.190         00001010.00101000.00010001.10 111110</span>
+<span class="out hl">Broadcast: 10.40.17.191         00001010.00101000.00010001.10 111111<span class="mk">5</span></span>
+<span class="out hl">Hosts/Net: 62                    Class A, Private Internet<span class="mk">6</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>What it tells you</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Address</td><td>The address in decimal and binary. ipcalc puts a space after bit 26, exactly where the prefix draws the line: <code>10</code> is the last of the network bits, <code>000010</code> are the host bits.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Netmask</td><td>The mask: 26 ones, then 6 zeros. In the last octet, <code>11000000</code> is 128 + 64 = 192.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Wildcard</td><td>The mask inverted: ones where the host bits are. Some router and firewall rule languages ask for this form instead of a mask; it describes the same range.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Network</td><td>The <dfn class="term">network address</dfn>: the address with every host bit set to 0, <code>10.40.17.128</code>. It names the range and is not given to a host.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Broadcast</td><td>The <dfn class="term">broadcast address</dfn>: every host bit set to 1, <code>10.40.17.191</code>. On a traditional network a packet sent to it reaches every host in the range, so it is not given to a host either. <code>HostMin</code> and <code>HostMax</code> are the first and last addresses left between the two.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Hosts/Net</td><td>2<sup>6</sup> = 64 addresses, minus the network and broadcast addresses, leaves 62 for hosts on a traditional network. Clouds keep more than two, as <a href="#c-cloud">below</a> shows. "Class A, Private Internet" is ipcalc noting the old class of a 10.x address and that 10.0.0.0/8 is a private range, explained in <a href="#c-special">private and special ranges</a>.</td></tr>
+</tbody></table></div>
+<figure class="diagram" id="dg-bits">
+<svg viewBox="0 0 820 250" role="img" aria-labelledby="dgb-t dgb-d"><title id="dgb-t">The address 10.40.17.130/26 split into network and host bits</title><desc id="dgb-d">Four octets of the address are shown in binary under their decimal values 10, 40, 17 and 130. The first three octets and the first two bits of the fourth are marked as 26 network bits. The last six bits are marked as host bits, giving 64 addresses. Underneath, the mask is shown as 26 ones and 6 zeros, which is 255.255.255.192, and the resulting network is 10.40.17.128 to 10.40.17.191.</desc>
+<text class="svg-tb" x="104" y="26">10</text><text class="svg-tb" x="296" y="26">40</text><text class="svg-tb" x="486" y="26">17</text><text class="svg-tb" x="674" y="26">130</text>
+<rect class="svg-acc" x="30" y="38" width="176" height="44" rx="6"/><text class="svg-t" x="82" y="66" style="font-family:'JetBrains Mono',monospace">00001010</text>
+<rect class="svg-acc" x="220" y="38" width="176" height="44" rx="6"/><text class="svg-t" x="272" y="66" style="font-family:'JetBrains Mono',monospace">00101000</text>
+<rect class="svg-acc" x="410" y="38" width="176" height="44" rx="6"/><text class="svg-t" x="462" y="66" style="font-family:'JetBrains Mono',monospace">00010001</text>
+<rect class="svg-acc" x="600" y="38" width="44" height="44" rx="6"/><text class="svg-t" x="610" y="66" style="font-family:'JetBrains Mono',monospace">10</text>
+<rect class="svg-alt" x="648" y="38" width="142" height="44" rx="6"/><text class="svg-t" x="690" y="66" style="font-family:'JetBrains Mono',monospace">000010</text>
+<path class="svg-line" d="M30 96 V104 H644 V96"/><text class="svg-t" x="230" y="124">26 network bits: the prefix /26</text>
+<path class="svg-line" d="M648 96 V104 H790 V96"/><text class="svg-t" x="654" y="124">6 host bits = 64</text>
+<rect class="svg-box" x="30" y="148" width="176" height="36" rx="6"/><text class="svg-tm" x="82" y="171" style="font-family:'JetBrains Mono',monospace">11111111</text>
+<rect class="svg-box" x="220" y="148" width="176" height="36" rx="6"/><text class="svg-tm" x="272" y="171" style="font-family:'JetBrains Mono',monospace">11111111</text>
+<rect class="svg-box" x="410" y="148" width="176" height="36" rx="6"/><text class="svg-tm" x="462" y="171" style="font-family:'JetBrains Mono',monospace">11111111</text>
+<rect class="svg-box" x="600" y="148" width="44" height="36" rx="6"/><text class="svg-tm" x="610" y="171" style="font-family:'JetBrains Mono',monospace">11</text>
+<rect class="svg-box" x="648" y="148" width="142" height="36" rx="6"/><text class="svg-tm" x="690" y="171" style="font-family:'JetBrains Mono',monospace">000000</text>
+<text class="svg-tm" x="30" y="206">mask: 255.255.255.192</text>
+<text class="svg-t" x="30" y="234">Network 10.40.17.128 · hosts .129 to .190 · broadcast 10.40.17.191</text>
+</svg>
+<figcaption>The prefix is a line drawn through 32 bits. Notice that the line here falls inside the fourth octet, which is why that octet is the only one that needs arithmetic.</figcaption>
+</figure>
+
+<h3 id="c-arith">Subnet arithmetic by hand</h3>
+<p>A <dfn class="term">subnet</dfn> is a smaller network carved out of a larger range by moving the line to the right. Each bit moved halves the size: a /24 holds 256 addresses, a /25 holds 128, a /26 holds 64, and in general a prefix of length <em>p</em> holds 2<sup>32−p</sup> addresses. Architects are asked to do this without tools in interviews and design reviews, and one method does every case.</p>
+<ol>
+<li><strong>Find the interesting octet</strong>, the one the line falls in. For prefixes from /25 to /32 it is the fourth; from /17 to /24 the third; from /9 to /16 the second.</li>
+<li><strong>Work out the block size</strong> in that octet: 2 raised to the number of host bits inside it, which is also 256 minus that octet of the mask. For /26 the fourth octet has 6 host bits, so the block is 2<sup>6</sup> = 64 (and 256 − 192 = 64). For /20 the third octet has 4 host bits, so the block is 16.</li>
+<li><strong>Find the network address</strong>: in the interesting octet, round the address down to a multiple of the block size; set every octet to its right to 0. For 10.40.17.130/26: 130 lies between 128 and 192, so the network is 10.40.17.128.</li>
+<li><strong>Find the broadcast address</strong>: the next block's start minus one, with every octet to the right set to 255. Here 192 − 1 = 191, so 10.40.17.191.</li>
+</ol>
+<p>A /20 works the same way one octet earlier: for <code>10.40.70.9/20</code> the block in the third octet is 16, 70 rounds down to 64, so the network is 10.40.64.0/20 and the broadcast address 10.40.79.255, 4,096 addresses in all.</p>
+<p>The method also gives the rule that catches most errors in address plans: <strong>a prefix must start on a multiple of its own size</strong>. A /25 can start at .0 or .128 and nowhere else; a /26 at .0, .64, .128 or .192. <code>10.40.17.64/25</code> is not a network at all, because 64 is not a multiple of 128. Some tools refuse it, and some silently move it, which is <a href="#f-misaligned">Section 06</a>'s third failure.</p>
+<p>Two more operations complete the toolkit. <dfn class="term">Splitting</dfn> a range gives 2<sup>n</sup> equal subnets for every n bits added to the prefix: a /22 holds 4 /24s, 8 /25s or 16 /26s. <dfn class="term">Summarising</dfn> (also called aggregation or supernetting) goes the other way: aligned neighbouring blocks combine into one shorter prefix, so 10.40.16.0/24 to 10.40.19.0/24 can be written as the single route 10.40.16.0/22. Routers and firewalls then carry one entry instead of four, which is why plans give each region or site one summarisable block (P01-T07).</p>
+<p>Real subnets rarely want equal sizes. Carving different-sized subnets from one range is called <dfn class="term">variable-length subnet masking</dfn> (VLSM), and it has one rule: <strong>allocate the largest subnet first</strong>, then the next largest in the space after it. Every block then starts on a multiple of its size without leaving gaps; allocating small blocks first scatters them and strands space a large block can no longer use.</p>
+<p>Python's standard <code>ipaddress</code> module does the same arithmetic and is the checking tool used on this page. The session below ran in the official <code>python:3.15-slim</code> image; each line after <code>&gt;&gt;&gt;</code> is typed, the line under it is Python's answer.</p>
+<div class="code"><div class="code-head"><span>Subnet arithmetic checked in Python · Python 3.15.2, python:3.15-slim · captured 1 Dec 2026 · traceback shortened to its last line</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">&gt;&gt;&gt; import ipaddress as ip</span>
+<span class="cmd">&gt;&gt;&gt; spoke = ip.ip_network("10.40.16.0/22")</span>
+<span class="cmd">&gt;&gt;&gt; spoke.num_addresses</span>
+<span class="out hl">1024<span class="mk">1</span></span>
+<span class="cmd">&gt;&gt;&gt; [str(s) for s in spoke.subnets(new_prefix=24)]</span>
+<span class="out hl">['10.40.16.0/24', '10.40.17.0/24', '10.40.18.0/24', '10.40.19.0/24']<span class="mk">2</span></span>
+<span class="cmd">&gt;&gt;&gt; ip.ip_network("10.40.17.64/25")</span>
+<span class="out">Traceback (most recent call last): ...</span>
+<span class="out hl">ValueError: 10.40.17.64/25 has host bits set<span class="mk">3</span></span>
+<span class="cmd">&gt;&gt;&gt; ip.ip_network("10.40.17.200/25", strict=False)</span>
+<span class="out hl">IPv4Network('10.40.17.128/25')<span class="mk">4</span></span>
+<span class="cmd">&gt;&gt;&gt; ip.ip_network("10.40.17.0/25").overlaps(ip.ip_network("10.40.17.96/27"))</span>
+<span class="out hl">True<span class="mk">5</span></span>
+<span class="cmd">&gt;&gt;&gt; [str(n) for n in ip.collapse_addresses(spoke.subnets(new_prefix=24))]</span>
+<span class="out hl">['10.40.16.0/22']<span class="mk">6</span></span>
+<span class="cmd">&gt;&gt;&gt; ip.ip_address("172.31.4.10").is_private, ip.ip_address("172.32.4.10").is_private</span>
+<span class="out hl">(True, False)<span class="mk">7</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Result</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>1024</td><td>A /22 holds 2<sup>32−22</sup> = 2<sup>10</sup> = 1,024 addresses.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Four /24s</td><td>Splitting: two more prefix bits, 2<sup>2</sup> = 4 equal subnets, each starting on a multiple of 256 counted from the /22's start.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Refused</td><td>"Host bits set" means the address is not a network address for that prefix: the alignment rule above, enforced.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Silently moved</td><td>With <code>strict=False</code>, Python rounds the address down to its network instead of refusing it. Tools that behave like this turn a typing error into a different range.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Overlap</td><td>10.40.17.0/25 runs from .0 to .127, so it contains all of 10.40.17.96/27 (.96 to .127). Two ranges overlap when either contains any address of the other.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Summarised</td><td>The four /24s collapse back into one /22, the summary route.</td></tr>
+<tr><td><span class="mk">7</span></td><td>True, False</td><td>172.31.4.10 is inside the private range 172.16.0.0/12; 172.32.4.10, one number further on in the second octet, is an ordinary public address.</td></tr>
+</tbody></table></div>
+
+<h3 id="c-special">Private and special ranges</h3>
+<p>Addresses that work on the internet, <dfn class="term">public addresses</dfn>, are unique worldwide and handed out by regional internet registries; Europe's, the RIPE NCC, gave out its last free IPv4 block on 25 November 2019, and new public IPv4 addresses now come from recovered space or the market. Most addresses inside organisations are instead <dfn class="term">private addresses</dfn>, from ranges set aside by the standard RFC 1918 (an RFC, or Request for Comments, is one of the numbered documents in which internet standards are published). Internet routers do not carry routes to private addresses, so any organisation may reuse them internally; reaching the internet from them needs address translation, NAT, which P01-T07 covers. Because every organisation reuses the same private ranges, two organisations, or two parts of one, can easily have picked the same ones.</p>
+<div class="tw"><table><thead><tr><th>Range</th><th>Size</th><th>What it is for</th></tr></thead><tbody>
+<tr><td><code>10.0.0.0/8</code></td><td>16,777,216</td><td>Private (RFC 1918). The usual choice for organisations and cloud estates because it is so large.</td></tr>
+<tr><td><code>172.16.0.0/12</code></td><td>1,048,576</td><td>Private (RFC 1918): 172.16.0.0 to 172.31.255.255, not 172.16.0.0/16. Docker, the container engine from P01-T04, and Amazon Web Services (AWS) put their default networks here, as later sections show.</td></tr>
+<tr><td><code>192.168.0.0/16</code></td><td>65,536</td><td>Private (RFC 1918). Home routers and many small site networks use it, so it collides often.</td></tr>
+<tr><td><code>100.64.0.0/10</code></td><td>4,194,304</td><td>Shared address space (RFC 6598), reserved for internet providers' carrier-grade NAT, translation done inside a provider's network. Microsoft Azure and Google Cloud accept it in their private cloud networks, but mobile and broadband networks may already be using it.</td></tr>
+<tr><td><code>169.254.0.0/16</code></td><td>65,536</td><td>Link-local: addresses a device gives itself when nothing assigns one. A host showing one usually means address assignment failed. Azure will not accept it in its private networks.</td></tr>
+<tr><td><code>127.0.0.0/8</code></td><td>16,777,216</td><td>Loopback: the machine itself (<code>127.0.0.1</code>). Never on a network.</td></tr>
+<tr><td><code>192.0.2.0/24</code>, <code>198.51.100.0/24</code>, <code>203.0.113.0/24</code></td><td>256 each</td><td>Documentation ranges (RFC 5737): safe to use in examples because they are never assigned. P01-T05's office range 203.0.113.0/24 is one.</td></tr>
+<tr><td><code>0.0.0.0/0</code></td><td>All</td><td>Not a range anyone is given: a prefix of length 0 matches every address, so in a route table or rule it means "everywhere", the <dfn class="term">default route</dfn> (P01-T07).</td></tr>
+</tbody></table></div>
+<div class="callout warn"><div class="clabel">Warning</div><p>"Private" describes routing on the internet, not security. A private address can be reached by anything with a route to it, through a VPN (an encrypted tunnel between networks, P01-T10), a private link between cloud networks or a compromised machine inside the network. Access is decided by routes and filters (P01-T07), never by which range an address came from.</p></div>
+
+<h3 id="c-cloud">Addresses the cloud keeps for itself</h3>
+<p>In a cloud the private network you build is a <dfn class="term">virtual network</dfn>: a VNet in Azure, a VPC (virtual private cloud) in AWS and Google Cloud. You give it one or more address ranges, its <dfn class="term">address space</dfn>, and divide that into subnets, in which the provider places virtual machines (VMs, P01-T04), load balancers and platform services. Each provider then keeps some addresses in every subnet for its own machinery, so a subnet holds fewer usable addresses than the arithmetic suggests:</p>
+<div class="tw"><table><thead><tr><th>Provider</th><th>Reserved per IPv4 subnet</th><th>Which addresses</th><th>Smallest subnet</th><th>Usable in a /24</th></tr></thead><tbody>
+<tr><td>Azure</td><td>5</td><td>First four and last: network address; .1 default gateway; .2 and .3 for Azure's DNS, the service that turns names into addresses (P01-T11); broadcast</td><td>/29 (3 usable)</td><td>251</td></tr>
+<tr><td>AWS</td><td>5</td><td>First four and last: network address; .1 VPC router; .2 DNS; .3 future use; broadcast</td><td>/28 (11 usable)</td><td>251</td></tr>
+<tr><td>Google Cloud</td><td>4</td><td>Network address; .1 default gateway; second-to-last for future use; broadcast</td><td>/29 (4 usable)</td><td>252</td></tr>
+<tr><td>Traditional network</td><td>2</td><td>Network and broadcast addresses only</td><td>Usually /30</td><td>254</td></tr>
+</tbody></table></div>
+<p>Cloud networks do not actually broadcast, but the last address is kept anyway. The <dfn class="term">default gateway</dfn> is the address a host sends packets to when the destination is outside its own subnet; in a cloud it is the provider's virtual router. AWS also limits a whole VPC range to between /16 and /28. Azure's smallest IPv4 subnet is /29, so a /29 there holds 8 − 5 = 3 usable addresses.</p>
+<p>Some Azure services need a subnet of their own, with a required name or a minimum size, and nothing else may be placed in it. The ones nearly every design meets are listed below. A design that leaves no room for them cannot add them later without finding free space in the address space.</p>
+<div class="tw"><table><thead><tr><th>Azure service</th><th>Subnet rule</th><th>Why that size</th></tr></thead><tbody>
+<tr><td>VPN or ExpressRoute gateway: the connection to on-premises networks over a VPN or ExpressRoute, Microsoft's private circuit (P01-T10)</td><td>Named <code>GatewaySubnet</code>; /27 or larger for all but the Basic VPN tier</td><td>The gateway runs as several instances, each with an address; Microsoft suggests going larger than /27 for future configurations</td></tr>
+<tr><td>Azure Firewall, the managed firewall from P01-T05</td><td>Named <code>AzureFirewallSubnet</code>; /26</td><td>Each instance takes an address as the firewall scales out</td></tr>
+<tr><td>Azure Bastion: managed remote access to VMs through the browser</td><td>Named <code>AzureBastionSubnet</code>; /26 or larger</td><td>Room for added instances (host scaling)</td></tr>
+<tr><td>Application Gateway v2, the layer 7 load balancer from P01-T05</td><td>Dedicated; /24 recommended, not required</td><td>Up to 125 instances + 1 private front-end address + 5 reserved = 131 addresses</td></tr>
+</tbody></table></div>
+<p>A subnet's size is also hard to change once it is in use. Azure lets you add, remove, expand or shrink a subnet only while no VMs or services are deployed in it; a full subnet in use means building a new, larger one and moving everything across. The address space of the VNet itself can be extended by adding ranges, but only with free, non-overlapping addresses.</p>
+<p>Inside a VM or container, the address and prefix are visible with <code>ip addr</code>, the standard Linux command for network interfaces. This container was attached to a lab network created as 10.20.1.0/24:</p>
+<div class="code"><div class="code-head"><span>An interface's address, prefix and routes · iproute2 6.19.0 in ubuntu:26.04.1 · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ ip addr show eth0</span>
+<span class="out">2: eth0@if14: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc noqueue state UP group default </span>
+<span class="out">    link/ether 92:85:37:ef:82:05 brd ff:ff:ff:ff:ff:ff link-netnsid 0</span>
+<span class="out hl">    inet 10.20.1.10/24 brd 10.20.1.255 scope global eth0<span class="mk">1</span></span>
+<span class="out">       valid_lft forever preferred_lft forever</span>
+<span class="cmd">$ ip route</span>
+<span class="out hl">default via 10.20.1.1 dev eth0 <span class="mk">2</span></span>
+<span class="out hl">10.20.1.0/24 dev eth0 proto kernel scope link src 10.20.1.10 <span class="mk">3</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>inet</code></td><td>The interface's IPv4 address with its prefix, <code>10.20.1.10/24</code>, and the broadcast address (<code>brd</code>) the kernel worked out from it. The flags in angle brackets say the interface is up with a working link, and <code>valid_lft forever</code> that the address never expires, because it was assigned rather than leased. <code>eth0</code> is the interface's name; <code>link/ether</code> on the line above is its hardware (MAC) address from P01-T05, and <code>mtu 1500</code> its largest packet.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>default via</code></td><td>The default route: anything not matched by a more specific route goes to the gateway at 10.20.1.1, which Docker, the container engine from P01-T04, placed at the subnet's first address just as clouds do.</td></tr>
+<tr><td><span class="mk">3</span></td><td>The connected route</td><td>The kernel added a route for the interface's own subnet. Any destination inside 10.20.1.0/24 is delivered directly on <code>eth0</code>, without the gateway. <code>proto kernel scope link</code> means the kernel created it from the address; <code>src</code> is the address it sends from.</td></tr>
+</tbody></table></div>
+<p>That third line is the mechanism behind every overlap problem. A host decides whether a destination is local by comparing it with its own subnet. If it matches, the host delivers it on the local network and never asks a router.</p>
+
+<h3 id="c-plan">Planning address space that never overlaps</h3>
+<p>An <dfn class="term">address plan</dfn> is the record of which ranges are allocated to which networks, now and for growth. Its first rule is that <strong>no two networks that might ever need to talk to each other may overlap</strong>. The reason follows from the routes above. Suppose an on-premises depot network uses 10.40.17.0/24 and an Azure subnet uses 10.40.17.0/25, and a VPN joins the two sites. A PC at the depot sending to an Azure VM at 10.40.17.20 sees that address inside its own subnet. It looks for the machine on the local network with ARP (Address Resolution Protocol, the layer 2 request that asks "who has this address?"), and the packet never reaches the depot's router, let alone the VPN. Between whole networks the problem is the same one level up: a router with two routes to the same prefix cannot know which is meant. Azure therefore refuses to peer virtual networks whose address spaces overlap; <dfn class="term">peering</dfn> is Azure's direct private link between two VNets. A VPN or private circuit joining overlapping ranges can only be made to work with address translation.</p>
+<figure class="diagram" id="dg-overlap">
+<svg viewBox="0 0 900 230" role="img" aria-labelledby="dgo-t dgo-d"><title id="dgo-t">Why overlapping ranges cannot be joined</title><desc id="dgo-d">On the left, a depot network 10.40.17.0/24 with a PC at 10.40.17.25 and a router. On the right, an Azure subnet 10.40.17.0/25 with a VM at 10.40.17.20. A VPN joins the two routers. The PC wants to reach 10.40.17.20. Because that address is inside its own /24, it asks for it on the local network instead of sending it to the router, so the packet never reaches the VPN.</desc>
+<rect class="svg-box" x="20" y="30" width="330" height="150" rx="12"/><text class="svg-tb" x="36" y="56">Depot network 10.40.17.0/24</text>
+<rect class="svg-acc" x="40" y="74" width="150" height="54" rx="8"/><text class="svg-t" x="52" y="97">PC 10.40.17.25</text><text class="svg-tm" x="52" y="116">wants 10.40.17.20</text>
+<rect class="svg-box" x="230" y="74" width="100" height="54" rx="8"/><text class="svg-t" x="246" y="105">Router</text>
+<path class="svg-line" d="M115 128 V160 H60" stroke-dasharray="5 4"/><text class="svg-tm" x="40" y="174">"Who has .20?" asked locally</text>
+<path class="svg-line" d="M330 101 H560"/><text class="svg-tm" x="400" y="92">VPN tunnel</text>
+<text class="svg-tb" x="404" y="128" style="fill:hsl(0 70% 60%)">never used</text>
+<rect class="svg-box" x="560" y="30" width="320" height="150" rx="12"/><text class="svg-tb" x="576" y="56">Azure subnet 10.40.17.0/25</text>
+<rect class="svg-box" x="576" y="74" width="100" height="54" rx="8"/><text class="svg-t" x="590" y="105">Gateway</text>
+<rect class="svg-alt" x="700" y="74" width="160" height="54" rx="8"/><text class="svg-t" x="712" y="97">VM 10.40.17.20</text><text class="svg-tm" x="712" y="116">never sees the packet</text>
+<text class="svg-tm" x="20" y="214">The PC compares 10.40.17.20 with its own /24, finds a match, and delivers locally. Routing is never consulted.</text>
+</svg>
+<figcaption>Overlap is decided by arithmetic, not configuration: no firewall rule or route on the far side can fix a host that believes the destination is next door.</figcaption>
+</figure>
+<p>"Might ever need to talk" covers more than today's diagram. It includes on-premises sites, every cloud and region, development and test environments that later share a monitoring or build service, partners and suppliers on VPNs, and the company you have not acquired yet. It also includes ranges that software picks for itself: Docker's default bridge network is 172.17.0.0/16 and it takes further /16s from 172.16.0.0/12 as networks are created, and every AWS account's default VPC is 172.31.0.0/16, so two acquired AWS estates built on defaults overlap each other on day one.</p>
+<p>Good plans share five habits:</p>
+<ol>
+<li><strong>Hierarchy.</strong> One large block per region or site, split into environments, then into virtual networks, then subnets. Each level is a summarisable block, so routes and firewall rules can name a whole region or environment in one prefix.</li>
+<li><strong>Growth headroom.</strong> Each level leaves unallocated blocks next to what it uses, so a network can grow into adjacent space instead of acquiring a second, unrelated range.</li>
+<li><strong>Room for platform subnets.</strong> Gateway, firewall, Bastion and Application Gateway subnets are reserved in the plan from the start, at their required sizes.</li>
+<li><strong>Every environment unique.</strong> Development, test and production each get their own range, even if nobody plans to connect them.</li>
+<li><strong>One register, one owner.</strong> Every allocation is recorded before anything is built, in a spreadsheet at minimum or an <dfn class="term">IPAM</dfn> (IP address management) tool. Azure Virtual Network Manager, Azure's service for managing many virtual networks centrally, includes an IPAM that, generally available since June 2025, hands out non-overlapping ranges from pools; AWS has VPC IP Address Manager for the same job.</li>
+</ol>
+<p>The diagram applies these habits to one region of Ribble Vale Water (RVW), the fictional north-west water company this curriculum designs for. Its Azure design follows the hub-and-spoke pattern (P01-T10): a <em>hub</em> network holds shared services such as the firewall, and each workload gets its own <em>spoke</em> network connected to the hub. The spoke shown holds the meter-reading API (application programming interface: the service other programs call, P02), its <dfn class="term">private endpoints</dfn>, the addresses inside a virtual network through which platform services such as storage and databases are reached privately (P04), and its database; <a href="#ex-spoke">Section 04</a> works out its subnets.</p>
+<figure class="diagram" id="dg-hier">
+<svg viewBox="0 0 900 300" role="img" aria-labelledby="dgh-t dgh-d"><title id="dgh-t">A hierarchical address plan for one Azure region</title><desc id="dgh-d">The block 10.40.0.0/16 for Azure UK South is split into Production 10.40.0.0/17 and Non-production 10.40.128.0/17. Production holds the hub 10.40.0.0/22, the meter-data spoke 10.40.16.0/22, and space for more spokes. The meter-data spoke is split into subnets: Application Gateway /24, API /25, private endpoints /26, data /27, and 544 free addresses.</desc>
+<rect class="svg-acc" x="20" y="120" width="170" height="60" rx="10"/><text class="svg-tb" x="32" y="144">Azure UK South</text><text class="svg-tm" x="32" y="164">10.40.0.0/16</text>
+<path class="svg-line" d="M190 150 H212 V70 H232"/><path class="svg-line" d="M212 150 V230 H232"/>
+<rect class="svg-box" x="232" y="40" width="170" height="60" rx="10"/><text class="svg-tb" x="244" y="64">Production</text><text class="svg-tm" x="244" y="84">10.40.0.0/17</text>
+<rect class="svg-box" x="232" y="200" width="170" height="60" rx="10"/><text class="svg-tb" x="244" y="224">Non-production</text><text class="svg-tm" x="244" y="244">10.40.128.0/17</text>
+<path class="svg-line" d="M402 70 H424 V30 H444"/><path class="svg-line" d="M424 70 V110 H444"/><path class="svg-line" d="M424 110 V180 H444"/>
+<rect class="svg-box" x="444" y="10" width="180" height="40" rx="8"/><text class="svg-t" x="456" y="35">Hub 10.40.0.0/22</text>
+<rect class="svg-acc" x="444" y="88" width="180" height="44" rx="8"/><text class="svg-t" x="456" y="108">Spoke: meter data</text><text class="svg-tm" x="456" y="125">10.40.16.0/22</text>
+<rect class="svg-box" x="444" y="160" width="180" height="40" rx="8" stroke-dasharray="5 4"/><text class="svg-tm" x="456" y="185">space for more spokes</text>
+<path class="svg-line" d="M624 110 H646 V30 H666"/><path class="svg-line" d="M646 78 H666"/><path class="svg-line" d="M646 110 V126 H666"/><path class="svg-line" d="M646 126 V174 H666"/><path class="svg-line" d="M646 174 V222 H666"/>
+<rect class="svg-box" x="666" y="12" width="214" height="36" rx="8"/><text class="svg-t" x="678" y="35">App Gateway /24 · 251</text>
+<rect class="svg-box" x="666" y="60" width="214" height="36" rx="8"/><text class="svg-t" x="678" y="83">API /25 · 123</text>
+<rect class="svg-box" x="666" y="108" width="214" height="36" rx="8"/><text class="svg-t" x="678" y="131">endpoints /26 · 59</text>
+<rect class="svg-box" x="666" y="156" width="214" height="36" rx="8"/><text class="svg-t" x="678" y="179">data /27 · 27</text>
+<rect class="svg-box" x="666" y="204" width="214" height="36" rx="8" stroke-dasharray="5 4"/><text class="svg-tm" x="678" y="227">free: 544 addresses</text>
+<text class="svg-tm" x="20" y="290">Each box is one summarisable block; usable counts allow for Azure's 5 reserved addresses per subnet.</text>
+</svg>
+<figcaption>Read left to right: every level is a single prefix that contains everything to its right. Notice that each level keeps free space next to what it uses.</figcaption>
+</figure>
+<div class="callout pro"><div class="clabel">Pro tip</div><p>Plan in bits, not addresses. Deciding "regions get a /16, environments a /17, spokes a /22" fixes how many of each fit (two environments per region, 32 /22 spokes per environment) before a single range is chosen, and turns every later allocation into looking up the next free block.</p></div>
+<div class="callout scen"><div class="clabel">Scenario · Ribble Vale Water</div><p>RVW inherited a small AWS estate from an acquisition. Its two accounts both still use the default VPC range 172.31.0.0/16. Before anyone proposes connecting them to RVW's Azure hub, the address plan says what the answer will be: not without re-addressing one of them or translating addresses, because the two ranges are identical.</p></div>
+
+<h3 id="c-ipv6">IPv6 and dual stack <span class="tier t-awareness">Awareness</span></h3>
+<p><dfn class="term">IPv6</dfn> is the successor protocol, with 128-bit addresses: 2<sup>128</sup>, enough that addresses stop being scarce. An architect needs to read IPv6 notation, know the standard sizes, and recognise when a specification requires it. An IPv6 address is written as eight groups of four hexadecimal digits (P01-T02), separated by colons. Two rules shorten it: leading zeros in a group may be dropped, and one run of consecutive all-zero groups may be replaced by <code>::</code>, once per address.</p>
+<div class="code"><div class="code-head"><span>IPv6 notation and sizes · Python 3.15.2, python:3.15-slim · captured 1 Dec 2026</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">&gt;&gt;&gt; import ipaddress as ip</span>
+<span class="cmd">&gt;&gt;&gt; a = ip.ip_address("2001:0db8:4a2c:0110:0000:0000:0000:0a1f")</span>
+<span class="cmd">&gt;&gt;&gt; a</span>
+<span class="out hl">IPv6Address('2001:db8:4a2c:110::a1f')<span class="mk">1</span></span>
+<span class="cmd">&gt;&gt;&gt; a.exploded</span>
+<span class="out">'2001:0db8:4a2c:0110:0000:0000:0000:0a1f'</span>
+<span class="cmd">&gt;&gt;&gt; site = ip.ip_network("2001:db8:4a2c::/48")</span>
+<span class="cmd">&gt;&gt;&gt; site.num_addresses // ip.ip_network("2001:db8:4a2c:110::/64").num_addresses</span>
+<span class="out hl">65536<span class="mk">2</span></span>
+<span class="cmd">&gt;&gt;&gt; ip.ip_network("2001:db8:4a2c:110::/64").num_addresses</span>
+<span class="out hl">18446744073709551616<span class="mk">3</span></span>
+<span class="cmd">&gt;&gt;&gt; ip.ip_address("fe80::1").is_link_local, ip.ip_address("fd12:3456:789a:1::10").is_private</span>
+<span class="out hl">(True, True)<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Result</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Compressed form</td><td>Leading zeros dropped (<code>0db8</code> → <code>db8</code>, <code>0110</code> → <code>110</code>) and the three zero groups replaced by <code>::</code>. <code>exploded</code> writes it out in full again. <code>2001:db8::/32</code> is reserved for documentation, like IPv4's 192.0.2.0/24; RFC 9637 (2024) added a larger one, <code>3fff::/20</code>.</td></tr>
+<tr><td><span class="mk">2</span></td><td>65,536 subnets</td><td>A site is typically given a /48. Subnets are always /64, so a site has 64 − 48 = 16 bits of subnet number: 2<sup>16</sup> = 65,536 subnets.</td></tr>
+<tr><td><span class="mk">3</span></td><td>2<sup>64</sup> per subnet</td><td>Every /64 holds about 18.4 billion billion addresses. Nobody sizes an IPv6 subnet by host count; the arithmetic of the IPv4 sections does not apply.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Link-local and ULA</td><td><code>fe80::/10</code> addresses are link-local: every IPv6 interface has one, usable only on its own network. <code>fd00::/8</code> holds <dfn class="term">unique local addresses</dfn> (ULA), IPv6's nearest equivalent to private ranges, meant to be generated with a random 40-bit part so that two organisations' ranges almost never collide. Public IPv6 addresses (global unicast) come from <code>2000::/3</code>.</td></tr>
+</tbody></table></div>
+<figure class="diagram" id="dg-v6">
+<svg viewBox="0 0 900 170" role="img" aria-labelledby="dg6-t dg6-d"><title id="dg6-t">The parts of an IPv6 address</title><desc id="dg6-d">The address 2001:db8:4a2c:0110::a1f is divided into three parts: the first 48 bits, 2001:db8:4a2c, are the site prefix assigned by a provider; the next 16 bits, 0110, are the subnet number chosen by the organisation; and the last 64 bits are the interface identifier of one host.</desc>
+<rect class="svg-acc" x="20" y="40" width="300" height="56" rx="8"/><text class="svg-t" x="96" y="74" style="font-family:'JetBrains Mono',monospace">2001:0db8:4a2c</text>
+<rect class="svg-alt" x="326" y="40" width="110" height="56" rx="8"/><text class="svg-t" x="364" y="74" style="font-family:'JetBrains Mono',monospace">0110</text>
+<rect class="svg-box" x="442" y="40" width="438" height="56" rx="8"/><text class="svg-t" x="530" y="74" style="font-family:'JetBrains Mono',monospace">0000:0000:0000:0a1f</text>
+<text class="svg-tb" x="20" y="28">48 bits: site prefix</text><text class="svg-tb" x="326" y="28">16 bits</text><text class="svg-tb" x="442" y="28">64 bits: interface identifier</text>
+<text class="svg-tm" x="20" y="120">assigned by the provider or registry</text>
+<text class="svg-tm" x="326" y="120">subnet number:</text><text class="svg-tm" x="326" y="136">65,536 subnets</text>
+<text class="svg-tm" x="442" y="120">one host; the /64 boundary is fixed, so every subnet is the same size</text>
+<text class="svg-tm" x="20" y="160">Planning IPv6 means planning the 16 subnet bits; the host part is never short.</text>
+</svg>
+<figcaption>IPv4 planning juggles host counts; IPv6 planning only numbers subnets. Notice that the /64 line never moves.</figcaption>
+</figure>
+<p>IPv4 and IPv6 cannot talk to each other directly, so most networks run both at once: <dfn class="term">dual stack</dfn>, every interface holding an IPv4 and an IPv6 address, with clients using whichever the destination offers. In Azure a dual-stack design follows Azure's rules, which are not every provider's:</p>
+<ul>
+<li>IPv6 subnets must be exactly /64.</li>
+<li>Every network interface must still have an IPv4 address; IPv6-only VMs are not supported.</li>
+<li>Public IPv6 addresses are free.</li>
+<li>Several services are IPv4-only, including Azure Firewall, whose subnet must stay IPv4-only, and Azure Container Apps, the container hosting service from P01-T04.</li>
+</ul>
+<p>Azure Front Door, Microsoft's global layer 7 edge service (P01-T05), and Application Gateway v2 can accept IPv6 from clients and talk to IPv4-only servers behind them. NAT is rarely used with IPv6: addresses are plentiful, so hosts keep their own, and filtering does the job NAT was sometimes credited with. When a specification says "IPv6", the useful question is "on which hops?": usually the internet-facing edge, rarely every internal link. <a href="#ex-ipv6">Section 04</a> reads such a requirement.</p>
+
+<h4 id="c-artefacts">Artefacts table</h4>
+<div class="tw"><table><thead><tr><th>Artefact or command</th><th>What it tells you</th><th>It is read in</th></tr></thead><tbody>
+<tr><td><code>ipcalc</code></td><td>Network, broadcast, host range and mask for one address and prefix</td><td><a href="#c-cidr">Prefixes</a>; <a href="#project">Section 10</a></td></tr>
+<tr><td>Python <code>ipaddress</code></td><td>Splitting, alignment, overlap and summary checks</td><td><a href="#c-arith">Arithmetic</a>; <a href="#c-ipv6">IPv6</a></td></tr>
+<tr><td><code>ip addr</code>, <code>ip route</code></td><td>A host's own address, prefix, gateway and connected routes</td><td><a href="#c-cloud">Cloud addresses</a>; <a href="#f-docker">Section 06</a></td></tr>
+<tr><td>Subnet plan for one spoke</td><td>Each subnet's prefix, size, usable count and reason</td><td><a href="#ex-spoke">Section 04</a></td></tr>
+<tr><td>Address register (a CSV, comma-separated values, file) and <code>plan_check.py</code></td><td>Every allocation, checked for alignment, fit and overlap</td><td><a href="#ex-review">Section 04</a>; <a href="#as-run">Section 08</a>; <a href="#project">Section 10</a></td></tr>
+<tr><td>Requirement response for IPv6</td><td>Which hops are dual stack and which components cannot be</td><td><a href="#ex-ipv6">Section 04</a></td></tr>
+</tbody></table></div>
+
+<h3 id="key-terms">Key terms</h3>
+<dl class="defs">
+<dt>Prefix length</dt><dd>How many leading bits of an address name the network: the <code>/26</code> in <code>10.40.17.128/26</code>.</dd>
+<dt>Subnet mask</dt><dd>The prefix written as 32 bits of ones then zeros, in dotted decimal: /26 is 255.255.255.192.</dd>
+<dt>CIDR</dt><dd>Writing a range as a network address plus a prefix length, with no fixed classes.</dd>
+<dt>Network and broadcast addresses</dt><dd>The first and last addresses of a range: all host bits 0, all host bits 1. Neither is given to a host.</dd>
+<dt>Block size</dt><dd>The number of addresses in a prefix, 2<sup>32−p</sup>; a prefix must start on a multiple of it.</dd>
+<dt>RFC 1918</dt><dd>The three private IPv4 ranges: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16.</dd>
+<dt>Reserved addresses</dt><dd>Addresses a cloud keeps in every subnet: 5 in Azure and AWS, 4 in Google Cloud.</dd>
+<dt>Overlap</dt><dd>Two ranges sharing any address. Networks that overlap cannot be routed to each other.</dd>
+<dt>Summarisation</dt><dd>Combining aligned neighbouring blocks into one shorter prefix.</dd>
+<dt>Dual stack</dt><dd>Running IPv4 and IPv6 side by side on the same interfaces.</dd>
+</dl>
+
+<h3 id="build-up">From one number to an estate: the layers</h3>
+<ol class="chain">
+<li><span class="c-name">An address</span><span class="c-desc">32 bits, written as four octets.</span></li>
+<li><span class="c-name">A prefix</span><span class="c-desc">A line through the bits: network on the left, host on the right; size 2<sup>32−p</sup>.</span></li>
+<li><span class="c-name">A subnet</span><span class="c-desc">An aligned block carved from a larger one, minus the addresses its platform keeps.</span></li>
+<li><span class="c-name">A virtual network</span><span class="c-desc">An address space holding subnets, sized for the services that must live in it.</span></li>
+<li><span class="c-name">An address plan</span><span class="c-desc">A hierarchy of non-overlapping blocks across every site, cloud and environment that may ever connect.</span></li>
+</ol>
+
+<h3 id="compare">Kinds of address space compared</h3>
+<div class="tw"><table><thead><tr><th>Kind</th><th>Example</th><th>Routed on the internet?</th><th>Typical use</th><th>Main risk</th></tr></thead><tbody>
+<tr><td>Public IPv4</td><td>Assigned by a registry or a cloud provider</td><td>Yes</td><td>Internet-facing endpoints</td><td>Scarce and charged for; every one is exposed to scanning</td></tr>
+<tr><td>Private IPv4 (RFC 1918)</td><td>10.0.0.0/8</td><td>No</td><td>Everything internal</td><td>Everyone reuses it, so overlaps</td></tr>
+<tr><td>Shared address space</td><td>100.64.0.0/10</td><td>No</td><td>Carrier-grade NAT; some cloud estates</td><td>Mobile and broadband carriers may already use it</td></tr>
+<tr><td>Public range used privately</td><td>A registry block someone else owns</td><td>Yes, to its real owner</td><td>Avoid</td><td>The real owner's services become unreachable</td></tr>
+<tr><td>IPv6 unique local (ULA)</td><td>fd12:3456:789a::/48</td><td>No</td><td>Internal IPv6</td><td>Low, if the random part really is random</td></tr>
+<tr><td>IPv6 global unicast</td><td>2000::/3</td><td>Yes</td><td>Internet-facing and, often, internal IPv6</td><td>Reachability decided entirely by filtering</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 02 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 02</div><h2 id="why">Why it matters to an architect</h2><p class="tagline">The cheapest decision to get right and the dearest to change</p></div>
+<p>An address plan costs nothing to write and is almost impossible to change once systems run on it. Every VM, private endpoint, firewall rule, route, VPN definition and partner allow list carries addresses, so moving a network to a new range means touching all of them, usually with downtime. Meanwhile the decisions that need the plan arrive later and from elsewhere: a hybrid connection to on-premises sites, a peering to a shared monitoring hub, an acquisition, a supplier's VPN. Each one fails at the moment of connection if two ranges overlap, and the overlap was decided months or years before by whoever picked the first default.</p>
+<p>The arithmetic matters for the same reason. A subnet sized to today's instance count, without the five addresses Azure keeps or the instances added at peak, fails when the service scales out, the one moment it must not. An architect who can subnet a range by hand, spot an overlap on sight and say which hops a "must support IPv6" clause really affects settles these in the design review, where they cost minutes, instead of in an incident or a re-addressing project.</p>
+</section>
+
+<!-- 03 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 03</div><h2 id="experts">How experts think about it</h2><p class="tagline">The questions they ask before writing a single prefix</p></div>
+<ol>
+<li><strong>What will this network ever need to reach?</strong> Not today's diagram: on-premises sites, other regions and clouds, partners, shared services, and the next acquisition.</li>
+<li><strong>Which ranges are already taken, including by defaults?</strong> The register, plus Docker's 172.17.0.0/16, AWS's 172.31.0.0/16 default VPCs, home and supplier 192.168 ranges, and carriers' 100.64.0.0/10.</li>
+<li><strong>What is the peak number of addresses, not the average?</strong> Maximum scale-out, upgrade surges, platform instances and the provider's reserved addresses.</li>
+<li><strong>Which platform services need their own subnet?</strong> Gateway, firewall, Bastion, Application Gateway: reserved now at their required sizes.</li>
+<li><strong>Can each level be summarised as one prefix?</strong> If a region needs five unrelated ranges to describe it, routes and rules will multiply.</li>
+<li><strong>Does any requirement mention IPv6?</strong> If so, on which hops, and which components in those hops are IPv4-only.</li>
+</ol>
+<p>The beginner's mistake is to treat addressing as an implementation detail: accept whatever range a portal or template suggests first, size the subnet to the instances in the first release, and let each team choose its own range. Experts do the opposite. They allocate from one register before anything is built, size for the peak with headroom, keep every environment unique, and check every new range against everything it might one day meet.</p>
+<div class="callout frame" id="expert-frame"><div class="clabel">Expert frame</div>
+<p>An address plan works like a national telephone numbering plan. The area code is the prefix: exchanges route on it alone and only the local exchange reads the rest of the number. A big city gets a short area code with room for millions of numbers; a village a long one. Area codes are summarisable, since every number in a region starts the same way, and growth is planned by keeping codes unallocated. Give two towns the same area code and a caller in one can never ring the other, because the dialling itself sends the call next door.</p>
+<p class="limit"><b>Where the analogy breaks:</b> telephone numbers are issued by one authority that never repeats them. Private IP ranges have no authority at all: every organisation, every product default and every home router draws from the same few ranges, so unique numbering exists only if your own register enforces it.</p>
+</div>
+</section>
+
+<!-- 04 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 04</div><h2 id="examples">Worked examples</h2><p class="tagline">Subnetting a spoke, reviewing an inherited register, and reading an IPv6 requirement</p></div>
+<h3 id="ex-spoke">Subnetting RVW's meter-data spoke by hand</h3>
+<p>The meter-data spoke from <a href="#dg-hier">Section 01's hierarchy</a> has been allocated 10.40.16.0/22 from RVW's production block. Its requirements:</p>
+<ul>
+<li>An Application Gateway v2 with a WAF (web application firewall, P01-T05) in front of the meter-reading API: a dedicated subnet, /24 recommended.</li>
+<li>The API on a <dfn class="term">scale set</dfn>, Azure's group of identical VMs that adds and removes instances automatically: 40 instances at today's peak, planned to grow by half, so 60.</li>
+<li>Private endpoints for storage and databases (P04): 20 now, 40 expected.</li>
+<li>A database cluster of 6 VMs.</li>
+</ul>
+<p>Work largest first. The gateway takes the first /24, 10.40.16.0/24. The API needs 60 usable addresses: a /26 has 64 − 5 = 59, one short, so it takes a /25 (123 usable), and the next free /25 boundary is 10.40.17.0. Private endpoints need 40: a /26 gives 59, placed at the next multiple of 64, 10.40.17.128. The database needs 6; a /28 would give 11, but a cluster that grows by one node pair would be cramped, so it gets a /27 (27 usable) at 10.40.17.192. What remains, 10.40.17.224/27 and 10.40.18.0/23, is 32 + 512 = 544 addresses, 53.1% of the spoke, kept free and contiguous.</p>
+<div class="code"><div class="code-head"><span>Subnet plan · RVW meter-data spoke, production, UK South · illustrative values</span><span class="lang">yaml</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">spoke: meter-data-prod          # 10.40.16.0/22: 1,024 addresses</span>
+<span class="out">subnets:</span>
+<span class="out hl">  - name: snet-appgw            # dedicated; /24 recommended for v2<span class="mk">1</span></span>
+<span class="out">    prefix: 10.40.16.0/24       # 256 addresses, 251 usable; max need 131</span>
+<span class="out hl">  - name: snet-api              # scale set, 60 at planned peak<span class="mk">2</span></span>
+<span class="out">    prefix: 10.40.17.0/25       # 128 addresses, 123 usable (/26 = 59: too few)</span>
+<span class="out">  - name: snet-endpoints        # private endpoints, 40 expected</span>
+<span class="out">    prefix: 10.40.17.128/26     # 64 addresses, 59 usable</span>
+<span class="out hl">  - name: snet-data             # 6 VMs, room for growth<span class="mk">3</span></span>
+<span class="out">    prefix: 10.40.17.192/27     # 32 addresses, 27 usable</span>
+<span class="out hl">free:                           # contiguous, for new subnets or growth<span class="mk">4</span></span>
+<span class="out">  - 10.40.17.224/27             # 32</span>
+<span class="out">  - 10.40.18.0/23               # 512</span>
+<span class="out hl">first_usable: { snet-api: 10.40.17.4, snet-endpoints: 10.40.17.132 }<span class="mk">5</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Part</th><th>Why it is there</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Gateway first</td><td>Largest first. The comment records the reason for the size (Microsoft's recommendation and the 131-address maximum), so a reviewer can challenge the reason rather than the number.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Sized for the peak</td><td>The requirement is the planned peak after growth, compared with usable addresses, not the block size. The rejected /26 is recorded because 59 against 60 is exactly the mistake a later reader might make.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Judgement, stated</td><td>A /28 would meet today's need; the extra 16 addresses cost nothing in private space and avoid a re-addressing later.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Free space recorded</td><td>Unallocated blocks are listed, not left implicit, so the next allocation is a lookup. They sit after the used blocks, so the /23 can still become one large subnet.</td></tr>
+<tr><td><span class="mk">5</span></td><td>First usable addresses</td><td>Azure keeps .0 to .3 of each subnet, so the first address a VM can receive is the network address plus 4. Useful when a team asks why a server did not get ".1".</td></tr>
+</tbody></table></div>
+<figure class="diagram" id="dg-vlsm">
+<svg viewBox="0 0 900 230" role="img" aria-labelledby="dgv-t dgv-d"><title id="dgv-t">The meter-data spoke 10.40.16.0/22 divided largest first</title><desc id="dgv-d">A bar represents 1,024 addresses. From the left: Application Gateway /24 (256 addresses) from 10.40.16.0, API /25 (128) from 10.40.17.0, endpoints /26 (64) from 10.40.17.128, data /27 (32) from 10.40.17.192, a free /27 (32) from 10.40.17.224, and a free /23 (512) from 10.40.18.0 to 10.40.19.255.</desc>
+<rect class="svg-acc" x="30" y="70" width="210" height="56"/><text class="svg-t" x="42" y="96">App Gateway</text><text class="svg-tm" x="42" y="114">/24 · 256</text>
+<rect class="svg-acc" x="240" y="70" width="105" height="56"/><text class="svg-t" x="250" y="96">API</text><text class="svg-tm" x="250" y="114">/25 · 128</text>
+<rect class="svg-acc" x="345" y="70" width="52" height="56"/><text class="svg-tm" x="351" y="102">/26</text>
+<rect class="svg-acc" x="397" y="70" width="26" height="56"/>
+<rect class="svg-box" x="423" y="70" width="26" height="56" stroke-dasharray="4 3"/>
+<rect class="svg-box" x="449" y="70" width="421" height="56" stroke-dasharray="4 3"/><text class="svg-t" x="610" y="96">free /23 · 512</text><text class="svg-tm" x="590" y="114">growth or a large new subnet</text>
+<path class="svg-line" d="M30 62 V40"/><text class="svg-tm" x="30" y="32">10.40.16.0</text>
+<path class="svg-line" d="M240 62 V40"/><text class="svg-tm" x="240" y="32">10.40.17.0</text>
+<path class="svg-line" d="M345 62 V48"/><text class="svg-tm" x="345" y="44">.17.128</text>
+<path class="svg-line" d="M449 62 V40"/><text class="svg-tm" x="449" y="32">10.40.18.0</text>
+<path class="svg-line" d="M870 62 V40"/><text class="svg-tm" x="790" y="32">.19.255</text>
+<path class="svg-line" d="M371 134 V160 H330"/><text class="svg-tm" x="230" y="174">endpoints /26 · 64</text>
+<path class="svg-line" d="M410 134 V186 H380"/><text class="svg-tm" x="292" y="200">data /27 · 32 (.17.192)</text>
+<path class="svg-line" d="M436 134 V212 H430"/><text class="svg-tm" x="440" y="216">free /27 · 32 (.17.224)</text>
+</svg>
+<figcaption>Largest first leaves every block aligned and the free space in two contiguous pieces. Notice that placing the /27 first, at 10.40.16.0, would have pushed the /24 to 10.40.17.0 and split the free space.</figcaption>
+</figure>
+
+<h3 id="ex-review">Reviewing an inherited address register</h3>
+<p>RVW's new platform team inherits the address register below, a CSV (comma-separated values) file in which each row is one allocation. The top seven rows are address spaces: on-premises sites, the treatment works' demilitarised zone (DMZ, the separate network where the historian that publishes operational data read-only sits), two AWS accounts from the acquisition, the Azure region, a proposed analytics VNet and a supplier's VPN. The last four are the meter-data spoke's subnets as an earlier draft had them, with the number of addresses each must hold. The <code>reserved</code> column is the provider's reserved count. Read it by hand before reaching for a tool; the method is to write each prefix as its first and last address and compare.</p>
+<div class="code"><div class="code-head"><span>inherited.csv · RVW address register, draft · illustrative values</span><span class="lang">csv</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">name,prefix,parent,reserved,need</span>
+<span class="out hl">onprem-sites,10.0.0.0/12,,,<span class="mk">1</span></span>
+<span class="out">onprem-ot-dmz,192.168.50.0/24,,,</span>
+<span class="out hl">aws-acq-prod,172.31.0.0/16,,,<span class="mk">2</span></span>
+<span class="out">aws-acq-dev,172.31.0.0/16,,,</span>
+<span class="out">azure-uksouth,10.40.0.0/16,,,</span>
+<span class="out hl">azure-analytics,10.8.0.0/16,,,<span class="mk">1</span></span>
+<span class="out hl">supplier-vpn,10.40.64.0/20,,,<span class="mk">3</span></span>
+<span class="out">meter-appgw,10.40.16.0/24,azure-uksouth,5,131</span>
+<span class="out hl">meter-web,10.40.17.0/26,azure-uksouth,5,60<span class="mk">4</span></span>
+<span class="out">meter-pe,10.40.17.64/26,azure-uksouth,5,40</span>
+<span class="out hl">meter-data,10.40.17.100/27,azure-uksouth,5,6<span class="mk">5</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Finding</th><th>Working</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Analytics VNet inside the on-premises range</td><td>A /12 has a block of 16 in the second octet, so 10.0.0.0/12 runs from 10.0.0.0 to 10.15.255.255. 10.8.0.0/16 lies inside it. Once the hybrid link exists, on-premises hosts in 10.8.x will treat analytics as unreachable or as their own neighbours.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Two identical AWS ranges</td><td>Both acquired accounts kept the default VPC range. They cannot be connected to each other or both to RVW without re-addressing one, or translating.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Supplier inside Azure's block</td><td>A /20 has a block of 16 in the third octet: 10.40.64.0 to 10.40.79.255, inside 10.40.0.0/16. It does not clash with any subnet yet, but RVW can no longer use that part of its own region, and must not try to.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Subnet too small</td><td>A /26 holds 64; minus Azure's 5 is 59, and the need is 60. The scale set will fail at its 60th instance.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Misaligned, then overlapping</td><td>A /27 must start on a multiple of 32; 100 is not one, so the network is really 10.40.17.96/27 (.96 to .127). meter-pe is .64 to .127, so the two overlap on .96 to .127.</td></tr>
+</tbody></table></div>
+<p>Six problems in eleven lines, and none of them visible to anyone who reads prefixes as labels rather than ranges. <a href="#as-run">Section 08</a> runs the same register through a script and gets the same six.</p>
+
+<h3 id="ex-ipv6">Reading an IPv6 requirement</h3>
+<p>A tender response for RVW's customer portal must answer the requirement below. The response states which hops are dual stack, what that changes, and what stays IPv4. It is written in Azure's terms, because Azure's IPv6 rules are its own.</p>
+<div class="code"><div class="code-head"><span>Requirement and response · RVW customer portal · illustrative</span><span class="lang">markdown</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">REQ-NET-07  The customer portal and meter-reading API shall be reachable</span>
+<span class="cmd">            by customers over both IPv4 and IPv6.</span>
+<span class="out hl">Scope:      customer-facing hop only; internal hops stay IPv4<span class="mk">1</span></span>
+<span class="out hl">Edge:       Azure Front Door accepts IPv4 and IPv6 from clients and<span class="mk">2</span></span>
+<span class="out">            reaches the IPv4-only origin; no VNet change needed.</span>
+<span class="out hl">If instead the Application Gateway is the public entry: add an IPv6<span class="mk">3</span></span>
+<span class="out">            range to the spoke VNet and a /64 to its subnet (dual stack).</span>
+<span class="out hl">Unaffected: Azure Firewall (IPv4-only subnet), Container Apps (no IPv6)<span class="mk">4</span></span>
+<span class="out hl">Data:       client-address fields widened to 45 characters<span class="mk">5</span></span>
+<span class="out hl">Controls:   WAF allow lists and rate limits written per IPv6 /64<span class="mk">6</span></span>
+<span class="out hl">Names:      AAAA records published for the portal (P01-T11)<span class="mk">7</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Why it is there</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Scope first</td><td>The requirement is about customers reaching the service. Stating that internal hops stay IPv4 prevents the clause being read as "make everything dual stack", which Azure could not do anyway.</td></tr>
+<tr><td><span class="mk">2</span></td><td>IPv6 at the edge</td><td>A layer 7 edge service (P01-T05) ends the client's connection and opens its own to the origin, so the two sides can use different IP versions.</td></tr>
+<tr><td><span class="mk">3</span></td><td>The dual-stack alternative</td><td>Application Gateway v2 can have an IPv6 front end, but only in a dual-stack VNet, and Azure IPv6 subnets are exactly /64.</td></tr>
+<tr><td><span class="mk">4</span></td><td>IPv4-only components named</td><td>Saying what does not change, and why, closes the question before a reviewer asks it.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Field lengths</td><td>An IPv4 address is at most 15 characters as text; an IPv6 address can be up to 45 (39 in full hexadecimal form, 45 when written with an embedded IPv4 part). A database column sized for 15 rejects or truncates IPv6 clients' addresses in logs and audit records.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Per /64, not per address</td><td>An IPv6 client often uses several addresses from its /64 over time, so a per-address limit or block is easy to sidestep; matching the /64 treats the client's subnet as the unit.</td></tr>
+<tr><td><span class="mk">7</span></td><td>Name records</td><td>An AAAA record is the DNS entry that gives a name's IPv6 address (P01-T11). Without one, clients never try IPv6, however the network is built.</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 05 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">Sizing a subnet, then placing it</p></div>
+<p>The inputs are the workload's peak address count, the platform's reserved count and any required sizes, the growth expected over the plan's life, and the register of everything already allocated. The steps:</p>
+<ol>
+<li><strong>Count the peak.</strong> The maximum instance count a scale set or cluster may reach, plus instances added temporarily during upgrades, plus platform instances (gateways, load balancer front ends) and private endpoints. Some platforms, such as AKS (Azure Kubernetes Service, P06), add a temporary node during each upgrade, which needs a free address.</li>
+<li><strong>Add growth.</strong> Apply the expected growth to the peak, not to the average.</li>
+<li><strong>Find the smallest prefix whose usable count covers it.</strong> Usable = 2<sup>32−p</sup> minus the provider's reserved count; the table below gives Azure's. Apply any minimum the service requires.</li>
+<li><strong>Place it largest first</strong>, at the next free multiple of its size inside the parent block.</li>
+<li><strong>Check it against the register</strong>, every address space that could ever connect, and record it before building.</li>
+</ol>
+<div class="tw"><table><thead><tr><th>Prefix</th><th>/29</th><th>/28</th><th>/27</th><th>/26</th><th>/25</th><th>/24</th><th>/23</th><th>/22</th></tr></thead><tbody>
+<tr><td>Addresses</td><td>8</td><td>16</td><td>32</td><td>64</td><td>128</td><td>256</td><td>512</td><td>1,024</td></tr>
+<tr><td>Usable in Azure or AWS (−5)</td><td>3</td><td>11</td><td>27</td><td>59</td><td>123</td><td>251</td><td>507</td><td>1,019</td></tr>
+</tbody></table></div>
+<p><em>Worked:</em> RVW's billing-print service runs on a scale set that may reach 200 instances at month end, and the business expects volume to grow by half over the plan's five years: 200 × 1.5 = 300 addresses. A /24 holds 251 usable, too few; a /23 holds 507, enough with 207 to spare. The /23 must start on a multiple of 512 addresses, which means an even number in the third octet: 10.40.20.0/23 is valid, 10.40.21.0/23 is not. In private address space the cost of the larger block is nothing; the cost of the smaller one is a failed scale-out and a migration to a new subnet.</p>
+<p>Two judgements sit on top of the arithmetic. First, generous is not unlimited: a /16 per virtual network looks safe but exhausts the private ranges across a large estate, as <a href="#antipatterns">Section 07</a> calculates. Size each level for its realistic peak with headroom, and keep the spare space next to it so it can grow. Second, the choice of a top-level range for a region or site deserves the most care, because everything below inherits it. Check it against on-premises ranges, partners, product defaults and carriers before the first subnet exists.</p>
+</section>
+
+<!-- 06 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 06</div><h2 id="fails">How it fails</h2><p class="tagline">What you see, what is happening, how to confirm and fix it</p></div>
+<div class="fcard" id="f-full"><div class="fcard-head"><span class="fname">Scale-out fails at the busiest moment</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>At month end the scale set stops adding instances, or a platform upgrade fails part-way. Azure returns the error code <code>SubnetIsFull</code>, with a message that the subnet "does not have enough capacity" for the addresses requested.</p></div>
+<div><span class="fl">What is actually happening</span><p>The subnet was sized for the instance count at launch, or for the block size rather than the usable count. With Azure's 5 reserved addresses, a /26 holds 59; the 60th instance, or the extra instance an upgrade adds before removing an old one, has nowhere to go.</p></div>
+<div><span class="fl">How to confirm</span><p>The Subnets page of the virtual network shows an Available IPs column; it reads 0 or close to it. Compare the subnet's usable count with the scale set's maximum instance count plus any upgrade surge.</p></div>
+<div><span class="fl">Fix</span><p>A subnet in use cannot be resized. Create a larger subnet in free space, ideally the block left next to it, and move the workload: a new scale set, or for AKS a new node pool (group of node VMs), in the new subnet, then drain the old one. Lowering the maximum instance count buys time only.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Size every subnet from the peak including surge and growth, compared with usable addresses, as in <a href="#decision">Section 05</a>; alert when available addresses fall below the next scale step.</p></div>
+</div></div>
+
+<div class="fcard" id="f-docker"><div class="fcard-head"><span class="fname">A server is unreachable from some machines only</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>RVW's build agents cannot reach the legacy scheduling database at 172.19.40.12 on premises, though every office PC can. Connections time out; the database's firewall shows no attempts at all.</p></div>
+<div><span class="fl">What is actually happening</span><p>The build agents run Docker. Each Docker network created without a stated range takes a /16 from 172.16.0.0/12, and the kernel adds a connected route for it. The third network took 172.19.0.0/16, so packets for 172.19.40.12 go to a local Docker bridge instead of the default gateway.</p></div>
+<div class="wide"><span class="fl">How to confirm</span><p>On the affected machine, ask the kernel which way it would send the packet. This is the build lab's own routing table after three networks were created:</p>
+<div class="code"><div class="code-head"><span>Host routes on a Docker host · iproute2 6.19.0, Docker Engine 29.9.3 · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ ip route</span>
+<span class="out">default via 192.0.2.1 dev eth0 </span>
+<span class="out">172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1 linkdown </span>
+<span class="out">172.18.0.0/16 dev br-37b455d907c3 proto kernel scope link src 172.18.0.1 linkdown </span>
+<span class="out hl">172.19.0.0/16 dev br-67c7f6d07a2c proto kernel scope link src 172.19.0.1 linkdown <span class="mk">1</span></span>
+<span class="out">172.20.0.0/16 dev br-5a399cdad422 proto kernel scope link src 172.20.0.1 linkdown </span>
+<span class="out">192.0.2.0/24 dev eth0 proto kernel scope link src 192.0.2.2 </span>
+<span class="cmd">$ ip route get 172.19.40.12</span>
+<span class="out hl">172.19.40.12 dev br-67c7f6d07a2c src 172.19.0.1 uid 0 <span class="mk">2</span></span>
+<span class="out">    cache </span></code></pre></div>
+<p><span class="mk">1</span> Docker's networks: the default bridge (<code>docker0</code>) on 172.17.0.0/16 and one bridge per created network (<code>br-</code> followed by the network's ID). <code>linkdown</code> means no container is attached yet; the route still wins. This lab's host network happens to use a documentation range, 192.0.2.0/24. <span class="mk">2</span> The answer: out through a Docker bridge, not via the gateway at 192.0.2.1. <code>ip route get</code> asks the kernel to choose a route for one address without sending anything.</p></div>
+<div><span class="fl">Fix</span><p>Set Docker's <code>default-address-pools</code>, the ranges it carves networks from, and <code>bip</code>, the default bridge's own address and prefix, in <code>/etc/docker/daemon.json</code> to a range reserved for container hosts in the register, restart Docker and recreate the networks.</p></div>
+<div><span class="fl">Prevention</span><p>Treat container hosts, VPN client pools and other software-chosen ranges as allocations in the address register, with ranges set by configuration, not by defaults.</p></div>
+</div></div>
+
+<div class="fcard" id="f-misaligned"><div class="fcard-head"><span class="fname">An allow-list entry admits far more than intended</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Nothing, until an audit of a partner allow list finds that a supplier's "one server" entry admits 128 addresses, including machines the supplier shares with other customers.</p></div>
+<div><span class="fl">What is actually happening</span><p>The intent was the single host 10.40.17.200, which is <code>10.40.17.200/32</code>. Someone typed <code>10.40.17.200/25</code>. Some tools refuse a prefix with host bits set; others quietly round it down to its network, here 10.40.17.128/25, as Python did with <code>strict=False</code> in <a href="#c-arith">Section 01</a>. The tool that stored this rule was one of the quiet ones.</p></div>
+<div><span class="fl">How to confirm</span><p>Read the rule back from the device or service as stored, not from the change request. If the stored prefix differs from what was typed, or a single host appears with a prefix shorter than /32, the entry was normalised.</p></div>
+<div><span class="fl">Fix</span><p>Replace it with the intended prefix, /32 for one host. Docker shows what a strict tool says instead: <code>invalid subnet 10.30.1.200/25: it should be 10.30.1.128/25</code>.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Validate every prefix strictly before it reaches a device: a pipeline step or a checker like the one in <a href="#as-run">Section 08</a> refuses any prefix whose host bits are not zero.</p></div>
+</div></div>
+
+<div class="fcard" id="f-v6"><div class="fcard-head"><span class="fname">The IPv6 acceptance test fails at go-live</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>The test for "reachable over IPv4 and IPv6" fails: <code>curl -6</code>, which forces curl to use IPv6, cannot connect, although the design was signed off as dual stack.</p></div>
+<div><span class="fl">What is actually happening</span><p>"Dual stack" was applied to the virtual network, but the public entry point chosen was a component that cannot carry IPv6 in that position, or no IPv6 address and name record were ever published for it. Clients have nothing IPv6 to connect to.</p></div>
+<div><span class="fl">How to confirm</span><p>Ask DNS for the name's AAAA record; none means clients never try IPv6. If one exists, check each component on the customer-facing hop against the provider's IPv6 support list.</p></div>
+<div><span class="fl">Fix</span><p>Put an IPv6-capable entry point on the customer-facing hop, such as Front Door or a dual-stack Application Gateway v2, and publish its AAAA record.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Answer every IPv6 requirement hop by hop, naming the IPv4-only components, as in <a href="#ex-ipv6">Section 04</a>, and test with <code>curl -6</code> before go-live.</p></div>
+</div></div>
+</section>
+
+<!-- 07 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 07</div><h2 id="antipatterns">Anti-patterns</h2><p class="tagline">Habits that look generous, tidy or clever and end in re-addressing</p></div>
+<div class="ap"><div class="ap-label">A /16 for everything</div><div class="ap-title">"Give every VNet a /16; addresses are free."</div>
+<p class="ap-row"><b>Assumption:</b> private address space is effectively unlimited, so bigger is always safer.</p>
+<p class="ap-row"><b>Damage:</b> 10.0.0.0/8 holds only 256 /16s. If on-premises sites already use 10.0.0.0/12, that is 16 gone, leaving 240. With two regions and three environments, each workload takes 6 /16s, so the 41st workload finds no 10.x space left, while a typical spoke of 300 addresses uses 0.46% of its /16. The next workloads land in 172.16.0.0/12, where Docker's and AWS's defaults already live.</p>
+<p class="ap-fix"><b>Fix:</b> size each level for its realistic peak with adjacent headroom (/22 to /24 spokes are common) and allocate from a hierarchy, so a region is one /16 rather than one /16 per workload.</p></div>
+
+<div class="ap"><div class="ap-label">The same range in every environment</div><div class="ap-title">"Dev, test and prod are never connected, so they can all be 10.40.0.0/16."</div>
+<p class="ap-row"><b>Assumption:</b> environments are isolated forever, so identical ranges keep templates simple.</p>
+<p class="ap-row"><b>Damage:</b> the first shared service, a build agent pool, a monitoring hub or a single on-premises connection, needs routes to all three, and overlapping ranges cannot be peered. Re-addressing two environments of 12 spokes each, at an illustrative 3 person-days a spoke, is 72 person-days, about £43,200 at an illustrative £600 a day, plus change windows for every service moved.</p>
+<p class="ap-fix"><b>Fix:</b> give every environment its own block from the start; templates take the range as a parameter.</p></div>
+
+<div class="ap"><div class="ap-label">Borrowing public addresses</div><div class="ap-title">"We've run out of 10.x, so use 1.0.0.0/8; nobody uses that internally."</div>
+<p class="ap-row"><b>Assumption:</b> a public range that does not appear on the network today is free to use privately.</p>
+<p class="ap-row"><b>Damage:</b> public ranges belong to someone on the internet. Routing 1.0.0.0/8 internally makes all 16,777,216 of its real addresses unreachable from inside, including the widely used public DNS resolver at 1.1.1.1. Some clouds accept privately used public ranges in a virtual network; that makes it possible, not safe.</p>
+<p class="ap-fix"><b>Fix:</b> use RFC 1918 space, RFC 6598 space only after checking carriers, or IPv6 unique local addresses. Running out of private IPv4 is a signal to plan IPv6 or to reuse ranges behind translation at clear boundaries.</p></div>
+</section>
+
+<!-- 08 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 08</div><h2 id="assess">How to assess and investigate</h2><p class="tagline">Reviewing an address plan, then checking a register and a host</p></div>
+<h3 id="as-design">Assessing an address plan</h3>
+<ol class="diag">
+<li><p class="dq">Is there one register with one owner, and was every range allocated from it?</p>The register and its change history.<p class="dread"><b>Judge:</b> every virtual network, site, partner and container-host range appears, with an owner and a date. Ranges found in the estate but not in the register fail.</p></li>
+<li><p class="dq">Does any range overlap anything it may ever connect to?</p>The register checked as ranges, not labels, including product defaults and partners.<p class="dread"><b>Judge:</b> no overlaps between connected or connectable address spaces; any deliberate overlap has a stated translation design.</p></li>
+<li><p class="dq">Is each level summarisable?</p>Region, environment and site blocks.<p class="dread"><b>Judge:</b> each can be named by one prefix; scattered ranges for one region are a finding.</p></li>
+<li><p class="dq">Is every subnet sized from its peak, with the provider's reserved addresses deducted?</p>The sizing note for each subnet.<p class="dread"><b>Judge:</b> a stated peak, surge and growth, compared with usable addresses; platform subnets at their required sizes.</p></li>
+<li><p class="dq">Is there free space next to what is used, at every level?</p>The plan's free blocks.<p class="dread"><b>Judge:</b> recorded, contiguous free blocks; a plan with no free space has no growth plan.</p></li>
+<li><p class="dq">Is IPv6 required, and if so on which hops?</p>The requirements and the component list.<p class="dread"><b>Judge:</b> each required hop has an IPv6-capable component; IPv4-only components are named; data fields and controls handle IPv6 addresses.</p></li>
+</ol>
+
+<h3 id="as-run">Checking a register and a host</h3>
+<p>Reading a register by hand works for eleven rows; an estate has hundreds. The script below checks a register in the CSV format of <a href="#ex-review">Section 04</a> for the four faults that matter: misaligned prefixes, subnets outside their parent, subnets too small for their need, and overlaps between ranges at the same level. It uses only Python's standard library.</p>
+<div class="code"><div class="code-head"><span>plan_check.py · address register checker · tested 1 Dec 2026 with Python 3.15.2 and 3.14.4</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">#!/usr/bin/env python3</span>
+<span class="cmd">"""Check an address plan: alignment, fit, containment and overlaps."""</span>
+<span class="cmd">import csv, ipaddress, itertools, sys</span>
+
+<span class="cmd">rows = list(csv.DictReader(open(sys.argv[1])))</span>
+<span class="cmd">nets, problems = {}, 0</span>
+<span class="cmd">for r in rows:</span>
+<span class="cmd">    try:</span>
+<span class="cmd hl">        nets[r["name"]] = ipaddress.ip_network(r["prefix"])</span><span class="mk">1</span>
+<span class="cmd">    except ValueError:</span>
+<span class="cmd">        fixed = ipaddress.ip_network(r["prefix"], strict=False)</span>
+<span class="cmd">        print(f"MISALIGNED {r['name']}: {r['prefix']} is not a network address; did you mean {fixed}?")</span>
+<span class="cmd">        nets[r["name"]] = fixed</span>
+<span class="cmd">        problems += 1</span>
+
+<span class="cmd">for r in rows:</span>
+<span class="cmd">    n = nets[r["name"]]</span>
+<span class="cmd">    if r["parent"]:</span>
+<span class="cmd hl">        if not n.subnet_of(nets[r["parent"]]):</span><span class="mk">2</span>
+<span class="cmd">            print(f"OUTSIDE    {r['name']} {n} is not inside {r['parent']} {nets[r['parent']]}")</span>
+<span class="cmd">            problems += 1</span>
+<span class="cmd">    if r["need"]:</span>
+<span class="cmd hl">        usable = n.num_addresses - int(r["reserved"])</span><span class="mk">3</span>
+<span class="cmd">        status = "ok  " if usable &gt;= int(r["need"]) else "FULL"</span>
+<span class="cmd">        if status == "FULL":</span>
+<span class="cmd">            problems += 1</span>
+<span class="cmd">        print(f"{status}       {r['name']:&lt;14} {str(n):&lt;17} {n.num_addresses:&gt;4} addresses, {usable:&gt;4} usable, need {r['need']}")</span>
+
+<span class="cmd">for a, b in itertools.combinations(rows, 2):</span>
+<span class="cmd hl">    if a["parent"] != b["parent"]:</span><span class="mk">4</span>
+<span class="cmd">        continue</span>
+<span class="cmd">    na, nb = nets[a["name"]], nets[b["name"]]</span>
+<span class="cmd">    if na.overlaps(nb):</span>
+<span class="cmd">        print(f"OVERLAP    {a['name']} {na} and {b['name']} {nb}")</span>
+<span class="cmd">        problems += 1</span>
+
+<span class="cmd">print(f"{len(rows)} entries checked, {problems} problem(s)")</span>
+<span class="cmd hl">sys.exit(1 if problems else 0)</span><span class="mk">5</span></code></pre></div>
+<div class="code"><div class="code-head"><span>The inherited register checked · Python 3.15.2, python:3.15-slim · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ python3 plan_check.py inherited.csv; echo "exit code $?"</span>
+<span class="out hl">MISALIGNED meter-data: 10.40.17.100/27 is not a network address; did you mean 10.40.17.96/27?</span>
+<span class="out">ok         meter-appgw    10.40.16.0/24      256 addresses,  251 usable, need 131</span>
+<span class="out hl">FULL       meter-web      10.40.17.0/26       64 addresses,   59 usable, need 60</span>
+<span class="out">ok         meter-pe       10.40.17.64/26      64 addresses,   59 usable, need 40</span>
+<span class="out">ok         meter-data     10.40.17.96/27      32 addresses,   27 usable, need 6</span>
+<span class="out hl">OVERLAP    onprem-sites 10.0.0.0/12 and azure-analytics 10.8.0.0/16</span>
+<span class="out hl">OVERLAP    aws-acq-prod 172.31.0.0/16 and aws-acq-dev 172.31.0.0/16</span>
+<span class="out hl">OVERLAP    azure-uksouth 10.40.0.0/16 and supplier-vpn 10.40.64.0/20</span>
+<span class="out hl">OVERLAP    meter-pe 10.40.17.64/26 and meter-data 10.40.17.96/27</span>
+<span class="out">11 entries checked, 6 problem(s)</span>
+<span class="out">exit code 1</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Code</th><th>What it does</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Strict parse</td><td><code>ip_network</code> refuses a prefix with host bits set; the script reports it, then continues with the rounded-down network so that later checks still run. <code>csv.DictReader</code> reads each row as named columns.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Containment</td><td>A subnet must lie wholly inside its parent address space.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Fit</td><td>Usable addresses are the block size minus the provider's reserved count from the row, compared with the stated need.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Overlap by level</td><td>Only ranges with the same parent are compared: address spaces with each other, and subnets within one space. A subnet is expected to overlap its own parent.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Exit code</td><td>Non-zero when anything is wrong (P01-T03), so the check can stop a pipeline before a bad range is deployed.</td></tr>
+</tbody></table></div>
+<p>The output agrees with the hand review: six problems. A register is only as complete as its inputs, so investigation also means collecting what is actually deployed. In Azure, the address spaces of every virtual network in a subscription can be listed with the Azure CLI, Azure's command-line tool:</p>
+<div class="code"><div class="code-head"><span>Listing deployed address spaces · Azure CLI · output illustrative, not captured</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ az network vnet list --query "[].{name:name, prefixes:join(', ', addressSpace.addressPrefixes)}" -o table</span>
+<span class="out">Name                    Prefixes</span>
+<span class="out">----------------------  ---------------</span>
+<span class="out">vnet-hub-uks-prod       10.40.0.0/22</span>
+<span class="out">vnet-meter-uks-prod     10.40.16.0/22</span>
+<span class="out hl">vnet-analytics-uks-dev  10.8.0.0/16<span class="mk">1</span></span></code></pre></div>
+<p><span class="mk">1</span> <code>--query</code> filters the JSON (JavaScript Object Notation) result with JMESPath, a query language for JSON: one row per VNet, its name and its address prefixes joined into one string; <code>-o table</code> prints it as a table. Compare each row with the register. A range that is deployed but not registered is the finding that matters most, because no one has checked it against anything.</p>
+<p>On a single host, two commands answer most questions. <code>ip addr</code> shows the address and prefix the host believes it has; a wrong prefix there makes a host treat remote addresses as local, or local ones as remote. <code>ip route get</code> followed by an address shows which interface and gateway the kernel would use, as in the <a href="#f-docker">Docker failure</a>. If the answer is a local interface for an address that should be remote, the cause is an overlap on that host, not anything further along the path.</p>
+</section>
+
+<!-- 09 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 09</div><h2 id="security-cost">Security, cost and compliance</h2><p class="tagline">What an address plan decides about exposure, money and duties</p></div>
+<p><strong>Security.</strong> A plan built as a hierarchy makes segmentation simple: a firewall or NSG rule (network security group, Azure's layer 3–4 filter from P01-T05) can name a whole environment or tier in one prefix, and a missing rule is easy to see. Scattered ranges produce long rule lists in which an over-broad entry hides. Keep three points in view. Private addresses are not a control: reachability is decided by routes and filters. Every public address is an entry point that is scanned continuously, so public addresses belong in an inventory with an owner, and most workloads need none. Enabling IPv6 opens a second path that needs its own rules: in Azure an NSG rule cannot mix IPv4 and IPv6 prefixes, and NSGs do not currently support rules for ICMPv6, IPv6's control and error messages. The address plan itself shows an attacker where everything is, so it is shared on a need-to-know basis.</p>
+<p><strong>Cost.</strong> Private addresses cost nothing; public IPv4 addresses are charged by the hour because they are scarce. An Azure Standard static public IPv4 address costs £0.0038 an hour in UK South, about £2.77 a month or £33.29 a year; twenty of them cost about £55.48 a month, £665.76 a year. AWS charges US$0.005 an hour for every public IPv4 address, in use or idle: US$3.65 a month, about £2.81. Azure charges nothing for public IPv6 addresses. Azure Virtual Network Manager's IPAM charges US$0.00027 an hour per active IP address it manages, about £0.15 a month per address, so managing 3,000 addresses costs about £454.85 a month: worth comparing with a spreadsheet's risk, not assumed to be free. The largest cost in this topic appears on no price list: re-addressing, measured in person-days, change windows and outages, as <a href="#antipatterns">Section 07</a> shows. Prices: Azure Retail Prices API and AWS VPC pricing, 1 December 2026, excluding VAT (value added tax); US dollar prices converted at £1 = US$1.30; illustrative, check at time of use.</p>
+<p><strong>Compliance.</strong> Under the UK General Data Protection Regulation (UK GDPR), an IP address can be personal data: Recital 30 names internet protocol addresses among the online identifiers that can identify a person, so logs and records that keep customers' addresses inherit retention and access duties, IPv6 addresses included. RVW supplies drinking water, an essential service under the Network and Information Systems (NIS) Regulations 2018, and its regulators assess it against the National Cyber Security Centre's (NCSC) Cyber Assessment Framework (CAF, version 4.0 published August 2025). CAF principle A3, asset management, expects everything that supports the essential function's network and information systems to be determined and understood; an accurate, owned address register is part of the evidence, and ranges nobody can explain are a finding. This is information, not legal advice.</p>
+</section>
+
+<!-- 10 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 10</div><h2 id="project">Hands-on project</h2><p class="tagline">Subnet by hand, check with a tool, and watch a platform refuse an overlap</p></div>
+<div class="project"><span class="tag">Project · 60 minutes · £0</span>
+<h3 id="proj">Plan a spoke by hand and prove it</h3>
+<p class="pmeta">Needs: Docker Desktop (or Docker Engine on Linux) at the current release, a terminal and about 200 MB of disk. Runs locally, so nothing is billed. The commands are for Bash; on Windows, run them in a WSL (Windows Subsystem for Linux) terminal. The tools run inside a container built from <code>ubuntu:26.04</code> with <code>apt-get upgrade</code> (syllabus S6). Do each by-hand step on paper before running the tool that checks it.</p>
+<ol class="psteps">
+<li><strong>Build the lab image.</strong> In an empty folder, save the Dockerfile below as <code>Dockerfile</code> and run <code>docker build -t p06lab .</code>. <code>ipcalc</code> is the calculator from <a href="#c-cidr">Section 01</a>; <code>iproute2</code> provides <code>ip</code>.</li>
+<li><strong>Read your own address.</strong> Run <code>docker network create --subnet 10.20.1.0/24 rvwlab</code>, then <code>docker run --rm --network rvwlab p06lab sh -c 'ip addr show eth0; ip route'</code>. Write down the address, prefix, broadcast address and default gateway, and work out by hand the network address and how many hosts the network holds.</li>
+<li><strong>Drill three addresses.</strong> On paper, find the network and broadcast addresses of <code>10.40.25.140/26</code>, <code>172.30.77.5/20</code> and <code>10.40.24.200/29</code>, using the block-size method. Then check each with <code>docker run --rm p06lab ipcalc -b 10.40.25.140/26</code> (and the others); <code>-b</code> leaves out the binary columns. Where you differ, find which step of the method went wrong.</li>
+<li><strong>Plan a spoke.</strong> RVW's leakage-analytics spoke has 10.40.24.0/22 in Azure, which keeps 5 addresses per subnet. The numbers below already include growth. It needs an Application Gateway v2 subnet (Microsoft recommends /24); 75 analysis workers; an <code>AzureBastionSubnet</code> (minimum /26); 25 private endpoints; and 10 database VMs. Choose each prefix, smallest that fits, place them largest first, and write the plan as <code>plan.csv</code> in the same columns as <a href="#ex-review">Section 04</a>'s register: a first row for the spoke itself with no parent, then one row per subnet with <code>spoke</code> as parent, 5 reserved and its need (leave <code>need</code> empty for Bastion, whose size is a rule rather than a count).</li>
+<li><strong>Check it.</strong> Save <code>plan_check.py</code> from <a href="#as-run">Section 08</a> in the folder and run <code>docker run --rm -v "$PWD":/w -w /w p06lab python3 plan_check.py plan.csv</code>, which mounts the current folder (<code>$PWD</code>) into the container as <code>/w</code> and runs the checker there. Fix anything it reports until it ends <code>0 problem(s)</code>. Check the Bastion subnet's size by eye: the script cannot know that rule.</li>
+<li><strong>Break it on purpose.</strong> Copy <code>plan.csv</code> to <code>broken.csv</code> and change the database subnet's prefix so that it starts at an address that is not a multiple of its size, inside the private-endpoint subnet. Run the checker on <code>broken.csv</code> and read both lines it prints. The first names the misalignment; the second shows the overlap it caused.</li>
+<li><strong>Watch a platform refuse an overlap.</strong> Create a Docker network for your workers subnet with <code>docker network create --subnet</code> followed by its prefix and a name, then try to create a second network with a prefix inside it. Docker refuses with <code>Pool overlaps with other one on this address space</code>: the same rule Azure applies to peering.</li>
+<li><strong>Tear down.</strong> <code>docker network rm rvwlab</code> and the network from step 7, <code>docker image rm p06lab</code>, then <code>docker network ls</code> to confirm only the built-in networks remain (<code>bridge</code>, <code>host</code> and <code>none</code>).</li>
+</ol>
+<div class="code"><div class="code-head"><span>Dockerfile · the lab image · RUN line tested 1 Dec 2026</span><span class="lang">dockerfile</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">FROM ubuntu:26.04</span>
+<span class="cmd">ENV DEBIAN_FRONTEND=noninteractive</span>
+<span class="cmd">RUN apt-get update &amp;&amp; apt-get upgrade -y &amp;&amp; \</span>
+<span class="cmd">    apt-get install -y iproute2 ipcalc python3 &amp;&amp; \</span>
+<span class="cmd">    rm -rf /var/lib/apt/lists/*</span></code></pre></div>
+<p><code>FROM</code> names the base image, <code>ENV</code> stops <code>apt-get</code> asking questions during the build, and <code>RUN</code> runs the update and installation while the image is built (P01-T04).</p>
+<div class="deliv"><b>Deliverable:</b> a journal note with your <code>plan.csv</code>; the checker's clean output; your by-hand working for the workers subnet and for one drill address; and one sentence on what the checker and Docker reported in steps 6 and 7.</div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 11</div><h2 id="scenarios">Real-world scenarios</h2><p class="tagline">Composite cases, each with a lesson of its own</p></div>
+<div class="scen-card"><div class="sh"><span class="sector">Utilities</span><span class="st">The outstations that went quiet</span></div><div class="sb">
+<p><b>Situation:</b> a water company moved its telemetry collection to Azure. Its 2,300 outstations, small controllers at pumping stations and reservoirs, report over a mobile operator's private network, which gives each one an address from 100.64.0.0/20. The new collection VNet had been given 100.64.0.0/22, because Azure accepts the shared address space and "nobody else in the company used it".</p>
+<p><b>First reading:</b> poor mobile signal, because the silent outstations were scattered across the region.</p>
+<p><b>Real cause:</b> 100.64.0.0/22 is the first quarter of the operator's pool. Replies from the collectors to any outstation holding an address in that quarter were treated as local to the VNet and never sent back towards the operator.</p>
+<p><b>The numbers:</b> 1,024 of the pool's 4,096 addresses, 25%, overlapped, so roughly 575 of the 2,300 outstations could not complete a connection.</p>
+<p class="lesson"><b>Lesson:</b> address space you receive traffic from is part of your plan too. The shared range belongs to carriers, so register every range a partner or carrier will present before choosing your own.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Health</span><span class="st">The merger joined by translation</span></div><div class="sb">
+<p><b>Situation:</b> two hospital trusts merged and needed their clinicians to use each other's systems. Both had numbered their main sites from 10.0.0.0/16 years before.</p>
+<p><b>First reading:</b> a misconfigured link, because the new connection came up but nothing crossed it.</p>
+<p><b>Real cause:</b> identical ranges. Re-addressing either trust meant about 1,800 devices and an estimated nine months, so the trusts used network address translation for the 37 shared services instead.</p>
+<p><b>The numbers:</b> 37 translation rules, one more for every new shared service. When an incident needed the shared patient-record system's access logs, every client address in them was a translated one, and each had to be matched against translation logs before anyone could say which workstation was involved.</p>
+<p class="lesson"><b>Lesson:</b> translation makes overlapping networks talk, at a lasting cost in rules and traceability. That cost is the price of the original overlap, so record it as such when choosing between translation and re-addressing.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Public sector</span><span class="st">The range allocated twice</span></div><div class="sb">
+<p><b>Situation:</b> three councils built a shared HR and payroll service in Azure. Two project teams each took the "next free" /20 from the address spreadsheet, four weeks apart.</p>
+<p><b>First reading:</b> a permissions problem, because the peering to the shared hub was refused with an error.</p>
+<p><b>Real cause:</b> both teams had worked from their own copies of the spreadsheet, so both chose 10.60.32.0/20. Azure refused to peer the second network to the hub because its address space overlapped the first.</p>
+<p><b>The numbers:</b> 11 VMs rebuilt in a new range and a two-week slip to the payroll pilot.</p>
+<p class="lesson"><b>Lesson:</b> allocation is a transaction. One register, one owner, recorded before building, ideally in an IPAM tool that hands out ranges itself so that two people cannot take the same one.</p></div></div>
+</section>
+
+<!-- 12 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 12</div><h2 id="misconceptions">Common misconceptions</h2><p class="tagline">Plausible, and wrong</p></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A /24 gives 256 usable addresses.</div><div class="reality"><span class="fl">Reality</span>It holds 256, of which 254 are usable on a traditional network, 251 in Azure and AWS, and 252 in Google Cloud.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>The 172 private range is 172.16.0.0/16.</div><div class="reality"><span class="fl">Reality</span>It is 172.16.0.0/12: 172.16.0.0 to 172.31.255.255. 172.32.x.x is ordinary public space.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Private addresses cannot be reached from outside, so they are safe.</div><div class="reality"><span class="fl">Reality</span>They are not routed on the internet. Anything with a route to them, through a VPN, a peering or a compromised machine, can reach them unless filters stop it.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A subnet can be enlarged when it fills up.</div><div class="reality"><span class="fl">Reality</span>Azure allows resizing only while nothing is deployed in the subnet. A full subnet in use means a new subnet and a migration.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>IPv6 is IPv4 with longer addresses, planned the same way.</div><div class="reality"><span class="fl">Reality</span>Every IPv6 subnet is a /64, so planning numbers subnets rather than counting hosts; hosts usually hold several addresses, and NAT is rarely used.</div></div>
+</section>
+
+</div>
+
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T06 IP addressing, subnets and address planning</span>
+  <span><a href="sa_curriculum.html#p01-t06">Syllabus entry</a> · <a href="p01-t06-ip-addressing-subnets-and-address-planning-questions.html">Question bank</a> · <a href="p01-t07-routing-nat-firewalls-and-segmentation.html">Next: P01-T07 Routing, NAT, firewalls and segmentation</a></span>
+</div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+<script>(function(){
+  /* Script-bound reveals: one mechanism per file. Never add an inline onclick to .toggle-btn. */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.toggle-btn').forEach(function(b){
+      var shown=b.textContent, panel=document.getElementById(b.getAttribute('aria-controls'));
+      if(!panel) return;
+      b.addEventListener('click',function(){
+        var open=b.getAttribute('aria-expanded')==='true';
+        b.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+        b.textContent=open?shown:shown.replace(/^Show/,'Hide');
+      });
+    });
+    document.querySelectorAll('.code .copy').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=b.closest('.code').querySelector('pre').innerText;
+        function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+        else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+      });
+    });
+    window.addEventListener('beforeprint',function(){document.querySelectorAll('.cq-answer[hidden]').forEach(function(p){p.dataset.wasHidden='1';p.hidden=false;});});
+    window.addEventListener('afterprint',function(){document.querySelectorAll('.cq-answer[data-was-hidden]').forEach(function(p){p.hidden=true;delete p.dataset.wasHidden;});});
+  });
+})();
+</script>
+</body>
+</html>

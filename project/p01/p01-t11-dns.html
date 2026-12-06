@@ -1,0 +1,1388 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T11 DNS — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Topic page · P01-T11 DNS · template v1.3-SA">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T11</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a class="on" href="sa_curriculum.html#p01-t11"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t11-dns-questions.html"><span class="n">QB</span><span class="t">Question bank</span></a><a href="p01-t12-http.html"><span class="n">→</span><span class="t">P01-T12 HTTP</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#concept" data-id="concept" style="--h:198"><span class="no">01</span>The concept</a><a href="#why" data-id="why" style="--h:198"><span class="no">02</span>Why it matters</a><a href="#experts" data-id="experts" style="--h:198"><span class="no">03</span>How experts think</a><a href="#examples" data-id="examples" style="--h:198"><span class="no">04</span>Worked examples</a><a href="#decision" data-id="decision" style="--h:198"><span class="no">05</span>Making the decision</a><a href="#fails" data-id="fails" style="--h:198"><span class="no">06</span>How it fails</a><a href="#antipatterns" data-id="antipatterns" style="--h:198"><span class="no">07</span>Anti-patterns</a><a href="#assess" data-id="assess" style="--h:198"><span class="no">08</span>Assess and investigate</a><a href="#security-cost" data-id="security-cost" style="--h:198"><span class="no">09</span>Security, cost, compliance</a><a href="#project" data-id="project" style="--h:198"><span class="no">10</span>Hands-on project</a><a href="#scenarios" data-id="scenarios" style="--h:198"><span class="no">11</span>Real-world scenarios</a><a href="#misconceptions" data-id="misconceptions" style="--h:198"><span class="no">12</span>Misconceptions</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"concept": {"h": 198, "label": "Section 01", "items": [["The lab", "c-lab"], ["Names and zones", "c-tree"], ["Resolving a name", "c-resolve"], ["Caching and TTLs", "c-cache"], ["Record types", "c-records"], ["Authoritative servers", "c-servers"], ["Split-horizon and private DNS", "c-split"], ["Why DNS breaks things", "c-outages"], ["Artefacts table", "c-artefacts"], ["Key terms", "key-terms"], ["The steps", "build-up"], ["Compared", "compare"]]}, "why": {"h": 198, "label": "Section 02", "items": []}, "experts": {"h": 198, "label": "Section 03", "items": [["Expert frame", "expert-frame"]]}, "examples": {"h": 198, "label": "Section 04", "items": [["RVW's public records", "ex-records"], ["A cut-over", "ex-cutover"], ["Hybrid resolution", "ex-hybrid"]]}, "decision": {"h": 198, "label": "Section 05", "items": []}, "fails": {"h": 198, "label": "Section 06", "items": [["Old address", "f-cutover"], ["Still not found", "f-negative"], ["Two answers", "f-serial"], ["Staff only", "f-split"], ["Dangling record", "f-dangling"], ["DNSSEC after a move", "f-dnssec"]]}, "antipatterns": {"h": 198, "label": "Section 07", "items": []}, "assess": {"h": 198, "label": "Section 08", "items": [["Assessing a design", "as-design"], ["Investigating", "as-run"]]}, "security-cost": {"h": 198, "label": "Section 09", "items": []}, "project": {"h": 198, "label": "Section 10", "items": []}, "scenarios": {"h": 198, "label": "Section 11", "items": []}, "misconceptions": {"h": 198, "label": "Section 12", "items": []}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T11 · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">DNS</span></h1>
+  <div class="meta"><span class="pill"><span class="tier t-working">Working</span></span><span class="pill">Study time <b>≈ 3 h</b></span><span class="pill">File <b>p01-t11-dns.html</b></span></div>
+  <div class="tags"><span class="tl">Prerequisites</span><a class="chip" href="p01-t06-ip-addressing-subnets-and-address-planning.html">P01-T06</a><a class="chip" href="p01-t09-reading-network-failures.html">P01-T09</a><a class="chip" href="p01-t10-hybrid-connectivity.html">P01-T10</a></div>
+  <div class="tags"><span class="tl">Key concepts</span><span class="chip">Delegation</span><span class="chip">Resolvers and authoritative servers</span><span class="chip">Caching and TTLs</span><span class="chip">Record types</span><span class="chip">Split-horizon and private DNS</span><span class="chip">Cut-overs</span></div>
+</div>
+<div class="content">
+<!-- 01 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 01</div><h2 id="concept">The concept from first principles</h2><p class="tagline">How a name becomes an address, who answers, how long the answer is kept, and why two people can get different answers</p></div>
+
+<h3 id="c-lab">The lab used on this page</h3>
+<p><dfn class="term">DNS</dfn>, the Domain Name System, is the internet's directory. It turns names that people and programs use, such as <code>www.ribblevalewater.example</code>, into the IP addresses (P01-T06) that packets need, and it holds other facts about each name, such as which servers receive its email. RVW, Ribble Vale Water, is the fictional north-west water company this curriculum designs for, and every capture on this page comes from a small but complete copy of the DNS built for it in Docker containers (P01-T04).</p>
+<p>Nine containers sit on two networks. On a network called <code>internet</code> (198.51.100.0/24, a range reserved for documentation), <code>root</code> plays the server at the top of the DNS, <code>tld</code> runs a top-level domain, <code>ns1</code> and <code>ns2</code> are RVW's two name servers, and <code>edge</code> is a cloud provider's name server. <code>resolver</code> stands in for an internet provider's DNS service, used by <code>home</code>, a customer's computer. On a network called <code>office</code> (10.4.1.0/24, part of RVW's site range from P01-T10), <code>pc</code> is a staff computer and <code>corpdns</code> is RVW's office DNS server, which can also reach the internet network. Every server runs BIND, the most widely used open-source DNS server software. The lab uses the top-level domain <code>example</code>, which is reserved for documentation and will never exist on the real internet, so RVW's lab domain is <code>ribblevalewater.example</code> and nothing here can collide with a real name. Section 10 builds the same lab.</p>
+<figure class="diagram" id="dg-lab">
+<svg viewBox="0 0 900 330" role="img" aria-labelledby="dgl-t dgl-d"><title id="dgl-t">The lab: a small copy of the DNS on two networks</title><desc id="dgl-d">The internet network, 198.51.100.0/24, holds root at .10, which serves the root zone; tld at .20, which serves the example top-level domain; ns1 at .30 and ns2 at .31, RVW's two name servers for ribblevalewater.example; edge at .40, a cloud provider's server for cloudedge.example; resolver at .53, standing in for an internet provider's DNS service; and home at .100, a customer's computer that uses resolver. The office network, 10.4.1.0/24, holds pc at .15, a staff computer, and corpdns at .53, RVW's office DNS server, which holds an internal copy of ribblevalewater.example and the private zone rvw.internal and is also connected to the internet network at 198.51.100.54.</desc>
+<rect class="svg-box" x="10" y="10" width="880" height="200" rx="12"/><text class="svg-tb" x="26" y="34">internet · 198.51.100.0/24</text>
+<rect class="svg-acc" x="26" y="50" width="150" height="62" rx="10"/><text class="svg-tb" x="40" y="74">root .10</text><text class="svg-tm" x="40" y="96">the root zone "."</text>
+<rect class="svg-acc" x="196" y="50" width="150" height="62" rx="10"/><text class="svg-tb" x="210" y="74">tld .20</text><text class="svg-tm" x="210" y="96">zone "example"</text>
+<rect class="svg-alt" x="366" y="50" width="170" height="62" rx="10"/><text class="svg-tb" x="380" y="74">ns1 .30 · ns2 .31</text><text class="svg-tm" x="380" y="96">ribblevalewater.example</text>
+<rect class="svg-acc" x="556" y="50" width="160" height="62" rx="10"/><text class="svg-tb" x="570" y="74">edge .40</text><text class="svg-tm" x="570" y="96">cloudedge.example</text>
+<rect class="svg-box" x="196" y="132" width="200" height="62" rx="10"/><text class="svg-tb" x="210" y="156">resolver .53</text><text class="svg-tm" x="210" y="178">a provider's DNS service</text>
+<rect class="svg-box" x="26" y="132" width="150" height="62" rx="10"/><text class="svg-tb" x="40" y="156">home .100</text><text class="svg-tm" x="40" y="178">customer's computer</text>
+<path class="svg-line" d="M176 163 H196"/>
+<rect class="svg-box" x="10" y="232" width="880" height="88" rx="12"/><text class="svg-tb" x="26" y="256">office · 10.4.1.0/24</text>
+<rect class="svg-box" x="26" y="266" width="150" height="46" rx="10"/><text class="svg-tb" x="40" y="294">pc .15</text>
+<rect class="svg-alt" x="196" y="262" width="420" height="52" rx="10"/><text class="svg-tb" x="210" y="284">corpdns .53 (also 198.51.100.54)</text><text class="svg-tm" x="210" y="304">internal copy of ribblevalewater.example · rvw.internal</text>
+<path class="svg-line" d="M176 289 H196"/><path class="svg-line" d="M406 262 V210"/>
+</svg>
+<figcaption>Every server a real lookup touches, shrunk onto one laptop. Notice that the office has its own DNS server with its own copy of RVW's zone: that is what makes split-horizon possible, and what makes it go wrong.</figcaption>
+</figure>
+
+<h3 id="c-tree">Names, zones and delegation</h3>
+<p>A domain name is a path through a tree, read from right to left. <code>www.ribblevalewater.example</code> has three visible labels and one hidden one: the unnamed <dfn class="term">root</dfn> at the top of the tree, written as a final dot (<code>www.ribblevalewater.example.</code>), then <code>example</code>, then <code>ribblevalewater</code>, then <code>www</code>. Each label is a node in the tree, and a node with everything beneath it is a <dfn class="term">domain</dfn>.</p>
+<p>No single server holds the whole tree. It is cut into <dfn class="term">zones</dfn>, each a part of the tree that one organisation manages and publishes from its own servers. An <dfn class="term">authoritative name server</dfn> holds one or more zones and answers questions about them with authority. A zone hands responsibility for a branch below it to another zone by <dfn class="term">delegation</dfn>: it publishes <dfn class="term">NS records</dfn> (name server records) naming the servers that are authoritative for the branch. The root zone delegates each <dfn class="term">top-level domain</dfn> (TLD), such as <code>uk</code>, <code>com</code> or the lab's <code>example</code>; each TLD's zone delegates the domains registered under it, such as <code>ribblevalewater.example</code>; and RVW's zone could delegate further, for example a subdomain run by another team.</p>
+<p>When a domain's name servers are inside the domain itself, as <code>ns1.ribblevalewater.example</code> is, the parent also publishes their addresses as <dfn class="term">glue records</dfn>, because otherwise nobody could find the servers to ask. Delegation is also where buying a domain meets running it. A <dfn class="term">registrar</dfn> is the company an organisation buys a domain from; it passes the domain's NS records to the <dfn class="term">registry</dfn>, the organisation that runs the TLD (Nominet runs <code>uk</code>), which publishes them in the TLD's zone. The zone itself can be hosted anywhere: at the registrar, at a DNS hosting service such as Azure DNS, Microsoft's hosted DNS service, or on the organisation's own servers.</p>
+<figure class="diagram" id="dg-tree">
+<svg viewBox="0 0 900 300" role="img" aria-labelledby="dgt-t dgt-d"><title id="dgt-t">The name tree, cut into zones joined by delegations</title><desc id="dgt-d">At the top, the root zone, served by a.root-servers.net, holds an NS record delegating example to ns.nic.example with its glue address. Below it, the example zone, served by tld, delegates ribblevalewater.example to ns1 and ns2 with glue, and cloudedge.example to ns.cloudedge.example. At the bottom, RVW's zone holds its own records, for the website, the portal and mail, and makes www an alias for rvw-web.cloudedge.example. The cloudedge.example zone gives rvw-web the address 203.0.113.50. Arrows show each delegation going down; a dashed arrow shows the alias crossing from RVW's zone into the provider's zone.</desc>
+<rect class="svg-acc" x="330" y="10" width="240" height="56" rx="10"/><text class="svg-tb" x="346" y="34">zone "." (root)</text><text class="svg-tm" x="346" y="54">NS for example + glue</text>
+<rect class="svg-acc" x="330" y="104" width="240" height="56" rx="10"/><text class="svg-tb" x="346" y="128">zone "example" (TLD)</text><text class="svg-tm" x="346" y="148">NS for each domain + glue</text>
+<rect class="svg-alt" x="60" y="200" width="380" height="90" rx="10"/><text class="svg-tb" x="76" y="224">zone ribblevalewater.example (ns1, ns2)</text><text class="svg-t" x="76" y="248">RVW's own records: website, portal, mail</text><text class="svg-t" x="76" y="270">www → alias for rvw-web.cloudedge.example</text>
+<rect class="svg-box" x="520" y="200" width="320" height="90" rx="10"/><text class="svg-tb" x="536" y="224">zone cloudedge.example (edge)</text><text class="svg-t" x="536" y="248">rvw-web → 203.0.113.50</text><text class="svg-tm" x="536" y="270">the provider's names</text>
+<path class="svg-line" d="M450 66 V104"/><path class="svg-line" d="M444 96 L450 104 L456 96"/><text class="svg-tm" x="462" y="90">delegation</text>
+<path class="svg-line" d="M400 160 L250 200"/><path class="svg-line" d="M258 192 L250 200 L261 199"/>
+<path class="svg-line" d="M500 160 L660 200"/><path class="svg-line" d="M650 199 L660 200 L653 192"/>
+<path class="svg-line" d="M440 262 H520" stroke-dasharray="5 4"/><path class="svg-line" d="M512 256 L520 262 L512 268"/><text class="svg-tm" x="452" y="254">alias</text>
+</svg>
+<figcaption>Each box is a zone run by a different organisation. Notice that a parent holds only the NS records and glue for a child, never the child's records: to learn anything about RVW's names, a resolver must reach RVW's own servers.</figcaption>
+</figure>
+<p><code>dig</code>, the DNS query tool that comes with BIND, can follow the delegations itself, asking each server in turn as a resolver would. <code>+nodnssec</code> leaves out the signature records of DNSSEC, the DNS security extensions covered in Section 09, which this lab does not use:</p>
+<div class="code"><div class="code-head"><span>Following the delegations down from the root · dig 9.20.24 (BIND) · captured 4 Dec 2026 in ubuntu:26.04.1 · dig's banner lines omitted</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[home] $ dig +trace +nodnssec www.ribblevalewater.example</span>
+<span class="out hl">.			86400	IN	NS	a.root-servers.net.<span class="mk">1</span></span>
+<span class="out">;; Received 87 bytes from 198.51.100.53#53(198.51.100.53) in 4 ms</span>
+<span class="out hl">example.		172800	IN	NS	ns.nic.example.<span class="mk">2</span></span>
+<span class="out">;; Received 121 bytes from 198.51.100.10#53(a.root-servers.net) in 0 ms</span>
+<span class="out hl">ribblevalewater.example. 172800	IN	NS	ns2.ribblevalewater.example.<span class="mk">3</span></span>
+<span class="out">ribblevalewater.example. 172800	IN	NS	ns1.ribblevalewater.example.</span>
+<span class="out">;; Received 152 bytes from 198.51.100.20#53(ns.nic.example) in 0 ms</span>
+<span class="out hl">www.ribblevalewater.example. 3600 IN	CNAME	rvw-web.cloudedge.example.<span class="mk">4</span></span>
+<span class="out hl">;; Received 116 bytes from 198.51.100.31#53(ns2.ribblevalewater.example) in 0 ms<span class="mk">5</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>The root servers</td><td><code>dig</code> first asks its usual DNS server for the list of root servers; this lab has one, <code>a.root-servers.net</code>. The real root has 13 names, <code>a</code> to <code>m</code>, each served from many sites around the world.</td></tr>
+<tr><td><span class="mk">2</span></td><td>First referral</td><td>The root does not know <code>www.ribblevalewater.example</code>. It answers with a <dfn class="term">referral</dfn>: the NS record for <code>example</code>, so ask that server. <code>IN</code> marks the internet class, which nearly every record has. The 172800 is the record's time to live (TTL), the number of seconds anyone who receives it may keep and reuse it: two days, a value typical of delegations in the root and in TLDs.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Second referral</td><td>The TLD's server refers <code>dig</code> to RVW's two name servers. Their glue addresses came in the same reply; <code>+trace</code> does not print them.</td></tr>
+<tr><td><span class="mk">4</span></td><td>The answer</td><td>One of RVW's servers answers with authority. The answer is a CNAME, an alias saying that this name is really another one; <code>+trace</code> stops there instead of following it.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Who answered</td><td>This time it was <code>ns2</code>, 198.51.100.31. Either of RVW's servers may answer any question, so both must hold the same data.</td></tr>
+</tbody></table></div>
+
+<h3 id="c-resolve">Resolving a name: stub, resolver and authoritative servers</h3>
+<p>Three kinds of software take part in every lookup. The <dfn class="term">stub resolver</dfn> is the small part of the operating system that applications call (P01-T09 used <code>getent</code> to ask it). It does no searching of its own: it sends the whole question to a DNS server it has been configured with, usually given out by DHCP, the service that hands each machine its network settings when it joins a network. That server is a <dfn class="term">recursive resolver</dfn>, which takes the question, does the whole search on the client's behalf, keeps what it learns in a cache and replies. Internet providers, public services, organisations and clouds all run recursive resolvers. The authoritative servers answer only for their own zones and, near the top of the tree, mostly with referrals.</p>
+<p>A question and its reply normally travel in single UDP packets (User Datagram Protocol, P01-T08) to port 53. The client sets a flag asking for recursion, and the reply carries flags saying whether it is authoritative and whether the server offers recursion. Answers too large for one packet, and zone transfers, which copy whole zones between servers, use TCP on the same port, so firewalls must allow both.</p>
+<figure class="diagram" id="dg-path">
+<svg viewBox="0 0 900 300" role="img" aria-labelledby="dgp-t dgp-d"><title id="dgp-t">The path of one lookup through a recursive resolver</title><desc id="dgp-d">Five columns: home, resolver, root, tld, and the authoritative servers ns2 and edge. Step 1, home asks resolver for www.ribblevalewater.example. Step 2, resolver asks root about example and gets a referral to tld. Step 3, resolver asks tld about ribblevalewater.example and gets a referral to ns1 and ns2. Step 4, resolver asks ns2 for www and gets the CNAME rvw-web.cloudedge.example. Step 5, resolver asks tld about cloudedge.example and gets a referral to edge. Step 6, resolver asks edge for rvw-web and gets A 203.0.113.50. Step 7, resolver answers home with both records and keeps them in its cache. A later question for the same name is answered from the cache with no further queries.</desc>
+<text class="svg-tb" x="40" y="24">home</text><text class="svg-tb" x="200" y="24">resolver</text><text class="svg-tb" x="420" y="24">root</text><text class="svg-tb" x="580" y="24">tld</text><text class="svg-tb" x="740" y="24">ns2 · edge</text>
+<path class="svg-line" d="M60 34 V290" stroke-dasharray="3 4"/><path class="svg-line" d="M230 34 V290" stroke-dasharray="3 4"/><path class="svg-line" d="M435 34 V290" stroke-dasharray="3 4"/><path class="svg-line" d="M595 34 V290" stroke-dasharray="3 4"/><path class="svg-line" d="M780 34 V290" stroke-dasharray="3 4"/>
+<path class="svg-line" d="M60 56 H228"/><path class="svg-line" d="M220 50 L228 56 L220 62"/><text class="svg-t" x="70" y="50">1 www.ribblevalewater.example?</text>
+<path class="svg-line" d="M230 86 H433"/><path class="svg-line" d="M425 80 L433 86 L425 92"/><text class="svg-tm" x="240" y="80">2 example? → referral to tld</text>
+<path class="svg-line" d="M230 116 H593"/><path class="svg-line" d="M585 110 L593 116 L585 122"/><text class="svg-tm" x="240" y="110">3 ribblevalewater.example? → referral to ns1, ns2</text>
+<path class="svg-line" d="M230 146 H778"/><path class="svg-line" d="M770 140 L778 146 L770 152"/><text class="svg-tm" x="240" y="140">4 www? → CNAME rvw-web.cloudedge.example (authoritative)</text>
+<path class="svg-line" d="M230 176 H593"/><path class="svg-line" d="M585 170 L593 176 L585 182"/><text class="svg-tm" x="240" y="170">5 cloudedge.example? → referral to edge</text>
+<path class="svg-line" d="M230 206 H778"/><path class="svg-line" d="M770 200 L778 206 L770 212"/><text class="svg-tm" x="240" y="200">6 rvw-web? → A 203.0.113.50 (authoritative)</text>
+<path class="svg-line" d="M228 240 H62"/><path class="svg-line" d="M70 234 L62 240 L70 246"/><text class="svg-t" x="70" y="234">7 CNAME + A, cached</text>
+<rect class="svg-acc" x="200" y="256" width="560" height="30" rx="8"/><text class="svg-t" x="214" y="276">next time: answered from the cache until each record's TTL runs out</text>
+</svg>
+<figcaption>Six queries out for one name on the first lookup, none on the second. Notice that the client sees none of this: to <code>home</code>, DNS is one question and one answer.</figcaption>
+</figure>
+<div class="code"><div class="code-head"><span>One lookup through the resolver, then the same lookup twice more · dig 9.20.24 · captured 4 Dec 2026 in ubuntu:26.04.1 · filtered to the status, answer and timing lines</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[home] $ dig www.ribblevalewater.example</span>
+<span class="out hl">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 63687<span class="mk">1</span></span>
+<span class="out hl">;; flags: qr rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1<span class="mk">2</span></span>
+<span class="out hl">www.ribblevalewater.example. 3600 IN	CNAME	rvw-web.cloudedge.example.<span class="mk">3</span></span>
+<span class="out hl">rvw-web.cloudedge.example. 300	IN	A	203.0.113.50<span class="mk">4</span></span>
+<span class="out hl">;; Query time: 4 msec<span class="mk">5</span></span>
+<span class="out">;; SERVER: 198.51.100.53#53(198.51.100.53) (UDP)</span>
+<span class="cmd">[home] $ dig www.ribblevalewater.example</span>
+<span class="out">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 42610</span>
+<span class="out">;; flags: qr rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1</span>
+<span class="out hl">www.ribblevalewater.example. 3599 IN	CNAME	rvw-web.cloudedge.example.<span class="mk">6</span></span>
+<span class="out">rvw-web.cloudedge.example. 299	IN	A	203.0.113.50</span>
+<span class="out hl">;; Query time: 0 msec<span class="mk">7</span></span>
+<span class="out">;; SERVER: 198.51.100.53#53(198.51.100.53) (UDP)</span>
+<span class="cmd">[home] $ dig +noall +answer www.ribblevalewater.example</span>
+<span class="out hl">www.ribblevalewater.example. 3594 IN	CNAME	rvw-web.cloudedge.example.<span class="mk">8</span></span>
+<span class="out">rvw-web.cloudedge.example. 294	IN	A	203.0.113.50</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>status: NOERROR</code></td><td>The name exists and an answer was found. P01-T09 met the other outcomes: NXDOMAIN (no such name) and SERVFAIL (the resolver could not get an answer).</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>flags: qr rd ra</code></td><td><code>qr</code> marks a response, <code>rd</code> (recursion desired) was set by <code>dig</code>, and <code>ra</code> says this server offers recursion. There is no <code>aa</code> (authoritative answer): the reply came from the resolver, not from RVW's servers. The counts give the number of records in each section of the reply: the question, the answer, the authority section (where referrals go) and the additional section (extra records that help, such as glue).</td></tr>
+<tr><td><span class="mk">3</span></td><td>The alias</td><td><code>www</code> is a CNAME pointing at a name in the cloud provider's domain, with RVW's TTL of 3,600 seconds.</td></tr>
+<tr><td><span class="mk">4</span></td><td>The address</td><td>The provider's own A record, which holds an IPv4 address, with the provider's TTL of 300 seconds. Each record in a chain keeps the TTL its owner set.</td></tr>
+<tr><td><span class="mk">5</span></td><td>4 msec</td><td>The first lookup sent the resolver searching; the next capture shows the search.</td></tr>
+<tr><td><span class="mk">6</span></td><td>3599 and 299</td><td>One second later, the resolver hands out each record with the time it has left in the cache.</td></tr>
+<tr><td><span class="mk">7</span></td><td>0 msec</td><td>That second lookup came straight from the resolver's cache.</td></tr>
+<tr><td><span class="mk">8</span></td><td>3594 and 294</td><td>Six seconds later. When either reaches zero, the resolver asks again for that record.</td></tr>
+</tbody></table></div>
+<p>A capture of the resolver's own traffic during the first lookup shows the search the client never sees:</p>
+<div class="code"><div class="code-head"><span>What the resolver sent and received for those lookups · tcpdump 4.99.6 on <code>resolver</code> · captured 4 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[resolver] $ tcpdump -n -i eth0 udp port 53</span>
+<span class="out hl">19:49:45.228163 IP 198.51.100.100.43452 &gt; 198.51.100.53.53: 63687+ [1au] A? www.ribblevalewater.example. (68)<span class="mk">1</span></span>
+<span class="out hl">19:49:45.228593 IP 198.51.100.53.52983 &gt; 198.51.100.10.53: 18280 [1au] NS? . (40)<span class="mk">2</span></span>
+<span class="out">19:49:45.228689 IP 198.51.100.53.46049 &gt; 198.51.100.10.53: 40715% [1au] NS? example. (48)</span>
+<span class="out">19:49:45.228827 IP 198.51.100.10.53 &gt; 198.51.100.53.52983: 18280*- 1/0/1 NS a.root-servers.net. (87)</span>
+<span class="out hl">19:49:45.228874 IP 198.51.100.10.53 &gt; 198.51.100.53.46049: 40715- 0/1/2 (101)<span class="mk">3</span></span>
+<span class="out">19:49:45.229205 IP 198.51.100.53.49842 &gt; 198.51.100.20.53: 61470% [1au] NS? ribblevalewater.example. (64)</span>
+<span class="out hl">19:49:45.229357 IP 198.51.100.20.53 &gt; 198.51.100.53.49842: 61470- 0/2/3 (148)<span class="mk">4</span></span>
+<span class="out">19:49:45.229561 IP 198.51.100.53.43233 &gt; 198.51.100.31.53: 19998% [1au] A? www.ribblevalewater.example. (68)</span>
+<span class="out hl">19:49:45.229713 IP 198.51.100.31.53 &gt; 198.51.100.53.43233: 19998*- 1/0/1 CNAME rvw-web.cloudedge.example. (116)<span class="mk">5</span></span>
+<span class="out hl">19:49:45.229936 IP 198.51.100.53.33062 &gt; 198.51.100.20.53: 16146% [1au] NS? cloudedge.example. (74)<span class="mk">6</span></span>
+<span class="out">19:49:45.230033 IP 198.51.100.20.53 &gt; 198.51.100.53.33062: 16146- 0/1/2 (107)</span>
+<span class="out">19:49:45.230178 IP 198.51.100.53.36040 &gt; 198.51.100.40.53: 25593% [1au] A? rvw-web.cloudedge.example. (66)</span>
+<span class="out hl">19:49:45.230293 IP 198.51.100.40.53 &gt; 198.51.100.53.36040: 25593*- 1/1/2 A 203.0.113.50 (131)<span class="mk">7</span></span>
+<span class="out hl">19:49:45.230395 IP 198.51.100.53.53 &gt; 198.51.100.100.43452: 63687 2/0/1 CNAME rvw-web.cloudedge.example., A 203.0.113.50 (132)<span class="mk">8</span></span>
+<span class="out">19:49:46.317743 IP 198.51.100.100.35339 &gt; 198.51.100.53.53: 42610+ [1au] A? www.ribblevalewater.example. (68)</span>
+<span class="out hl">19:49:46.317944 IP 198.51.100.53.53 &gt; 198.51.100.100.35339: 42610 2/0/1 CNAME rvw-web.cloudedge.example., A 203.0.113.50 (132)<span class="mk">9</span></span>
+<span class="out"></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>The client's question</td><td><code>home</code> asks for the A record (an IPv4 address) of <code>www.ribblevalewater.example</code>; <code>+</code> means recursion desired. <code>[1au]</code> marks one extra protocol record that current DNS software adds to each message; this page does not need it.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Checking the root</td><td>Before first using the root, the resolver confirms the list of root servers it was given at start-up, its <dfn class="term">root hints</dfn>. The root answers with itself.</td></tr>
+<tr><td><span class="mk">3</span></td><td>A referral</td><td>The resolver asks the root only about <code>example.</code>, not the full name. Telling each server only as much of the name as it needs is <dfn class="term">QNAME minimisation</dfn>, a privacy measure in current resolvers. The reply's <code>0/1/2</code> means no answers, one authority record (the NS for <code>example</code>) and two additional records (the glue and the extension record): a referral.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Second referral</td><td>The TLD's server returns RVW's two name servers in the authority section and their glue in the additional section.</td></tr>
+<tr><td><span class="mk">5</span></td><td>The authoritative answer</td><td><code>ns2</code> replies with <code>*</code>, authoritative, and one answer: the CNAME.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Following the alias</td><td>The CNAME points into another domain, so the resolver searches again for <code>cloudedge.example</code>, starting at the TLD server it already knows. The <code>%</code> marks a protocol flag this page does not need.</td></tr>
+<tr><td><span class="mk">7</span></td><td>The provider's answer</td><td>The A record, authoritative, from <code>edge</code>.</td></tr>
+<tr><td><span class="mk">8</span></td><td>The reply</td><td>Both records go to <code>home</code>, 2.2 ms after the question in this lab. Across the internet, each of those six queries out is a round trip of tens of milliseconds (P01-T08), which is why the first lookup of a name is slow and why caches matter.</td></tr>
+<tr><td><span class="mk">9</span></td><td>The second question</td><td>Answered at once from the cache, with no queries out.</td></tr>
+</tbody></table></div>
+
+<h3 id="c-cache">Caching and TTLs</h3>
+<p>Every record carries a <dfn class="term">time to live</dfn> (TTL), in seconds, set by the zone's owner. Any resolver that receives the record may keep it and reuse it for that long without asking again, counting it down, as the capture above showed. Caching is what makes DNS fast and resilient: most lookups never leave the resolver, and authoritative servers can be unreachable for a while without most users noticing. It is also what makes changes slow. A resolver that cached the old answer keeps handing it out until its copy expires, and the zone's owner cannot reach into anyone else's cache to remove it.</p>
+<p>So DNS changes do not "propagate": nothing is pushed anywhere. Each user sees a new answer when the copy cached by their resolver expires, so the worst-case delay after a change is the TTL the record had before the change, plus any cache that holds records longer than their TTL. Caches exist at several layers. Besides the recursive resolver, Windows keeps a cache in the operating system, as many Linux systems do through a local caching service (some have none), and applications keep their own. Some applications ignore TTLs altogether: OpenJDK's Java runtime, for example, caches every successful lookup for 30 seconds by default whatever the record says, and can be configured to keep them for the life of the process.</p>
+<p>An answer saying that a name does not exist is cached too: <dfn class="term">negative caching</dfn>. An NXDOMAIN reply carries the zone's SOA (start of authority) record, which holds the zone's administrative settings, and the resolver caches the "does not exist" for the smaller of that record's TTL and the SOA's last field, the negative-caching time; RVW's zone sets 300 seconds. Here a name is asked for before it is created. <code>rr.sh</code> is the lab's script for changing a record on <code>ns1</code> (Section 10 lists it):</p>
+<div class="code"><div class="code-head"><span>A name asked for before it existed · dig 9.20.24, rr.sh · captured 4 Dec 2026 in ubuntu:26.04.1 · dig output filtered with grep</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[home] $ dig +noall +comments +authority outage.ribblevalewater.example | grep -E &quot;status|SOA&quot;</span>
+<span class="out hl">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NXDOMAIN, id: 31864<span class="mk">1</span></span>
+<span class="out hl">ribblevalewater.example. 300	IN	SOA	ns1.ribblevalewater.example. hostmaster.ribblevalewater.example. 2026120401 3600 600 1209600 300<span class="mk">2</span></span>
+<span class="cmd">[host] $ bash rr.sh outage 3600 A 203.0.113.70</span>
+<span class="out">serial 2026120402</span>
+<span class="out">zone reload queued</span>
+<span class="cmd">[home] $ dig +norecurse +noall +answer @198.51.100.30 outage.ribblevalewater.example</span>
+<span class="out hl">outage.ribblevalewater.example.	3600 IN	A	203.0.113.70<span class="mk">3</span></span>
+<span class="cmd">[home] $ dig +noall +comments +authority outage.ribblevalewater.example | grep -E &quot;status|SOA&quot;</span>
+<span class="out hl">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NXDOMAIN, id: 25366<span class="mk">4</span></span>
+<span class="out hl">ribblevalewater.example. 290	IN	SOA	ns1.ribblevalewater.example. hostmaster.ribblevalewater.example. 2026120401 3600 600 1209600 300<span class="mk">5</span></span>
+<span class="cmd">[home] $ sleep 230; dig +noall +comments +authority outage.ribblevalewater.example | grep -E &quot;status|SOA&quot;</span>
+<span class="out">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NXDOMAIN, id: 25386</span>
+<span class="out hl">ribblevalewater.example. 60	IN	SOA	ns1.ribblevalewater.example. hostmaster.ribblevalewater.example. 2026120401 3600 600 1209600 300<span class="mk">6</span></span>
+<span class="cmd">[home] $ sleep 60; dig +noall +answer outage.ribblevalewater.example</span>
+<span class="out hl">outage.ribblevalewater.example.	3600 IN	A	203.0.113.70<span class="mk">7</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Not found</td><td>The name does not exist yet, and the resolver says so.</td></tr>
+<tr><td><span class="mk">2</span></td><td>The timer</td><td>The SOA record that came with the NXDOMAIN, with a TTL of 300: the resolver will repeat this answer for five minutes.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Created</td><td>The record now exists, and <code>ns1</code> gives it to anyone who asks it directly (<code>+norecurse</code> asks one server, without a search).</td></tr>
+<tr><td><span class="mk">4</span></td><td>Still not found</td><td>Through the resolver, the name still does not exist: the cached NXDOMAIN is being repeated.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Counting down</td><td>Ten seconds after the first question, 290 seconds remain, and the cached SOA still carries the zone's old version number, its serial, from before the change.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Nearly there</td><td>Nearly four minutes later, with a minute left.</td></tr>
+<tr><td><span class="mk">7</span></td><td>Found</td><td>Once the negative entry expires, the resolver asks again and gets the record.</td></tr>
+</tbody></table></div>
+<div class="callout pro"><div class="clabel">Pro tip</div><p>Do not look up a name before creating it, and keep monitoring tools from checking a new name before its record exists: each failed lookup plants a "does not exist" in some cache for the negative-caching time. Create the record, wait a few seconds for every authoritative server to have it, then test.</p></div>
+
+<h3 id="c-records">Record types</h3>
+<p>Each record has a name, a type, a TTL and data. The records with the same name and type form a <dfn class="term">record set</dfn>, which shares one TTL; a set of two A records, for example, gives a name two addresses. The types an architect meets:</p>
+<div class="tw"><table><thead><tr><th>Type</th><th>Holds</th><th>Used for</th></tr></thead><tbody>
+<tr><td><code>A</code></td><td>An IPv4 address</td><td>Any name a client connects to</td></tr>
+<tr><td><code>AAAA</code></td><td>An IPv6 address</td><td>The same, for IPv6 (P01-T06)</td></tr>
+<tr><td><code>CNAME</code></td><td>Another name</td><td>An alias: "this name is really that one", often pointing at a provider's endpoint</td></tr>
+<tr><td><code>MX</code></td><td>A mail server's name and a preference number</td><td>Where email for the domain is delivered; the lowest number is tried first</td></tr>
+<tr><td><code>TXT</code></td><td>Text</td><td>Proof of domain ownership for cloud services, and the email-protection records below</td></tr>
+<tr><td><code>NS</code></td><td>Name server names</td><td>Delegation, and the zone's own list of its servers</td></tr>
+<tr><td><code>SOA</code></td><td>The zone's administrative data</td><td>Exactly one per zone: primary server, contact, serial, timers and negative-caching time</td></tr>
+<tr><td><code>CAA</code></td><td>Certificate authorities' names</td><td>Which certificate authorities may issue TLS certificates for the domain (P01-T13)</td></tr>
+<tr><td><code>SRV</code></td><td>A host name and port for a service</td><td>Protocols that find their servers through DNS, such as Active Directory, Microsoft's directory service</td></tr>
+<tr><td><code>PTR</code></td><td>A name, for an address</td><td>Reverse lookups, from address to name, used in logs and by mail servers; held in a separate reverse zone run by whoever holds the address range</td></tr>
+</tbody></table></div>
+<p>Three TXT records protect a domain's email. <dfn class="term">SPF</dfn> (Sender Policy Framework) lists the servers allowed to send mail as the domain. <dfn class="term">DKIM</dfn> (DomainKeys Identified Mail) publishes keys that receivers use to check signatures on messages. <dfn class="term">DMARC</dfn> (Domain-based Message Authentication, Reporting and Conformance) tells receivers what to do with mail that fails those checks and where to send reports. RVW's zone, read from the public resolver:</p>
+<div class="code"><div class="code-head"><span>Each kind of record in RVW's public zone · dig 9.20.24 · captured 4 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[home] $ dig +noall +answer ribblevalewater.example NS ribblevalewater.example SOA ribblevalewater.example A ribblevalewater.example AAAA ribblevalewater.example MX ribblevalewater.example TXT _dmarc.ribblevalewater.example TXT ribblevalewater.example CAA</span>
+<span class="out hl">ribblevalewater.example. 3600	IN	NS	ns1.ribblevalewater.example.<span class="mk">1</span></span>
+<span class="out">ribblevalewater.example. 3600	IN	NS	ns2.ribblevalewater.example.</span>
+<span class="out hl">ribblevalewater.example. 3600	IN	SOA	ns1.ribblevalewater.example. hostmaster.ribblevalewater.example. 2026120401 3600 600 1209600 300<span class="mk">2</span></span>
+<span class="out hl">ribblevalewater.example. 3600	IN	A	203.0.113.10<span class="mk">3</span></span>
+<span class="out hl">ribblevalewater.example. 3600	IN	AAAA	2001:db8:4e::10<span class="mk">4</span></span>
+<span class="out hl">ribblevalewater.example. 3600	IN	MX	0 ribblevalewater-example.mail.protection.outlook.com.<span class="mk">5</span></span>
+<span class="out hl">ribblevalewater.example. 3600	IN	TXT	&quot;v=spf1 include:spf.protection.outlook.com -all&quot;<span class="mk">6</span></span>
+<span class="out hl">_dmarc.ribblevalewater.example.	3600 IN	TXT	&quot;v=DMARC1; p=reject; rua=mailto:dmarc-reports@ribblevalewater.example&quot;<span class="mk">7</span></span>
+<span class="out hl">ribblevalewater.example. 3600	IN	CAA	0 issue &quot;digicert.com&quot;<span class="mk">8</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>NS</code></td><td>The zone's own list of its servers. It must match the delegation in the parent; when the two disagree, different resolvers see different servers.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>SOA</code></td><td>Start of authority: the primary server, the contact (<code>hostmaster.ribblevalewater.example</code> stands for hostmaster@ribblevalewater.example), then serial, refresh, retry, expire and negative-caching time, explained under authoritative servers below.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>A</code> at the apex</td><td>The <dfn class="term">apex</dfn> is the zone's own name, <code>ribblevalewater.example</code>; customers who leave off <code>www</code> arrive here.</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>AAAA</code></td><td>The same website over IPv6, in the documentation prefix 2001:db8::/32.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>MX</code></td><td>Mail goes to Microsoft 365, Microsoft's hosted email and office service, which gives each domain its own target name.</td></tr>
+<tr><td><span class="mk">6</span></td><td>SPF</td><td>Only Microsoft 365's servers may send as RVW; <code>-all</code> means mail from anywhere else fails the check.</td></tr>
+<tr><td><span class="mk">7</span></td><td>DMARC</td><td>At the special name <code>_dmarc</code>: reject mail that fails, and send reports to this address.</td></tr>
+<tr><td><span class="mk">8</span></td><td><code>CAA</code></td><td>Only DigiCert, a certificate authority, may issue certificates for the domain; a request to any other authority should be refused.</td></tr>
+</tbody></table></div>
+<p>A CNAME comes with a rule: a name that has a CNAME may have no other records, because a resolver that finds the alias goes to the target for everything. The apex always holds the SOA and NS records, so it can never be a CNAME. BIND's zone checker, <code>named-checkzone</code>, refuses a zone that tries:</p>
+<div class="code"><div class="code-head"><span>A CNAME at the apex, refused · named-checkzone 9.20.24 · captured 4 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt"># a copy of the zone with the apex A record replaced by a CNAME, saved as /tmp/bad.zone</span>
+<span class="cmd">[ns1] $ named-checkzone ribblevalewater.example /tmp/bad.zone</span>
+<span class="out hl">dns_master_load: /tmp/bad.zone:15: ribblevalewater.example: CNAME and other data<span class="mk">1</span></span>
+<span class="out">dns_master_load: /tmp/bad.zone:15: ribblevalewater.example: CNAME and other data</span>
+<span class="out">dns_master_load: /tmp/bad.zone:15: ribblevalewater.example: CNAME and other data</span>
+<span class="out">dns_master_load: /tmp/bad.zone:21: ribblevalewater.example: CNAME and other data</span>
+<span class="out">dns_master_load: /tmp/bad.zone:21: ribblevalewater.example: CNAME and other data</span>
+<span class="out">dns_master_load: /tmp/bad.zone:24: ribblevalewater.example: CNAME and other data</span>
+<span class="out">zone ribblevalewater.example/IN: loading from master file /tmp/bad.zone failed: CNAME and other data</span>
+<span class="out hl">zone ribblevalewater.example/IN: not loaded due to errors.<span class="mk">2</span></span>
+<span class="out hl">exit code 1<span class="mk">3</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>CNAME and other data</code></td><td>Line 15 puts a CNAME at the apex, where the SOA, NS, MX, TXT and CAA records already are; each clash is reported.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>not loaded</code></td><td>A real server would refuse to load the zone and stop answering for it, which is why zones are checked before they are loaded.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Exit code 1</td><td>The checker fails, so a deployment pipeline that runs it stops before the bad zone reaches a server.</td></tr>
+</tbody></table></div>
+<p>The rule matters because cloud front ends, such as Azure Front Door (Microsoft's global web entry point, P01-T14) or a content delivery network (CDN, a service that serves web content from sites near each user), give their customers a name rather than a fixed address, and expect a CNAME to it. Azure DNS solves this with <dfn class="term">alias records</dfn>: an A, AAAA or CNAME record set that refers to an Azure resource (a public IP address, a Traffic Manager profile, which is Azure's DNS-based way of spreading traffic across endpoints, a CDN endpoint or a Front Door profile) and follows it automatically, including at the apex. Amazon Web Services' DNS service, Route 53, has its own alias records for AWS resources, and other DNS providers offer the same idea under names such as CNAME flattening. Each works only inside that provider's DNS.</p>
+
+<h3 id="c-servers">Authoritative servers: primary, secondary and the serial</h3>
+<p>A zone is normally served by at least two authoritative servers on separate networks, so that one failure does not take the domain off the internet. One holds the master copy: the <dfn class="term">primary</dfn>. The others, <dfn class="term">secondaries</dfn>, copy the whole zone from it by <dfn class="term">zone transfer</dfn> over TCP. The SOA record's fields control the copying. The <dfn class="term">serial</dfn> is the zone's version number. Every <em>refresh</em> interval (an hour in RVW's zone) a secondary compares its serial with the primary's; if a check fails it tries again after <em>retry</em> (10 minutes); and if it cannot reach the primary for <em>expire</em> (14 days) it stops answering rather than serve data that may be wrong. When the zone changes, the primary also sends its secondaries a NOTIFY message so they check at once. A secondary copies the zone only when the primary's serial is higher than its own; the usual convention is the date followed by a two-digit change number, such as 2026120401.</p>
+<p>Edit the zone and forget the serial, and the primary serves the new data while the secondaries keep the old, so the answer depends on which server a resolver happens to ask:</p>
+<div class="code"><div class="code-head"><span>A change made without raising the serial, then fixed · dig 9.20.24, rr.sh · captured 4 Dec 2026 in ubuntu:26.04.1 · dig output filtered with grep</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd hl">[host] $ bash rr.sh bills 3600 A 203.0.113.30 keep-serial<span class="mk">1</span></span>
+<span class="out">serial 2026120402</span>
+<span class="cmd">[home] $ dig +norecurse @198.51.100.30 bills.ribblevalewater.example | grep -E &quot;status|flags:|^bills&quot;</span>
+<span class="out">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 26431</span>
+<span class="out">;; flags: qr aa; QUERY: 1, ANSWER: 1, AUTHORITY: 2, ADDITIONAL: 3</span>
+<span class="out hl">bills.ribblevalewater.example. 3600 IN	A	203.0.113.30<span class="mk">2</span></span>
+<span class="cmd">[home] $ dig +norecurse @198.51.100.31 bills.ribblevalewater.example | grep -E &quot;status|flags:|^bills&quot;</span>
+<span class="out hl">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NXDOMAIN, id: 43754<span class="mk">3</span></span>
+<span class="out">;; flags: qr aa; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1</span>
+<span class="cmd">[home] $ dig +nssearch ribblevalewater.example</span>
+<span class="out hl">SOA ns1.ribblevalewater.example. hostmaster.ribblevalewater.example. 2026120402 3600 600 1209600 300 from server 198.51.100.31 in 0 ms.<span class="mk">4</span></span>
+<span class="out">SOA ns1.ribblevalewater.example. hostmaster.ribblevalewater.example. 2026120402 3600 600 1209600 300 from server 198.51.100.31 in 0 ms.</span>
+<span class="out">SOA ns1.ribblevalewater.example. hostmaster.ribblevalewater.example. 2026120402 3600 600 1209600 300 from server 198.51.100.30 in 0 ms.</span>
+<span class="cmt"># the fix: raise the serial, so ns2 copies the change</span>
+<span class="cmd hl">[host] $ bash rr.sh bills 3600 A 203.0.113.30<span class="mk">5</span></span>
+<span class="out">serial 2026120403</span>
+<span class="cmd">[home] $ dig +norecurse +noall +answer @198.51.100.31 bills.ribblevalewater.example</span>
+<span class="out hl">bills.ribblevalewater.example. 3600 IN	A	203.0.113.30<span class="mk">6</span></span>
+<span class="cmd">[home] $ dig +nssearch ribblevalewater.example</span>
+<span class="out">SOA ns1.ribblevalewater.example. hostmaster.ribblevalewater.example. 2026120403 3600 600 1209600 300 from server 198.51.100.30 in 0 ms.</span>
+<span class="out">SOA ns1.ribblevalewater.example. hostmaster.ribblevalewater.example. 2026120403 3600 600 1209600 300 from server 198.51.100.31 in 0 ms.</span>
+<span class="out">SOA ns1.ribblevalewater.example. hostmaster.ribblevalewater.example. 2026120403 3600 600 1209600 300 from server 198.51.100.30 in 0 ms.</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>keep-serial</code></td><td>The record is added on <code>ns1</code> and the zone reloaded, but the serial is left as it was.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>ns1</code></td><td>Answers with the new record, flag <code>aa</code>: authoritative.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>ns2</code></td><td>NXDOMAIN, also authoritative. Its copy is older, and it will never fetch the new one while the serials match.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Same serial</td><td><code>dig +nssearch</code> asks every server address it finds for the SOA (it listed <code>ns2</code> twice here). Every line reports the same serial, so nothing looks wrong.</td></tr>
+<tr><td><span class="mk">5</span></td><td>The fix</td><td>Raising the serial makes <code>ns1</code> notify <code>ns2</code>, which compares, sees a higher number and copies the zone.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Consistent</td><td><code>ns2</code> now answers with the record.</td></tr>
+</tbody></table></div>
+<p>Copies are not instant even when the serial is right. BIND, for one, holds back a NOTIFY for a second change made within 5 seconds of the first, so a test run straight after a change can still reach an old copy. Hosted DNS services hide this machinery. Azure DNS gives each zone four name servers, one each under <code>azure-dns.com</code>, <code>.net</code>, <code>.org</code> and <code>.info</code>, each announced from many sites by anycast (one address served from many locations), and keeps them in step itself. The serial still matters wherever a zone is copied to an organisation's own servers.</p>
+<p>Two servers also keep a domain answering when one fails, at a price. Here first one, then both of RVW's servers silently drop every query, as an unreachable server would:</p>
+<div class="code"><div class="code-head"><span>One authoritative server unreachable, then both · dig 9.20.24 · captured 4 Dec 2026 in ubuntu:26.04.1 · firewall rules not shown; dig output filtered with grep</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt"># ns1 now silently drops every DNS query (a firewall rule); the resolver&#x27;s cache is empty</span>
+<span class="cmd">[home] $ dig account.ribblevalewater.example | grep -E &quot;status|^account|Query time&quot;</span>
+<span class="out">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 54656</span>
+<span class="out">account.ribblevalewater.example. 3600 IN A	203.0.113.20</span>
+<span class="out hl">;; Query time: 804 msec<span class="mk">1</span></span>
+<span class="cmd">[home] $ dig account.ribblevalewater.example | grep -E &quot;status|^account|Query time&quot;</span>
+<span class="out">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 28103</span>
+<span class="out">account.ribblevalewater.example. 3600 IN A	203.0.113.20</span>
+<span class="out hl">;; Query time: 0 msec<span class="mk">2</span></span>
+<span class="cmt"># ns2 now drops them too; the cache is emptied again</span>
+<span class="cmd">[home] $ time dig account.ribblevalewater.example | grep -E &quot;status|EDE|Query time|timed out&quot;</span>
+<span class="out hl">;; communications error to 198.51.100.53#53: timed out<span class="mk">3</span></span>
+<span class="out hl">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: SERVFAIL, id: 54530<span class="mk">4</span></span>
+<span class="out hl">; EDE: 22 (No Reachable Authority)<span class="mk">5</span></span>
+<span class="out">;; Query time: 5000 msec</span>
+<span class="out hl">real	0m10.015s<span class="mk">6</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>804 msec</td><td>The resolver tried <code>ns1</code> first, waited about 800 ms for a reply that never came, then asked <code>ns2</code>. The answer is right; it is just slow.</td></tr>
+<tr><td><span class="mk">2</span></td><td>0 msec</td><td>The answer is now cached, so the dead server costs nothing until the TTL runs out. Resolvers also remember slow servers and try them last.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Timed out</td><td>With both servers silent, the resolver kept trying, and <code>dig</code>'s own 5-second wait for the resolver ran out first.</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>SERVFAIL</code></td><td><code>dig</code>'s second attempt got the resolver's verdict: it could not get an answer.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>EDE: 22</code></td><td>An extended DNS error, a code current resolvers add to say why: 22 is "No Reachable Authority". Older software sends a bare SERVFAIL.</td></tr>
+<tr><td><span class="mk">6</span></td><td>10 seconds</td><td>The application waited ten seconds to learn that the name could not be resolved.</td></tr>
+</tbody></table></div>
+<p>So a domain whose authoritative servers all fail does not vanish at once: it fades as cached answers expire, over minutes or hours depending on the TTLs. That is the resilience long TTLs buy, and the reason a domain's servers should share no building, network or provider.</p>
+
+<h3 id="c-split">Split-horizon and private DNS</h3>
+<p><dfn class="term">Split-horizon DNS</dfn> gives different answers to the same name depending on who asks. RVW's office DNS server, <code>corpdns</code>, holds its own copy of the <code>ribblevalewater.example</code> zone and answers it only to staff, so that staff reach the customer portal through an internal load balancer (P01-T14) at a private address in Azure while customers reach the public one. A <dfn class="term">private zone</dfn> exists only inside an organisation's networks, such as RVW's <code>rvw.internal</code>. The <code>.internal</code> top-level domain was reserved for this purpose by ICANN, the body that coordinates the root zone, in July 2024, and will never be delegated on the internet.</p>
+<div class="code"><div class="code-head"><span>The same names asked from the office and from home · dig 9.20.24 · captured 4 Dec 2026 in ubuntu:26.04.1 · dig output filtered with grep</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[pc] $ dig +noall +answer account.ribblevalewater.example</span>
+<span class="out hl">account.ribblevalewater.example. 3600 IN A	10.40.16.20<span class="mk">1</span></span>
+<span class="cmd">[home] $ dig +noall +answer account.ribblevalewater.example</span>
+<span class="out hl">account.ribblevalewater.example. 3600 IN A	203.0.113.20<span class="mk">2</span></span>
+<span class="cmd">[pc] $ dig status.ribblevalewater.example | grep -E &quot;status:|flags:&quot;</span>
+<span class="out">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NXDOMAIN, id: 40076</span>
+<span class="out hl">;; flags: qr aa rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1<span class="mk">3</span></span>
+<span class="cmd">[home] $ dig +noall +answer status.ribblevalewater.example</span>
+<span class="out">status.ribblevalewater.example.	3600 IN	CNAME	rvw-status.cloudedge.example.</span>
+<span class="out hl">rvw-status.cloudedge.example. 300 IN	A	203.0.113.60<span class="mk">4</span></span>
+<span class="cmd">[pc] $ dig +noall +answer billing-api.rvw.internal</span>
+<span class="out hl">billing-api.rvw.internal. 3600	IN	A	10.40.16.40<span class="mk">5</span></span>
+<span class="cmd">[home] $ dig billing-api.rvw.internal | grep -E &quot;status:|SOA&quot;</span>
+<span class="out">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NXDOMAIN, id: 9624</span>
+<span class="out hl">.			10800	IN	SOA	a.root-servers.net. hostmaster.root-servers.net. 2026120401 1800 900 604800 86400<span class="mk">6</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Staff</td><td><code>pc</code> gets the portal's private address, from the office copy of the zone.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Customers</td><td><code>home</code> gets the public address, from RVW's public servers.</td></tr>
+<tr><td><span class="mk">3</span></td><td>The gap</td><td>The public zone has a <code>status</code> record that the office copy lacks. <code>corpdns</code> answers NXDOMAIN with <code>aa</code>: it is authoritative for its copy, so it never asks the public servers. Staff cannot reach a page every customer can.</td></tr>
+<tr><td><span class="mk">4</span></td><td>From home</td><td>The status page resolves through the provider's name.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Private zone</td><td>Inside the office, <code>billing-api.rvw.internal</code> resolves to an address in RVW's Azure production network (P01-T10).</td></tr>
+<tr><td><span class="mk">6</span></td><td>Outside</td><td>From home, the root answers that <code>internal</code> does not exist, as the real root does. The resolver will repeat that for 10,800 seconds, three hours: BIND's default ceiling on negative caching, lower than the 86,400 the root asked for.</td></tr>
+</tbody></table></div>
+<p>The gap at marker 3 is the price of split-horizon: two copies of a zone must be kept in step, by people or by tooling, and anything added to one but not the other works for one audience and fails for the other. The alternative is to give internal endpoints names of their own, such as <code>portal.rvw.internal</code>, at the cost of users and applications needing to know which name to use where.</p>
+<p>In Azure, the same ideas are managed services. Virtual machines (VMs) in a virtual network (VNet, P01-T06) use <dfn class="term">Azure-provided DNS</dfn> by default, a recursive resolver reached at 168.63.129.16, a special address that works from inside every VNet and from nowhere else. An <dfn class="term">Azure Private DNS zone</dfn> is a private zone held by Azure that answers only in the VNets linked to it; a link can also register each VM's name in the zone automatically (one zone per VNet can do this). A private zone with the same name as a public one gives split-horizon. Private endpoints (P04-T08), which give a platform service such as a storage account a private address in a VNet, depend on private zones whose names begin <code>privatelink</code>, such as <code>privatelink.blob.core.windows.net</code>, and P01-T09 showed what happens to a network whose DNS does not use them.</p>
+<p>RVW's sites cannot ask 168.63.129.16 directly. <dfn class="term">Azure DNS Private Resolver</dfn> bridges the gap in both directions. An <dfn class="term">inbound endpoint</dfn> is an address in a VNet to which on-premises DNS servers send queries, over a VPN or ExpressRoute (P01-T10), to resolve Azure's private zones. An <dfn class="term">outbound endpoint</dfn>, with a <dfn class="term">DNS forwarding ruleset</dfn>, sends queries from Azure for named domains, such as <code>rvw.internal</code>, to on-premises servers. On the on-premises side, a <dfn class="term">conditional forwarder</dfn> is a rule on a DNS server that sends queries for one domain to particular servers. Each endpoint needs its own subnet, between /28 and /24, delegated to the service, and handles up to 10,000 queries a second. AWS offers the same pattern as Route 53 private hosted zones and Resolver endpoints.</p>
+<figure class="diagram" id="dg-hybrid">
+<svg viewBox="0 0 900 300" role="img" aria-labelledby="dgh-t dgh-d"><title id="dgh-t">Hybrid name resolution between RVW's sites and Azure</title><desc id="dgh-d">On the left, RVW's sites: staff PCs ask RVW's on-premises DNS servers, which hold rvw.internal and the internal view, and have conditional forwarders for Azure's private zones pointing at the Private Resolver's inbound endpoint. In the middle, the hub VNet holds Azure DNS Private Resolver with an inbound endpoint and an outbound endpoint, and a forwarding ruleset that sends rvw.internal to the on-premises DNS servers through the outbound endpoint. On the right, Azure-provided DNS at 168.63.129.16 consults the private DNS zones linked to the VNets, such as privatelink zones for private endpoints, and resolves public names on the internet. Spoke VMs ask Azure-provided DNS. The connection between sites and the hub is ExpressRoute with a VPN backup.</desc>
+<rect class="svg-box" x="10" y="20" width="250" height="260" rx="12"/><text class="svg-tb" x="26" y="44">RVW sites</text>
+<rect class="svg-box" x="26" y="60" width="218" height="50" rx="8"/><text class="svg-t" x="40" y="90">staff PCs, site servers</text>
+<rect class="svg-alt" x="26" y="130" width="218" height="130" rx="8"/><text class="svg-tb" x="40" y="154">on-premises DNS</text><text class="svg-tm" x="40" y="176">holds rvw.internal</text><text class="svg-tm" x="40" y="196">conditional forwarders:</text><text class="svg-tm" x="40" y="214">privatelink.* → inbound</text><text class="svg-tm" x="40" y="232">endpoint</text>
+<path class="svg-line" d="M135 110 V130"/>
+<rect class="svg-acc" x="320" y="20" width="270" height="260" rx="12"/><text class="svg-tb" x="336" y="44">hub VNet</text>
+<rect class="svg-box" x="336" y="60" width="238" height="56" rx="8"/><text class="svg-tb" x="350" y="84">inbound endpoint</text><text class="svg-tm" x="350" y="104">receives queries from sites</text>
+<rect class="svg-box" x="336" y="130" width="238" height="56" rx="8"/><text class="svg-tb" x="350" y="154">outbound endpoint</text><text class="svg-tm" x="350" y="174">sends queries to sites</text>
+<rect class="svg-box" x="336" y="200" width="238" height="64" rx="8"/><text class="svg-tb" x="350" y="224">forwarding ruleset</text><text class="svg-tm" x="350" y="244">rvw.internal → site DNS</text>
+<rect class="svg-alt" x="650" y="20" width="240" height="260" rx="12"/><text class="svg-tb" x="666" y="44">Azure DNS</text><text class="svg-t" x="666" y="70">168.63.129.16</text>
+<rect class="svg-box" x="666" y="90" width="208" height="70" rx="8"/><text class="svg-tb" x="680" y="114">private DNS zones</text><text class="svg-tm" x="680" y="134">linked to VNets,</text><text class="svg-tm" x="680" y="150">e.g. privatelink.*</text>
+<rect class="svg-box" x="666" y="176" width="208" height="54" rx="8"/><text class="svg-t" x="680" y="200">spoke VMs ask here</text><text class="svg-tm" x="680" y="218">by default</text>
+<text class="svg-tm" x="666" y="256">public names: the internet</text>
+<path class="svg-line" d="M244 180 L336 88"/><path class="svg-line" d="M326 92 L336 88 L332 98"/>
+<path class="svg-line" d="M336 158 L244 210"/><path class="svg-line" d="M254 210 L244 210 L250 202"/>
+<path class="svg-line" d="M574 88 H650"/><path class="svg-line" d="M642 82 L650 88 L642 94"/>
+<path class="svg-line" d="M650 200 L574 232"/><path class="svg-line" d="M584 233 L574 232 L581 225"/>
+<text class="svg-tm" x="262" y="292">over ExpressRoute or VPN (P01-T10)</text>
+</svg>
+<figcaption>Queries cross the private connection in both directions, and each direction needs its own forwarding. Notice that nothing outside Azure can reach 168.63.129.16: the inbound endpoint exists to give sites an address they can reach.</figcaption>
+</figure>
+
+<h3 id="c-outages">Why DNS sits behind so many outages</h3>
+<p>Four properties of DNS, all visible above, explain why it appears in so many incident reports:</p>
+<ul>
+<li><strong>Everything depends on it, first.</strong> Nearly every connection starts with a lookup, so a DNS failure stops systems that have nothing else in common. The error rarely says "DNS": applications report "could not resolve host" or simply time out (P01-T09).</li>
+<li><strong>Caches keep mistakes alive.</strong> A wrong record reaches every resolver that asks, and each keeps it for the TTL after it has been corrected. A missing name stays missing for the negative-caching time after it is added.</li>
+<li><strong>Changes are rare, manual and far apart.</strong> Domains are renewed every year or two, name servers move every few years, and keys for DNS security change on schedules few people remember. Each is done in a registrar's or provider's portal, often by someone who has never done it before.</li>
+<li><strong>Failures are partial.</strong> Different users ask different resolvers, holding different cached answers from different servers, and some see a split-horizon copy. The same name works for one person and fails for the next, which makes the fault look like a network or application problem.</li>
+</ul>
+<p>An architect's defence is the same in each case: know which names a system depends on, who owns each zone and domain, and what every TTL is, and treat DNS changes with the planning given to any other production change.</p>
+
+<h4 id="c-artefacts">Artefacts table</h4>
+<div class="tw"><table><thead><tr><th>Artefact or command</th><th>What it shows</th><th>It is read in</th></tr></thead><tbody>
+<tr><td>Zone file, or the record sets in Azure DNS</td><td>Every record, with its TTL; the SOA serial and timers</td><td>Section 04, RVW's public records</td></tr>
+<tr><td><code>dig +trace name</code></td><td>The delegation chain from the root, server by server</td><td>Names and zones, above</td></tr>
+<tr><td><code>dig +norecurse @server name</code></td><td>What one authoritative server says, with no cache in the way</td><td>Section 08</td></tr>
+<tr><td><code>dig +nssearch zone</code></td><td>The SOA serial on every name server</td><td>Authoritative servers, above</td></tr>
+<tr><td><code>dig name</code> through a resolver</td><td>What users of that resolver get, with the TTL left in its cache</td><td>Section 04, a cut-over</td></tr>
+<tr><td><code>Resolve-DnsName name -Server x</code></td><td>The same as <code>dig</code>, in Windows PowerShell</td><td>Section 08</td></tr>
+<tr><td>Registrar's domain record</td><td>The NS records the TLD publishes, the expiry date, and any record linking the zone to DNSSEC signing (Section 09)</td><td>Section 06, Section 09</td></tr>
+<tr><td>Private DNS zone links, forwarding rulesets</td><td>Which VNets resolve which private zones, and where queries are forwarded</td><td>Section 04, hybrid resolution</td></tr>
+</tbody></table></div>
+
+<h3 id="key-terms">Key terms</h3>
+<dl class="defs">
+<dt>Zone</dt><dd>A part of the name tree managed by one organisation and published by its authoritative servers.</dd>
+<dt>Delegation</dt><dd>NS records in a parent zone that hand a branch to a child zone's servers; glue gives their addresses.</dd>
+<dt>Recursive resolver</dt><dd>The server that searches the tree on a client's behalf and caches the answers.</dd>
+<dt>Authoritative server</dt><dd>A server that holds a zone and answers for it, flag <code>aa</code>.</dd>
+<dt>TTL</dt><dd>How long, in seconds, any cache may reuse a record without asking again.</dd>
+<dt>Negative caching</dt><dd>Caching "this name does not exist" for the zone's negative-caching time.</dd>
+<dt>SOA serial</dt><dd>The zone's version number; secondaries copy the zone only when it increases.</dd>
+<dt>CNAME</dt><dd>An alias to another name; no other records at the same name, so never at the apex.</dd>
+<dt>Split-horizon</dt><dd>Different answers to the same name for different askers.</dd>
+<dt>Conditional forwarding</dt><dd>Sending queries for one domain to particular DNS servers.</dd>
+</dl>
+
+<h3 id="build-up">From a domain to an answer: the steps</h3>
+<ol class="chain">
+<li><span class="c-name">Own the name</span><span class="c-desc">Registered through a registrar, renewed, with the account protected.</span></li>
+<li><span class="c-name">Delegate it</span><span class="c-desc">NS records and glue at the TLD point at the zone's servers.</span></li>
+<li><span class="c-name">Publish the records</span><span class="c-desc">On at least two authoritative servers, with deliberate TTLs.</span></li>
+<li><span class="c-name">Resolve and cache</span><span class="c-desc">Resolvers search the tree once and reuse the answer until the TTL runs out.</span></li>
+<li><span class="c-name">Change with care</span><span class="c-desc">Every change reaches users only as old copies expire.</span></li>
+</ol>
+
+<h3 id="compare">Where a name is answered, compared</h3>
+<div class="tw"><table><thead><tr><th></th><th>Public zone</th><th>Split-horizon internal copy</th><th>Private zone (<code>.internal</code>, Azure Private DNS)</th><th>Hosts file on each machine</th></tr></thead><tbody>
+<tr><td>Who gets the answer</td><td>Anyone</td><td>Staff, through internal DNS servers</td><td>Only linked networks or internal servers</td><td>That one machine</td></tr>
+<tr><td>Typical use</td><td>Websites, email, anything customers reach</td><td>The same names reached by a private path inside</td><td>Internal services, private endpoints</td><td>Tests and emergencies</td></tr>
+<tr><td>Kept up to date by</td><td>The zone owner</td><td>A second copy that must track the public one</td><td>The zone owner, or automatic registration</td><td>Hand, on every machine</td></tr>
+<tr><td>Main risk</td><td>A wrong change seen by the world</td><td>The copies drift apart</td><td>Networks not linked or forwarded cannot resolve it</td><td>Forgotten entries that override DNS for years</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 02 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 02</div><h2 id="why">Why it matters to an architect</h2><p class="tagline">Every system's first dependency, changed rarely and remembered by few</p></div>
+<p>Every design an architect draws has DNS in front of it. Customers find the website and the portal by name, staff reach internal services by name, integrations call each other's APIs (application programming interfaces) by name, and private endpoints work only if the right networks resolve the right zone. Decisions made once, often early and by someone else, then shape everything that follows: which domains the organisation owns and who renews them, where its zones are hosted, whether internal names are a split-horizon copy or names of their own, and how sites and clouds forward queries to each other. Those decisions are cheap to make well and expensive to undo, because names are written into configuration, certificates, partners' systems and printed letters.</p>
+<p>The failures are just as concrete. A migration that changes an address without lowering the TTL first leaves some users on the old system for an hour, or for days in applications that cache for ever. A forgotten domain renewal takes a website and its email offline at once. A record left pointing at a deleted cloud resource lets someone else serve content under the organisation's name. An architect who can predict the effect of a TTL, read a delegation and design resolution across sites and clouds prevents these, and shortens every incident in which "the network is down" really means a name.</p>
+</section>
+
+<!-- 03 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 03</div><h2 id="experts">How experts think about it</h2><p class="tagline">The questions they ask before adding a record or moving a service</p></div>
+<ol>
+<li><strong>Who owns the domain, and who can change it?</strong> The registrar account, its contacts and protection, the renewal date, and who has rights in the DNS host.</li>
+<li><strong>Who asks, and which resolver do they use?</strong> Customers on internet providers' resolvers, staff on internal servers, VMs on Azure-provided DNS: each may see a different answer.</li>
+<li><strong>What is the TTL now, and what will it need to be?</strong> Every planned change starts from the current TTL, because that is how long the old answer survives.</li>
+<li><strong>What else caches this name?</strong> Applications, runtimes, devices and partners' systems that may ignore the TTL.</li>
+<li><strong>What happens if the authoritative servers are unreachable?</strong> How long the cached answers carry users, and whether the servers share anything that can fail together.</li>
+<li><strong>Is there a second copy of this zone?</strong> A split-horizon view, or a secondary outside the hosting service, that must change at the same time.</li>
+</ol>
+<p>The beginner treats DNS as a list of names and addresses to edit, makes a change, tests it from their own laptop, sees the new answer and declares it done. The expert knows that test shows only one resolver's cache, that the change will reach everyone else as their copies expire, and that the time to plan the change was one TTL before it was made. Experts also treat names as part of the system's design: they are recorded, owned and changed through the same review as code.</p>
+<div class="callout frame" id="expert-frame"><div class="clabel">Expert frame</div>
+<p>Think of DNS as directory enquiries with a very long memory. Each operator (a resolver) who is asked for a number they do not know phones the head office for the area (the root), which gives them the regional office (the TLD), which gives them the organisation's own switchboard (the authoritative server), which gives the number. The operator writes it on a card with a "good until" time (the TTL) and gives it to every later caller without phoning again. The organisation can change its number at any time, but cannot recall the cards: callers keep getting the old number until each card expires.</p>
+<p class="limit">Where the analogy breaks: there are millions of operators, each with its own card box, and nobody can see them all. A change is never "done" at one moment; it is done for each operator at a different time.</p>
+</div>
+</section>
+
+<!-- 04 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 04</div><h2 id="examples">Worked examples</h2><p class="tagline">Designing a public zone, predicting a cut-over, and designing resolution between sites and Azure</p></div>
+<h3 id="ex-records">RVW's public records, reviewed and designed</h3>
+<p>RVW's public zone is the design artefact for everything customers reach by name. A zone file is a plain-text list of records in a standard format: <code>$TTL</code> sets the default TTL, <code>@</code> means the apex, and a name without a final dot has the zone's name appended. Hosted services such as Azure DNS store the same records as record sets and can import and export this format, so the file is also a readable record of the design:</p>
+<div class="code"><div class="code-head"><span>ribblevalewater.example.zone · RVW's public zone in the standard zone-file format · tested with named-checkzone 9.20.24, 4 Dec 2026</span><span class="lang">dns zone</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt">; ribblevalewater.example.zone - RVW&#x27;s public zone, held on ns1 and copied to ns2</span>
+<span class="cmd">$TTL 3600</span>
+<span class="cmd">@        IN SOA   ns1.ribblevalewater.example. hostmaster.ribblevalewater.example. (</span>
+<span class="cmd hl">                  2026120401 ; serial: date and change number<span class="mk">1</span></span>
+<span class="cmd">                  3600       ; refresh: ns2 checks for a new serial every hour</span>
+<span class="cmd">                  600        ; retry: after a failed check</span>
+<span class="cmd">                  1209600    ; expire: ns2 stops answering after 14 days without ns1</span>
+<span class="cmd hl">                  300 )      ; negative-caching time<span class="mk">2</span></span>
+<span class="cmd hl">         IN NS    ns1.ribblevalewater.example.<span class="mk">3</span></span>
+<span class="cmd">         IN NS    ns2.ribblevalewater.example.</span>
+<span class="cmd">ns1      IN A     198.51.100.30</span>
+<span class="cmd">ns2      IN A     198.51.100.31</span>
+<span class="cmt">; the customer website at the apex, and www through the provider&#x27;s edge</span>
+<span class="cmd hl">@        IN A     203.0.113.10<span class="mk">4</span></span>
+<span class="cmd">@        IN AAAA  2001:db8:4e::10</span>
+<span class="cmd hl">www      IN CNAME rvw-web.cloudedge.example.<span class="mk">5</span></span>
+<span class="cmt">; the customer self-service portal</span>
+<span class="cmd hl">account  IN A     203.0.113.20<span class="mk">6</span></span>
+<span class="cmt">; email through Microsoft 365, and the records that protect it</span>
+<span class="cmd hl">@        IN MX    0 ribblevalewater-example.mail.protection.outlook.com.<span class="mk">7</span></span>
+<span class="cmd hl">@        IN TXT   &quot;v=spf1 include:spf.protection.outlook.com -all&quot;<span class="mk">8</span></span>
+<span class="cmd hl">_dmarc   IN TXT   &quot;v=DMARC1; p=reject; rua=mailto:dmarc-reports@ribblevalewater.example&quot;<span class="mk">9</span></span>
+<span class="cmt">; only this certificate authority may issue certificates for the domain</span>
+<span class="cmd hl">@        IN CAA   0 issue &quot;digicert.com&quot;<span class="mk">10</span></span>
+<span class="cmt">; a status page run by a provider, and last winter&#x27;s campaign site</span>
+<span class="cmd">status   IN CNAME rvw-status.cloudedge.example.</span>
+<span class="cmd hl">campaign IN CNAME rvw-winter2025.cloudedge.example.<span class="mk">11</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Record</th><th>Design decision</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Serial</td><td>Date and change number, raised on every change, so any secondary copies it and anyone reading the zone can see when it last changed.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Negative caching, 300</td><td>A "does not exist" is remembered for five minutes: short enough that a newly created name appears quickly, long enough to spare the servers repeated questions for names that do not exist.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Two name servers</td><td>On separate networks. In Azure DNS the four Azure name servers replace these lines, and the registrar is told their names.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Apex address</td><td>The website at <code>ribblevalewater.example</code>. In Azure DNS this becomes an alias record to the Front Door endpoint (below), so it follows the service rather than holding a fixed address.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>www</code></td><td>A CNAME to the provider's endpoint name, so the provider can move its addresses without RVW changing anything.</td></tr>
+<tr><td><span class="mk">6</span></td><td>The portal</td><td>Takes the zone's default TTL of 3,600 seconds; the next example plans its move.</td></tr>
+<tr><td><span class="mk">7</span></td><td>Mail</td><td>To Microsoft 365, with the target name its admin centre gives for this domain.</td></tr>
+<tr><td><span class="mk">8</span></td><td>SPF</td><td>Only Microsoft 365 may send as RVW. Adding another sender, such as a billing printer's mail service, means changing this record first.</td></tr>
+<tr><td><span class="mk">9</span></td><td>DMARC</td><td>Reject mail that fails, which stops others sending as RVW to customers. Organisations usually start at <code>p=none</code> and read the reports before moving to reject.</td></tr>
+<tr><td><span class="mk">10</span></td><td>CAA</td><td>Only RVW's chosen certificate authority may issue for the domain, so a certificate request elsewhere, by mistake or by an attacker, is refused.</td></tr>
+<tr><td><span class="mk">11</span></td><td>The campaign</td><td>Points at a provider name for a site that ended last winter. The review below finds it.</td></tr>
+</tbody></table></div>
+<p>A review of an existing zone asks of every record: who owns it, what it points at, and does that still exist? The campaign site's endpoint was deleted at the provider when the campaign ended, but nobody removed RVW's CNAME. A <dfn class="term">dangling record</dfn> points at something that no longer exists, and when the target is a name in a provider's shared domain, anyone who creates an endpoint with that name at the provider takes over RVW's name. Here a second customer of the lab's provider does exactly that:</p>
+<div class="code"><div class="code-head"><span>A record left pointing at a deleted endpoint, then claimed by someone else · dig 9.20.24 · captured 4 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[home] $ dig campaign.ribblevalewater.example | grep -E &quot;status:|IN\s+(CNAME|A)\s&quot;</span>
+<span class="out hl">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NXDOMAIN, id: 11299<span class="mk">1</span></span>
+<span class="out hl">campaign.ribblevalewater.example. 3600 IN CNAME	rvw-winter2025.cloudedge.example.<span class="mk">2</span></span>
+<span class="cmt"># someone else creates an endpoint with the deleted name at the provider</span>
+<span class="cmd">[edge] $ echo &#x27;rvw-winter2025 IN A   192.0.2.66&#x27; &gt;&gt; /etc/bind/cloudedge.example.zone; sed -i &#x27;s/2026120401 3600/2026120402 3600/&#x27; /etc/bind/cloudedge.example.zone; rndc reload</span>
+<span class="cmd">[home] $ sleep 61; dig +noall +answer campaign.ribblevalewater.example</span>
+<span class="out">campaign.ribblevalewater.example. 3539 IN CNAME	rvw-winter2025.cloudedge.example.</span>
+<span class="out hl">rvw-winter2025.cloudedge.example. 300 IN A	192.0.2.66<span class="mk">3</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>NXDOMAIN</td><td>The resolver followed RVW's CNAME and found that the target does not exist: an error for customers today, and a warning sign.</td></tr>
+<tr><td><span class="mk">2</span></td><td>The CNAME</td><td>RVW's own record is still there, still saying "this name is that one", with a TTL of an hour.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Taken over</td><td>Once someone creates the endpoint name at the provider, <code>campaign.ribblevalewater.example</code> resolves to their address, 192.0.2.66. They can serve any content there under RVW's name, and can often get a valid TLS certificate for it, because certificate authorities check control of the name, which they now have.</td></tr>
+</tbody></table></div>
+<p>The fix is to delete the record, and the prevention is to tie a record's life to the resource's: remove the DNS record in the same change that deletes the resource, and in Azure use alias records where the resource type supports them, because an alias record stops answering when its target is deleted. Microsoft also documents this threat as subdomain takeover and offers detection for some services. In Azure DNS, the apex record from marker 4 becomes an alias record; the definition below is illustrative and was not deployed:</p>
+<div class="code"><div class="code-head"><span>Apex alias record to a Front Door endpoint · Bicep · illustrative, not deployed</span><span class="lang">bicep</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">resource zone 'Microsoft.Network/dnsZones@2018-05-01' existing = {</span>
+<span class="out">  name: 'ribblevalewater.example'</span>
+<span class="cmd">}</span>
+<span class="cmd">resource apex 'Microsoft.Network/dnsZones/A@2018-05-01' = {</span>
+<span class="out">  parent: zone</span>
+<span class="out hl">  name: '@'<span class="mk">1</span></span>
+<span class="out">  properties: {</span>
+<span class="out">    TTL: 3600</span>
+<span class="out hl">    targetResource: { id: frontDoorEndpoint.id }<span class="mk">2</span></span>
+<span class="out">  }</span>
+<span class="cmd">}</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>name: '@'</code></td><td>Bicep is Azure's language for describing resources as code (P06-T04); this record set is the A record at the apex.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>targetResource</code></td><td>Instead of addresses, the record refers to the Front Door endpoint resource by its Azure identifier. Azure DNS answers with whatever addresses that resource has, and the record stops answering if the resource is deleted.</td></tr>
+</tbody></table></div>
+
+<h3 id="ex-cutover">Predicting and planning a cut-over</h3>
+<p>RVW is moving its customer portal, <code>account.ribblevalewater.example</code>, from its old hosting at 203.0.113.20 to new hosting at 203.0.113.22 on a Saturday morning. The requirement is that no more than five minutes after the switch, customers should be reaching the new system. The record's TTL is 3,600 seconds. First, what happens with no preparation (in a fresh lab, where the change takes the zone's serial from 01 to 02):</p>
+<div class="code"><div class="code-head"><span>Changing an address with a one-hour TTL and no preparation · dig 9.20.24, rr.sh · captured 4 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[home] $ dig +noall +answer account.ribblevalewater.example</span>
+<span class="out hl">account.ribblevalewater.example. 3600 IN A	203.0.113.20<span class="mk">1</span></span>
+<span class="cmd">[host] $ bash rr.sh account 3600 A 203.0.113.21</span>
+<span class="out hl">serial 2026120402<span class="mk">2</span></span>
+<span class="cmd hl">[home] $ dig +norecurse +noall +answer @198.51.100.30 account.ribblevalewater.example<span class="mk">3</span></span>
+<span class="out">account.ribblevalewater.example. 3600 IN A	203.0.113.21</span>
+<span class="cmd">[home] $ dig +norecurse +noall +answer @198.51.100.31 account.ribblevalewater.example</span>
+<span class="out">account.ribblevalewater.example. 3600 IN A	203.0.113.21</span>
+<span class="cmd">[home] $ dig +noall +answer account.ribblevalewater.example</span>
+<span class="out hl">account.ribblevalewater.example. 3587 IN A	203.0.113.20<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Before</td><td>A customer's resolver caches the old address with the full hour.</td></tr>
+<tr><td><span class="mk">2</span></td><td>The change</td><td>The address is changed on <code>ns1</code> and the serial raised.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Authoritative</td><td>RVW's servers give the new address at once.</td></tr>
+<tr><td><span class="mk">4</span></td><td>The customer</td><td>Still gets the old address, with 3,587 seconds to run. That customer stays on the old system for nearly an hour, and there is nothing RVW can do about it.</td></tr>
+</tbody></table></div>
+<p>The prediction: with a TTL of <em>T</em> and no preparation, each resolver that had the old answer keeps it for up to <em>T</em> after the change, so the last customers move <em>T</em> later, an hour here; a resolver that cached it at a random moment has on average half of <em>T</em> left, 30 minutes. To meet five minutes, the TTL in caches at the moment of the switch must be at most 300 seconds, and caches only learn a new TTL when their old copy expires. So the TTL must be lowered at least one old TTL, an hour, before the switch. The prepared change, with the lab's flushes standing in for the hour of waiting:</p>
+<div class="code"><div class="code-head"><span>The same change, prepared: TTL lowered first · dig 9.20.24, rr.sh · captured 4 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt"># an hour later. In the lab, flushing the resolver&#x27;s cache stands in for the wait</span>
+<span class="cmd">[home] $ dig +noall +answer account.ribblevalewater.example</span>
+<span class="out">account.ribblevalewater.example. 3600 IN A	203.0.113.21</span>
+<span class="cmt"># step 1, at least one old TTL before the change: lower the TTL to 60 seconds</span>
+<span class="cmd hl">[host] $ bash rr.sh account 60 A 203.0.113.21<span class="mk">1</span></span>
+<span class="out">serial 2026120403</span>
+<span class="cmd">[home] $ dig +noall +answer account.ribblevalewater.example</span>
+<span class="out hl">account.ribblevalewater.example. 3598 IN A	203.0.113.21<span class="mk">2</span></span>
+<span class="cmt"># wait out the old TTL (an hour; in the lab, flush again)</span>
+<span class="cmd">[home] $ dig +noall +answer account.ribblevalewater.example</span>
+<span class="out hl">account.ribblevalewater.example. 60 IN	A	203.0.113.21<span class="mk">3</span></span>
+<span class="cmt"># step 2: the cut-over</span>
+<span class="cmd">[host] $ bash rr.sh account 60 A 203.0.113.22</span>
+<span class="out">serial 2026120404</span>
+<span class="cmd">[home] $ dig +noall +answer account.ribblevalewater.example</span>
+<span class="out hl">account.ribblevalewater.example. 58 IN	A	203.0.113.21<span class="mk">4</span></span>
+<span class="cmd">[home] $ sleep 60; dig +noall +answer account.ribblevalewater.example</span>
+<span class="out hl">account.ribblevalewater.example. 60 IN	A	203.0.113.22<span class="mk">5</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Lower the TTL</td><td>Same address, TTL 60. Nothing else changes.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Not yet</td><td>The resolver still holds its copy with the old TTL, 3,598 seconds left. Lowering a TTL does nothing for copies already cached: this is why the wait is needed.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Ready</td><td>After the old copy expires, the resolver caches the record with TTL 60.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Just after the switch</td><td>The old address, but with 58 seconds left.</td></tr>
+<tr><td><span class="mk">5</span></td><td>A minute later</td><td>The new address. Every resolver that honours TTLs has moved within 60 seconds.</td></tr>
+</tbody></table></div>
+<p>The plan RVW records for the change:</p>
+<div class="tw"><table><thead><tr><th>When</th><th>Action</th><th>Why</th></tr></thead><tbody>
+<tr><td>Friday 06:00, a day before</td><td>Lower <code>account</code>'s TTL from 3,600 to 60</td><td>At least one old TTL before the switch; a day leaves margin for caches that hold records longer</td></tr>
+<tr><td>Friday, after 07:00</td><td>Check from several public resolvers that the answer carries TTL 60</td><td>Proves the old copies have expired</td></tr>
+<tr><td>Saturday 06:00</td><td>Change the address to 203.0.113.22</td><td>Resolvers that honour TTLs move within a minute</td></tr>
+<tr><td>Saturday to Sunday</td><td>Keep the old hosting answering, with a page or redirect to the new address</td><td>Applications and devices that ignore TTLs, such as a Java process caching for ever, still arrive there</td></tr>
+<tr><td>Sunday 06:00</td><td>Raise the TTL back to 3,600; switch off the old hosting when its traffic has stopped</td><td>Long TTLs return the resilience of caching</td></tr>
+</tbody></table></div>
+<p>A minute's TTL for a day costs almost nothing: if 2,000 resolvers each ask once a minute, that is 2.88 million queries a day, about 86 million a month, £26.35 at Azure DNS's illustrative rate of £0.305 per million. Left in place for good, it costs more in resilience than in money (Section 07).</p>
+
+<h3 id="ex-hybrid">Designing name resolution between RVW's sites and Azure</h3>
+<p>RVW's sites and its Azure networks are joined by ExpressRoute with a VPN backup (P01-T10), and both sides now need each other's names. Staff at sites must resolve the private endpoints of Azure services, whose names live in Azure Private DNS zones; Azure VMs must resolve <code>rvw.internal</code>, which lives on RVW's site DNS servers at 10.4.0.10 and 10.4.0.11, Windows servers running Active Directory's DNS. The design places one Azure DNS Private Resolver in the hub VNet (10.40.0.0/22), with its inbound endpoint at 10.40.3.4 in a /28 subnet, 10.40.3.0/28, and its outbound endpoint in a second /28, and sets every spoke VNet's DNS server to the inbound endpoint, so the private zones need linking to the hub only.</p>
+<div class="tw"><table><thead><tr><th>Who asks</th><th>For</th><th>Path</th></tr></thead><tbody>
+<tr><td>Staff PC at a site</td><td><code>rvw.internal</code>, internal names</td><td>Site DNS servers, which hold the zone</td></tr>
+<tr><td>Staff PC at a site</td><td>A private endpoint, such as a storage account</td><td>Site DNS → conditional forwarder for each private-link zone → inbound endpoint 10.40.3.4 → Azure-provided DNS → private zone linked to the hub</td></tr>
+<tr><td>Azure VM in a spoke</td><td>Any name</td><td>The VNet's DNS setting sends it to the inbound endpoint, which resolves through Azure-provided DNS</td></tr>
+<tr><td>Azure VM in a spoke</td><td><code>rvw.internal</code></td><td>Inbound endpoint → ruleset linked to the hub: rule for <code>rvw.internal.</code> → outbound endpoint → 10.4.0.10 and 10.4.0.11</td></tr>
+<tr><td>Either side</td><td>Public names</td><td>Resolved on the internet, by Azure DNS or the site servers</td></tr>
+</tbody></table></div>
+<div class="code"><div class="code-head"><span>Conditional forwarder on RVW's site DNS servers · PowerShell, DnsServer module · illustrative, not run</span><span class="lang">powershell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd hl">PS&gt; Add-DnsServerConditionalForwarderZone -Name "privatelink.blob.core.windows.net" `<span class="mk">1</span></span>
+<span class="cmd hl">       -MasterServers 10.40.3.4 -ReplicationScope "Forest"<span class="mk">2</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Part</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>-Name</code></td><td>The domain to forward: here, the private-link zone used for Azure Storage's blob service. Each kind of service with private endpoints has its own zone, so the list grows with the services adopted (P04-T08).</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>-MasterServers</code>, <code>-ReplicationScope</code></td><td>Send those queries to the inbound endpoint, and store the forwarder in Active Directory so every domain controller running DNS in the forest gets it.</td></tr>
+</tbody></table></div>
+<p>Three details decide whether this works in practice. Forward the parent zone names, not individual records, so new endpoints resolve without changes on site. Microsoft advises setting a Windows DNS server's forwarding timeout above four seconds, because with shorter timeouts private records may resolve to public addresses. And test every path from where it starts, a site PC and a spoke VM, not from the hub. The bill is small beside the connection it serves: two endpoints and a ruleset cost about £276 a month at the prices in Section 09.</p>
+</section>
+
+<!-- 05 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">Where to host names, how long to cache them, and how internal names are answered</p></div>
+<p>The inputs are the names a system needs and who must resolve each one; how often each record changes and how fast a change must take effect; the networks involved (internet, sites, cloud VNets) and how they are connected; and who will own each domain and zone. The decisions, in order:</p>
+<ol>
+<li><strong>Ownership.</strong> Every domain registered in an organisation-owned registrar account, with several contacts, multi-factor authentication (MFA, a second proof of identity beyond a password), automatic renewal and, for the main domains, a registry lock where the registry offers one, so that changes to name servers need extra checks.</li>
+<li><strong>Hosting public zones.</strong> A hosted service with servers on separate networks, such as Azure DNS or Route 53, unless there is a reason to run servers; hosted services also give access control, logging and records as code. Choose the cloud whose alias records the zone's apex will need.</li>
+<li><strong>TTLs.</strong> 3,600 seconds as the default for records that rarely change; 300 for records that may need to move at short notice or are used for failover; 60 only during a planned change, for a day either side; longer, a day or more, for NS and MX records that change once in years. Negative caching around 300 seconds.</li>
+<li><strong>Internal names.</strong> Prefer names of their own under a domain the organisation owns, such as <code>int.ribblevalewater.example</code>, or under <code>.internal</code>. Use split-horizon only where the same name must work from both sides, and then keep both copies in one source with a check that they match.</li>
+<li><strong>Hybrid resolution.</strong> Forwarding in both directions, each with two targets, for whole zones; in Azure, a Private Resolver (or DNS servers of the organisation's own) in the hub.</li>
+<li><strong>Operation.</strong> Records managed as code and changed through review; monitoring of the answers from outside and inside; an inventory of domains with their renewal dates.</li>
+</ol>
+<p>Worked: the TTL decision for one popular name, if 2,000 resolvers keep asking for it (Azure DNS public queries at £0.305 per million, December 2026, illustrative):</p>
+<div class="tw"><table><thead><tr><th>TTL</th><th>Queries a day</th><th>Queries a month</th><th>Cost a month</th><th>Worst case after a change</th><th>Cover if the DNS servers fail</th></tr></thead><tbody>
+<tr><td>3,600 s</td><td>48,000</td><td>1.44 million</td><td>£0.44</td><td>An hour</td><td>Up to an hour for cached names</td></tr>
+<tr><td>300 s</td><td>576,000</td><td>17.28 million</td><td>£5.27</td><td>5 minutes</td><td>Up to 5 minutes</td></tr>
+<tr><td>60 s</td><td>2,880,000</td><td>86.4 million</td><td>£26.35</td><td>1 minute</td><td>Up to 1 minute</td></tr>
+</tbody></table></div>
+<p>The money is small for one name; the trade-off that matters is the last two columns. A short TTL makes changes fast and every outage of the DNS service felt almost at once; a long one makes changes slow and outages of the DNS service invisible to most users for a while. The same reasoning prices the hybrid design: a Private Resolver's two endpoints and one ruleset cost £276.41 a month, against £123.52 for two small Linux VMs (Standard_D2s_v5, P01-T04) running DNS servers. The VMs are cheaper on the bill, but they need patching, monitoring, high availability and someone who knows BIND or Windows DNS; the managed resolver needs none of these, which is usually worth the difference.</p>
+</section>
+
+<!-- 06 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 06</div><h2 id="fails">How it fails</h2><p class="tagline">What you see, what is happening, how to confirm and fix it</p></div>
+<div class="fcard" id="f-cutover"><div class="fcard-head"><span class="fname">Some users still reach the old system long after a move</span><span class="badge b-gradual">Gradual</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>After a service moves to a new address, most users are on the new system within minutes, but logs on the old one show traffic for an hour, and a few clients for days.</p></div>
+<div><span class="fl">What is actually happening</span><p>The TTL was not lowered at least one old TTL before the change, so resolvers kept the old answer for up to the old TTL. The clients still arriving days later cache names themselves and ignore the TTL: a long-running Java service, a device, a partner's integration.</p></div>
+<div><span class="fl">How to confirm</span><p>Query several public resolvers: the remaining TTL on an old answer shows how long it will last. On the old system, list the source addresses still connecting and find their owners.</p></div>
+<div><span class="fl">Fix</span><p>Wait out the TTL, or flush the resolvers you control. Restart or reconfigure the clients that cache names.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Lower the TTL a day before every planned move, keep the old system answering with a pointer to the new one for a day after, and record which clients cache names (<a href="#ex-cutover">Section 04</a>).</p></div>
+</div></div>
+
+<div class="fcard" id="f-negative"><div class="fcard-head"><span class="fname">The new record exists, but users still get "not found"</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>A new name is created and works when the authoritative server is asked directly, but for some users it fails with "could not resolve host" for several minutes, or hours, then starts working on its own.</p></div>
+<div><span class="fl">What is actually happening</span><p>Someone, or a monitoring tool, looked the name up before it existed. Their resolver cached the NXDOMAIN for the zone's negative-caching time and keeps repeating it.</p></div>
+<div><span class="fl">How to confirm</span><p><code>dig</code> through the failing resolver shows NXDOMAIN with the zone's SOA in the authority section, its TTL counting down; <code>dig +norecurse</code> to an authoritative server shows the record.</p></div>
+<div><span class="fl">Fix</span><p>Flush the name from resolvers you control (BIND: <code>rndc flushname</code>; Windows DNS: <code>Clear-DnsServerCache</code>); elsewhere, wait out the negative-caching time.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Create records before anything looks them up, keep the zone's negative-caching time short, and add monitoring for a new name only after it exists.</p></div>
+</div></div>
+
+<div class="fcard" id="f-serial"><div class="fcard-head"><span class="fname">The answer depends on which name server is asked</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>A newly added or changed record works for some users and not others, and the pattern does not follow networks or locations. Retrying sometimes helps.</p></div>
+<div><span class="fl">What is actually happening</span><p>The authoritative servers disagree. Most often the zone was edited without raising the serial, so the secondaries never copied it; or a secondary cannot reach the primary and is serving an old copy until it expires.</p></div>
+<div><span class="fl">How to confirm</span><p>Ask each authoritative server directly with <code>dig +norecurse @server</code>, and compare serials with <code>dig +nssearch</code>; same serial with different data means a forgotten serial (<a href="#c-servers">Section 01</a>).</p></div>
+<div><span class="fl">Fix</span><p>Raise the serial on the primary and reload; check that every secondary reports the new serial.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Generate zones and serials from a source repository rather than editing them by hand, and monitor that all servers report the same serial.</p></div>
+</div></div>
+
+<div class="fcard" id="f-split"><div class="fcard-head"><span class="fname">Staff cannot reach something every customer can</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>A new public page or service works from home and from mobile data, but from the office it fails to resolve or reaches the wrong place.</p></div>
+<div><span class="fl">What is actually happening</span><p>The internal DNS servers hold their own copy of the public zone for split-horizon, and the new record was added only to the public one. The internal servers are authoritative for their copy, so they answer NXDOMAIN without asking the public servers.</p></div>
+<div><span class="fl">How to confirm</span><p>Ask the internal server and a public resolver for the same name: NXDOMAIN with <code>aa</code> from the internal one, an answer from outside (<a href="#c-split">Section 01</a>).</p></div>
+<div><span class="fl">Fix</span><p>Add the record to the internal copy, with the internal or public address as intended.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Generate both copies from one source with a check that every public name has an internal decision, or stop copying the whole zone and delegate only internal names.</p></div>
+</div></div>
+
+<div class="fcard" id="f-dangling"><div class="fcard-head"><span class="fname">A forgotten name serves someone else's content</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Nothing, until a customer reports a phishing page, or a security team finds a site on the organisation's domain that nobody in the organisation built.</p></div>
+<div><span class="fl">What is actually happening</span><p>A CNAME still points at a cloud resource name that was deleted; someone created a resource with the same name and now controls what the organisation's name serves, with a valid certificate.</p></div>
+<div><span class="fl">How to confirm</span><p>List every CNAME and alias in the zone and resolve its target: targets that return NXDOMAIN are dangling, and any that resolve to resources outside the organisation's subscriptions are taken over (<a href="#ex-records">Section 04</a>).</p></div>
+<div><span class="fl">Fix</span><p>Delete the record at once, then treat it as a security incident: what was served, to whom, and for how long.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Remove records in the same change that deletes resources; use alias records where possible; scan zones regularly for dangling targets.</p></div>
+</div></div>
+
+<div class="fcard" id="f-dnssec"><div class="fcard-head"><span class="fname">After moving DNS host, the domain fails for some users only</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>After moving a zone to a new DNS host, the website and email fail for customers of some internet providers and work for others; the failures are SERVFAIL, not NXDOMAIN.</p></div>
+<div><span class="fl">What is actually happening</span><p>The old host had signed the zone with DNSSEC, signatures that let resolvers detect forged answers (Section 09), and the registrar still publishes the old DS record, the parent's fingerprint of the zone's key. The new host does not sign with that key, so validating resolvers reject every answer as forged; resolvers that do not validate answer normally.</p></div>
+<div><span class="fl">How to confirm</span><p>Check the registrar for DS records; a validating resolver returns SERVFAIL, often with an extended error naming DNSSEC, while <code>dig +cd</code> (checking disabled) through the same resolver gets an answer.</p></div>
+<div><span class="fl">Fix</span><p>Remove the DS record at the registrar, or sign the zone at the new host and publish its DS. Either takes effect as the parent's TTL allows.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Treat DNSSEC as part of any DNS host move: turn it off and remove the DS in advance, wait for the parent's TTL, move, then sign again at the new host.</p></div>
+</div></div>
+</section>
+
+<!-- 07 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 07</div><h2 id="antipatterns">Anti-patterns</h2><p class="tagline">Habits that make names fragile, expensive or insecure</p></div>
+<div class="ap"><div class="ap-label">Short TTLs everywhere</div><div class="ap-title">"Set every TTL to 60 seconds, so we can change anything quickly."</div>
+<p class="ap-row"><b>Assumption:</b> short TTLs cost nothing and make every change safe.</p>
+<p class="ap-row"><b>Damage:</b> caching stops protecting users: if the DNS host has an outage, every name fails within a minute instead of most users riding it out for an hour. Query volume rises 60 times: for 50 popular names asked for by 2,000 resolvers, from 72 million to 4,320 million queries a month, from £21.96 to £811.30 at Azure DNS's illustrative rates, and every first lookup pays the full resolution time more often.</p>
+<p class="ap-fix"><b>Fix:</b> long TTLs by default, 300 seconds for names that fail over, and 60 seconds only for a day either side of a planned change.</p></div>
+
+<div class="ap"><div class="ap-label">An invented internal top-level domain</div><div class="ap-title">"Call the internal network <code>rvw.local</code> or <code>rvw.corp</code>."</div>
+<p class="ap-row"><b>Assumption:</b> any name works internally, because nothing outside will ever see it.</p>
+<p class="ap-row"><b>Damage:</b> <code>.local</code> is reserved for multicast DNS, a protocol devices use to find each other on a local network, so Apple devices and others try that first and lookups are slow or fail; Microsoft advises against <code>.local</code> for private zones. Invented TLDs can be delegated on the internet later, and leaked queries for them go out to the world. No public certificate authority will issue certificates for them. The name is built into Active Directory, so changing it later is a project: at two engineers for 60 days at an illustrative £600 a day, £72,000.</p>
+<p class="ap-fix"><b>Fix:</b> internal names under a domain the organisation owns, or under <code>.internal</code>, which is reserved for exactly this; with <code>.internal</code>, plan for an internal certificate authority.</p></div>
+
+<div class="ap"><div class="ap-label">DNS by hand in a portal</div><div class="ap-title">"It's only a DNS record; I'll add it in the portal."</div>
+<p class="ap-row"><b>Assumption:</b> DNS changes are small, so they do not need the review and history that code changes get.</p>
+<p class="ap-row"><b>Damage:</b> nobody knows why a record exists or who owns it. Records outlive the resources they point at (an illustrative audit of a 410-record zone that finds 37 pointing at nothing, 9%, each a possible takeover); split-horizon copies drift; and a typo goes live for the TTL with no review and no easy rollback.</p>
+<p class="ap-fix"><b>Fix:</b> zones as code (Bicep; Terraform, a widely used tool for describing infrastructure as code; or zone files in a repository), changed through reviewed change requests with an owner recorded for each record, and checked automatically before deployment.</p></div>
+</section>
+
+<!-- 08 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 08</div><h2 id="assess">How to assess and investigate</h2><p class="tagline">Reviewing a design's names, then finding out why a name works for some people and not others</p></div>
+<h3 id="as-design">Assessing a design</h3>
+<ol class="diag">
+<li><p class="dq">Which names does the system depend on, and who owns each?</p>The design's list of names, and the registrar and DNS host for each domain.<p class="dread"><b>Judge:</b> every name traced to a zone with a named owner; every domain in an organisation account with MFA, several contacts and automatic renewal.</p></li>
+<li><p class="dq">Are the authoritative servers independent?</p>The NS records, and where each server runs.<p class="dread"><b>Judge:</b> at least two, on separate networks and providers; a hosted service with anycast meets this.</p></li>
+<li><p class="dq">Are the TTLs deliberate?</p>The zone, and the change plan for anything that will move.<p class="dread"><b>Judge:</b> defaults written down; every planned move has a TTL-lowering step at least one old TTL ahead.</p></li>
+<li><p class="dq">Who sees which answer?</p>Split-horizon copies, private zones and their links.<p class="dread"><b>Judge:</b> each audience's resolver named; any duplicated zone generated from one source and checked.</p></li>
+<li><p class="dq">Can every network resolve what it needs, both ways?</p>Conditional forwarders, rulesets, VNet DNS settings.<p class="dread"><b>Judge:</b> each path written down and tested from where it starts, with two targets per forwarder.</p></li>
+<li><p class="dq">What do records point at, and does it still exist?</p>Every CNAME and alias in each zone.<p class="dread"><b>Judge:</b> no dangling targets; records removed with their resources; alias records where available.</p></li>
+<li><p class="dq">Is DNSSEC in use, and is its key handling owned?</p>DS records at the registrar, signing at the host.<p class="dread"><b>Judge:</b> either signed with an owner and a written procedure for host moves, or deliberately not signed.</p></li>
+</ol>
+
+<h3 id="as-run">Investigating "it works for some people and not others"</h3>
+<p>The method compares the answer at each layer, from the authority outwards, until two layers disagree:</p>
+<div class="tw"><table><thead><tr><th>Step</th><th>Linux (<code>dig</code>)</th><th>Windows (PowerShell)</th><th>What it tells you</th></tr></thead><tbody>
+<tr><td>1. What does each authoritative server say?</td><td><code>dig +norecurse @ns name</code> for each NS; <code>dig +nssearch zone</code></td><td><code>Resolve-DnsName name -Server ns -DnsOnly</code></td><td>Whether the source of truth is right and consistent</td></tr>
+<tr><td>2. Is the delegation right?</td><td><code>dig +trace name</code></td><td>Query the TLD's servers for the zone's NS</td><td>Whether the parent sends resolvers to the right servers</td></tr>
+<tr><td>3. What do public resolvers say, and for how long?</td><td><code>dig @resolver name</code>, reading the TTL</td><td><code>Resolve-DnsName name -Server resolver</code></td><td>What customers get, and when it will change</td></tr>
+<tr><td>4. What does the failing user's resolver say?</td><td><code>dig name</code> on their machine, then <code>getent hosts name</code></td><td><code>Resolve-DnsName name</code>, then <code>Get-DnsClientCache</code></td><td>Their resolver's cached view, and whether the machine itself caches or has a hosts-file entry</td></tr>
+<tr><td>5. Which view applies to them?</td><td>Compare the office resolver with a public one</td><td>The same</td><td>Split-horizon or private-zone differences</td></tr>
+</tbody></table></div>
+<p>Read each answer for three things: the status (NOERROR, NXDOMAIN, SERVFAIL), the flags (<code>aa</code> means an authoritative server answered, not a cache) and the TTL, which says how long a wrong cached answer will last. Where the authoritative servers are right and a resolver is wrong, the cause is a cache and the cure is time or a flush; where the servers disagree, it is the zone or its copies; where the office and the outside disagree, it is the split view. In Azure, the same questions apply to the private zone's VNet links, the VNet's DNS server setting, and the forwarding ruleset's rules, all visible in the portal or with the Azure command-line tool, and the Private Resolver's metrics show the queries each endpoint handles.</p>
+</section>
+
+<!-- 09 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 09</div><h2 id="security-cost">Security, cost and compliance</h2><p class="tagline">Who can change a name, what the zones cost, and what the duties are</p></div>
+<p><strong>Security.</strong> Whoever controls a domain's registrar account or DNS host controls where its customers and email go, so those accounts need MFA, few administrators and, in Azure, narrow roles such as DNS Zone Contributor on the zones themselves rather than broad rights on the subscription; a registry lock adds checks before name servers can change. Dangling records (<a href="#ex-records">Section 04</a>) need a removal process and regular scans. <dfn class="term">DNSSEC</dfn> (DNS Security Extensions) lets a zone sign its records so that validating resolvers can detect forged answers; each parent publishes a <dfn class="term">DS record</dfn> fingerprinting its child's key, forming a chain of trust from the root. Azure DNS can sign public zones; Azure-provided DNS does not validate. DNSSEC protects against forged answers, at the price of a new way to fail (<a href="#f-dnssec">Section 06</a>), and the decision to use it should be deliberate and owned. DNS is also a channel out of a network: malware can hide data in queries for an attacker's domain, so resolver query logs are worth keeping and watching. A <dfn class="term">protective DNS</dfn> service is a resolver that refuses to resolve known-malicious domains. The National Cyber Security Centre (NCSC) provides one, PDNS, free to eligible public-sector organisations, and has published guidance for private-sector organisations, such as RVW, that choose a commercial one. Devices that send DNS over HTTPS (DoH: DNS inside the encrypted web protocol, P01-T12) to their own providers bypass such controls unless they are managed.</p>
+<p><strong>Cost.</strong> DNS is cheap beside what depends on it. Azure DNS in Zone 1, Azure's pricing zone that includes the UK, December 2026, illustrative, excluding VAT: a hosted zone £0.3813 a month for each of the first 25 and £0.0763 after, counted separately for public and for private zones; queries £0.305 per million for the first billion a month and £0.1525 after; a DNS Private Resolver endpoint, inbound or outbound, £137.25 a month each; a forwarding ruleset £1.91 a month. For RVW, with 4 public zones and 40 million public queries a month, 30 private zones and 200 million private queries, and one Private Resolver with both endpoints and a ruleset, the bill is about £361.05 a month, £4,332.61 a year, of which the resolver is £276.41. A second region's resolver doubles that part. AWS charges US$0.50 a month per hosted zone and US$0.40 per million queries, and US$0.125 an hour for each address of a Route 53 Resolver endpoint, with at least two per endpoint, so inbound and outbound endpoints cost US$365 a month, about £280.77 at £1 = US$1.30. The larger costs are elsewhere: an outage from a lapsed domain or a mistaken change, and the engineering time to unpick a poor naming decision.</p>
+<p><strong>Compliance.</strong> The NCSC's Cyber Assessment Framework (CAF), which RVW reports against as an operator of an essential service under the Network and Information Systems (NIS) Regulations, expects the assets that essential functions depend on to be identified and managed (principle A3): domains, zones, registrar accounts and name servers belong in that inventory, with owners and renewal dates. Resolver logs record which machine looked up which name, which can identify people, so under UK GDPR they need a purpose, a retention period and access control. The NCSC's email security guidance recommends SPF, DKIM and DMARC to stop others sending as an organisation. This is information, not legal advice.</p>
+</section>
+
+<!-- 10 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 10</div><h2 id="project">Hands-on project</h2><p class="tagline">Run a small DNS, follow a lookup through it, and change a name the safe way</p></div>
+<div class="project"><span class="tag">Project · 90 minutes · £0</span>
+<h3 id="proj">A DNS of your own</h3>
+<p class="pmeta">Needs: Docker Desktop (or Docker Engine on Linux) at the current release, a terminal and about 400 MB of disk. Runs locally, so nothing is billed. The commands are for Bash; on Windows, run them in a WSL (Windows Subsystem for Linux) terminal. The lab image is built from <code>ubuntu:26.04</code> with <code>apt-get upgrade</code> (syllabus S6). Section 01's captures show each command with the container it ran in; here each is prefixed with <code>docker exec</code> and that container's name. Before each step, write down what you expect to see.</p>
+<ol class="psteps">
+<li><strong>Build the lab image.</strong> In an empty folder, save the Dockerfile below and run <code>docker build -t p11lab .</code>.</li>
+<li><strong>Start the lab.</strong> Save <code>up.sh</code> and the files after it in the same folder, then run <code>bash up.sh</code> and wait five seconds. It builds <a href="#dg-lab">Section 01's lab</a>: two networks, nine containers, and a BIND configuration written for each server.</li>
+<li><strong>Follow the delegations.</strong> Run <code>docker exec home dig +trace +nodnssec www.ribblevalewater.example</code>. Then ask the root yourself, without recursion: <code>docker exec home dig +norecurse @198.51.100.10 www.ribblevalewater.example</code>, and find the referral in the authority section and the glue in the additional section.</li>
+<li><strong>Watch the resolver work.</strong> In a second terminal, run <code>docker exec resolver tcpdump -n -i eth0 udp port 53</code>. Empty the resolver's cache with <code>rndc</code>, BIND's control tool: <code>docker exec resolver rndc flush</code>, then run <code>docker exec home dig www.ribblevalewater.example</code> twice. Count the queries the resolver sent for each, and compare the TTLs and query times. Stop tcpdump with <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
+<li><strong>Read the records.</strong> Run <code>docker exec home dig +noall +answer ribblevalewater.example MX ribblevalewater.example TXT _dmarc.ribblevalewater.example TXT ribblevalewater.example CAA</code> and explain each line. Then copy the zone with the apex A record replaced by a CNAME and check it: <code>docker exec ns1 bash -c "sed 's/^@        IN A     203.0.113.10/@ IN CNAME rvw-web.cloudedge.example./' /etc/bind/ribblevalewater.example.zone &gt; /tmp/apex.zone; named-checkzone ribblevalewater.example /tmp/apex.zone"</code>.</li>
+<li><strong>A cut-over, unprepared then prepared.</strong> Run <code>docker exec home dig +noall +answer account.ribblevalewater.example</code>. Change the address with <code>bash rr.sh account 3600 A 203.0.113.21</code>, wait 10 seconds, and ask <code>ns1</code> directly (<code>dig +norecurse +noall +answer @198.51.100.30 account.ribblevalewater.example</code>) and through the resolver. Then do it the prepared way. Run <code>docker exec resolver rndc flush</code> to stand in for the hour passing, and ask once through the resolver so it caches the record for an hour. Lower the TTL with <code>bash rr.sh account 60 A 203.0.113.21</code>, wait 10 seconds and ask again. Flush once more to stand in for waiting out the old TTL, and ask again. Cut over with <code>bash rr.sh account 60 A 203.0.113.22</code>, wait 10 seconds and ask, then ask once more a minute later. Write down the address and TTL at each step.</li>
+<li><strong>Negative caching.</strong> Ask for <code>outage.ribblevalewater.example</code> through the resolver, then create it with <code>bash rr.sh outage 3600 A 203.0.113.70</code>. Wait 10 seconds and ask again with <code>docker exec home dig +noall +comments +authority outage.ribblevalewater.example</code>. Either wait five minutes, or remove just that name from the cache with <code>docker exec resolver rndc flushname outage.ribblevalewater.example</code>, and ask once more.</li>
+<li><strong>The forgotten serial.</strong> <code>bash rr.sh bills 3600 A 203.0.113.30 keep-serial</code>, wait 10 seconds, then ask <code>@198.51.100.30</code> and <code>@198.51.100.31</code> directly with <code>+norecurse</code>, and run <code>docker exec home dig +nssearch ribblevalewater.example</code>. Fix it with <code>bash rr.sh bills 3600 A 203.0.113.30</code> and check <code>ns2</code> again.</li>
+<li><strong>Two views and a dangling name.</strong> Ask for <code>account</code> and <code>status</code> under <code>ribblevalewater.example</code> from both <code>pc</code> and <code>home</code>, then <code>billing-api.rvw.internal</code> from both. Finally, run <code>docker exec home dig campaign.ribblevalewater.example</code> and explain why the status is NXDOMAIN although RVW's record exists.</li>
+<li><strong>A name server goes silent.</strong> Flush the resolver, then make <code>ns1</code> drop DNS: <code>docker exec ns1 bash -c 'nft add table inet dead; nft add chain inet dead in "{ type filter hook input priority 0; }"; nft add rule inet dead in udp dport 53 drop'</code>. Run <code>docker exec home dig account.ribblevalewater.example</code> and read the query time; flush and repeat a few times, because the resolver picks a server to try first. Remove the rule with <code>docker exec ns1 nft delete table inet dead</code>.</li>
+<li><strong>Tear down.</strong> <code>bash down.sh</code>, then <code>docker image rm p11lab</code>, then <code>docker network ls</code> to confirm only <code>bridge</code>, <code>host</code> and <code>none</code> remain.</li>
+</ol>
+<div class="code"><div class="code-head"><span>Dockerfile · the lab image · RUN line tested 4 Dec 2026</span><span class="lang">dockerfile</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">FROM ubuntu:26.04</span>
+<span class="cmd">ENV DEBIAN_FRONTEND=noninteractive</span>
+<span class="cmd">RUN apt-get update &amp;&amp; apt-get upgrade -y &amp;&amp; \</span>
+<span class="cmd">    apt-get install -y --no-install-recommends bind9 bind9-dnsutils bind9-utils iproute2 iputils-ping \</span>
+<span class="cmd">      tcpdump nftables procps &amp;&amp; \</span>
+<span class="cmd">    rm -rf /var/lib/apt/lists/*</span></code></pre></div>
+<div class="code"><div class="code-head"><span>up.sh · builds the lab · tested 4 Dec 2026 on Docker Engine 29.9.3</span><span class="lang">bash</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt">#!/usr/bin/env bash</span>
+<span class="cmt"># P01-T11 lab: a small copy of the DNS - root, a top-level domain, RVW&#x27;s name servers,</span>
+<span class="cmt"># a cloud provider&#x27;s zone, a public resolver, and an office resolver with an internal view</span>
+<span class="cmd">set -e</span>
+<span class="cmd">docker network create --subnet 198.51.100.0/24 internet &gt;/dev/null</span>
+<span class="cmd">docker network create --subnet 10.4.1.0/24 office &gt;/dev/null</span>
+<span class="cmd">run() { docker run -d --name $1 --hostname $1 --network $2 --ip $3 --cap-add NET_ADMIN --cap-add NET_RAW p11lab sleep infinity &gt;/dev/null; }</span>
+<span class="cmd">run root     internet 198.51.100.10</span>
+<span class="cmd">run tld      internet 198.51.100.20</span>
+<span class="cmd">run ns1      internet 198.51.100.30</span>
+<span class="cmd">run ns2      internet 198.51.100.31</span>
+<span class="cmd">run edge     internet 198.51.100.40</span>
+<span class="cmd">run resolver internet 198.51.100.53</span>
+<span class="cmd">run home     internet 198.51.100.100</span>
+<span class="cmd">run corpdns  office   10.4.1.53</span>
+<span class="cmd">run pc       office   10.4.1.15</span>
+<span class="cmd">docker network connect --ip 198.51.100.54 internet corpdns     # the office resolver also reaches the internet</span>
+<span class="cmt"># copy the zone files in</span>
+<span class="cmd">docker cp root.zone root:/etc/bind/;            docker cp example.zone tld:/etc/bind/</span>
+<span class="cmd">docker cp ribblevalewater.example.zone ns1:/etc/bind/;  docker cp cloudedge.example.zone edge:/etc/bind/</span>
+<span class="cmd">docker cp lab.hints resolver:/etc/bind/;        docker cp lab.hints corpdns:/etc/bind/</span>
+<span class="cmd">docker cp internal.zone corpdns:/etc/bind/;     docker cp rvw.internal.zone corpdns:/etc/bind/</span>
+<span class="cmt"># write each server&#x27;s named.conf and start BIND (IPv4 only, as the unprivileged user bind)</span>
+<span class="cmd">opts=&#x27;options { directory &quot;/var/cache/bind&quot;; listen-on { any; }; listen-on-v6 { none; }; dnssec-validation no;&#x27;</span>
+<span class="cmd">start() { c=$1; shift; printf &#x27;%s\n&#x27; &quot;$@&quot; | docker exec -i $c tee /etc/bind/named.conf &gt;/dev/null; docker exec $c named -4 -u bind; }</span>
+<span class="cmd">start root  &quot;$opts recursion no; };&quot; &#x27;zone &quot;.&quot; { type primary; file &quot;/etc/bind/root.zone&quot;; };&#x27;</span>
+<span class="cmd">start tld   &quot;$opts recursion no; };&quot; &#x27;zone &quot;example&quot; { type primary; file &quot;/etc/bind/example.zone&quot;; };&#x27;</span>
+<span class="cmd">start ns1   &quot;$opts recursion no; allow-transfer { 198.51.100.31; }; also-notify { 198.51.100.31; }; };&quot; \</span>
+<span class="cmd">            &#x27;zone &quot;ribblevalewater.example&quot; { type primary; file &quot;/etc/bind/ribblevalewater.example.zone&quot;; };&#x27;</span>
+<span class="cmd">start ns2   &quot;$opts recursion no; };&quot; \</span>
+<span class="cmd">            &#x27;zone &quot;ribblevalewater.example&quot; { type secondary; primaries { 198.51.100.30; }; file &quot;ribblevalewater.example.zone&quot;; };&#x27;</span>
+<span class="cmd">start edge  &quot;$opts recursion no; };&quot; &#x27;zone &quot;cloudedge.example&quot; { type primary; file &quot;/etc/bind/cloudedge.example.zone&quot;; };&#x27;</span>
+<span class="cmd">start resolver &quot;$opts recursion yes; allow-recursion { any; }; };&quot; &#x27;zone &quot;.&quot; { type hint; file &quot;/etc/bind/lab.hints&quot;; };&#x27;</span>
+<span class="cmd">start corpdns  &quot;$opts recursion yes; allow-recursion { 10.4.1.0/24; localhost; }; allow-query { 10.4.1.0/24; localhost; }; };&quot; \</span>
+<span class="cmd">            &#x27;zone &quot;.&quot; { type hint; file &quot;/etc/bind/lab.hints&quot;; };&#x27; \</span>
+<span class="cmd">            &#x27;zone &quot;ribblevalewater.example&quot; { type primary; file &quot;/etc/bind/internal.zone&quot;; };&#x27; \</span>
+<span class="cmd">            &#x27;zone &quot;rvw.internal&quot; { type primary; file &quot;/etc/bind/rvw.internal.zone&quot;; };&#x27;</span>
+<span class="cmt"># each client uses its own resolver</span>
+<span class="cmd">docker exec home sh -c &#x27;echo &quot;nameserver 198.51.100.53&quot; &gt; /etc/resolv.conf&#x27;</span>
+<span class="cmd">docker exec pc   sh -c &#x27;echo &quot;nameserver 10.4.1.53&quot; &gt; /etc/resolv.conf&#x27;</span>
+<span class="cmd">echo lab up</span></code></pre></div>
+<div class="code"><div class="code-head"><span>down.sh, rr.sh, lab.hints and the six zone files · tested 4 Dec 2026</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt"># ---- down.sh</span>
+<span class="cmt">#!/usr/bin/env bash</span>
+<span class="cmt"># down.sh - remove the lab</span>
+<span class="cmd">docker rm -f root tld ns1 ns2 edge resolver home corpdns pc &gt;/dev/null 2&gt;&amp;1</span>
+<span class="cmd">docker network rm internet office &gt;/dev/null 2&gt;&amp;1</span>
+<span class="cmd">echo removed</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- rr.sh</span>
+<span class="cmt">#!/usr/bin/env bash</span>
+<span class="cmt"># rr.sh NAME TTL TYPE VALUE [keep-serial]</span>
+<span class="cmt"># Replaces NAME&#x27;s record in RVW&#x27;s public zone on ns1, raises the serial by one</span>
+<span class="cmt"># (unless keep-serial is given), and reloads the zone. ns1 then notifies ns2.</span>
+<span class="cmd">name=$1 ttl=$2 type=$3 value=$4 keep=$5</span>
+<span class="cmd">docker exec ns1 bash -c &quot;</span>
+<span class="cmd">f=/etc/bind/ribblevalewater.example.zone</span>
+<span class="cmd">sed -i &#x27;/^$name /d&#x27; \$f</span>
+<span class="cmd">printf &#x27;%-8s %-5s IN %-5s %s\n&#x27; &#x27;$name&#x27; &#x27;$ttl&#x27; &#x27;$type&#x27; &#x27;$value&#x27; &gt;&gt; \$f</span>
+<span class="cmd">if [ &#x27;$keep&#x27; != keep-serial ]; then</span>
+<span class="cmd">  s=\$(awk &#x27;/; serial/{print \$1}&#x27; \$f); sed -i \&quot;s/\$s ; serial/\$((s+1)) ; serial/\&quot; \$f</span>
+<span class="cmd">fi</span>
+<span class="cmd">echo \&quot;serial \$(awk &#x27;/; serial/{print \$1}&#x27; \$f)\&quot;</span>
+<span class="cmd">rndc reload ribblevalewater.example&quot;</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- lab.hints</span>
+<span class="cmt">; lab.hints - where a resolver starts: the address of the lab&#x27;s root server</span>
+<span class="cmd">.                    3600000 IN NS a.root-servers.net.</span>
+<span class="cmd">a.root-servers.net.  3600000 IN A  198.51.100.10</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- root.zone</span>
+<span class="cmt">; root.zone - the lab&#x27;s root zone: it knows only who runs each top-level domain</span>
+<span class="cmd">$TTL 86400</span>
+<span class="cmd">.                    IN SOA a.root-servers.net. hostmaster.root-servers.net. ( 2026120401 1800 900 604800 86400 )</span>
+<span class="cmd">.                    IN NS  a.root-servers.net.</span>
+<span class="cmd">a.root-servers.net.  IN A   198.51.100.10</span>
+<span class="cmt">; delegation of the top-level domain &quot;example&quot; to its registry&#x27;s server</span>
+<span class="cmd">example.      172800 IN NS  ns.nic.example.</span>
+<span class="cmd">ns.nic.example. 172800 IN A 198.51.100.20</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- example.zone</span>
+<span class="cmt">; example.zone - the top-level domain&#x27;s zone: it knows only who runs each domain under it</span>
+<span class="cmd">$TTL 86400</span>
+<span class="cmd">example.        IN SOA ns.nic.example. hostmaster.nic.example. ( 2026120401 1800 900 604800 3600 )</span>
+<span class="cmd">example.        IN NS  ns.nic.example.</span>
+<span class="cmd">ns.nic.example. IN A   198.51.100.20</span>
+<span class="cmt">; RVW&#x27;s domain, delegated to its two name servers, with glue addresses</span>
+<span class="cmd">ribblevalewater.example.     172800 IN NS ns1.ribblevalewater.example.</span>
+<span class="cmd">ribblevalewater.example.     172800 IN NS ns2.ribblevalewater.example.</span>
+<span class="cmd">ns1.ribblevalewater.example. 172800 IN A  198.51.100.30</span>
+<span class="cmd">ns2.ribblevalewater.example. 172800 IN A  198.51.100.31</span>
+<span class="cmt">; a cloud provider&#x27;s domain, used for its customers&#x27; endpoints</span>
+<span class="cmd">cloudedge.example.           172800 IN NS ns.cloudedge.example.</span>
+<span class="cmd">ns.cloudedge.example.        172800 IN A  198.51.100.40</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- ribblevalewater.example.zone</span>
+<span class="cmt">; ribblevalewater.example.zone - RVW&#x27;s public zone, held on ns1 and copied to ns2</span>
+<span class="cmd">$TTL 3600</span>
+<span class="cmd">@        IN SOA   ns1.ribblevalewater.example. hostmaster.ribblevalewater.example. (</span>
+<span class="cmd">                  2026120401 ; serial: date and change number</span>
+<span class="cmd">                  3600       ; refresh: ns2 checks for a new serial every hour</span>
+<span class="cmd">                  600        ; retry: after a failed check</span>
+<span class="cmd">                  1209600    ; expire: ns2 stops answering after 14 days without ns1</span>
+<span class="cmd">                  300 )      ; negative-caching time</span>
+<span class="cmd">         IN NS    ns1.ribblevalewater.example.</span>
+<span class="cmd">         IN NS    ns2.ribblevalewater.example.</span>
+<span class="cmd">ns1      IN A     198.51.100.30</span>
+<span class="cmd">ns2      IN A     198.51.100.31</span>
+<span class="cmt">; the customer website at the apex, and www through the provider&#x27;s edge</span>
+<span class="cmd">@        IN A     203.0.113.10</span>
+<span class="cmd">@        IN AAAA  2001:db8:4e::10</span>
+<span class="cmd">www      IN CNAME rvw-web.cloudedge.example.</span>
+<span class="cmt">; the customer self-service portal</span>
+<span class="cmd">account  IN A     203.0.113.20</span>
+<span class="cmt">; email through Microsoft 365, and the records that protect it</span>
+<span class="cmd">@        IN MX    0 ribblevalewater-example.mail.protection.outlook.com.</span>
+<span class="cmd">@        IN TXT   &quot;v=spf1 include:spf.protection.outlook.com -all&quot;</span>
+<span class="cmd">_dmarc   IN TXT   &quot;v=DMARC1; p=reject; rua=mailto:dmarc-reports@ribblevalewater.example&quot;</span>
+<span class="cmt">; only this certificate authority may issue certificates for the domain</span>
+<span class="cmd">@        IN CAA   0 issue &quot;digicert.com&quot;</span>
+<span class="cmt">; a status page run by a provider, and last winter&#x27;s campaign site</span>
+<span class="cmd">status   IN CNAME rvw-status.cloudedge.example.</span>
+<span class="cmd">campaign IN CNAME rvw-winter2025.cloudedge.example.</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- cloudedge.example.zone</span>
+<span class="cmt">; cloudedge.example.zone - the cloud provider&#x27;s zone: one name per customer endpoint</span>
+<span class="cmd">$TTL 300</span>
+<span class="cmd">@             IN SOA ns.cloudedge.example. hostmaster.cloudedge.example. ( 2026120401 3600 600 1209600 60 )</span>
+<span class="cmd">              IN NS  ns.cloudedge.example.</span>
+<span class="cmd">ns            IN A   198.51.100.40</span>
+<span class="cmd">rvw-web       IN A   203.0.113.50</span>
+<span class="cmd">rvw-status    IN A   203.0.113.60</span>
+<span class="cmt">; rvw-winter2025 was deleted when the campaign ended</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- internal.zone</span>
+<span class="cmt">; internal.zone - the office copy of ribblevalewater.example, answered only to staff</span>
+<span class="cmd">$TTL 3600</span>
+<span class="cmd">@        IN SOA   corpdns.ribblevalewater.example. hostmaster.ribblevalewater.example. ( 2026110301 3600 600 1209600 300 )</span>
+<span class="cmd">         IN NS    corpdns.ribblevalewater.example.</span>
+<span class="cmd">corpdns  IN A     10.4.1.53</span>
+<span class="cmd">@        IN A     203.0.113.10</span>
+<span class="cmd">www      IN CNAME rvw-web.cloudedge.example.</span>
+<span class="cmt">; staff reach the portal through the internal load balancer</span>
+<span class="cmd">account  IN A     10.40.16.20</span>
+<span class="cmd">intranet IN A     10.40.16.30</span>
+<span class="cmd">@        IN MX    0 ribblevalewater-example.mail.protection.outlook.com.</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- rvw.internal.zone</span>
+<span class="cmt">; rvw.internal.zone - a private zone: names that exist only inside RVW</span>
+<span class="cmd">$TTL 3600</span>
+<span class="cmd">@            IN SOA dns1.rvw.internal. hostmaster.ribblevalewater.example. ( 2026120401 3600 600 1209600 300 )</span>
+<span class="cmd">             IN NS  dns1.rvw.internal.</span>
+<span class="cmd">dns1         IN A   10.4.1.53</span>
+<span class="cmd">billing-api  IN A   10.40.16.40</span>
+<span class="cmd">historian    IN A   10.4.60.5</span></code></pre></div>
+<p class="pmeta">In <code>up.sh</code>, <code>start</code> writes a short <code>named.conf</code> into each container: authoritative servers have <code>recursion no</code> and one zone each; <code>resolver</code> and <code>corpdns</code> have <code>recursion yes</code> and a <code>hint</code> zone pointing at the lab's root instead of the real one; <code>ns2</code> is a <code>secondary</code> that copies from <code>ns1</code>, which allows the transfer and notifies it of changes. <code>dnssec-validation no</code> is needed because the lab's root is not signed, and a validating resolver would reject every answer. <code>corpdns</code> answers only the office network (<code>allow-query</code>), holds the internal copy of RVW's zone and <code>rvw.internal</code>, and resolves everything else from the root. <code>rr.sh</code> edits RVW's zone on <code>ns1</code> with <code>sed</code>, raises the serial with <code>awk</code> unless told not to, and reloads with <code>rndc</code>, BIND's control tool; the 10-second waits give <code>ns2</code> time to copy each change.</p>
+<div class="deliv"><b>Deliverable:</b> a one-page change plan for moving <code>account.ribblevalewater.example</code>, with a timeline like Section 04's, using the TTLs you measured in step 6; and four sentences: how many queries the resolver sent for one name and why, why the NXDOMAIN outlived the new record, how a client could tell that <code>ns1</code> and <code>ns2</code> disagreed, and why <code>pc</code> and <code>home</code> got different answers for <code>status</code>.</div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 11</div><h2 id="scenarios">Real-world scenarios</h2><p class="tagline">Composite cases, each with a lesson of its own</p></div>
+<div class="scen-card"><div class="sh"><span class="sector">Utilities</span><span class="st">The DNS move that finished too early</span></div><div class="sb">
+<p><b>Situation:</b> a water company moved its public zones from its old internet provider to a cloud DNS service. The new zones were created and checked, the name servers were changed at the registrar on a Tuesday morning, and the old provider deleted its copy of the zones that afternoon at the company's request.</p>
+<p><b>First reading:</b> the cloud DNS service was unreliable, because some customers could not reach the website or email the company for two days while others had no problem.</p>
+<p><b>Real cause:</b> the TLD published the delegation with a TTL of two days, 172,800 seconds. Resolvers that had cached the old name servers before the change kept asking them, and the old servers, with the zones deleted, refused to answer. Each resolver moved to the new servers only when its cached delegation expired.</p>
+<p><b>The numbers:</b> the old zones were deleted 6 hours after the change, leaving up to 42 hours in which some resolvers still sent customers to servers that no longer answered; the contact centre took about 1,300 extra calls.</p>
+<p class="lesson"><b>Lesson:</b> a change of name servers is governed by the parent's TTL, which the zone owner does not control. Keep the old servers answering with an identical zone for at least that long, and check before removing them.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Health</span><span class="st">The integration engine that never looked again</span></div><div class="sb">
+<p><b>Situation:</b> a hospital trust moved its pathology results API to new servers. The team lowered the TTL a day ahead, switched the address, watched traffic move within a minute, and switched off the old servers the next day.</p>
+<p><b>First reading:</b> a fault in the new API, because the trust's integration engine began failing every call to it as soon as the old servers went off.</p>
+<p><b>Real cause:</b> the integration engine ran on Java and had been configured, years earlier, to cache every name lookup for the life of the process. It had resolved the API's name once, when it last restarted, and never asked again. DNS had done its job; the engine had never used it after start-up.</p>
+<p><b>The numbers:</b> about 3,100 result messages a day queued for two and a half days, roughly 7,750 in all, before an engineer restarted the engine; results reached GPs (general practitioners) late, though none were lost.</p>
+<p class="lesson"><b>Lesson:</b> a TTL controls only caches that honour it. Before a move, list the long-running clients and how they cache names, and keep the old address answering, or refusing loudly, until they have moved.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Public sector</span><span class="st">The renewal notice nobody read</span></div><div class="sb">
+<p><b>Situation:</b> a council's recycling-collection app and its booking site used a domain registered years earlier, outside the council's main domain, by a supplier on the council's behalf. One Monday the site showed a registrar's holding page, the app stopped loading collection days, and email to the service's address bounced.</p>
+<p><b>First reading:</b> a cyber attack on the booking site.</p>
+<p><b>Real cause:</b> the domain had expired. Renewal reminders had gone for months to the mailbox of an employee who had left, and the registrar, on expiry, replaced the domain's name servers with its own.</p>
+<p><b>The numbers:</b> about 14,000 residents used the app; the service was down for 26 hours until the domain was renewed within the registrar's grace period, and caches took up to a day more to clear.</p>
+<p class="lesson"><b>Lesson:</b> domains are critical assets with expiry dates. Hold them in the organisation's own registrar account with several contacts and automatic renewal, and keep an inventory with renewal dates.</p></div></div>
+</section>
+
+<!-- 12 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 12</div><h2 id="misconceptions">Common misconceptions</h2><p class="tagline">Plausible, and wrong</p></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>DNS changes take 24 to 48 hours to propagate.</div><div class="reality"><span class="fl">Reality</span>Nothing propagates: caches expire. A record change takes at most its old TTL, which the owner controls and can lower in advance. Only delegation changes at the parent are bound by someone else's TTL, often two days.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>DNSSEC encrypts DNS, so nobody can see which names I look up.</div><div class="reality"><span class="fl">Reality</span>DNSSEC signs a zone's records so that validating resolvers can detect forged answers; it encrypts nothing. Hiding lookups is the job of an encrypted transport such as DNS over HTTPS.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Flushing my DNS cache fixed it, so it is fixed for everyone.</div><div class="reality"><span class="fl">Reality</span>It cleared one cache. Every other resolver keeps its copy until the TTL runs out.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A CNAME redirects visitors to the other site.</div><div class="reality"><span class="fl">Reality</span>It only tells resolvers where to find the address. The browser still asks the server for the original name, so the server, and its certificate, must accept that name (P01-T12, P01-T13).</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Putting a service's name in a private zone makes the service private.</div><div class="reality"><span class="fl">Reality</span>A name is not a control. Anyone who knows or guesses the address can still connect unless the network or the service itself blocks them.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>DNS only uses UDP port 53.</div><div class="reality"><span class="fl">Reality</span>Large answers and zone transfers use TCP port 53. A firewall that allows only UDP breaks some lookups intermittently, typically for names with many records or signed with DNSSEC.</div></div>
+</section>
+
+</div>
+
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T11 DNS</span>
+  <span><a href="sa_curriculum.html#p01-t11">Syllabus entry</a> · <a href="p01-t11-dns-questions.html">Question bank</a> · <a href="p01-t12-http.html">Next: P01-T12 HTTP</a></span>
+</div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+<script>(function(){
+  /* Script-bound reveals: one mechanism per file. Never add an inline onclick to .toggle-btn. */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.toggle-btn').forEach(function(b){
+      var shown=b.textContent, panel=document.getElementById(b.getAttribute('aria-controls'));
+      if(!panel) return;
+      b.addEventListener('click',function(){
+        var open=b.getAttribute('aria-expanded')==='true';
+        b.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+        b.textContent=open?shown:shown.replace(/^Show/,'Hide');
+      });
+    });
+    document.querySelectorAll('.code .copy').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=b.closest('.code').querySelector('pre').innerText;
+        function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+        else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+      });
+    });
+    window.addEventListener('beforeprint',function(){document.querySelectorAll('.cq-answer[hidden]').forEach(function(p){p.dataset.wasHidden='1';p.hidden=false;});});
+    window.addEventListener('afterprint',function(){document.querySelectorAll('.cq-answer[data-was-hidden]').forEach(function(p){p.hidden=true;delete p.dataset.wasHidden;});});
+  });
+})();
+</script>
+</body>
+</html>

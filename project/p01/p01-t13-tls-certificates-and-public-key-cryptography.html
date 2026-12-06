@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T13 TLS, certificates and public-key cryptography — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Topic page · P01-T13 TLS, certificates and public-key cryptography · template v1.3-SA">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T13</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a class="on" href="sa_curriculum.html#p01-t13"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t13-tls-certificates-and-public-key-cryptography-questions.html"><span class="n">QB</span><span class="t">Question bank</span></a><a href="p01-t14-load-balancers-proxies-cdns-and-wafs.html"><span class="n">→</span><span class="t">P01-T14 Load balancers, proxies, CDNs and WAFs</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#concept" data-id="concept" style="--h:198"><span class="no">01</span>The concept</a><a href="#why" data-id="why" style="--h:198"><span class="no">02</span>Why it matters</a><a href="#experts" data-id="experts" style="--h:198"><span class="no">03</span>How experts think</a><a href="#examples" data-id="examples" style="--h:198"><span class="no">04</span>Worked examples</a><a href="#decision" data-id="decision" style="--h:198"><span class="no">05</span>Making the decision</a><a href="#fails" data-id="fails" style="--h:198"><span class="no">06</span>How it fails</a><a href="#antipatterns" data-id="antipatterns" style="--h:198"><span class="no">07</span>Anti-patterns</a><a href="#assess" data-id="assess" style="--h:198"><span class="no">08</span>Assess and investigate</a><a href="#security-cost" data-id="security-cost" style="--h:198"><span class="no">09</span>Security, cost, compliance</a><a href="#project" data-id="project" style="--h:198"><span class="no">10</span>Hands-on project</a><a href="#scenarios" data-id="scenarios" style="--h:198"><span class="no">11</span>Real-world scenarios</a><a href="#misconceptions" data-id="misconceptions" style="--h:198"><span class="no">12</span>Misconceptions</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"concept": {"h": 198, "label": "Section 01", "items": [["The lab", "c-lab"], ["Hashes", "c-hash"], ["Symmetric encryption", "c-sym"], ["Key pairs and signatures", "c-asym"], ["Certificates", "c-cert"], ["Chains of trust", "c-chain"], ["The handshake", "c-handshake"], ["The four failures", "c-failures"], ["Mutual TLS", "c-mtls"], ["Lifetimes and revocation", "c-life"], ["Artefacts table", "c-artefacts"], ["Key terms", "key-terms"], ["The steps", "build-up"], ["Compared", "compare"]]}, "why": {"h": 198, "label": "Section 02", "items": []}, "experts": {"h": 198, "label": "Section 03", "items": [["Expert frame", "expert-frame"]]}, "examples": {"h": 198, "label": "Section 04", "items": [["Certificate specification", "ex-spec"], ["Mutual TLS design", "ex-mtls"], ["A morning of failures", "ex-diag"]]}, "decision": {"h": 198, "label": "Section 05", "items": []}, "fails": {"h": 198, "label": "Section 06", "items": [["Expired", "f-expiry"], ["Missing intermediate", "f-intermediate"], ["Renewed, not served", "f-stale"], ["Older clients", "f-legacy"], ["Client certificates", "f-clientauth"], ["Wrong key", "f-key"]]}, "antipatterns": {"h": 198, "label": "Section 07", "items": []}, "assess": {"h": 198, "label": "Section 08", "items": [["Assessing a design", "as-design"], ["Investigating", "as-run"]]}, "security-cost": {"h": 198, "label": "Section 09", "items": []}, "project": {"h": 198, "label": "Section 10", "items": []}, "scenarios": {"h": 198, "label": "Section 11", "items": []}, "misconceptions": {"h": 198, "label": "Section 12", "items": []}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T13 · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">TLS, certificates and public-key cryptography</span></h1>
+  <div class="meta"><span class="pill"><span class="tier t-working">Working</span></span><span class="pill">Study time <b>≈ 3 h</b></span><span class="pill">File <b>p01-t13-tls-certificates-and-public-key-cryptography.html</b></span></div>
+  <div class="tags"><span class="tl">Prerequisites</span><a class="chip" href="p01-t05-layers-and-protocols.html">P01-T05</a><a class="chip" href="p01-t08-tcp-udp-ports-latency-and-bandwidth.html">P01-T08</a><a class="chip" href="p01-t11-dns.html">P01-T11</a><a class="chip" href="p01-t12-http.html">P01-T12</a></div>
+  <div class="tags"><span class="tl">Key concepts</span><span class="chip">Hashes and signatures</span><span class="chip">Symmetric and public-key encryption</span><span class="chip">Certificates and chains</span><span class="chip">The TLS handshake</span><span class="chip">Mutual TLS</span><span class="chip">The four common failures</span></div>
+</div>
+<div class="content">
+<!-- 01 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 01</div><h2 id="concept">The concept from first principles</h2><p class="tagline">The three building blocks of cryptography, how a certificate ties a key to a name, and how TLS uses both to protect a connection</p></div>
+
+<h3 id="c-lab">The lab used on this page</h3>
+<p><dfn class="term">TLS</dfn>, Transport Layer Security, is the protocol that protects HTTPS, the HTTP of P01-T12 carried inside an encrypted connection, and most other traffic between systems: database connections, message brokers, mail between servers. Its predecessor was called SSL, Secure Sockets Layer; every SSL version is broken and switched off, but the old name survives in product settings and error messages. TLS gives three guarantees. <dfn class="term">Confidentiality</dfn>: nobody on the path can read the data. <dfn class="term">Integrity</dfn>: nobody can change it without being detected. <dfn class="term">Authentication</dfn>: the client knows it is talking to the server it named, and not to an impostor. This page builds each guarantee from its parts, then shows how they fail.</p>
+<p>RVW, Ribble Vale Water, is the fictional north-west water company this curriculum designs for. Every capture on this page comes from two Docker containers (P01-T04) on a lab network, 10.40.16.0/24, inside RVW's meter-data spoke (P01-T06). <code>client</code> is a customer's computer. <code>web</code> runs nginx, the web server and proxy met in P01-T05, serving RVW's accounts API (application programming interface, P01-T12) as <code>api.ribblevalewater.example</code> on five ports, each set up to teach one lesson. The server's identity rests on a certificate from a small private <dfn class="term">certificate authority</dfn> (CA) built for the lab: a system that vouches, by its signature, that a key belongs to a name. A second CA issues the certificate RVW's billing partner presents to prove its own identity. Each part is explained in the order it is needed. The tools are <code>openssl</code>, the command-line front end of OpenSSL, the most widely used open-source cryptography library, and curl (P01-T02). Section 10 builds the same lab.</p>
+<figure class="diagram" id="dg-lab">
+<svg viewBox="0 0 900 260" role="img" aria-labelledby="dgl-t dgl-d"><title id="dgl-t">The lab: a client and RVW's API server, with RVW's private certificate authority</title><desc id="dgl-d">On the spoke network 10.40.16.0/24, client at .100 connects to web at .20, which answers as api.ribblevalewater.example on five ports. Port 443 has a correct set-up, 8443 an expired certificate, 9443 a certificate sent without its intermediate, 10443 accepts TLS 1.3 only, and 11443 requires the client to present a certificate. RVW's lab root CA signs an issuing CA, which signs the server certificate. A separate partner client CA signs the billing partner's client certificate. The client trusts only RVW's lab root.</desc>
+<rect class="svg-box" x="10" y="10" width="880" height="240" rx="12"/><text class="svg-tb" x="26" y="34">spoke · 10.40.16.0/24</text>
+<rect class="svg-box" x="30" y="60" width="200" height="110" rx="10"/><text class="svg-tb" x="46" y="86">client .100</text><text class="svg-tm" x="46" y="108">curl and openssl</text><text class="svg-tm" x="46" y="128">trusts: RVW Lab Root CA</text><text class="svg-tm" x="46" y="148">holds: partner certificate</text>
+<rect class="svg-acc" x="330" y="50" width="250" height="190" rx="10"/><text class="svg-tb" x="346" y="76">web .20 · nginx</text>
+<text class="svg-t" x="346" y="102">443 correct set-up</text><text class="svg-t" x="346" y="126">8443 expired certificate</text><text class="svg-t" x="346" y="150">9443 intermediate missing</text><text class="svg-t" x="346" y="174">10443 TLS 1.3 only</text><text class="svg-t" x="346" y="198">11443 client certificate required</text><text class="svg-tm" x="346" y="222">answers as api.ribblevalewater.example</text>
+<path class="svg-line" d="M230 115 H330"/><path class="svg-line" d="M322 109 L330 115 L322 121"/><text class="svg-tm" x="244" y="106">TLS</text>
+<rect class="svg-alt" x="650" y="40" width="220" height="44" rx="10"/><text class="svg-t" x="664" y="67">RVW Lab Root CA</text>
+<rect class="svg-alt" x="650" y="104" width="220" height="44" rx="10"/><text class="svg-t" x="664" y="131">RVW Lab Issuing CA 1</text>
+<rect class="svg-box" x="650" y="168" width="220" height="30" rx="8"/><text class="svg-tm" x="664" y="188">server certificate, 90 days</text>
+<rect class="svg-box" x="650" y="208" width="220" height="30" rx="8"/><text class="svg-tm" x="664" y="228">partner client CA → billing</text>
+<path class="svg-line" d="M760 84 V104"/><path class="svg-line" d="M760 148 V168"/><path class="svg-line" d="M580 160 H650"/>
+</svg>
+<figcaption>One client, one server, five listeners. Notice that the client trusts exactly one root certificate: everything it accepts on this page, it accepts because a chain of signatures leads back to that root.</figcaption>
+</figure>
+
+<h3 id="c-hash">Hashes and message authentication codes</h3>
+<p><dfn class="term">Cryptography</dfn> is the mathematics of protecting data. Its algorithms are public; their security rests entirely on keeping a <dfn class="term">key</dfn>, a large random number, secret. Three building blocks do almost all the work, and the first needs no key at all. A <dfn class="term">hash function</dfn> turns any amount of data into a short, fixed-length value, its <dfn class="term">hash</dfn> or digest, such that the same input always gives the same hash, a tiny change gives a completely different one, and nobody can work back from the hash to the data or find two inputs with the same hash. <dfn class="term">SHA-256</dfn>, the most common today, gives 256 bits, written as 64 hexadecimal characters. <code>sha256sum</code> and <code>openssl dgst</code> both compute hashes. A hash detects accidental change: download a file, hash it, and compare with the published hash.</p>
+<p>A plain hash cannot detect a deliberate change, because whoever changes the data can recompute its hash. A <dfn class="term">message authentication code</dfn> (MAC) can: it is a hash mixed with a secret key, so only someone holding the key can produce the right value. <dfn class="term">HMAC</dfn> is the standard construction. It is how many webhooks, the HTTP calls one system makes to another when an event happens, prove who sent them: the sender and receiver share a secret, the sender puts the HMAC of the body in a header, and the receiver recomputes it.</p>
+<div class="code"><div class="code-head"><span>Two hashes and an HMAC · coreutils and OpenSSL 3.5.5 · captured 5 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ printf &#x27;Pay RVW £120.00&#x27; | sha256sum</span>
+<span class="out hl">ffb3ef4b7a02eed896d942751df21f0041fe64dc69cd801254d111bff25c87c1  -<span class="mk">1</span></span>
+<span class="cmd">[client] $ printf &#x27;Pay RVW £920.00&#x27; | sha256sum</span>
+<span class="out hl">2c3c12d243f63a0db2c22de3aa52667a048cd332d136fd722cae97b302995b2d  -<span class="mk">2</span></span>
+<span class="cmd">[client] $ printf &#x27;Pay RVW £120.00&#x27; | openssl dgst -sha256 -hmac &#x27;webhook-shared-secret&#x27;</span>
+<span class="out hl">SHA2-256(stdin)= 2c1d7bb535aa872eb76536d0cb3fdc1a6ad011295988f6d5a6ee624c9771adce<span class="mk">3</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>SHA-256 of the instruction</td><td>64 hexadecimal characters, 256 bits, whatever the length of the input. <code>-</code> means the input came from the pipe, not a file.</td></tr>
+<tr><td><span class="mk">2</span></td><td>One character changed</td><td>£120.00 became £920.00, and the hash shares nothing visible with the first. Nobody could have predicted it without computing it.</td></tr>
+<tr><td><span class="mk">3</span></td><td>HMAC-SHA256</td><td>The same message with a secret key mixed in; OpenSSL names SHA-256 <code>SHA2-256</code>. Without <code>webhook-shared-secret</code>, nobody can produce this value, so a receiver holding the key knows the sender held it too.</td></tr>
+</tbody></table></div>
+<p>Hashing is also how systems store passwords, but not with SHA-256 alone: it is built to be fast, so an attacker who steals the hashes can try billions of guesses a second. Passwords need slow, salted algorithms designed for the job, covered with identity in P05.</p>
+
+<h3 id="c-sym">Symmetric encryption</h3>
+<p><dfn class="term">Encryption</dfn> turns readable data, <dfn class="term">plaintext</dfn>, into <dfn class="term">ciphertext</dfn> (P01-T05) that only a holder of the right key can turn back. In <dfn class="term">symmetric encryption</dfn> the same key encrypts and decrypts. The standard algorithm is <dfn class="term">AES</dfn>, the Advanced Encryption Standard, with 128-bit or 256-bit keys. Modern systems use it in a mode that encrypts and checks integrity together, called <dfn class="term">authenticated encryption</dfn> (AEAD): AES-GCM, Galois/Counter Mode, is the one TLS uses most. Here <code>openssl enc</code> encrypts a meter reading with AES-256, deriving the key from a passphrase with <dfn class="term">PBKDF2</dfn>, a deliberately slow key-derivation function, and a random <dfn class="term">salt</dfn>, a value mixed in so the same passphrase never gives the same key twice. <code>od</code> (P01-T02) shows the bytes.</p>
+<div class="code"><div class="code-head"><span>Encrypting a meter reading with AES-256 · OpenSSL 3.5.5 · captured 5 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ printf &#x27;account 40012345 reading 10.4 m3\n&#x27; &gt; reading.txt; wc -c reading.txt</span>
+<span class="out hl">33 reading.txt<span class="mk">1</span></span>
+<span class="cmd">[client] $ openssl enc -aes-256-cbc -pbkdf2 -salt -in reading.txt -out reading.enc -pass pass:Lab-Only-Passphrase; wc -c reading.enc; od -A d -t x1 reading.enc | head -2</span>
+<span class="out hl">64 reading.enc<span class="mk">2</span></span>
+<span class="out hl">0000000 53 61 6c 74 65 64 5f 5f 4c 58 72 4d 06 b9 8b ab<span class="mk">3</span></span>
+<span class="out">0000016 71 4d c0 df 1a 06 c2 6d 85 19 10 05 2f 6b 02 d3</span>
+<span class="cmd">[client] $ openssl enc -d -aes-256-cbc -pbkdf2 -in reading.enc -pass pass:Lab-Only-Passphrase</span>
+<span class="out hl">account 40012345 reading 10.4 m3<span class="mk">4</span></span>
+<span class="cmd">[client] $ openssl enc -d -aes-256-cbc -pbkdf2 -in reading.enc -out /dev/null -pass pass:wrong-passphrase 2&gt;&amp;1 | head -1</span>
+<span class="out hl">bad decrypt<span class="mk">5</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>33 bytes of plaintext</td><td>The reading, as text; <code>wc -c</code> counts bytes.</td></tr>
+<tr><td><span class="mk">2</span></td><td>64 bytes of ciphertext</td><td>Larger than the plaintext: a 16-byte header and the data padded to whole 16-byte blocks.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>53 61 6c 74 65 64 5f 5f</code></td><td>The ASCII text (P01-T02) <code>Salted__</code>, then the 8-byte random salt; everything after is unreadable.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Decrypted</td><td>The same passphrase gives the same key, and the plaintext comes back.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>bad decrypt</code></td><td>A wrong passphrase gives a wrong key, and the result fails a padding check. This old mode (CBC) has no integrity check of its own, which is why TLS uses AES-GCM instead: there, any change to the ciphertext is detected for certain.</td></tr>
+</tbody></table></div>
+<p>Symmetric encryption is fast. The next capture measures it on one core of the lab's processor (P01-T01) with <code>openssl speed</code>, which runs each algorithm repeatedly for one second:</p>
+<div class="code"><div class="code-head"><span>How fast each kind of cryptography runs on one processor core · openssl speed · captured 5 Dec 2026 in ubuntu:26.04.1 · filtered to the result lines</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ openssl speed -seconds 1 -evp aes-256-gcm 2&gt;/dev/null | tail -2</span>
+<span class="out">type             16 bytes     64 bytes    256 bytes   1024 bytes   8192 bytes  16384 bytes</span>
+<span class="out hl">AES-256-GCM      96603.68k   399973.17k  1416441.34k  4075331.58k 10404121.34k 13873496.06k<span class="mk">1</span></span>
+<span class="cmd">[client] $ openssl speed -seconds 1 rsa2048 ecdsap256 2&gt;/dev/null | grep -E &#x27;^ +sign +verify +encrypt|^rsa  2048|^ +sign +verify +sign/s|ecdsa .nistp256&#x27;</span>
+<span class="out">                   sign    verify    encrypt   decrypt   sign/s verify/s  encr./s  decr./s</span>
+<span class="out hl">rsa  2048 bits 0.000325s 0.000018s 0.000020s 0.000325s   3080.8  55294.0  50692.0   3078.0<span class="mk">2</span></span>
+<span class="out">                              sign    verify    sign/s verify/s</span>
+<span class="out hl"> 256 bits ecdsa (nistp256)   0.0000s   0.0001s  47961.2  14313.0<span class="mk">3</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>AES-256-GCM</td><td>Thousands of bytes a second for each block size. At 16 KiB blocks, 13,873,496k bytes a second: about 13.9 GB a second on one core, faster than any network link the page's readers will design for.</td></tr>
+<tr><td><span class="mk">2</span></td><td>RSA 2048-bit</td><td>3,081 signatures a second, but 55,294 verifications. Each signature takes about 325 microseconds, in which AES could encrypt about 4.5 MB.</td></tr>
+<tr><td><span class="mk">3</span></td><td>ECDSA on P-256</td><td>47,961 signatures a second, about 16 times RSA's rate, but 14,313 verifications, about a quarter of RSA's.</td></tr>
+</tbody></table></div>
+<p>Symmetric encryption has one hard problem: both ends need the same key, and sending it across the network would expose it to the very people the encryption is meant to stop. The next building block solves that.</p>
+
+<h3 id="c-asym">Key pairs, key exchange and signatures</h3>
+<p><dfn class="term">Public-key cryptography</dfn>, also called asymmetric cryptography, uses a <dfn class="term">key pair</dfn>: a <dfn class="term">private key</dfn> that its owner never shares, and a <dfn class="term">public key</dfn>, mathematically linked to it, that can be given to anyone. Knowing the public key does not reveal the private one. Two families are in everyday use. <dfn class="term">RSA</dfn>, named after its inventors, uses keys of 2,048 bits or more. <dfn class="term">Elliptic-curve cryptography</dfn> (ECC) reaches the same strength with much smaller keys: a 256-bit key on the curve called <dfn class="term">P-256</dfn> is about as strong as a 3,072-bit RSA key. Public-key operations are slow, as the speed capture showed, so they are used only for the two jobs symmetric encryption cannot do.</p>
+<p>The first job is <dfn class="term">key exchange</dfn>: two parties each generate a temporary key pair, swap public keys over the open network, and each combines its own private key with the other's public key to arrive at the same shared secret, which an eavesdropper who saw only the public keys cannot compute. The common method is <dfn class="term">ECDHE</dfn>, elliptic-curve Diffie–Hellman with ephemeral (single-use) keys; X25519 is the curve most often used for it. Because the temporary keys are thrown away after each connection, a recording of the traffic cannot be decrypted later even by someone who steals the server's long-term key. That property is <dfn class="term">forward secrecy</dfn>. The shared secret then becomes the symmetric key for the bulk of the data.</p>
+<p>The second job is the <dfn class="term">digital signature</dfn>. The signer hashes the data and transforms the hash with its private key; anyone with the public key can check that the signature matches the data and could only have been made with that private key. A signature gives integrity and proves origin at once. <dfn class="term">ECDSA</dfn> is the elliptic-curve signature algorithm; RSA can also sign. Here <code>openssl genpkey</code> makes a key pair, <code>openssl pkey -pubout</code> extracts its public key, and <code>openssl dgst -sign</code> and <code>-verify</code> sign RVW's tariff file and check it:</p>
+<div class="code"><div class="code-head"><span>Signing a tariff file, then checking it · OpenSSL 3.5.5 · captured 5 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out signer.key; openssl pkey -in signer.key -pubout -out signer.pub; cat signer.pub</span>
+<span class="out hl">-----BEGIN PUBLIC KEY-----<span class="mk">1</span></span>
+<span class="out">MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2sg3MmexUyauAhytNyq7Ohd6X69Y</span>
+<span class="out">6ARaK5DU34pUy9c1fhh6KYLLZPmkQHj6VQWLPBd+dg0Ts3OmqMwjNIUVaA==</span>
+<span class="out">-----END PUBLIC KEY-----</span>
+<span class="cmd">[client] $ printf &#x27;Tariff 2026-04: 187.6p per m3\n&#x27; &gt; tariff.txt; openssl dgst -sha256 -sign signer.key -out tariff.sig tariff.txt; wc -c tariff.sig</span>
+<span class="out hl">71 tariff.sig<span class="mk">2</span></span>
+<span class="cmd">[client] $ openssl dgst -sha256 -verify signer.pub -signature tariff.sig tariff.txt</span>
+<span class="out hl">Verified OK<span class="mk">3</span></span>
+<span class="cmd">[client] $ printf &#x27;Tariff 2026-04: 167.6p per m3\n&#x27; &gt; tariff.txt; openssl dgst -sha256 -verify signer.pub -signature tariff.sig tariff.txt</span>
+<span class="out">40A74FC8F87F0000:error:030000EA:digital envelope routines:EVP_DigestVerifyFinal:provider signature failure:../crypto/evp/m_sigver.c:701:ECDSA digest_verify_final:</span>
+<span class="out hl">Verification failure<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>The public key</td><td>In <dfn class="term">PEM</dfn> format: binary data in Base64 (P01-T02) between <code>BEGIN</code> and <code>END</code> lines, the format most certificate and key files use. This can be published; <code>signer.key</code> stays with its owner.</td></tr>
+<tr><td><span class="mk">2</span></td><td>The signature</td><td>71 bytes: the SHA-256 hash of the file, transformed with the private key. The size varies by a byte or two between signatures.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>Verified OK</code></td><td>The public key confirms the signature matches the file exactly.</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>Verification failure</code></td><td>One digit of the tariff changed, from 187.6 to 167.6, and the old signature no longer fits. Whoever changed it cannot make a new one without the private key.</td></tr>
+</tbody></table></div>
+<div class="callout pro"><div class="clabel">Pro tip</div><p>Most security designs need integrity more often than secrecy. A tariff file, a software release or a configuration bundle may be public, but nobody should be able to alter it unnoticed. Ask for a signature, and ask who holds the private key and where.</p></div>
+<p>Quantum computers big enough to break RSA and elliptic-curve cryptography do not exist yet, but traffic recorded today could be decrypted when they do. New <dfn class="term">post-quantum cryptography</dfn> (PQC) resists them. For key exchange, the standard algorithm is ML-KEM, and TLS libraries already combine it with X25519 in a <dfn class="term">hybrid</dfn> group, X25519MLKEM768, which stays safe if either half holds. The lab's connections use it by default, as the handshake capture below shows. Post-quantum signatures, and so post-quantum certificates, are not yet in general use.</p>
+
+<h3 id="c-cert">Certificates</h3>
+<p>A public key on its own proves nothing about who owns it. An attacker who intercepts a connection can simply send their own public key. A <dfn class="term">certificate</dfn> solves this: a small document that states a name and a public key and is digitally signed by a <dfn class="term">certificate authority</dfn> (CA), an organisation trusted to check that the key really belongs to whoever controls that name. TLS certificates follow the <dfn class="term">X.509</dfn> standard. To get one, the owner generates a key pair and sends the CA a <dfn class="term">certificate signing request</dfn> (CSR) containing the public key and the names wanted, signed with the private key to prove possession; the private key itself never leaves its owner. Here is RVW's server certificate, decoded:</p>
+<div class="code"><div class="code-head"><span>RVW&#x27;s server certificate, decoded · openssl x509 · captured 5 Dec 2026 in ubuntu:26.04.1 · key and signature bytes shortened to one line each (…)</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[web] $ openssl x509 -in server.crt -noout -text</span>
+<span class="out">Certificate:</span>
+<span class="out">    Data:</span>
+<span class="out">        Version: 3 (0x2)</span>
+<span class="out hl">        Serial Number:<span class="mk">1</span></span>
+<span class="out">            46:8a:49:95:37:43:22:fc:fa:ab:c1:8f:89:b6:22:9e:74:9d:9b:5d</span>
+<span class="out hl">        Signature Algorithm: ecdsa-with-SHA256<span class="mk">2</span></span>
+<span class="out hl">        Issuer: C=GB, O=Ribble Vale Water, CN=RVW Lab Issuing CA 1<span class="mk">3</span></span>
+<span class="out">        Validity</span>
+<span class="out">            Not Before: Dec  5 06:22:30 2026 GMT</span>
+<span class="out hl">            Not After : Mar  5 06:22:30 2027 GMT<span class="mk">4</span></span>
+<span class="out hl">        Subject: C=GB, O=Ribble Vale Water, CN=api.ribblevalewater.example<span class="mk">5</span></span>
+<span class="out">        Subject Public Key Info:</span>
+<span class="out">            Public Key Algorithm: id-ecPublicKey</span>
+<span class="out hl">                Public-Key: (256 bit)<span class="mk">6</span></span>
+<span class="out">                pub:</span>
+<span class="out">                    04:0e:37:2b:78:df:19:94:34:de:62:30:df:93:32: …</span>
+<span class="out">                ASN1 OID: prime256v1</span>
+<span class="out">                NIST CURVE: P-256</span>
+<span class="out">        X509v3 extensions:</span>
+<span class="out">            X509v3 Basic Constraints: critical</span>
+<span class="out hl">                CA:FALSE<span class="mk">7</span></span>
+<span class="out">            X509v3 Key Usage: critical</span>
+<span class="out hl">                Digital Signature<span class="mk">8</span></span>
+<span class="out">            X509v3 Extended Key Usage: </span>
+<span class="out hl">                TLS Web Server Authentication<span class="mk">9</span></span>
+<span class="out">            X509v3 Subject Alternative Name: </span>
+<span class="out hl">                DNS:api.ribblevalewater.example, DNS:www.ribblevalewater.example<span class="mk">10</span></span>
+<span class="out">            X509v3 Subject Key Identifier: </span>
+<span class="out">                61:5B:84:24:B4:50:43:71:8F:21:96:62:2C:9F:0D:DE:0F:C3:F1:12</span>
+<span class="out hl">            X509v3 Authority Key Identifier: <span class="mk">11</span></span>
+<span class="out">                C0:60:E0:44:30:08:83:C0:2C:56:37:E7:7F:EC:1C:CD:F0:9E:23:95</span>
+<span class="out">    Signature Algorithm: ecdsa-with-SHA256</span>
+<span class="out hl">    Signature Value:<span class="mk">12</span></span>
+<span class="out">        30:44:02:20:0d:8c:7c:42:60:9d:0c:e8:15:d6:eb:9c:e6:b5: …</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Field</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Serial Number</td><td>Unique among the CA's certificates; it is how revocation lists name a certificate.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Signature Algorithm</td><td>How the CA signed it: ECDSA over a SHA-256 hash.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Issuer</td><td>The CA that signed it, as a distinguished name (DN): country (C), organisation (O) and common name (CN).</td></tr>
+<tr><td><span class="mk">4</span></td><td>Validity</td><td>Not Before and Not After, in UTC (coordinated universal time), which OpenSSL labels GMT. Outside these dates the certificate is invalid, whatever else is right. This one lasts 90 days.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Subject</td><td>Who the certificate is for. Its CN is the name, by tradition, but see marker 10.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Public key</td><td>The server's P-256 public key. <code>ASN1 OID: prime256v1</code> and <code>NIST CURVE: P-256</code> are two names for the same curve: an OID is a numeric identifier, and NIST is the US standards body that defined the curve. The matching private key is in <code>server.key</code> on the server.</td></tr>
+<tr><td><span class="mk">7</span></td><td>Basic Constraints</td><td><code>CA:FALSE</code>: this certificate may not sign other certificates. <code>critical</code> means a client that does not understand the extension must reject the certificate.</td></tr>
+<tr><td><span class="mk">8</span></td><td>Key Usage</td><td>The key may be used for digital signatures, which is what a TLS server does with it.</td></tr>
+<tr><td><span class="mk">9</span></td><td>Extended Key Usage (EKU)</td><td>The purposes allowed: <code>TLS Web Server Authentication</code> (<code>serverAuth</code>). A client certificate carries <code>clientAuth</code> instead (Section 01, mutual TLS).</td></tr>
+<tr><td><span class="mk">10</span></td><td>Subject Alternative Name (SAN)</td><td>The DNS names (P01-T11) the certificate is valid for. Clients check the name they connected to against this list only; the CN is ignored for that check. A <dfn class="term">wildcard</dfn> such as <code>*.ribblevalewater.example</code> matches any single label in that position.</td></tr>
+<tr><td><span class="mk">11</span></td><td>Key identifiers</td><td>The Subject Key Identifier names this certificate's key; the Authority Key Identifier names the key of the CA that signed it, so a client can find the right issuer.</td></tr>
+<tr><td><span class="mk">12</span></td><td>Signature Value</td><td>The CA's signature over everything above. Change one byte of the certificate and it no longer verifies.</td></tr>
+</tbody></table></div>
+<p>Public CAs check names to one of three levels. <dfn class="term">Domain validation</dfn> (DV) proves only control of the domain, usually by publishing a value in DNS or on a web page; organisation validation (OV) and extended validation (EV) also check the organisation's identity on paper. Browsers no longer show any difference between them, and the encryption is identical, so most services use DV.</p>
+
+<h3 id="c-chain">Certificate authorities and chains of trust</h3>
+<p>A client trusts a certificate because it trusts the CA that signed it, and it trusts that CA because of a list it already holds. That list is the <dfn class="term">trust store</dfn>: the <dfn class="term">root certificates</dfn> of the CAs the operating system, browser or language runtime has decided to trust. A root certificate is <dfn class="term">self-signed</dfn>: its issuer is itself, so it can only be trusted by being installed, never proved. Roots are kept offline and do not sign servers' certificates directly. Each root signs one or more <dfn class="term">intermediate</dfn> CA certificates, and those sign the <dfn class="term">leaf</dfn> certificates that servers use. The result is a <dfn class="term">chain</dfn>: leaf, intermediate, root, each signed by the next.</p>
+<figure class="diagram" id="dg-chain">
+<svg viewBox="0 0 900 270" role="img" aria-labelledby="dgc-t dgc-d"><title id="dgc-t">A chain of trust: what the server sends and what the client already holds</title><desc id="dgc-d">The server sends its leaf certificate for api.ribblevalewater.example and the intermediate, RVW Lab Issuing CA 1. The client already holds the root, RVW Lab Root CA, in its trust store. The client checks that the leaf is signed by the intermediate's key, the intermediate is signed by the root's key, and the root is in its trust store. It also checks dates, the name and the permitted uses at each level. If the server sends only the leaf, the client cannot find the intermediate and the chain breaks.</desc>
+<rect class="svg-box" x="10" y="10" width="420" height="250" rx="12"/><text class="svg-tb" x="26" y="34">sent by the server</text>
+<rect class="svg-box" x="470" y="10" width="420" height="250" rx="12"/><text class="svg-tb" x="486" y="34">held by the client</text>
+<rect class="svg-acc" x="40" y="60" width="360" height="60" rx="10"/><text class="svg-tb" x="56" y="86">leaf: api.ribblevalewater.example</text><text class="svg-tm" x="56" y="106">CA:FALSE · serverAuth · 90 days</text>
+<rect class="svg-acc" x="40" y="160" width="360" height="60" rx="10"/><text class="svg-tb" x="56" y="186">intermediate: RVW Lab Issuing CA 1</text><text class="svg-tm" x="56" y="206">CA:TRUE, pathlen:0 · 5 years</text>
+<rect class="svg-alt" x="500" y="160" width="360" height="60" rx="10"/><text class="svg-tb" x="516" y="186">root: RVW Lab Root CA (self-signed)</text><text class="svg-tm" x="516" y="206">in the trust store · 10 years</text>
+<path class="svg-line" d="M220 160 V120"/><path class="svg-line" d="M214 128 L220 120 L226 128"/><text class="svg-tm" x="230" y="145">signed by the intermediate's key</text>
+<path class="svg-line" d="M500 190 H400"/><path class="svg-line" d="M408 184 L400 190 L408 196"/><text class="svg-tm" x="450" y="246" text-anchor="middle">signed by the root's key</text>
+<text class="svg-tm" x="516" y="76">The client checks, at each level:</text><text class="svg-t" x="516" y="98">signature · dates · CA flag · uses</text><text class="svg-t" x="516" y="120">and the leaf's SAN against the name</text>
+</svg>
+<figcaption>The server must send the intermediate; the client must already hold the root. Notice that nothing the server sends can make the client trust a root it does not already hold.</figcaption>
+</figure>
+<p><code>openssl verify</code> checks a chain the way a client does. <code>-CAfile</code> names the trust store to use, here RVW's root alone, and <code>-untrusted</code> names intermediates offered for building the chain but not trusted on their own:</p>
+<div class="code"><div class="code-head"><span>Checking the chain from the server certificate to the root · openssl verify · captured 5 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[web] $ openssl verify -CAfile root.crt -untrusted inter.crt server.crt</span>
+<span class="out hl">server.crt: OK<span class="mk">1</span></span>
+<span class="cmd">[web] $ openssl verify -CAfile root.crt server.crt</span>
+<span class="out">C=GB, O=Ribble Vale Water, CN=api.ribblevalewater.example</span>
+<span class="out hl">error 20 at 0 depth lookup: unable to get local issuer certificate<span class="mk">2</span></span>
+<span class="out">error server.crt: verification failed</span>
+<span class="cmd">[web] $ openssl verify -CAfile root.crt -untrusted inter.crt expired.crt</span>
+<span class="out">C=GB, O=Ribble Vale Water, CN=api.ribblevalewater.example</span>
+<span class="out hl">error 10 at 0 depth lookup: certificate has expired<span class="mk">3</span></span>
+<span class="out">error expired.crt: verification failed</span>
+<span class="cmd">[web] $ openssl x509 -in root.crt -noout -subject -issuer; openssl x509 -in inter.crt -noout -subject -issuer</span>
+<span class="out">subject=C=GB, O=Ribble Vale Water, CN=RVW Lab Root CA</span>
+<span class="out hl">issuer=C=GB, O=Ribble Vale Water, CN=RVW Lab Root CA<span class="mk">4</span></span>
+<span class="out">subject=C=GB, O=Ribble Vale Water, CN=RVW Lab Issuing CA 1</span>
+<span class="out">issuer=C=GB, O=Ribble Vale Water, CN=RVW Lab Root CA</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>OK</code></td><td>Leaf to intermediate to trusted root: every signature, date and constraint checks out.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Error 20 without the intermediate</td><td>The leaf's issuer is not in the trust store and nothing else names it, so the chain cannot be built. <code>at 0 depth</code> means the problem is at the leaf, level 0.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Error 10</td><td>A certificate whose Not After date has passed. Everything else about it is correct.</td></tr>
+<tr><td><span class="mk">4</span></td><td>The root's issuer</td><td>The root's issuer is its own subject: it is self-signed. The intermediate's issuer is the root.</td></tr>
+</tbody></table></div>
+<p>A <dfn class="term">public CA</dfn> is one whose roots are in the trust stores of browsers and operating systems, so anyone's client trusts its certificates; it must follow the industry's rules for issuing them. A <dfn class="term">private CA</dfn> is one an organisation runs for itself, like RVW's lab CA, trusted only by machines where its root has been installed. Private CAs suit internal services, devices and client certificates, where the organisation controls every client. The capture shows the difference that installation makes. On Ubuntu, a root copied into <code>/usr/local/share/ca-certificates</code> and processed by <code>update-ca-certificates</code> joins the system trust store that curl and most programs use:</p>
+<div class="code"><div class="code-head"><span>The same server before and after RVW&#x27;s root is added to the client&#x27;s trust store · curl 8.18.0 · captured 5 Dec 2026 in ubuntu:26.04.1 · curl&#x27;s four-line advice after the error omitted</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ curl -sS -o /dev/null https://api.ribblevalewater.example/</span>
+<span class="out hl">curl: (60) SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)<span class="mk">1</span></span>
+<span class="cmd">[client] $ cp root.crt /usr/local/share/ca-certificates/rvw-lab-root.crt; update-ca-certificates 2&gt;&amp;1 | grep added; curl -sS https://api.ribblevalewater.example/</span>
+<span class="out hl">1 added, 0 removed; done.<span class="mk">2</span></span>
+<span class="out hl">{&quot;service&quot;:&quot;rvw-accounts&quot;,&quot;status&quot;:&quot;ok&quot;}<span class="mk">3</span></span>
+<span class="cmd">[client] $ rm /usr/local/share/ca-certificates/rvw-lab-root.crt; update-ca-certificates --fresh &gt;/dev/null 2&gt;&amp;1; curl -sS -o /dev/null https://api.ribblevalewater.example/ 2&gt;&amp;1 | head -1</span>
+<span class="out">curl: (60) SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Error 20 again</td><td>Without <code>--cacert</code>, curl uses the system trust store, which holds the 112 public roots Ubuntu ships and not RVW's.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>1 added</code></td><td>RVW's lab root is now in the system store.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Success</td><td>The same command now works. Removing the root breaks it again, as the last command shows.</td></tr>
+</tbody></table></div>
+<p>Trust stores are not all the same. Windows, macOS, each Linux distribution, Java runtimes, Python's <code>certifi</code> package and each browser keep their own, updated on their own schedules. A root added to one is unknown to the others, and a root removed from one, as Chrome and Firefox did with the original DigiCert Global Root CA on 15 April 2026, can break one client while every other still works.</p>
+
+<h3 id="c-handshake">The TLS handshake</h3>
+<p>The <dfn class="term">handshake</dfn> is the exchange at the start of a TLS connection that agrees the algorithms, proves the server's identity and creates the symmetric keys. In TLS 1.3, the current version, it takes one round trip (P01-T08) after the TCP connection opens. The client's first message, ClientHello, offers the versions and algorithms it supports, a key-exchange public key, the server name it wants in the SNI field (server name indication, P01-T05), and the application protocols it can speak in the ALPN field (application-layer protocol negotiation), such as HTTP/2 or HTTP/1.1. The server's ServerHello picks the algorithms and returns its own key-exchange public key. From that moment both sides hold the shared secret, and everything else is encrypted.</p>
+<figure class="diagram" id="dg-hs">
+<svg viewBox="0 0 900 345" role="img" aria-labelledby="dgh-t dgh-d"><title id="dgh-t">The TLS 1.3 handshake</title><desc id="dgh-d">The client sends ClientHello with its supported versions and cipher suites, a key share, the server name and the application protocols. The server answers with ServerHello and its key share; both now derive the shared keys. The server then sends, encrypted, EncryptedExtensions, its certificate chain, CertificateVerify, a signature over the handshake with its private key, and Finished. The client checks the chain, dates, name and the signature, then sends Finished. Application data, such as an HTTP request, follows in the same round trip. The server later sends session tickets for faster reconnection.</desc>
+<rect class="svg-box" x="30" y="10" width="180" height="40" rx="10"/><text class="svg-tb" x="80" y="36">client</text>
+<rect class="svg-acc" x="690" y="10" width="180" height="40" rx="10"/><text class="svg-tb" x="742" y="36">server</text>
+<path class="svg-line" d="M120 50 V310"/><path class="svg-line" d="M780 50 V310"/>
+<path class="svg-line" d="M120 80 L780 96"/><path class="svg-line" d="M771 90 L780 96 L770 101"/><text class="svg-t" x="150" y="76">ClientHello: versions, suites, key share, SNI, ALPN</text>
+<path class="svg-line" d="M780 122 L120 138"/><path class="svg-line" d="M129 132 L120 138 L130 143"/><text class="svg-t" x="420" y="118">ServerHello: chosen suite, key share</text>
+<path class="svg-line" d="M780 164 L120 180"/><path class="svg-line" d="M129 174 L120 180 L130 185"/><text class="svg-t" x="380" y="160">then, encrypted:</text>
+<rect class="svg-alt" x="250" y="192" width="400" height="76" rx="8"/>
+<text class="svg-t" x="262" y="214">EncryptedExtensions · Certificate (chain)</text><text class="svg-t" x="262" y="236">CertificateVerify: signature with the server's key</text><text class="svg-t" x="262" y="258">Finished</text>
+<path class="svg-line" d="M120 286 L780 302"/><path class="svg-line" d="M771 296 L780 302 L770 307"/><text class="svg-t" x="150" y="282">Finished, then the HTTP request</text>
+<text class="svg-tm" x="420" y="334">one round trip after TCP; session tickets follow</text>
+</svg>
+<figcaption>TLS 1.3 needs one round trip before the first request; TLS 1.2 needs two. Notice that the certificate travels encrypted in TLS 1.3, while the server name in ClientHello does not.</figcaption>
+</figure>
+<p>The server then proves its identity. It sends its certificate chain, then a <code>CertificateVerify</code> message: a signature over the whole handshake so far, made with the private key that matches the certificate. The client checks the chain to a trusted root, the dates, the name against the SAN, and that signature. An impostor could copy RVW's certificate, which is public, but could not produce the signature without RVW's private key. Both sides then send <code>Finished</code>, a MAC over the handshake that proves nothing was altered in transit. curl's verbose output shows each step:</p>
+<div class="code"><div class="code-head"><span>A TLS 1.3 connection, step by step · curl 8.18.0 with OpenSSL 3.5.5 · captured 5 Dec 2026 in ubuntu:26.04.1 · filtered to the TLS lines</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ curl -v --no-progress-meter --cacert root.crt https://api.ribblevalewater.example/ 2&gt;&amp;1 | grep -E &#x27;^\* (Established|ALPN|TLS|SSL|Server|  subject|  start|  expire|  subjectAltName|  issuer|  Certificate level)|^\{&quot;&#x27; | grep -v &#x27;Trust Anchors&#x27;</span>
+<span class="out">* ALPN: curl offers h2,http/1.1</span>
+<span class="out hl">* TLSv1.3 (OUT), TLS handshake, Client hello (1):<span class="mk">1</span></span>
+<span class="out hl">* TLSv1.3 (IN), TLS handshake, Server hello (2):<span class="mk">2</span></span>
+<span class="out">* TLSv1.3 (IN), TLS change cipher, Change cipher spec (1):</span>
+<span class="out hl">* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):<span class="mk">3</span></span>
+<span class="out hl">* TLSv1.3 (IN), TLS handshake, Certificate (11):<span class="mk">4</span></span>
+<span class="out hl">* TLSv1.3 (IN), TLS handshake, CERT verify (15):<span class="mk">5</span></span>
+<span class="out hl">* TLSv1.3 (IN), TLS handshake, Finished (20):<span class="mk">6</span></span>
+<span class="out">* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):</span>
+<span class="out">* TLSv1.3 (OUT), TLS handshake, Finished (20):</span>
+<span class="out hl">* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519MLKEM768 / id-ecPublicKey<span class="mk">7</span></span>
+<span class="out">* ALPN: server accepted http/1.1</span>
+<span class="out">* Server certificate:</span>
+<span class="out hl">*   subject: C=GB; O=Ribble Vale Water; CN=api.ribblevalewater.example<span class="mk">8</span></span>
+<span class="out">*   start date: Dec  5 06:22:30 2026 GMT</span>
+<span class="out hl">*   expire date: Mar  5 06:22:30 2027 GMT<span class="mk">9</span></span>
+<span class="out hl">*   issuer: C=GB; O=Ribble Vale Water; CN=RVW Lab Issuing CA 1<span class="mk">10</span></span>
+<span class="out">*   Certificate level 0: Public key type EC/prime256v1 (256/128 Bits/secBits), signed using ecdsa-with-SHA256</span>
+<span class="out">*   Certificate level 1: Public key type EC/prime256v1 (256/128 Bits/secBits), signed using ecdsa-with-SHA384</span>
+<span class="out hl">*   Certificate level 2: Public key type EC/secp384r1 (384/192 Bits/secBits), signed using ecdsa-with-SHA384<span class="mk">11</span></span>
+<span class="out hl">*   subjectAltName: &quot;api.ribblevalewater.example&quot; matches cert&#x27;s &quot;api.ribblevalewater.example&quot;<span class="mk">12</span></span>
+<span class="out hl">* SSL certificate verified via OpenSSL.<span class="mk">13</span></span>
+<span class="out">* Established connection to api.ribblevalewater.example (10.40.16.20 port 443) from 10.40.16.100 port 40418 </span>
+<span class="out hl">* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):<span class="mk">14</span></span>
+<span class="out">* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):</span>
+<span class="out">{&quot;service&quot;:&quot;rvw-accounts&quot;,&quot;status&quot;:&quot;ok&quot;}</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Client hello</td><td>curl offers TLS 1.3 and 1.2, its algorithms and a key share; the line before shows it offered HTTP/2 (<code>h2</code>) and HTTP/1.1 by ALPN. <code>OUT</code> and <code>IN</code> are the direction; the number in brackets is the message type.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Server hello</td><td>The server chose TLS 1.3 and returned its key share. The <code>change cipher</code> lines that follow exist only so that old network devices which inspect traffic accept the connection; they do nothing in TLS 1.3.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Encrypted Extensions</td><td>The first encrypted message: settings such as the chosen ALPN protocol.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Certificate</td><td>The chain: leaf and intermediate.</td></tr>
+<tr><td><span class="mk">5</span></td><td>CERT verify</td><td>The server's signature over the handshake, made with its private key.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Finished</td><td>The server's MAC over the handshake. curl's own Finished follows.</td></tr>
+<tr><td><span class="mk">7</span></td><td>The agreed set</td><td>TLS 1.3; <dfn class="term">cipher suite</dfn> <code>TLS_AES_256_GCM_SHA384</code>, meaning AES-256-GCM for the data and SHA-384 inside the key derivation; key exchange <code>X25519MLKEM768</code>, the post-quantum hybrid; and an EC key in the server's certificate.</td></tr>
+<tr><td><span class="mk">8</span></td><td>subject</td><td>Who the certificate says the server is.</td></tr>
+<tr><td><span class="mk">9</span></td><td>expire date</td><td>Not After: 5 March 2027, 90 days after issue.</td></tr>
+<tr><td><span class="mk">10</span></td><td>issuer</td><td>The intermediate that signed the leaf.</td></tr>
+<tr><td><span class="mk">11</span></td><td>Certificate level 2</td><td>The chain was built to three levels: leaf (0), intermediate (1) and the root (2), which came from the client's trust store, not from the server. <code>256/128</code> means a 256-bit key giving 128 bits of security.</td></tr>
+<tr><td><span class="mk">12</span></td><td>subjectAltName</td><td>The name curl connected to matched an entry in the SAN.</td></tr>
+<tr><td><span class="mk">13</span></td><td>verified</td><td>Chain, dates, name and signature all passed.</td></tr>
+<tr><td><span class="mk">14</span></td><td>Session tickets</td><td>Sent after the handshake so a later connection can resume with fewer steps. TLS 1.3 also allows sending data in the very first flight on resumption (0-RTT); because an attacker could replay it, it is safe only for requests that change nothing (P01-T12).</td></tr>
+</tbody></table></div>
+<p><code>openssl s_client</code>, a test TLS client, shows the chain exactly as the server sent it. <code>-connect</code> names the address and port, <code>-servername</code> sets the SNI, and the empty input from <code>/dev/null</code> makes it close once the handshake is done:</p>
+<div class="code"><div class="code-head"><span>The chain the server sends, seen by openssl s_client · OpenSSL 3.5.5 · captured 5 Dec 2026 in ubuntu:26.04.1 · filtered with grep</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ openssl s_client -connect api.ribblevalewater.example:443 -servername api.ribblevalewater.example -CAfile root.crt &lt;/dev/null 2&gt;/dev/null | grep -E &#x27;^(Certificate chain| [0-9] s:|   i:|   a:|   v:|Peer signing|Peer signature|Negotiated|New, |Verify return|Verification)&#x27;</span>
+<span class="out">Certificate chain</span>
+<span class="out hl"> 0 s:C=GB, O=Ribble Vale Water, CN=api.ribblevalewater.example<span class="mk">1</span></span>
+<span class="out hl">   i:C=GB, O=Ribble Vale Water, CN=RVW Lab Issuing CA 1<span class="mk">2</span></span>
+<span class="out">   a:PKEY: EC, (prime256v1); sigalg: ecdsa-with-SHA256</span>
+<span class="out">   v:NotBefore: Dec  5 06:22:30 2026 GMT; NotAfter: Mar  5 06:22:30 2027 GMT</span>
+<span class="out hl"> 1 s:C=GB, O=Ribble Vale Water, CN=RVW Lab Issuing CA 1<span class="mk">3</span></span>
+<span class="out">   i:C=GB, O=Ribble Vale Water, CN=RVW Lab Root CA</span>
+<span class="out">   a:PKEY: EC, (prime256v1); sigalg: ecdsa-with-SHA384</span>
+<span class="out">   v:NotBefore: Dec  5 06:22:30 2026 GMT; NotAfter: Dec  4 06:22:30 2031 GMT</span>
+<span class="out">Peer signing digest: SHA256</span>
+<span class="out">Peer signature type: ecdsa_secp256r1_sha256</span>
+<span class="out hl">Negotiated TLS1.3 group: X25519MLKEM768<span class="mk">4</span></span>
+<span class="out">Verification: OK</span>
+<span class="out">New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384</span>
+<span class="out hl">Verify return code: 0 (ok)<span class="mk">5</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>0 s:</code></td><td>Certificate 0, the leaf; <code>s:</code> is its subject. <code>a:</code> gives its key and signature algorithms and <code>v:</code> its dates.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>i:</code></td><td>The leaf's issuer. The next certificate's subject should be exactly this.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>1 s:</code></td><td>The intermediate, as the server sent it. Its issuer is the root, which the server rightly did not send.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Negotiated group</td><td>The key exchange: the hybrid X25519MLKEM768. The <code>Peer signing digest</code> and <code>Peer signature type</code> lines above it give the algorithm the server used to sign the handshake.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>Verify return code: 0 (ok)</code></td><td>OpenSSL's verdict on the chain and the name. Any other number names a failure.</td></tr>
+</tbody></table></div>
+<p>TLS 1.2 is still widely supported. It needs two round trips, sends the certificate unencrypted, and permits older algorithms, including a key exchange without forward secrecy, so it must be configured with care. TLS 1.0 and 1.1 are deprecated: the IETF, which publishes internet standards as numbered RFCs (P01-T05), formally retired them in 2021 (RFC 8996), and Azure services require TLS 1.2 or later from 31 August 2025.</p>
+
+<h3 id="c-failures">The four common failures</h3>
+<p>Almost every TLS failure an architect meets is one of four. The certificate is <strong>out of date</strong>: expired, or not yet valid. The <strong>name does not match</strong> the name the client connected to. The <strong>chain is not trusted</strong>: its root is not in the client's trust store, or the server failed to send an intermediate. Or the two sides share <strong>no version or algorithm</strong>, so the handshake cannot even start. Each of the lab's ports produces one of them:</p>
+<div class="code"><div class="code-head"><span>The four common failures, as curl reports them · curl 8.18.0 · captured 5 Dec 2026 in ubuntu:26.04.1 · curl&#x27;s four-line advice after each error omitted</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ curl -sS -o /dev/null --cacert root.crt https://api.ribblevalewater.example:8443/</span>
+<span class="out hl">curl: (60) SSL certificate OpenSSL verify result: certificate has expired (10)<span class="mk">1</span></span>
+<span class="cmd">[client] $ curl -sS -o /dev/null --cacert root.crt https://portal.ribblevalewater.example/</span>
+<span class="out hl">curl: (60) SSL: no alternative certificate subject name matches target hostname &#x27;portal.ribblevalewater.example&#x27;<span class="mk">2</span></span>
+<span class="cmd">[client] $ curl -sS -o /dev/null --cacert root.crt https://api.ribblevalewater.example:9443/</span>
+<span class="out hl">curl: (60) SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)<span class="mk">3</span></span>
+<span class="cmd">[client] $ curl -sS -o /dev/null --cacert root.crt --tls-max 1.2 https://api.ribblevalewater.example:10443/</span>
+<span class="out hl">curl: (35) TLS connect error: error:0A00042E:SSL routines::tlsv1 alert protocol version<span class="mk">4</span></span>
+<span class="cmd">[client] $ curl -s -k -o /dev/null -w &#x27;%{http_code}\n&#x27; https://api.ribblevalewater.example:8443/</span>
+<span class="out hl">200<span class="mk">5</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Failure</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Out of date</td><td>Port 8443's certificate expired on 30 November 2026. curl exit code 60 means the certificate check failed; OpenSSL's reason is code 10.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Name mismatch</td><td>The client asked for <code>portal.ribblevalewater.example</code>, which reaches the same server, but that name is not in the certificate's SAN. The certificate is otherwise perfect.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Untrusted chain</td><td>Port 9443 sends its leaf without the intermediate. The same code, 20, appears when the root is unknown, as in the trust-store capture.</td></tr>
+<tr><td><span class="mk">4</span></td><td>No common version</td><td>The server accepts only TLS 1.3 and the client was limited to 1.2. The server's alert ends the handshake before any certificate is sent, so curl reports exit code 35, a connection error, not 60.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>-k</code></td><td>curl's <code>--insecure</code> option skips every check, and the expired server now answers 200. The connection is still encrypted, but to whoever answered: anyone on the path could have answered instead. Section 07 explains why turning checks off is never the fix.</td></tr>
+</tbody></table></div>
+<p><code>openssl s_client</code> reports the same failures as numbered verification codes. For the hostname check it needs <code>-verify_hostname</code>, because by default it checks the chain but not the name:</p>
+<div class="code"><div class="code-head"><span>The same four failures, as openssl s_client reports them · OpenSSL 3.5.5 · captured 5 Dec 2026 in ubuntu:26.04.1 · filtered with grep and head</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ openssl s_client -connect api.ribblevalewater.example:8443 -servername api.ribblevalewater.example -CAfile root.crt &lt;/dev/null 2&gt;/dev/null | grep -E &#x27;Verify return|Verification&#x27;</span>
+<span class="out">Verification error: certificate has expired</span>
+<span class="out hl">Verify return code: 10 (certificate has expired)<span class="mk">1</span></span>
+<span class="out">    Verify return code: 10 (certificate has expired)</span>
+<span class="out">    Verify return code: 10 (certificate has expired)</span>
+<span class="cmd">[client] $ openssl s_client -connect api.ribblevalewater.example:443 -servername portal.ribblevalewater.example -verify_hostname portal.ribblevalewater.example -CAfile root.crt &lt;/dev/null 2&gt;/dev/null | grep -E &#x27;Verify return|Verification&#x27; | head -2</span>
+<span class="out">Verification error: hostname mismatch</span>
+<span class="out hl">Verify return code: 62 (hostname mismatch)<span class="mk">2</span></span>
+<span class="cmd">[client] $ openssl s_client -connect api.ribblevalewater.example:9443 -servername api.ribblevalewater.example -CAfile root.crt &lt;/dev/null 2&gt;/dev/null | grep -E &#x27;^ [0-9] s:|   i:|Verify return|Verification&#x27; | head -4</span>
+<span class="out"> 0 s:C=GB, O=Ribble Vale Water, CN=api.ribblevalewater.example</span>
+<span class="out">   i:C=GB, O=Ribble Vale Water, CN=RVW Lab Issuing CA 1</span>
+<span class="out">Verification error: unable to verify the first certificate</span>
+<span class="out hl">Verify return code: 21 (unable to verify the first certificate)<span class="mk">3</span></span>
+<span class="cmd">[client] $ openssl s_client -connect api.ribblevalewater.example:10443 -tls1_2 -CAfile root.crt &lt;/dev/null 2&gt;&amp;1 | grep -E &#x27;alert|error&#x27; | head -2</span>
+<span class="out hl">4057CD9E5D7F0000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:../ssl/record/rec_layer_s3.c:918:SSL alert number 70<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Code 10</td><td>Expired.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Code 62</td><td>Hostname mismatch.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Code 21</td><td>The server sent one certificate whose issuer the client could not find. OpenSSL reports 21 here and 20 in <code>openssl verify</code>; both mean a broken chain.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Alert 70</td><td>A TLS alert: a message one side sends before closing. 70 is <code>protocol_version</code>: no version both sides accept.</td></tr>
+</tbody></table></div>
+<p>Out-of-date has a second cause that is easy to miss: the client's clock. Certificate checks compare the dates with the client's own idea of the time, so a device whose clock has drifted or reset sees a perfectly good certificate as not yet valid or expired. <code>faketime</code> runs a command with a false clock:</p>
+<div class="code"><div class="code-head"><span>A client whose clock is five weeks slow · faketime 0.9.10 and curl 8.18.0 · captured 5 Dec 2026 in ubuntu:26.04.1 · curl&#x27;s advice omitted</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ date -u +%F; faketime &#x27;2026-11-01 12:00:00&#x27; date -u +%F</span>
+<span class="out">2026-12-05</span>
+<span class="out hl">2026-11-01<span class="mk">1</span></span>
+<span class="cmd">[client] $ faketime &#x27;2026-11-01 12:00:00&#x27; curl -sS -o /dev/null --cacert root.crt https://api.ribblevalewater.example/</span>
+<span class="out hl">curl: (60) SSL certificate OpenSSL verify result: certificate is not yet valid (9)<span class="mk">2</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>The false date</td><td>The real date is 5 December; the command thinks it is 1 November.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Code 9</td><td>Not yet valid: on 1 November, the certificate issued on 5 December did not exist. The server is fine; the client is wrong.</td></tr>
+</tbody></table></div>
+<p>Every client words these failures differently. An architect diagnosing a partner's report needs to recognise each, from browsers and from code written in Java, .NET and Python, three common programming platforms (P02):</p>
+<div class="tw"><table><thead><tr><th>Failure</th><th>curl and OpenSSL</th><th>Chrome or Edge</th><th>Java</th><th>.NET</th><th>Python</th></tr></thead><tbody>
+<tr><td>Out of date</td><td>certificate has expired (10); is not yet valid (9)</td><td><code>NET::ERR_CERT_DATE_INVALID</code></td><td><code>validity check failed</code> (CertificateExpiredException)</td><td><code>RemoteCertificateChainErrors</code> (NotTimeValid)</td><td><code>CERTIFICATE_VERIFY_FAILED</code>, certificate has expired</td></tr>
+<tr><td>Name mismatch</td><td>no alternative certificate subject name matches; hostname mismatch (62)</td><td><code>NET::ERR_CERT_COMMON_NAME_INVALID</code></td><td><code>No subject alternative DNS name matching …</code></td><td><code>RemoteCertificateNameMismatch</code></td><td><code>CERTIFICATE_VERIFY_FAILED</code>, Hostname mismatch</td></tr>
+<tr><td>Untrusted chain</td><td>unable to get local issuer certificate (20); unable to verify the first certificate (21)</td><td><code>NET::ERR_CERT_AUTHORITY_INVALID</code></td><td><code>PKIX path building failed</code></td><td><code>RemoteCertificateChainErrors</code></td><td><code>CERTIFICATE_VERIFY_FAILED</code>, unable to get local issuer certificate</td></tr>
+<tr><td>No common version or algorithm</td><td>alert protocol version; handshake failure (curl exit 35)</td><td><code>ERR_SSL_VERSION_OR_CIPHER_MISMATCH</code></td><td><code>SSLHandshakeException</code>: protocol_version or handshake_failure</td><td>Authentication failed (<code>AuthenticationException</code>)</td><td><code>SSLError</code>, TLSV1_ALERT_PROTOCOL_VERSION</td></tr>
+</tbody></table></div>
+
+<h3 id="c-mtls">Mutual TLS</h3>
+<p>In ordinary TLS only the server proves its identity; the client stays anonymous at the TLS level and proves who it is, if at all, inside HTTP with a password or a token (P01-T12). In <dfn class="term">mutual TLS</dfn> (mTLS) the server also asks for a <dfn class="term">client certificate</dfn> during the handshake, and the client proves it holds the matching private key, just as the server did. The server checks the client's chain against its own list of CAs trusted for client certificates, which should be a separate, usually private, CA. mTLS suits fixed machine-to-machine links: partners, devices and services. Port 11443 requires it; RVW's billing partner, Pennine Billing Services, holds a certificate from RVW's partner client CA:</p>
+<div class="code"><div class="code-head"><span>Mutual TLS: no certificate, an untrusted one, and the partner&#x27;s · curl 8.18.0 and nginx 1.28.3 · captured 5 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[client] $ curl -s --cacert root.crt https://api.ribblevalewater.example:11443/ | grep title</span>
+<span class="out hl">&lt;head&gt;&lt;title&gt;400 No required SSL certificate was sent&lt;/title&gt;&lt;/head&gt;<span class="mk">1</span></span>
+<span class="cmd">[client] $ curl -s --cacert root.crt --cert rogue.crt --key rogue.key https://api.ribblevalewater.example:11443/ | grep title</span>
+<span class="out hl">&lt;head&gt;&lt;title&gt;400 The SSL certificate error&lt;/title&gt;&lt;/head&gt;<span class="mk">2</span></span>
+<span class="cmd">[client] $ curl -s --cacert root.crt --cert billing.crt --key billing.key https://api.ribblevalewater.example:11443/</span>
+<span class="out hl">{&quot;partner&quot;:&quot;CN=billing-partner-01,O=Pennine Billing Services,C=GB&quot;,&quot;status&quot;:&quot;ok&quot;}<span class="mk">3</span></span>
+<span class="cmd">[web] $ tail -3 /var/log/nginx/tls.log</span>
+<span class="out hl">05/Dec/2026:06:22:51 +0000 10.40.16.100 &quot;GET / HTTP/1.1&quot; status=400 proto=TLSv1.3 cipher=TLS_AES_256_GCM_SHA384 client_verify=NONE client_dn=&quot;-&quot;<span class="mk">4</span></span>
+<span class="out hl">05/Dec/2026:06:22:51 +0000 10.40.16.100 &quot;GET / HTTP/1.1&quot; status=400 proto=TLSv1.3 cipher=TLS_AES_256_GCM_SHA384 client_verify=FAILED:self-signed certificate client_dn=&quot;CN=billing-partner-01&quot;<span class="mk">5</span></span>
+<span class="out hl">05/Dec/2026:06:22:51 +0000 10.40.16.100 &quot;GET / HTTP/1.1&quot; status=200 proto=TLSv1.3 cipher=TLS_AES_256_GCM_SHA384 client_verify=SUCCESS client_dn=&quot;CN=billing-partner-01,O=Pennine Billing Services,C=GB&quot;<span class="mk">6</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>No certificate</td><td>nginx completes the TLS handshake, then answers HTTP 400 with this page: the connection worked, the client was refused. Other products end the handshake with an alert instead; Azure Application Gateway answers 400 for every client-certificate failure.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Untrusted certificate</td><td>A self-signed certificate claiming the partner's name. The name is right but no trusted CA signed it, so it is refused.</td></tr>
+<tr><td><span class="mk">3</span></td><td>The partner's certificate</td><td>Accepted. The server knows the caller's verified name, which the application can use.</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>NONE</code></td><td>The server's log for the first request: no certificate offered.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>FAILED:self-signed certificate</code></td><td>The second request, with the reason.</td></tr>
+<tr><td><span class="mk">6</span></td><td><code>SUCCESS</code></td><td>The third, with the verified client name. Logging this is what makes mTLS auditable.</td></tr>
+</tbody></table></div>
+<p>mTLS authenticates the client; it does not decide what the client may do. That still needs authorisation (P05), typically by mapping the verified certificate name to the permissions agreed with that partner.</p>
+
+<h3 id="c-life">Lifetimes, renewal and revocation</h3>
+<p>Every certificate expires, and that is deliberate: if a private key is stolen, the stolen key stops being useful when its certificate expires. Public TLS certificates are getting shorter-lived under rules agreed by the <dfn class="term">CA/Browser Forum</dfn>, the body of public CAs and browser makers that sets the requirements public CAs must meet. Its ballot SC-081 sets the maximum lifetime of a newly issued public certificate:</p>
+<div class="tw"><table><thead><tr><th>Issued from</th><th>Maximum lifetime</th><th>Domain checks reusable for</th><th>Renewals a year, at least</th></tr></thead><tbody>
+<tr><td>Before 15 March 2026</td><td>398 days</td><td>398 days</td><td>0.92</td></tr>
+<tr><td>15 March 2026 (now)</td><td>200 days</td><td>200 days</td><td>1.83</td></tr>
+<tr><td>15 March 2027</td><td>100 days</td><td>100 days</td><td>3.65</td></tr>
+<tr><td>15 March 2029</td><td>47 days</td><td>10 days</td><td>7.77</td></tr>
+</tbody></table></div>
+<p>At those lifetimes, renewing by hand stops being practical, so renewal must be automated. <dfn class="term">ACME</dfn>, the Automatic Certificate Management Environment (RFC 8555), is the standard protocol for it: software on the server proves control of the domain to the CA, receives a new certificate and installs it, with no person involved. Let's Encrypt, the free public CA that created ACME, has issued 45-day certificates on request since May 2026. Cloud services automate the same job inside the platform: Azure Front Door (Microsoft's global entry point for web traffic, P01-T05) and App Service (Azure's managed platform for web applications) can issue and renew managed certificates themselves, and Azure Key Vault, Microsoft's service for storing keys, secrets and certificates, can renew certificates from the public CAs it integrates with. Private CAs set their own lifetimes, but the same argument applies to them.</p>
+<p>Before expiry, a certificate can be withdrawn by <dfn class="term">revocation</dfn>, for example when its private key leaks. A CA publishes revoked serial numbers in a <dfn class="term">certificate revocation list</dfn> (CRL), or answers questions about single certificates through OCSP, the Online Certificate Status Protocol. Revocation checking in clients is patchy: many do not check, or carry on if the check fails, and Let's Encrypt stopped running OCSP in August 2025. In practice, short lifetimes are what limit the damage from a lost key.</p>
+<p>Two public safeguards complete the picture. Every public CA must log each certificate it issues in public <dfn class="term">Certificate Transparency</dfn> (CT) logs, and browsers reject public certificates that are not logged, so anyone can watch for certificates issued in their name. A domain's CAA record (P01-T11) names the CAs allowed to issue for it. The flip side of CT is that every name in a public certificate becomes public, internal names included. The expiry date itself is easy to check, on a file or on a live connection; <code>-checkend</code> takes a number of seconds and fails if the certificate will have expired by then:</p>
+<div class="code"><div class="code-head"><span>Checking expiry dates, on the file and on the wire · OpenSSL 3.5.5 · captured 5 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[web] $ openssl x509 -in server.crt -noout -enddate -checkend 2592000</span>
+<span class="out">notAfter=Mar  5 06:22:30 2027 GMT</span>
+<span class="out hl">Certificate will not expire<span class="mk">1</span></span>
+<span class="cmd">[web] $ openssl x509 -in expired.crt -noout -enddate -checkend 0</span>
+<span class="out">notAfter=Nov 30 00:00:00 2026 GMT</span>
+<span class="out hl">Certificate will expire<span class="mk">2</span></span>
+<span class="cmd">[client] $ for p in 443 8443; do printf &#x27;%s &#x27; $p; openssl s_client -connect api.ribblevalewater.example:$p -servername api.ribblevalewater.example &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -enddate; done</span>
+<span class="out">443 notAfter=Mar  5 06:22:30 2027 GMT</span>
+<span class="out hl">8443 notAfter=Nov 30 00:00:00 2026 GMT<span class="mk">3</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Will not expire</td><td>2,592,000 seconds is 30 days; this certificate is good beyond that, so the check passes (exit code 0).</td></tr>
+<tr><td><span class="mk">2</span></td><td>Will expire</td><td>The expired certificate fails even with zero seconds of warning (exit code 1), which a monitoring script can alert on.</td></tr>
+<tr><td><span class="mk">3</span></td><td>On the wire</td><td>The certificate each port actually serves, read from a live handshake. This is the one that matters: a renewed certificate in a vault means nothing until the server presents it.</td></tr>
+</tbody></table></div>
+<p>A certificate is useless without its matching private key, and a common mistake at renewal is installing the new certificate with an old or wrong key. The public key inside the certificate must equal the public key derived from the private key file:</p>
+<div class="code"><div class="code-head"><span>A certificate installed with the wrong private key · OpenSSL 3.5.5 and nginx 1.28.3 · captured 5 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[web] $ openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out /tmp/new.key 2&gt;/dev/null; openssl x509 -in server.crt -noout -pubkey | sha256sum; openssl pkey -in server.key -pubout | sha256sum; openssl pkey -in /tmp/new.key -pubout | sha256sum</span>
+<span class="out hl">4921927a4ba4337e90c51ba855ec85b49d779039f4acb1e26569170499c6c394  -<span class="mk">1</span></span>
+<span class="out hl">4921927a4ba4337e90c51ba855ec85b49d779039f4acb1e26569170499c6c394  -<span class="mk">2</span></span>
+<span class="out hl">52b1b0ee901e8142477e46b3ecc8ed82684c86aee3e7408e28c7188b95bc0584  -<span class="mk">3</span></span>
+<span class="cmd">[web] $ printf &#x27;events {}\nhttp { server { listen 4443 ssl; ssl_certificate /pki/server-fullchain.crt; ssl_certificate_key /tmp/new.key; } }\n&#x27; &gt; /tmp/bad.conf; nginx -t -c /tmp/bad.conf</span>
+<span class="out hl">2026/12/05 06:22:52 [emerg] 124#124: SSL_CTX_use_PrivateKey(&quot;/tmp/new.key&quot;) failed (SSL: error:05800074:x509 certificate routines::key values mismatch)<span class="mk">4</span></span>
+<span class="out">nginx: configuration file /tmp/bad.conf test failed</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>The certificate's public key</td><td>Hashed with SHA-256 so it can be compared at a glance.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>server.key</code></td><td>The same hash: this is the certificate's key.</td></tr>
+<tr><td><span class="mk">3</span></td><td>A newly generated key</td><td>A different hash: it does not belong to this certificate.</td></tr>
+<tr><td><span class="mk">4</span></td><td>nginx refuses</td><td><code>nginx -t</code> tests a configuration without loading it. Here it rejects the pair with <code>key values mismatch</code>, and the server would not start with it.</td></tr>
+</tbody></table></div>
+<div class="callout warn"><div class="clabel">Warning</div><p>An expired certificate takes a service down completely and at a known moment, for every client at once. Every certificate in the estate needs an owner, an automated renewal and an alert well before expiry, and the alert must check the certificate on the wire, not the one in the vault.</p></div>
+<div class="callout scen"><div class="clabel">Scenario · Ribble Vale Water</div><p>RVW's integration team proposes a ten-year private certificate for the internal meter-data API so it will "never need renewing". The reviewing architect asks what happens if its key leaks in year two, and who will still know where it is installed in year ten. The certificate is issued for 90 days with automated renewal instead.</p></div>
+
+<h3 id="c-artefacts">Artefacts table</h3>
+<div class="tw"><table><thead><tr><th>Artefact or command</th><th>What it shows</th><th>It is read in</th></tr></thead><tbody>
+<tr><td><code>openssl x509 -in FILE -noout -text</code></td><td>Every field of a certificate</td><td>Section 01, certificates</td></tr>
+<tr><td><code>openssl verify -CAfile ROOT -untrusted INTER LEAF</code></td><td>Whether a chain builds to a trusted root</td><td>Section 01, chains of trust</td></tr>
+<tr><td><code>curl -v https://…</code></td><td>The handshake, the agreed set and the certificate checks</td><td>Section 01, the handshake</td></tr>
+<tr><td><code>openssl s_client -connect HOST:PORT -servername NAME</code></td><td>The chain exactly as the server sends it, and a numbered verdict</td><td>Section 01; Section 08</td></tr>
+<tr><td><code>openssl x509 -checkend SECONDS</code></td><td>Whether a certificate expires within a period</td><td>Section 01, lifetimes</td></tr>
+<tr><td>Key Vault certificate policy</td><td>Key type, names, lifetime, issuer and automatic renewal for one certificate</td><td>Section 04, certificate specification</td></tr>
+<tr><td>Certificate inventory</td><td>Every certificate, where it is served, its owner, issuer and expiry</td><td>Section 04; Section 08</td></tr>
+<tr><td><code>Get-ChildItem Cert:\LocalMachine\My</code>, <code>certutil -verify</code></td><td>Certificates in a Windows certificate store, and a chain check on Windows</td><td>Section 08</td></tr>
+</tbody></table></div>
+
+<h3 id="key-terms">Key terms</h3>
+<dl class="defs">
+<dt>Hash</dt><dd>A fixed-length fingerprint of data; any change gives a different hash. SHA-256 is the common one.</dd>
+<dt>MAC, HMAC</dt><dd>A hash mixed with a shared secret key: proves integrity and that the sender held the key.</dd>
+<dt>Symmetric encryption</dt><dd>One key encrypts and decrypts. Fast; AES-GCM in TLS.</dd>
+<dt>Key pair</dt><dd>A private key kept secret and a public key shared freely; used for key exchange and signatures.</dd>
+<dt>Forward secrecy</dt><dd>Temporary key-exchange keys, discarded after use, so recorded traffic stays safe if the server's key is later stolen.</dd>
+<dt>Digital signature</dt><dd>A hash transformed with a private key; anyone with the public key can check it.</dd>
+<dt>Certificate</dt><dd>A CA-signed statement binding names (the SAN) to a public key, with dates and permitted uses.</dd>
+<dt>Chain and trust store</dt><dd>Leaf, intermediate and root, each signed by the next; the client must already hold the root.</dd>
+<dt>Handshake</dt><dd>Agrees version and algorithms, proves the server's identity, and creates the symmetric keys.</dd>
+<dt>Mutual TLS</dt><dd>The client also presents a certificate, checked against CAs trusted for client certificates.</dd>
+</dl>
+
+<h3 id="build-up">One connection, step by step</h3>
+<ol class="chain">
+<li><span class="c-name">The client offers</span><span class="c-desc">Versions, algorithms, a key share, the server name and the application protocols.</span></li>
+<li><span class="c-name">Both sides derive the keys</span><span class="c-desc">Key exchange gives a shared secret; from here everything is encrypted with AES-GCM.</span></li>
+<li><span class="c-name">The server proves who it is</span><span class="c-desc">It sends its chain and signs the handshake with its private key.</span></li>
+<li><span class="c-name">The client checks</span><span class="c-desc">Chain to a trusted root, dates against its clock, name against the SAN, and the signature.</span></li>
+<li><span class="c-name">Optionally, the client proves who it is</span><span class="c-desc">In mutual TLS it sends its own certificate and signature, and the server checks them.</span></li>
+<li><span class="c-name">Data flows</span><span class="c-desc">HTTP requests and responses, encrypted and integrity-checked, until the connection closes.</span></li>
+</ol>
+
+<h3 id="compare">Certificate sources compared</h3>
+<div class="tw"><table><thead><tr><th></th><th>Platform-managed public certificate</th><th>Public CA, automated (ACME or Key Vault)</th><th>Private CA</th><th>Self-signed</th></tr></thead><tbody>
+<tr><td>Trusted by</td><td>Every browser and device</td><td>Every browser and device</td><td>Only machines where its root is installed</td><td>Only machines told to trust that one certificate</td></tr>
+<tr><td>Examples</td><td>Front Door and App Service managed certificates; Amazon Web Services (AWS) Certificate Manager (ACM) public certificates</td><td>Let's Encrypt; DigiCert or GlobalSign, two public CAs, through Key Vault</td><td>Active Directory Certificate Services (AD CS); AWS Private CA; HashiCorp Vault, a secrets-management product</td><td>A test server's own certificate</td></tr>
+<tr><td>Lifetime</td><td>Set by the platform, within the public limit</td><td>Up to 200 days now; 47 from 2029</td><td>Chosen by the organisation</td><td>Anything; usually far too long</td></tr>
+<tr><td>Who renews</td><td>The platform</td><td>The organisation's automation</td><td>The organisation's automation</td><td>A person, if anyone remembers</td></tr>
+<tr><td>Private key</td><td>Held by the platform; cannot be exported</td><td>Held by the organisation, ideally in Key Vault</td><td>Held by the organisation</td><td>Wherever it was made</td></tr>
+<tr><td>Suits</td><td>Public sites on that platform</td><td>Public endpoints anywhere</td><td>Internal services, devices, client certificates</td><td>Throwaway tests only</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 02 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 02</div><h2 id="why">Why it matters to an architect</h2><p class="tagline">Every connection in a design depends on a certificate somebody has to own</p></div>
+<p>Every interface an architect draws, from a customer's browser to a partner's batch job to a service calling a database, runs over TLS, so every one of them depends on a certificate: issued by the right kind of CA, holding the right names, served with its full chain, and renewed before it expires. Those are design decisions. Where TLS ends and starts again on the path, which CA each kind of client trusts, who holds the private keys, how renewal is automated now that public certificates last at most 200 days and soon 47, and whether partners authenticate with client certificates from a CA the organisation controls: each belongs in the design, with an owner, rather than being left to whoever deploys the service.</p>
+<p>The failures are among the most visible an organisation has. An expired certificate takes a whole service down for every user at the same minute, and the cause is printed in every error message. A missing intermediate works in every browser the project team tests and fails in the partner's Java code on go-live day. A partner's renewed client certificate quietly loses the purpose it needs and stops an integration. An architect who can read a certificate and a handshake names the cause in minutes; one who has designed the lifecycle prevents it.</p>
+</section>
+
+<!-- 03 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 03</div><h2 id="experts">How experts think about it</h2><p class="tagline">The questions they ask about every certificate in a design</p></div>
+<ol>
+<li><strong>Who are the clients, and which CAs do they trust?</strong> Browsers and unknown clients need a public CA; machines the organisation controls can use a private one, if its root is installed everywhere.</li>
+<li><strong>Where does TLS end, and is the next hop encrypted again?</strong> Every proxy, gateway and CDN (content delivery network, P01-T14) on the path terminates TLS and starts a new connection with its own certificate check.</li>
+<li><strong>Who owns this certificate, and what renews it?</strong> A named team, and automation, not a calendar reminder.</li>
+<li><strong>Where is the private key, and who can read it?</strong> In a vault or the platform, never in source control, an image or an email.</li>
+<li><strong>What does the server actually send?</strong> The certificate on the wire, with its chain, not the one in the vault or the ticket.</li>
+<li><strong>Which of the four failures is this?</strong> Dates, name, chain or version: the error message always says, once it is read.</li>
+</ol>
+<p>The beginner treats a certificate error as an obstacle and switches checking off to get past it, or treats a certificate as a one-off purchase. The expert treats the error as evidence, reads which of the four checks failed, and fixes that; and treats every certificate as a recurring operation with an owner, an automated renewal and a monitor watching what is served.</p>
+<div class="callout frame" id="expert-frame"><div class="clabel">Expert frame</div>
+<p>A certificate is a passport. The holder's name and photograph (the SAN and the public key) are bound together by the issuing state's stamp (the CA's signature), and a border officer (the client) accepts it only if they recognise the issuing state (the trust store), the dates are current, and the face matches the photograph, which in TLS means the server proves it holds the private key by signing the handshake. Forged stamps fail, expired passports fail, and a passport in someone else's name fails, however genuine it is.</p>
+<p class="limit">Where the analogy breaks: anyone can copy a certificate, because it is public. What cannot be copied is the private key, so a certificate proves nothing until the server signs with that key. And unlike a passport, a TLS certificate is checked by machines that never use judgement: one day past expiry is as fatal as ten years.</p>
+</div>
+</section>
+
+<!-- 04 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 04</div><h2 id="examples">Worked examples</h2><p class="tagline">Specifying certificates for RVW's customer API, designing mutual TLS for a partner, and diagnosing a morning of failures</p></div>
+
+<h3 id="ex-spec">Specifying certificate handling for RVW's customer API</h3>
+<p>RVW's customer API, the one P01-T12 placed behind Azure Front Door and Application Gateway, needs a certificate specification that a reviewer can check line by line. TLS ends and starts again at every hop, so the specification covers each one, and adds the billing partner's link and an internal service for contrast:</p>
+<figure class="diagram" id="dg-term">
+<svg viewBox="0 0 900 250" role="img" aria-labelledby="dgt-t dgt-d"><title id="dgt-t">Where TLS ends and starts again on RVW's API path</title><desc id="dgt-d">A customer's browser connects with TLS to Azure Front Door, which presents a Front Door managed certificate for api.ribblevalewater.example. Front Door opens a new TLS connection to Application Gateway, which presents a Key Vault certificate for api-origin.ribblevalewater.example from a public CA; Front Door checks it. Application Gateway opens a third TLS connection to the API on App Service and checks the platform certificate. The billing partner connects directly to a separate Application Gateway listener, billing.api.ribblevalewater.example, presenting a client certificate from RVW's partner client CA.</desc>
+<rect class="svg-box" x="10" y="30" width="150" height="70" rx="10"/><text class="svg-tb" x="26" y="60">customer</text><text class="svg-tm" x="26" y="82">browser or app</text>
+<rect class="svg-acc" x="230" y="30" width="190" height="70" rx="10"/><text class="svg-tb" x="246" y="60">Front Door</text><text class="svg-tm" x="246" y="82">managed certificate</text>
+<rect class="svg-acc" x="490" y="30" width="190" height="180" rx="10"/><text class="svg-tb" x="506" y="60">Application Gateway</text><text class="svg-tm" x="506" y="82">Key Vault certificates</text><text class="svg-tm" x="506" y="150">billing listener:</text><text class="svg-tm" x="506" y="170">client certificate required</text>
+<rect class="svg-alt" x="750" y="30" width="140" height="70" rx="10"/><text class="svg-tb" x="766" y="60">API</text><text class="svg-tm" x="766" y="82">App Service</text>
+<rect class="svg-box" x="10" y="140" width="150" height="70" rx="10"/><text class="svg-tb" x="26" y="170">billing partner</text><text class="svg-tm" x="26" y="192">client certificate</text>
+<path class="svg-line" d="M160 65 H230"/><path class="svg-line" d="M222 59 L230 65 L222 71"/><text class="svg-tm" x="168" y="56">TLS 1</text>
+<path class="svg-line" d="M420 65 H490"/><path class="svg-line" d="M482 59 L490 65 L482 71"/><text class="svg-tm" x="428" y="56">TLS 2</text>
+<path class="svg-line" d="M680 65 H750"/><path class="svg-line" d="M742 59 L750 65 L742 71"/><text class="svg-tm" x="688" y="56">TLS 3</text>
+<path class="svg-line" d="M160 175 H490"/><path class="svg-line" d="M482 169 L490 175 L482 181"/><text class="svg-tm" x="250" y="166">mutual TLS</text>
+<text class="svg-tm" x="230" y="236">each hop: its own certificate, its own checks, its own expiry date</text>
+</svg>
+<figcaption>Three separate TLS connections carry one customer request. Notice that each hop is a client of the next, and checks that hop's certificate exactly as a browser would.</figcaption>
+</figure>
+<div class="tw wide"><table><thead><tr><th>Endpoint</th><th>Trust and source</th><th>Renewal</th><th>Key</th><th>TLS policy</th><th>Owner and monitor</th></tr></thead><tbody>
+<tr><td><code>www</code> and <code>api.ribblevalewater.example</code> at Front Door</td><td>Public; Front Door managed certificate, issued through DigiCert</td><td>Front Door rotates it within 45 days of expiry, provided the DNS name points at Front Door; the apex domain (the bare <code>ribblevalewater.example</code>, P01-T11) may need ownership revalidated</td><td>Held by Front Door; never exported</td><td>TLS 1.2 minimum; 1.3 preferred</td><td>Digital team; on-the-wire check, alert at 30 days</td></tr>
+<tr><td><code>api-origin.ribblevalewater.example</code> at Application Gateway</td><td>Public, because Front Door checks that the origin's certificate comes from a recognised CA and matches the origin's name; issued through Key Vault's DigiCert integration</td><td>Key Vault renews at 60% of the lifetime; the gateway's listener references the secret without a version and picks up the new one within four hours</td><td>EC P-256, new key at each renewal, in Key Vault; the gateway reads it with a managed identity (P05)</td><td>Predefined policy <code>AppGwSslPolicy20220101</code>: TLS 1.2 minimum, 1.3 allowed</td><td>Integration platform team; Key Vault expiry event and on-the-wire check</td></tr>
+<tr><td>Application Gateway to the API</td><td>The App Service platform certificate</td><td>The platform</td><td>The platform</td><td>TLS 1.2 or later; the gateway checks the certificate</td><td>Covered by the backend health probe (P01-T05)</td></tr>
+<tr><td><code>billing.api.ribblevalewater.example</code></td><td>Server: public, as above. Client: RVW Partner Client CA, private</td><td>Server as above; client certificates 90 days, Section 04 next</td><td>Partner holds its own private key</td><td>As above, plus client certificates required</td><td>Integration platform team; failed client verifications alerted</td></tr>
+<tr><td>Internal meter-data API</td><td>Private: RVW's issuing CA, root installed on every RVW machine and image</td><td>Automated, 90 days</td><td>On the service, file readable only by it</td><td>TLS 1.3</td><td>Meter-data team; on-the-wire check</td></tr>
+</tbody></table></div>
+<p>The Application Gateway certificate is specified as a Key Vault certificate policy, the JSON object Key Vault uses to create a certificate and renew it on its own:</p>
+<div class="code"><div class="code-head"><span>api-origin · Key Vault certificate policy · illustrative: field names from the Key Vault REST API, not deployed</span><span class="lang">json</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">{</span>
+<span class="cmd">  &quot;policy&quot;: {</span>
+<span class="cmd hl">    &quot;issuer&quot;: { &quot;name&quot;: &quot;DigiCert-RVW&quot;, &quot;cty&quot;: &quot;OV-SSL&quot; },<span class="mk">1</span></span>
+<span class="cmd">    &quot;key_props&quot;: {</span>
+<span class="cmd hl">      &quot;kty&quot;: &quot;EC&quot;, &quot;crv&quot;: &quot;P-256&quot;, &quot;exportable&quot;: true,<span class="mk">2</span></span>
+<span class="cmd hl">      &quot;reuse_key&quot;: false<span class="mk">3</span></span>
+<span class="cmd">    },</span>
+<span class="cmd">    &quot;secret_props&quot;: { &quot;contentType&quot;: &quot;application/x-pkcs12&quot; },</span>
+<span class="cmd">    &quot;x509_props&quot;: {</span>
+<span class="cmd hl">      &quot;subject&quot;: &quot;CN=api-origin.ribblevalewater.example&quot;,<span class="mk">4</span></span>
+<span class="cmd hl">      &quot;sans&quot;: { &quot;dns_names&quot;: [ &quot;api-origin.ribblevalewater.example&quot; ] },<span class="mk">5</span></span>
+<span class="cmd hl">      &quot;ekus&quot;: [ &quot;1.3.6.1.5.5.7.3.1&quot; ],<span class="mk">6</span></span>
+<span class="cmd">      &quot;key_usage&quot;: [ &quot;digitalSignature&quot; ],</span>
+<span class="cmd hl">      &quot;validity_months&quot;: 6<span class="mk">7</span></span>
+<span class="cmd">    },</span>
+<span class="cmd">    &quot;lifetime_actions&quot;: [</span>
+<span class="cmd hl">      { &quot;trigger&quot;: { &quot;lifetime_percentage&quot;: 60 }, &quot;action&quot;: { &quot;action_type&quot;: &quot;AutoRenew&quot; } }<span class="mk">8</span></span>
+<span class="cmd">    ]</span>
+<span class="cmd">  },</span>
+<span class="cmd">  &quot;tags&quot;: { &quot;owner&quot;: &quot;integration-platform-team&quot;, &quot;service&quot;: &quot;customer-api&quot;, &quot;expiry-alert-days&quot;: &quot;30&quot; }</span>
+<span class="cmd">}</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Part</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>issuer</code></td><td>A Key Vault issuer object, set up once with RVW's DigiCert account. <code>cty</code> names the certificate product. Key Vault requests and collects the certificate; the CA's own charge is separate.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>key_props</code></td><td>An EC key on P-256. Exportable, because Application Gateway needs the private key on its own instances.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>reuse_key</code></td><td><code>false</code>: every renewal makes a new key pair, so a leaked key dies with its certificate.</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>subject</code></td><td>The CN; the name that matters is in the SAN on the next line.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>dns_names</code></td><td>Exactly the name Front Door uses for this origin: no wildcard, no extra names.</td></tr>
+<tr><td><span class="mk">6</span></td><td><code>ekus</code></td><td><code>1.3.6.1.5.5.7.3.1</code> is the numeric identifier of <code>serverAuth</code>.</td></tr>
+<tr><td><span class="mk">7</span></td><td><code>validity_months</code></td><td>Six months, within the 200-day public maximum. From 15 March 2027 the maximum falls to 100 days, so this becomes 3.</td></tr>
+<tr><td><span class="mk">8</span></td><td><code>lifetime_actions</code></td><td>Renew automatically when 60% of the lifetime has passed: about 110 days into a six-month certificate, leaving about 70 days to notice and fix a failed renewal.</td></tr>
+</tbody></table></div>
+<p>On AWS, the equivalents are ACM, whose public certificates are free and renewed automatically for services such as CloudFront, AWS's content delivery network, and AWS's own load balancers, and AWS Private CA for private hierarchies.</p>
+
+<h3 id="ex-mtls">Designing mutual TLS for the billing partner</h3>
+<p>Pennine Billing Services sends RVW about 40,000 account updates a day. The decisions, and the reason for each:</p>
+<div class="tw"><table><thead><tr><th>Decision</th><th>Choice</th><th>Why</th></tr></thead><tbody>
+<tr><td>Which CA issues client certificates</td><td>RVW Partner Client CA, private, used for nothing else</td><td>Public CAs have stopped issuing client certificates: Let's Encrypt removed the <code>clientAuth</code> purpose in February 2026 and finished in July 2026, and Chrome's root programme requires public TLS certificates issued from 15 March 2027 to be for server authentication only. A separate CA also means trusting it lets in only partners, never anyone holding a server certificate.</td></tr>
+<tr><td>What the certificate says</td><td>Subject names the partner organisation and system (<code>O=Pennine Billing Services, CN=billing-partner-01</code>); EKU <code>clientAuth</code>; 90 days</td><td>The verified subject becomes the caller's identity in RVW's logs and authorisation.</td></tr>
+<tr><td>Who creates the key</td><td>The partner, who sends a CSR</td><td>The private key never leaves the partner. RVW signs; it never generates or emails keys.</td></tr>
+<tr><td>Where it is checked</td><td>An SSL profile, Application Gateway's per-listener TLS settings, in strict mode, which refuses any connection without a valid client certificate; RVW Partner Client CA's chain uploaded (root included, one chain per file, 25 KB at most)</td><td>Refused connections never reach the API.</td></tr>
+<tr><td>What reaches the API</td><td>The verified subject, in a header the gateway sets; the API accepts it only from the gateway's address</td><td>The API can authorise by partner without handling certificates itself.</td></tr>
+<tr><td>Authorisation</td><td>A mapping from subject to permitted operations</td><td>mTLS proves who; the mapping decides what.</td></tr>
+<tr><td>Renewal and rotation</td><td>Partner renews at 60 days; during a client CA change, the gateway trusts old and new CAs for one cycle</td><td>12 partners renewing every 60 days is about 73 renewals a year: each must be routine, not a project.</td></tr>
+<tr><td>Withdrawal</td><td>Remove the subject from the mapping at once; revoke at the CA</td><td>Faster and more certain than relying on revocation checks.</td></tr>
+</tbody></table></div>
+
+<h3 id="ex-diag">Diagnosing a morning of TLS failures</h3>
+<p>On a Monday, six TLS problems reach RVW's service desk. Each is read the same way: which of the four checks failed, and whether the cause is on RVW's side or the client's. The evidence column shows what <code>openssl s_client</code> or the client's own message gave; the wording follows the client table in Section 01:</p>
+<div class="tw wide"><table><thead><tr><th>#</th><th>Report</th><th>Evidence</th><th>Failure</th><th>Whose fix</th></tr></thead><tbody>
+<tr><td>1</td><td>The partner's Java batch to <code>billing.api</code> fails with <code>PKIX path building failed</code>; the same URL works in their browser</td><td><code>s_client</code> shows only <code>0 s:</code>, verify code 21</td><td>Untrusted chain: intermediate missing since Friday's certificate change</td><td>RVW: re-upload the certificate with its chain</td></tr>
+<tr><td>2</td><td>A customer sees <code>NET::ERR_CERT_DATE_INVALID</code> on <code>www</code></td><td>The certificate is valid until next spring; the customer's laptop clock reads 2019</td><td>Out of date, on the client's side</td><td>The customer: correct the clock</td></tr>
+<tr><td>3</td><td>The new uptime monitor reports curl exit 60 on every check of the origin</td><td><code>no alternative certificate subject name matches target IPv4 address '10.40.16.7'</code></td><td>Name mismatch: the monitor calls the gateway's IP address</td><td>The monitor: use <code>api-origin.ribblevalewater.example</code></td></tr>
+<tr><td>4</td><td>A self-service kiosk in a partner's office shows <code>ERR_SSL_VERSION_OR_CIPHER_MISMATCH</code></td><td>The kiosk offers only TLS 1.0</td><td>No common version</td><td>The kiosk's owner: upgrade it. RVW does not lower its policy</td></tr>
+<tr><td>5</td><td>An internal Python report calling the meter-data API fails with <code>unable to get local issuer certificate</code></td><td>The container image uses <code>certifi</code>, Python's own trust store, which lacks RVW's private root</td><td>Untrusted chain, on the client's side</td><td>The report's team: add RVW's root to the image's trust settings</td></tr>
+<tr><td>6</td><td>The partner's renewed client certificate is refused with HTTP 400</td><td>Gateway log: verification failed; the new certificate was bought from a public CA and has no <code>clientAuth</code></td><td>mTLS: wrong issuer and purpose</td><td>The partner: request a certificate from RVW Partner Client CA</td></tr>
+</tbody></table></div>
+<p>One of the six was RVW's to fix, and it was the one with the biggest effect. The reply to each reporter names the failed check and the evidence, which closes five tickets without a change to RVW's systems.</p>
+</section>
+
+<!-- 05 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">Trust, source, key, policy and renewal for each endpoint</p></div>
+<p>The inputs are who the clients are and which CAs they trust, where TLS terminates on the path, what each platform can manage itself, who may hold private keys, and how many certificates the estate has. The decisions, in order:</p>
+<ol>
+<li><strong>Public or private trust.</strong> Public CA for anything browsers, customers or other organisations' unknown clients reach. Private CA where the organisation controls every client and can install the root, and always for client certificates.</li>
+<li><strong>Let the platform manage it where it can.</strong> Front Door, App Service and ACM certificates issue and renew themselves, and nobody handles the key.</li>
+<li><strong>Otherwise, keep it in the vault and automate.</strong> Key Vault with an integrated CA, or ACME, and services that reference the latest version rather than a fixed one.</li>
+<li><strong>Key type.</strong> ECDSA on P-256 by default: smaller, and about 16 times faster to sign with than RSA 2048 in the lab. RSA 2048 only where old clients need it. A new key at every renewal.</li>
+<li><strong>TLS policy.</strong> TLS 1.2 minimum with 1.3 preferred, using the NCSC's recommended profiles; TLS 1.3 only for new internal links you control.</li>
+<li><strong>Re-encrypt behind the edge,</strong> and have each hop check the next hop's certificate.</li>
+<li><strong>Monitor what is served.</strong> An on-the-wire check with an alert at 30 days, an owner for every certificate, and CT monitoring for the domain.</li>
+</ol>
+<p>Worked: why renewal must be automated. RVW has 60 public certificates outside the platform-managed ones. A manual renewal (CSR, approval, CA validation, installation, test) takes about two hours, at an illustrative £75 an hour. Key Vault charges £2.2875 per renewal request it makes to an integrated CA (UK South, December 2026, illustrative; the CA's charge is separate):</p>
+<div class="tw"><table><thead><tr><th>Maximum lifetime</th><th>Renewals a year (60 × 365 ÷ days)</th><th>Manual: hours and cost</th><th>Key Vault renewal fees</th></tr></thead><tbody>
+<tr><td>398 days (to March 2026)</td><td>55</td><td>110 h · £8,254</td><td>£125.87</td></tr>
+<tr><td>200 days (now)</td><td>110</td><td>219 h · £16,425</td><td>£250.48</td></tr>
+<tr><td>100 days (March 2027)</td><td>219</td><td>438 h · £32,850</td><td>£500.96</td></tr>
+<tr><td>47 days (March 2029)</td><td>466</td><td>932 h · £69,894</td><td>£1,065.88</td></tr>
+</tbody></table></div>
+<p>These are minimums: a certificate renewed with a safe margin before expiry is renewed more often. At 47 days the manual effort is about half a full-time person, and each renewal is another chance for an expiry outage. Key Vault's fees are about 1.5% of the manual cost, and automation does not forget.</p>
+</section>
+
+<!-- 06 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 06</div><h2 id="fails">How it fails</h2><p class="tagline">What you see, what is happening, how to confirm and fix it</p></div>
+<div class="fcard" id="f-expiry"><div class="fcard-head"><span class="fname">Everything fails at once, at the same minute</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Every client of one service fails together: browsers show <code>NET::ERR_CERT_DATE_INVALID</code>, scripts report curl exit 60 or <code>PKIX</code> errors. Nothing was deployed.</p></div>
+<div><span class="fl">What is actually happening</span><p>The certificate's Not After time passed. Renewal depended on a person or a reminder email. Let's Encrypt, for one, stopped sending expiry emails in June 2025.</p></div>
+<div><span class="fl">How to confirm</span><p><code>openssl s_client … | openssl x509 -noout -enddate</code> shows a date in the past, and <code>s_client</code> gives verify code 10.</p></div>
+<div><span class="fl">Fix</span><p>Issue and install a new certificate; a platform-managed or ACME certificate is the fastest route. Check the full chain is served.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>An inventory with an owner for every certificate, automated renewal, and an on-the-wire alert at 30 days that reaches a team, not one person.</p></div>
+</div></div>
+<div class="fcard" id="f-intermediate"><div class="fcard-head"><span class="fname">Works in the browser, fails from the partner's code</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>The site works in every browser tried, but Java reports <code>PKIX path building failed</code>, Python and curl report <code>unable to get local issuer certificate</code>.</p></div>
+<div><span class="fl">What is actually happening</span><p>The server sends its leaf without the intermediate. Browsers often fill the gap themselves, by downloading the intermediate from an address in the certificate or using one seen before. Most libraries do not.</p></div>
+<div><span class="fl">How to confirm</span><p><code>openssl s_client -connect host:443 -servername host</code> lists only <code>0 s:</code> and gives verify code 21.</p></div>
+<div><span class="fl">Fix</span><p>Serve the full chain: a combined leaf-and-intermediate file, or a PFX (PKCS #12, the password-protected bundle of key and chain that Windows and Azure use) exported with its chain.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Test every certificate change with a non-browser client, such as <code>s_client</code> or curl, before calling it done.</p></div>
+</div></div>
+<div class="fcard" id="f-stale"><div class="fcard-head"><span class="fname">Renewed, but the old certificate is still being served</span><span class="badge b-gradual">Gradual</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>The vault shows a new certificate, yet clients still receive the old one, and the old expiry date approaches. Sometimes only some edge locations or instances are affected.</p></div>
+<div><span class="fl">What is actually happening</span><p>The service references one fixed version of the certificate, or picks up new versions only on its own schedule: Application Gateway polls Key Vault every four hours, and Front Door can take up to 72 hours to spread a new certificate to every edge location. Or the renewal itself failed a validation step without anyone noticing.</p></div>
+<div><span class="fl">How to confirm</span><p>Compare the Not After date from <code>s_client</code> with the vault's newest version, from more than one location if there is a CDN.</p></div>
+<div><span class="fl">Fix</span><p>Point the service at the secret without a version. For Application Gateway, any configuration change forces an immediate check against Key Vault.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Monitor the certificate on the wire, not in the vault, and renew early enough to absorb the propagation delay.</p></div>
+</div></div>
+<div class="fcard" id="f-legacy"><div class="fcard-head"><span class="fname">Older clients cannot connect after a security change</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>After a TLS policy was tightened or a certificate's key type changed, a few clients fail with <code>protocol_version</code>, <code>handshake_failure</code> or <code>ERR_SSL_VERSION_OR_CIPHER_MISMATCH</code>; everyone else is fine.</p></div>
+<div><span class="fl">What is actually happening</span><p>Those clients and the server share no TLS version, cipher suite or signature algorithm. Old embedded devices and unpatched runtimes are the usual cases.</p></div>
+<div><span class="fl">How to confirm</span><p><code>openssl s_client -tls1_2</code> (or <code>-tls1_3</code>) against the server shows which versions it accepts; the failing client's own logs show what it offered.</p></div>
+<div><span class="fl">Fix</span><p>Upgrade the client. If a temporary exception is unavoidable, give it a separate listener with an end date, never a weaker policy for everyone.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Find old clients before tightening the policy, from the negotiated versions in gateway or server logs, and tell their owners with a date.</p></div>
+</div></div>
+<div class="fcard" id="f-clientauth"><div class="fcard-head"><span class="fname">A partner's renewed certificate breaks mutual TLS</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>An integration that worked for years stops on the day the partner renews its client certificate. The gateway refuses with HTTP 400 or a handshake alert.</p></div>
+<div><span class="fl">What is actually happening</span><p>The partner used a public CA's certificate as its client certificate. Public CAs have dropped the <code>clientAuth</code> purpose, so the renewed certificate is valid for servers only, or chains to a new root the gateway was never told to trust.</p></div>
+<div><span class="fl">How to confirm</span><p><code>openssl x509 -in partner.crt -noout -ext extendedKeyUsage</code> shows no <code>TLS Web Client Authentication</code>; the gateway log gives the verification failure.</p></div>
+<div><span class="fl">Fix</span><p>Issue the partner a client certificate from the organisation's own client CA.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Never accept public certificates for client authentication. Run a private client CA, and check every partner's renewal date in the inventory.</p></div>
+</div></div>
+<div class="fcard" id="f-key"><div class="fcard-head"><span class="fname">The service will not start after a certificate change</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>After a certificate was replaced, the web server fails its configuration test or refuses to start; on Windows the certificate shows no private key.</p></div>
+<div><span class="fl">What is actually happening</span><p>The new certificate was installed with an old or different private key, or without one: someone generated a fresh key but sent the CA an old CSR, or copied only the certificate.</p></div>
+<div><span class="fl">How to confirm</span><p>Hash the public key from the certificate and from the key file, as in Section 01: the hashes differ. nginx reports <code>key values mismatch</code>.</p></div>
+<div><span class="fl">Fix</span><p>Install the certificate with the key that made its CSR, or start again with a new key and CSR.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Let one automated process create the key, the CSR and the installation together, so no person ever pairs them by hand.</p></div>
+</div></div>
+</section>
+
+<!-- 07 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 07</div><h2 id="antipatterns">Anti-patterns</h2><p class="tagline">Habits that turn a certificate problem into a security or operations problem</p></div>
+<div class="ap"><div class="ap-label">Checking switched off</div><div class="ap-title">"Turn off certificate validation; it's only an internal call."</div>
+<p class="ap-row"><b>Assumption:</b> the connection is still encrypted, so it is still safe. The settings go by many names: curl's <code>-k</code>, Python's <code>verify=False</code>, <code>TrustServerCertificate=True</code> in SQL Server connection strings, a .NET validation callback that always returns true, a Java trust manager that trusts all.</p>
+<p class="ap-row"><b>Damage:</b> encryption to an unverified party protects nothing. Anyone who can intercept the traffic, through a compromised machine, a hostile network or a DNS change (P01-T11), presents any certificate and reads everything. An integration carrying 40,000 customer records a day exposes 280,000 in a week of interception, plus the credentials in every request. The setting also outlives the problem it was added for, because nothing ever fails again to prompt its removal.</p>
+<p class="ap-fix"><b>Fix:</b> find which of the four checks failed and fix that: install the private root, serve the chain, correct the name. Code review and configuration scanning should reject the switch.</p></div>
+<div class="ap"><div class="ap-label">One key everywhere</div><div class="ap-title">"Buy one wildcard certificate and put it on every server."</div>
+<p class="ap-row"><b>Assumption:</b> one certificate is cheaper and simpler to manage than many.</p>
+<p class="ap-row"><b>Damage:</b> the same private key sits on every server, so one compromised server can impersonate every name in the domain, and replacing the key means touching every server at once. At 25 servers and 47-day lifetimes that is 194 installations a year, about 97 hours at 30 minutes each, £7,281 at £75 an hour, each a chance to miss one.</p>
+<p class="ap-fix"><b>Fix:</b> a certificate per service with only its own names, issued and installed by automation. Wildcards belong, if anywhere, on a managed edge platform that holds the key itself.</p></div>
+<div class="ap"><div class="ap-label">Renewal avoided</div><div class="ap-title">"Issue internal certificates for ten years, so they never expire on us."</div>
+<p class="ap-row"><b>Assumption:</b> a private CA can choose any lifetime, so a long one removes the renewal risk.</p>
+<p class="ap-row"><b>Damage:</b> keys are never rotated, so a key copied by a leaver or a compromised machine stays valid for a decade; nobody remembers where each certificate is installed; and nobody has practised renewing. When a change is forced, such as replacing the CA or moving to post-quantum algorithms on the NCSC's timetable, every certificate must be found and reissued by hand at once: 140 internal certificates at two hours each is 280 hours, £21,000, as a single unplanned project.</p>
+<p class="ap-fix"><b>Fix:</b> short lifetimes with automated renewal, private certificates included, so rotation is routine and the inventory is always current.</p></div>
+</section>
+
+<!-- 08 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 08</div><h2 id="assess">How to assess and investigate</h2><p class="tagline">Reviewing a design's certificates, then diagnosing a TLS failure to one of the four checks</p></div>
+<h3 id="as-design">Assessing a design</h3>
+<ol class="diag">
+<li><p class="dq">Is there an inventory?</p>A list of every certificate: names, where served, issuer, expiry, owner.<p class="dread"><b>Judge:</b> every endpoint in the design appears, platform-managed ones included, each with a named team.</p></li>
+<li><p class="dq">Is each certificate trusted by its clients?</p>The client types per endpoint and the CA chosen.<p class="dread"><b>Judge:</b> public CA where clients are unknown; private CA only where its root is installed on every client; client certificates from a private client CA.</p></li>
+<li><p class="dq">Where does TLS end, and is every hop checked?</p>The path diagram, hop by hop.<p class="dread"><b>Judge:</b> traffic re-encrypted behind the edge; each hop validates the next; no validation switched off anywhere.</p></li>
+<li><p class="dq">What renews each certificate?</p>The renewal mechanism per certificate.<p class="dread"><b>Judge:</b> platform-managed, Key Vault or ACME; nothing relies on a person; services reference the latest version.</p></li>
+<li><p class="dq">Where are the private keys?</p>Key storage and who can read it.<p class="dread"><b>Judge:</b> in the platform or a vault, read by managed identities; never in repositories, images, tickets or email; a new key at each renewal.</p></li>
+<li><p class="dq">Which versions and algorithms are allowed?</p>The TLS policy on each listener.<p class="dread"><b>Judge:</b> TLS 1.2 minimum, 1.3 preferred, NCSC recommended profiles; a plan for TLS 1.3 everywhere, which post-quantum key exchange needs.</p></li>
+<li><p class="dq">Will anyone know before it expires?</p>The monitoring design.<p class="dread"><b>Judge:</b> an on-the-wire check alerting at 30 days to a team; CT monitoring for the organisation's domains; CAA records naming the CAs used.</p></li>
+</ol>
+<h3 id="as-run">Investigating a TLS failure</h3>
+<p>The method finds which of the four checks failed, and whether the fault is the server's or the client's:</p>
+<div class="tw wide"><table><thead><tr><th>Step</th><th>Linux (OpenSSL, curl)</th><th>Windows (PowerShell 7)</th><th>What it tells you</th></tr></thead><tbody>
+<tr><td>1. Get the exact error from the failing client</td><td>The client's own message; or <code>curl -v https://host/</code></td><td><code>Invoke-WebRequest https://host/</code> and the exception's inner message</td><td>Which check failed, in that client's words (Section 01's table)</td></tr>
+<tr><td>2. See what the server sends</td><td><code>openssl s_client -connect host:443 -servername host -showcerts</code></td><td><code>Test-NetConnection host -Port 443</code> for reachability; <code>s_client</code> from WSL (Windows Subsystem for Linux) for the chain</td><td>The leaf and intermediates actually served, and a verify code</td></tr>
+<tr><td>3. Dates, and the client's clock</td><td><code>… | openssl x509 -noout -dates</code>; <code>date -u</code> on the client</td><td><code>Get-Date</code> on the client</td><td>Expired, not yet valid, or a wrong clock</td></tr>
+<tr><td>4. Name</td><td><code>… | openssl x509 -noout -ext subjectAltName</code></td><td>The same, or the certificate's details in the browser</td><td>Whether the name the client used is in the SAN</td></tr>
+<tr><td>5. Chain and trust</td><td>Count the certificates in step 2; <code>openssl verify -CAfile root -untrusted inter leaf</code></td><td><code>certutil -verify -urlfetch leaf.cer</code></td><td>A missing intermediate (server's fault) or a root missing from this client's store (client's)</td></tr>
+<tr><td>6. Version and algorithms</td><td><code>openssl s_client -tls1_2</code> and <code>-tls1_3</code></td><td>The client's runtime version and TLS settings</td><td>Whether any version is shared</td></tr>
+<tr><td>7. Served versus stored</td><td>Step 3's date against the vault's newest version</td><td><code>Get-ChildItem Cert:\LocalMachine\My</code> on a Windows server</td><td>Whether a renewal reached the server</td></tr>
+</tbody></table></div>
+<p>Read the result against the four failures: a date problem is the certificate's or the clock's; a name problem is the certificate's or the caller's URL; a chain problem is the server's if the intermediate is missing and the client's if its trust store lacks the root; a version problem is whichever side is older. A failure that one client shows and others do not points at that client's clock, trust store or runtime.</p>
+</section>
+
+<!-- 09 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 09</div><h2 id="security-cost">Security, cost and compliance</h2><p class="tagline">What the keys protect, what certificates cost, and the duties that require them</p></div>
+<p><strong>Security.</strong> A TLS certificate is only as safe as its private key: whoever holds the key can impersonate the service. Keys belong in the platform or a vault, Key Vault Premium's hardware security modules (HSMs, tamper-resistant devices that never release a key) where the value justifies it, read by managed identities, with file permissions like the lab's <code>chmod 600</code> where they must sit on disk, and never in source control, container images, tickets or email. A leaked key means a new key, a new certificate and revocation of the old one. Every name in a public certificate is published in Certificate Transparency logs, so internal host names should go in private certificates. Monitoring CT for the organisation's domains reveals certificates issued without its knowledge, and CAA records limit which CAs may issue them. TLS policy should follow the NCSC's recommended profiles, with TLS 1.0 and 1.1 off. Because traffic recorded now could be decrypted by a future quantum computer, the NCSC asks organisations to plan their post-quantum migration by 2028, complete the highest-priority work by 2031 and finish by 2035; only TLS 1.3 supports post-quantum key exchange, so moving every link to TLS 1.3 is the first step, and the lab's connections already used the hybrid X25519MLKEM768.</p>
+<p><strong>Cost.</strong> Certificates are cheap; people renewing them are not. Platform-managed certificates on Front Door and App Service, and ACM's public certificates for AWS services, cost nothing extra. Key Vault charges £2.2875 per certificate renewal request and £0.0229 per 10,000 operations (UK South, December 2026, illustrative), plus whatever the integrated CA charges for each certificate. AWS Private CA costs US$400 a month per CA in general-purpose mode, about £307.69, or US$50, about £38.46, in a mode limited to certificates of seven days or less, plus US$0.75 per certificate for the first 1,000 a month (at £1 = US$1.30). The bigger cost is the outage: an expired certificate on RVW's payment pages for four and a half hours at an average of 700 online payments an hour turns away about 3,150 payments, each a customer who calls, retries or pays late. Section 05 showed manual renewal growing to about £69,894 a year for 60 certificates by 2029.</p>
+<p><strong>Compliance.</strong> UK GDPR Article 32 requires appropriate technical measures to secure personal data and names encryption among them; the ICO (Information Commissioner's Office, the UK's data protection regulator) advises TLS 1.2 or above for personal data sent over the internet. The NCSC's guidance <em>Using TLS to protect data</em>, updated in October 2026 with post-quantum profiles, is the baseline for public-sector services: use TLS 1.3 and/or 1.2 with its recommended profiles, disable 1.0 and 1.1, and plan the move to 1.3. An expired certificate is also an availability failure: for operators of essential services under the Network and Information Systems (NIS) Regulations 2018, which include water and health providers, a significant outage can be a reportable incident. This is information, not legal advice.</p>
+</section>
+
+<!-- 10 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 10</div><h2 id="project">Hands-on project</h2><p class="tagline">Build a private CA, serve RVW's API over TLS, then break and fix it four ways</p></div>
+<div class="project"><span class="tag">Project · 75 minutes · £0</span>
+<h3 id="proj">A private CA, a server, and the four failures</h3>
+<p class="pmeta">Needs: Docker Desktop (or Docker Engine on Linux) at the current release, a terminal and about 300 MB of disk. Runs locally, so nothing is billed. The commands are for Bash; on Windows, run them in a WSL (Windows Subsystem for Linux) terminal. The lab image is built from <code>ubuntu:26.04</code> with <code>apt-get upgrade</code> (syllabus S6). Section 01's captures show each command with the container it ran in; run it with <code>docker exec -w /pki</code> and that container's name, or from a shell inside it (<code>docker exec -it client bash</code>, then <code>cd /pki</code>). Before each step, write down what you expect to see.</p>
+<ol class="psteps">
+<li><strong>Build the lab image.</strong> In an empty folder, save the Dockerfile below and run <code>docker build -t p13lab .</code>.</li>
+<li><strong>Start the lab.</strong> Save <code>pki.sh</code>, <code>tls.conf</code>, <code>up.sh</code> and <code>down.sh</code> in the same folder, then run <code>bash up.sh</code>. It builds <a href="#dg-lab">Section 01's lab</a>, runs the CA script inside <code>web</code>, and gives <code>client</code> the root and the partner's certificate.</li>
+<li><strong>Read the certificate.</strong> In <code>web</code>, run <code>openssl x509 -in server.crt -noout -text</code>. Record the issuer, subject, SAN, dates, key type and EKU.</li>
+<li><strong>Verify the chain.</strong> Run Section 01's two <code>openssl verify</code> commands, with and without <code>-untrusted inter.crt</code>. Explain the difference in one sentence.</li>
+<li><strong>Connect.</strong> From <code>client</code>, run the <code>curl -v</code> and <code>s_client</code> commands from Section 01 against port 443. Record the TLS version, cipher suite, key-exchange group and the number of certificates the server sent.</li>
+<li><strong>Cause the four failures.</strong> Run Section 01's curl commands against ports 8443 and 9443, against <code>portal.ribblevalewater.example</code>, and against 10443 with <code>--tls-max 1.2</code>. For each, record the message, the curl exit code and the <code>s_client</code> verify code, and name the failure.</li>
+<li><strong>Fix the broken chain.</strong> In <code>tls.conf</code>, change port 9443's <code>ssl_certificate</code> to <code>/pki/server-fullchain.crt</code>, copy it in with <code>docker cp tls.conf web:/etc/nginx/conf.d/tls.conf</code>, run <code>docker exec web nginx -s reload</code>, and repeat the 9443 request.</li>
+<li><strong>Mutual TLS.</strong> Call port 11443 with no certificate, with <code>rogue.crt</code> and with <code>billing.crt</code>, then read the last three lines of <code>/var/log/nginx/tls.log</code> in <code>web</code>.</li>
+<li><strong>Write an expiry check.</strong> From <code>client</code>, write a loop over ports 443 and 8443 that reads each served certificate's Not After date with <code>s_client</code> and <code>x509 -enddate</code> and prints the days remaining. 8443 should come out negative.</li>
+<li><strong>Tear down.</strong> <code>bash down.sh</code>, then <code>docker image rm p13lab</code>, then <code>docker network ls</code> to confirm only <code>bridge</code>, <code>host</code> and <code>none</code> remain.</li>
+</ol>
+<div class="code"><div class="code-head"><span>Dockerfile · the lab image · RUN line tested 5 Dec 2026</span><span class="lang">dockerfile</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">FROM ubuntu:26.04</span>
+<span class="cmd">ENV DEBIAN_FRONTEND=noninteractive</span>
+<span class="cmd">RUN apt-get update &amp;&amp; apt-get upgrade -y &amp;&amp; \</span>
+<span class="cmd">    apt-get install -y --no-install-recommends openssl nginx curl python3 tcpdump iproute2 \</span>
+<span class="cmd">      iputils-ping procps ca-certificates faketime &amp;&amp; \</span>
+<span class="cmd">    rm -rf /var/lib/apt/lists/*</span>
+<span class="cmd">CMD [&quot;sleep&quot;, &quot;infinity&quot;]</span></code></pre></div>
+<div class="code"><div class="code-head"><span>pki.sh · builds RVW&#x27;s private CA and every certificate the lab uses · tested 5 Dec 2026 with OpenSSL 3.5.5</span><span class="lang">bash</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt">#!/usr/bin/env bash</span>
+<span class="cmt"># P01-T13 lab: build RVW&#x27;s private certificate authority and every certificate the lab uses.</span>
+<span class="cmt"># Runs inside the web container, in /pki.</span>
+<span class="cmd">set -e</span>
+<span class="cmd">mkdir -p /pki &amp;&amp; cd /pki</span>
+<span class="cmd"></span>
+<span class="cmt"># 1. Root CA: the trust anchor. Its key never signs a server certificate directly.</span>
+<span class="cmd hl">openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out root.key<span class="mk">1</span></span>
+<span class="cmd">openssl req -x509 -new -key root.key -sha384 -days 3650 -out root.crt \</span>
+<span class="cmd">  -subj &quot;/C=GB/O=Ribble Vale Water/CN=RVW Lab Root CA&quot; \</span>
+<span class="cmd hl">  -addext &quot;basicConstraints=critical,CA:TRUE&quot; \<span class="mk">2</span></span>
+<span class="cmd">  -addext &quot;keyUsage=critical,keyCertSign,cRLSign&quot;</span>
+<span class="cmd"></span>
+<span class="cmt"># 2. Intermediate CA: signed by the root, signs the server certificates.</span>
+<span class="cmd">openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out inter.key</span>
+<span class="cmd hl">openssl req -new -key inter.key -out inter.csr -subj &quot;/C=GB/O=Ribble Vale Water/CN=RVW Lab Issuing CA 1&quot;<span class="mk">3</span></span>
+<span class="cmd">openssl x509 -req -in inter.csr -CA root.crt -CAkey root.key -sha384 -days 1825 -out inter.crt \</span>
+<span class="cmd hl">  -extfile &lt;(printf &quot;basicConstraints=critical,CA:TRUE,pathlen:0\nkeyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid&quot;)<span class="mk">4</span></span>
+<span class="cmd"></span>
+<span class="cmt"># 3. The server certificate for RVW&#x27;s API: 90 days, two names.</span>
+<span class="cmd">leaf() {  # leaf NAME KEYFILE [extra x509 options]</span>
+<span class="cmd">  openssl req -new -key &quot;$2&quot; -out &quot;$1.csr&quot; -subj &quot;/C=GB/O=Ribble Vale Water/CN=api.ribblevalewater.example&quot;</span>
+<span class="cmd">  openssl x509 -req -in &quot;$1.csr&quot; -CA inter.crt -CAkey inter.key -sha256 -out &quot;$1.crt&quot; &quot;${@:3}&quot; \</span>
+<span class="cmd">    -extfile &lt;(printf &quot;basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:api.ribblevalewater.example,DNS:www.ribblevalewater.example\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid&quot;)</span>
+<span class="cmd">}</span>
+<span class="cmd">openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out server.key</span>
+<span class="cmd hl">leaf server server.key -days 90<span class="mk">5</span></span>
+<span class="cmd hl">cat server.crt inter.crt &gt; server-fullchain.crt          # leaf first, then the intermediate<span class="mk">6</span></span>
+<span class="cmd"></span>
+<span class="cmt"># 4. The same names, but a certificate that expired on 30 November 2026.</span>
+<span class="cmd hl">leaf expired server.key -not_before 20260802000000Z -not_after 20261130000000Z<span class="mk">7</span></span>
+<span class="cmd">cat expired.crt inter.crt &gt; expired-fullchain.crt</span>
+<span class="cmd"></span>
+<span class="cmt"># 5. A separate CA for partners&#x27; client certificates, and one client certificate.</span>
+<span class="cmd">openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out clientca.key</span>
+<span class="cmd">openssl req -x509 -new -key clientca.key -sha256 -days 1825 -out clientca.crt \</span>
+<span class="cmd">  -subj &quot;/C=GB/O=Ribble Vale Water/CN=RVW Partner Client CA&quot; \</span>
+<span class="cmd">  -addext &quot;basicConstraints=critical,CA:TRUE,pathlen:0&quot; -addext &quot;keyUsage=critical,keyCertSign,cRLSign&quot;</span>
+<span class="cmd">openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out billing.key</span>
+<span class="cmd">openssl req -new -key billing.key -out billing.csr -subj &quot;/C=GB/O=Pennine Billing Services/CN=billing-partner-01&quot;</span>
+<span class="cmd">openssl x509 -req -in billing.csr -CA clientca.crt -CAkey clientca.key -sha256 -days 90 -out billing.crt \</span>
+<span class="cmd hl">  -extfile &lt;(printf &quot;basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=clientAuth&quot;)<span class="mk">8</span></span>
+<span class="cmd"></span>
+<span class="cmt"># 6. A client certificate from a CA the API does not trust (self-signed).</span>
+<span class="cmd">openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -nodes -keyout rogue.key -out rogue.crt -days 30 \</span>
+<span class="cmd">  -subj &quot;/CN=billing-partner-01&quot; -addext &quot;extendedKeyUsage=clientAuth&quot;</span>
+<span class="cmd"></span>
+<span class="cmd hl">chmod 600 *.key<span class="mk">9</span></span>
+<span class="cmd">ls -1</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Root key</td><td><code>genpkey</code> makes a private key: EC on the P-384 curve for the root.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Root certificate</td><td><code>req -x509</code> makes a self-signed certificate directly, valid for 10 years, marked as a CA (<code>CA:TRUE</code>) allowed to sign certificates and revocation lists.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Intermediate CSR</td><td>The intermediate's key and signing request.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Intermediate signed</td><td><code>x509 -req</code> signs a CSR with the root. <code>pathlen:0</code> forbids the intermediate from creating further CAs below it.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Server certificate</td><td>Signed by the intermediate for 90 days, with the two names in its SAN and only <code>serverAuth</code>.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Full chain</td><td>The leaf then the intermediate, in one file: what the server sends.</td></tr>
+<tr><td><span class="mk">7</span></td><td>Expired certificate</td><td><code>-not_before</code> and <code>-not_after</code> (OpenSSL 3.4 and later) set exact dates: 2 August to 30 November 2026.</td></tr>
+<tr><td><span class="mk">8</span></td><td>Client certificate</td><td>From the separate partner client CA, with <code>clientAuth</code> only.</td></tr>
+<tr><td><span class="mk">9</span></td><td>Key permissions</td><td>Private keys readable only by their owner.</td></tr>
+</tbody></table></div>
+<div class="code"><div class="code-head"><span>tls.conf · the API server&#x27;s nginx configuration · tested 5 Dec 2026 with nginx 1.28.3</span><span class="lang">nginx</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt"># tls.conf - RVW&#x27;s API over TLS, with one listener per lesson (nginx 1.28)</span>
+<span class="cmd">log_format tls &#x27;$time_local $remote_addr &quot;$request&quot; status=$status &#x27;</span>
+<span class="cmd">               &#x27;proto=$ssl_protocol cipher=$ssl_cipher client_verify=$ssl_client_verify client_dn=&quot;$ssl_client_s_dn&quot;&#x27;;</span>
+<span class="cmd">access_log /var/log/nginx/tls.log tls;</span>
+<span class="cmd"></span>
+<span class="cmt"># 443: the correct set-up. Full chain, TLS 1.2 and 1.3.</span>
+<span class="cmd">server {</span>
+<span class="cmd">    listen 443 ssl;</span>
+<span class="cmd">    server_name api.ribblevalewater.example www.ribblevalewater.example;</span>
+<span class="cmd hl">    ssl_certificate     /pki/server-fullchain.crt;   # leaf, then intermediate<span class="mk">1</span></span>
+<span class="cmd">    ssl_certificate_key /pki/server.key;</span>
+<span class="cmd hl">    ssl_protocols TLSv1.2 TLSv1.3;<span class="mk">2</span></span>
+<span class="cmd">    location / { default_type application/json; return 200 &#x27;{&quot;service&quot;:&quot;rvw-accounts&quot;,&quot;status&quot;:&quot;ok&quot;}\n&#x27;; }</span>
+<span class="cmd">}</span>
+<span class="cmd"></span>
+<span class="cmt"># 8443: the same names, but a certificate that has expired.</span>
+<span class="cmd">server {</span>
+<span class="cmd">    listen 8443 ssl;</span>
+<span class="cmd hl">    ssl_certificate     /pki/expired-fullchain.crt;<span class="mk">3</span></span>
+<span class="cmd">    ssl_certificate_key /pki/server.key;</span>
+<span class="cmd">    location / { default_type application/json; return 200 &#x27;{&quot;status&quot;:&quot;ok&quot;}\n&#x27;; }</span>
+<span class="cmd">}</span>
+<span class="cmd"></span>
+<span class="cmt"># 9443: a valid certificate sent without its intermediate.</span>
+<span class="cmd">server {</span>
+<span class="cmd">    listen 9443 ssl;</span>
+<span class="cmd hl">    ssl_certificate     /pki/server.crt;             # leaf only: the chain is broken<span class="mk">4</span></span>
+<span class="cmd">    ssl_certificate_key /pki/server.key;</span>
+<span class="cmd">    location / { default_type application/json; return 200 &#x27;{&quot;status&quot;:&quot;ok&quot;}\n&#x27;; }</span>
+<span class="cmd">}</span>
+<span class="cmd"></span>
+<span class="cmt"># 10443: TLS 1.3 only.</span>
+<span class="cmd">server {</span>
+<span class="cmd">    listen 10443 ssl;</span>
+<span class="cmd">    ssl_certificate     /pki/server-fullchain.crt;</span>
+<span class="cmd">    ssl_certificate_key /pki/server.key;</span>
+<span class="cmd hl">    ssl_protocols TLSv1.3;<span class="mk">5</span></span>
+<span class="cmd">    location / { default_type application/json; return 200 &#x27;{&quot;status&quot;:&quot;ok&quot;}\n&#x27;; }</span>
+<span class="cmd">}</span>
+<span class="cmd"></span>
+<span class="cmt"># 11443: mutual TLS. Callers must present a certificate from the partner client CA.</span>
+<span class="cmd">server {</span>
+<span class="cmd">    listen 11443 ssl;</span>
+<span class="cmd">    ssl_certificate        /pki/server-fullchain.crt;</span>
+<span class="cmd">    ssl_certificate_key    /pki/server.key;</span>
+<span class="cmd hl">    ssl_client_certificate /pki/clientca.crt;      # the only CA trusted for client certificates<span class="mk">6</span></span>
+<span class="cmd hl">    ssl_verify_client on;<span class="mk">7</span></span>
+<span class="cmd">    location / { default_type application/json; return 200 &#x27;{&quot;partner&quot;:&quot;$ssl_client_s_dn&quot;,&quot;status&quot;:&quot;ok&quot;}\n&#x27;; }</span>
+<span class="cmd">}</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>ssl_certificate</code></td><td>The file of certificates to send, leaf first; <code>ssl_certificate_key</code> is the matching private key.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>ssl_protocols</code></td><td>The TLS versions accepted on 443.</td></tr>
+<tr><td><span class="mk">3</span></td><td>8443</td><td>The expired certificate, with its chain.</td></tr>
+<tr><td><span class="mk">4</span></td><td>9443</td><td>The leaf alone: the broken chain that step 7 fixes.</td></tr>
+<tr><td><span class="mk">5</span></td><td>10443</td><td>TLS 1.3 only.</td></tr>
+<tr><td><span class="mk">6</span></td><td><code>ssl_client_certificate</code></td><td>The CA trusted for client certificates: only the partner client CA.</td></tr>
+<tr><td><span class="mk">7</span></td><td><code>ssl_verify_client on</code></td><td>A valid client certificate is required.</td></tr>
+</tbody></table></div>
+<div class="code"><div class="code-head"><span>up.sh and down.sh · build and remove the lab · tested 5 Dec 2026 on Docker Engine 29.9.3</span><span class="lang">bash</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt">#!/usr/bin/env bash</span>
+<span class="cmt"># P01-T13 lab: a customer&#x27;s client and RVW&#x27;s API server, with RVW&#x27;s private CA</span>
+<span class="cmd">set -e</span>
+<span class="cmd">docker network create --subnet 10.40.16.0/24 spoke &gt;/dev/null</span>
+<span class="cmd">docker run -d --name web    --hostname web    --network spoke --ip 10.40.16.20  p13lab sleep infinity &gt;/dev/null</span>
+<span class="cmd">docker run -d --name client --hostname client --network spoke --ip 10.40.16.100 p13lab sleep infinity &gt;/dev/null</span>
+<span class="cmd">docker cp pki.sh web:/pki.sh</span>
+<span class="cmd">docker exec web bash /pki.sh &gt;/dev/null</span>
+<span class="cmd">docker cp tls.conf web:/etc/nginx/conf.d/tls.conf</span>
+<span class="cmd">docker exec web rm -f /etc/nginx/sites-enabled/default</span>
+<span class="cmd">docker exec web nginx</span>
+<span class="cmt"># the client trusts RVW&#x27;s root, and holds the partner&#x27;s client certificate</span>
+<span class="cmd">docker exec web tar -C /pki -cf - root.crt inter.crt billing.crt billing.key rogue.crt rogue.key | docker exec -i client sh -c &#x27;mkdir -p /pki &amp;&amp; tar -C /pki -xf -&#x27;</span>
+<span class="cmd">docker exec client sh -c &#x27;echo &quot;10.40.16.20 api.ribblevalewater.example portal.ribblevalewater.example&quot; &gt;&gt; /etc/hosts&#x27;</span>
+<span class="cmd">echo &quot;lab up: client 10.40.16.100 -&gt; web 10.40.16.20 (443, 8443, 9443, 10443, 11443)&quot;</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- down.sh</span>
+<span class="cmt">#!/usr/bin/env bash</span>
+<span class="cmt"># P01-T13 lab teardown</span>
+<span class="cmd">docker rm -f client web &gt;/dev/null 2&gt;&amp;1</span>
+<span class="cmd">docker network rm spoke &gt;/dev/null 2&gt;&amp;1</span>
+<span class="cmd">echo &quot;lab down&quot;</span></code></pre></div>
+<p class="pmeta"><code>up.sh</code> copies <code>root.crt</code> to <code>client</code> but never the server's key. The partner's key goes to <code>client</code> because the client plays the partner. <code>/etc/hosts</code> on the client maps both names to the server, standing in for DNS (P01-T11).</p>
+<div class="deliv"><b>Deliverable:</b> a one-page certificate specification for RVW's API in the shape of Section 04's table (trust, source, renewal, key, TLS policy, owner and monitor), filled in for the lab's server; a table of the four failures from step 6 with message, exit code, verify code and whose fix it is; and three sentences: why removing the intermediate breaks curl but would often not break a browser, what the mutual TLS log proves, and what your expiry check would need to run unattended.</div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 11</div><h2 id="scenarios">Real-world scenarios</h2><p class="tagline">Composite cases, each with a lesson of its own</p></div>
+<div class="scen-card"><div class="sh"><span class="sector">Utilities</span><span class="st">The loggers that went back in time</span></div><div class="sb">
+<p><b>Situation:</b> a water company's pressure loggers send readings every 15 minutes over TLS to its telemetry platform. After a batch of battery replacements, 420 of its 3,500 loggers stopped reporting.</p>
+<p><b>First reading:</b> a faulty batch of batteries, or a failed certificate on the platform.</p>
+<p><b>Real cause:</b> the loggers have no clock that survives a battery change; they restarted with their clocks at the manufacturing date, years before the platform's current certificate was issued. Every connection failed as "not yet valid". The loggers set their clocks from the platform after connecting, so they could never recover.</p>
+<p><b>The numbers:</b> 420 loggers × 96 readings a day for the 9 days until field visits reached them: 362,880 readings lost, in pressure data the regulator expects to be continuous.</p>
+<p class="lesson"><b>Lesson:</b> TLS needs a roughly correct clock before the first connection. Devices need a time source that does not depend on the TLS link it protects, such as network time (NTP) or the mobile network, and should refuse to start without one.</p>
+</div></div>
+<div class="scen-card"><div class="sh"><span class="sector">Health</span><span class="st">The root nobody was watching</span></div><div class="sb">
+<p><b>Situation:</b> an NHS trust's internal services all used certificates from a private CA set up in 2006. One morning, about 140 internal services failed at once: the patient administration system could not reach the pathology interface, and clinicians' tools showed certificate errors.</p>
+<p><b>First reading:</b> a network outage, because everything failed together.</p>
+<p><b>Real cause:</b> the private root certificate, created with a 20-year life, expired. Every leaf below it became untrusted at the same moment, however recently it had been renewed. The monitoring checked leaf certificates only.</p>
+<p><b>The numbers:</b> a new root and intermediate, distribution of the new root to every client and server, and reissue of 140 certificates took three days of emergency work.</p>
+<p class="lesson"><b>Lesson:</b> CA certificates expire too. Track roots and intermediates in the inventory, and plan a root replacement years ahead, with both roots trusted during the overlap.</p>
+</div></div>
+<div class="scen-card"><div class="sh"><span class="sector">Public sector</span><span class="st">The partner system that pinned an old root</span></div><div class="sb">
+<p><b>Situation:</b> a council's planning portal sends application fees to a payment partner's API. In spring 2026 the partner's certificate was renewed by its cloud provider and the council's integration stopped, while the partner's other customers were unaffected.</p>
+<p><b>First reading:</b> a firewall change at the council, because nothing on the council's side had been deployed.</p>
+<p><b>Real cause:</b> years earlier, a developer had replaced the integration's trust store with a single file holding only the partner's root at the time. The renewed certificate chained to a newer root of the same CA, as providers moved away from the root that browsers stopped trusting on 15 April 2026. The integration trusted nothing else.</p>
+<p><b>The numbers:</b> 11 working days of payments were queued and posted late before the cause was found.</p>
+<p class="lesson"><b>Lesson:</b> do not pin a root or intermediate unless you control both ends and have a plan to change it. Use the platform's maintained trust store, and follow CAs' announced hierarchy changes.</p>
+</div></div>
+</section>
+
+<!-- 12 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 12</div><h2 id="misconceptions">Common misconceptions</h2><p class="tagline">Plausible, and wrong</p></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>The padlock means the site is genuine and safe.</div><div class="reality"><span class="fl">Reality</span>It means the connection is encrypted to whoever controls that domain name. A phishing site on a look-alike domain gets a valid certificate in minutes.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>EV certificates are more secure than DV certificates.</div><div class="reality"><span class="fl">Reality</span>The encryption is identical; only the paperwork behind the name differs, and browsers no longer show users any difference.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A self-signed certificate gives weaker encryption.</div><div class="reality"><span class="fl">Reality</span>The cryptography is the same. The problem is trust: nobody's client knows to trust it. A private CA solves that properly.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>If a private key leaks, revoking the certificate protects us.</div><div class="reality"><span class="fl">Reality</span>Many clients do not check revocation, or carry on when the check fails. Short lifetimes and fast replacement are what limit the damage.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Bigger keys are always better, so use RSA 4096.</div><div class="reality"><span class="fl">Reality</span>RSA 4096 signed about six times slower than RSA 2048 in a separate run in the lab (476 against 2,808 signatures a second) and enlarges every handshake. ECDSA P-256 is as strong as RSA 3072, smaller and faster.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Mutual TLS means the partner is authorised.</div><div class="reality"><span class="fl">Reality</span>It proves which partner is calling. What that partner may do still needs an authorisation decision.</div></div>
+</section>
+
+</div>
+
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T13 TLS, certificates and public-key cryptography</span>
+  <span><a href="sa_curriculum.html#p01-t13">Syllabus entry</a> · <a href="p01-t13-tls-certificates-and-public-key-cryptography-questions.html">Question bank</a> · <a href="p01-t14-load-balancers-proxies-cdns-and-wafs.html">Next: P01-T14 Load balancers, proxies, CDNs and WAFs</a></span>
+</div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+<script>(function(){
+  /* Script-bound reveals: one mechanism per file. Never add an inline onclick to .toggle-btn. */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.toggle-btn').forEach(function(b){
+      var shown=b.textContent, panel=document.getElementById(b.getAttribute('aria-controls'));
+      if(!panel) return;
+      b.addEventListener('click',function(){
+        var open=b.getAttribute('aria-expanded')==='true';
+        b.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+        b.textContent=open?shown:shown.replace(/^Show/,'Hide');
+      });
+    });
+    document.querySelectorAll('.code .copy').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=b.closest('.code').querySelector('pre').innerText;
+        function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+        else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+      });
+    });
+    window.addEventListener('beforeprint',function(){document.querySelectorAll('.cq-answer[hidden]').forEach(function(p){p.dataset.wasHidden='1';p.hidden=false;});});
+    window.addEventListener('afterprint',function(){document.querySelectorAll('.cq-answer[data-was-hidden]').forEach(function(p){p.hidden=true;delete p.dataset.wasHidden;});});
+  });
+})();
+</script>
+</body>
+</html>

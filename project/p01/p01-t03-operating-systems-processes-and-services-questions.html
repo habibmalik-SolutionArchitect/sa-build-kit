@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T03 Question bank — Operating systems, processes and services</title>
+<meta name="description" content="Solution Architecture · Question bank · P01-T03 Operating systems, processes and services">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T03 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p01-t03-operating-systems-processes-and-services.html"><span class="n">←</span><span class="t">P01-T03 topic page</span></a><a href="sa_curriculum.html#p01-t03"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t04-virtualisation-and-containers.html"><span class="n">→</span><span class="t">P01-T04</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T03 · Question bank · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">Operating systems, processes and services</span></h1>
+  <div class="meta"><span class="pill"><b>85</b> questions</span><span class="pill">Recall <b>53</b></span><span class="pill">Applied <b>22</b></span><span class="pill">Judgement <b>10</b></span><span class="pill">File <b>p01-t03-operating-systems-processes-and-services-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:198">
+<div class="panel" id="startview">
+<p>Answer without looking anything up. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p01-t03-operating-systems-processes-and-services.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T03 question bank</span>
+  <span><a href="p01-t03-operating-systems-processes-and-services.html">Topic page</a> · <a href="p01-t04-virtualisation-and-containers.html">Next: P01-T04</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Recall", "anchor": "c-kernel", "label": "The kernel and user space", "stem": "What does a system call do?", "options": ["Sends a signal from the kernel to a stopped process", "Lets one program read another program's memory directly", "Starts a new operating system inside the current one", "Asks the kernel to do a checked task only it may do"], "answer": 3, "explanation": "User-mode programs cannot touch hardware or other programs' memory. A system call switches into kernel mode so the kernel can check and carry out the request."}, {"id": "Q02", "layer": "Recall", "anchor": "c-kernel", "label": "The kernel and user space", "stem": "Which of these is a Linux distribution rather than a kernel?", "options": ["Ubuntu", "The Windows kernel", "systemd", "Linux"], "answer": 0, "explanation": "Ubuntu packages the Linux kernel with commands, libraries and a service manager. systemd is the service manager inside it."}, {"id": "Q03", "layer": "Recall", "anchor": "c-kernel", "label": "The kernel and user space", "stem": "Why can a bug in one program not overwrite another program's memory?", "options": ["The kernel copies every program to its own disk", "Programs written in modern languages cannot have memory bugs", "Each program is given its own physical processor", "Programs run in user mode, and the kernel refuses such access"], "answer": 3, "explanation": "The processor enforces user mode; touching another process's memory or the hardware requires the kernel, which checks every request."}, {"id": "Q04", "layer": "Recall", "anchor": "c-processes", "label": "Processes and threads", "stem": "What is the difference between a program and a process?", "options": ["A process is a program that has finished running", "They are two names for the same thing", "A program runs in user space; a process runs in the kernel", "A program is a file; a process is one running copy of it"], "answer": 3, "explanation": "Start the same program twice and you have two processes, each with its own PID, memory and identity."}, {"id": "Q05", "layer": "Recall", "anchor": "c-processes", "label": "Processes and threads", "stem": "On Ubuntu, what runs as PID 1?", "options": ["The kernel itself, running as a process", "journald, the system log collector", "systemd, the service manager", "The first user to log in after boot"], "answer": 2, "explanation": "The kernel starts PID 1 at boot; on Ubuntu it is systemd (/sbin/init links to it), which starts everything else."}, {"id": "Q06", "layer": "Recall", "anchor": "c-processes", "label": "Processes and threads", "stem": "What do threads in the same process share that separate processes do not?", "options": ["Only the PID number", "Nothing: threads are fully isolated", "Memory and identity", "Only the open network connections"], "answer": 2, "explanation": "Threads share the process's memory and user. That makes them fast and is why one faulty thread can bring down all of them."}, {"id": "Q07", "layer": "Recall", "anchor": "c-processes", "label": "Processes and threads", "stem": "A process shows state Z and the label <defunct>. What is it?", "options": ["A finished process whose parent has not read its exit code", "A process the out-of-memory killer has selected", "A process waiting on storage that cannot be interrupted", "A process paused by the user, waiting to be resumed"], "answer": 0, "explanation": "A zombie holds only its exit code until the parent reads it. Many zombies point to a parent that never collects its children."}, {"id": "Q08", "layer": "Applied", "anchor": "c-processes", "label": "Processes and threads", "stem": "In ps output, a process shows NLWP 5. What does that mean?", "options": ["It has restarted five times", "It has five threads", "It is using five processor cores right now", "It has started five child processes"], "answer": 1, "explanation": "NLWP is the number of threads (lightweight processes). ps -L lists them, each line with the same PID."}, {"id": "Q09", "layer": "Applied", "anchor": "c-processes", "label": "Processes and threads", "stem": "A ps line reads: 157 1 meterin+ Ss … ingest.py (columns PID, PPID, USER, STAT). What does the 1 tell you?", "options": ["Its parent is systemd, which started it", "It is the first process the kernel started", "It is running on processor number 1", "It has one thread, so it cannot use two cores"], "answer": 0, "explanation": "PPID is the parent's PID. PID 1 as parent means systemd started it, which is what a supervised service looks like."}, {"id": "Q10", "layer": "Recall", "anchor": "c-exit", "label": "Exit codes and signals", "stem": "What does exit code 0 mean?", "options": ["The program is still running", "Killed by a signal", "Success", "Failure with no message"], "answer": 2, "explanation": "0 is success everywhere; any other value is a failure whose meaning the program decides."}, {"id": "Q11", "layer": "Recall", "anchor": "c-exit", "label": "Exit codes and signals", "stem": "What can a program do with SIGTERM that it cannot do with SIGKILL?", "options": ["Delay it until the next reboot", "Ignore it permanently and keep running safely", "Handle it: finish its work, then exit", "Pass it on to its parent"], "answer": 2, "explanation": "SIGTERM is a request and can be handled. SIGKILL is enforced by the kernel and no clean-up runs."}, {"id": "Q12", "layer": "Recall", "anchor": "c-exit", "label": "Exit codes and signals", "stem": "What exit code does Bash report for \"command not found\"?", "options": ["137", "126", "127", "1"], "answer": 2, "explanation": "127: the shell searched every folder in PATH and found nothing. 126 means found but not runnable."}, {"id": "Q13", "layer": "Recall", "anchor": "c-exit", "label": "Exit codes and signals", "stem": "What does exit code 126 mean in Bash?", "options": ["The command was found but could not be run", "The command succeeded but wrote warnings to stderr", "The command was not found in any PATH folder", "The command was ended by SIGTERM before finishing"], "answer": 0, "explanation": "126 is \"cannot execute\"; in the lab it came from a script without execute permission."}, {"id": "Q14", "layer": "Applied", "anchor": "c-exit", "label": "Exit codes and signals", "stem": "A process is ended by Ctrl+C, signal 2 (SIGINT). What exit code does the shell report?", "options": ["130", "143", "128", "2"], "answer": 0, "explanation": "128 plus the signal number: 128 + 2 = 130. SIGTERM gives 143 and SIGKILL 137."}, {"id": "Q15", "layer": "Applied", "anchor": "c-exit", "label": "Exit codes and signals", "stem": "A script ends with exit 260. What exit code does its caller see?", "options": ["260", "255", "1", "4"], "answer": 3, "explanation": "Exit codes are one byte, so 260 wraps: 260 − 256 = 4. Programs should keep their own codes to 0–125."}, {"id": "Q16", "layer": "Recall", "anchor": "c-exit", "label": "Exit codes and signals", "stem": "By default, how long does systemd wait after SIGTERM before sending SIGKILL?", "options": ["5 minutes", "10 seconds", "30 seconds", "90 seconds"], "answer": 3, "explanation": "DefaultTimeoutStopSec is 90 s. A unit can set its own TimeoutStopSec, as the ingest unit does (30 s)."}, {"id": "Q17", "layer": "Recall", "anchor": "c-exit", "label": "Exit codes and signals", "stem": "How long does docker stop wait for a Linux container before sending SIGKILL?", "options": ["10 seconds", "90 seconds", "30 seconds", "60 seconds"], "answer": 0, "explanation": "10 s for a Linux container, changeable with docker run --stop-timeout or docker stop -t."}, {"id": "Q18", "layer": "Recall", "anchor": "c-exit", "label": "Exit codes and signals", "stem": "Which signal does kill send when no signal is given?", "options": ["SIGTERM", "SIGINT", "SIGKILL", "SIGHUP"], "answer": 0, "explanation": "kill with no option sends SIGTERM, a request. Only kill -9 sends SIGKILL."}, {"id": "Q19", "layer": "Recall", "anchor": "c-exit", "label": "Exit codes and signals", "stem": "Where does PowerShell keep the exit code of the last external program it ran?", "options": ["$EXITSTATUSCODE", "$?", "$ERRORCODE", "$LASTEXITCODE"], "answer": 3, "explanation": "$LASTEXITCODE holds the number; PowerShell's $? is only true or false for the last command."}, {"id": "Q20", "layer": "Recall", "anchor": "c-services", "label": "Services and how they are supervised", "stem": "Which of these is NOT one of a service manager's jobs?", "options": ["Collecting the service's output into a log", "Restarting the service when it fails", "Running the service as the right identity", "Compiling the service's program from source"], "answer": 3, "explanation": "A service manager starts, runs as an identity, logs, notices endings, restarts and stops services; building them is not its job."}, {"id": "Q21", "layer": "Recall", "anchor": "c-services", "label": "Services and how they are supervised", "stem": "What does systemctl enable do?", "options": ["Allows ordinary users to stop the unit", "Makes a unit start automatically at boot", "Starts the unit immediately and once only", "Restarts the unit if it is running"], "answer": 1, "explanation": "enable hooks the unit into a boot target such as multi-user.target; enable --now also starts it."}, {"id": "Q22", "layer": "Recall", "anchor": "c-services", "label": "Services and how they are supervised", "stem": "Which command reads one service's log on a systemd system?", "options": ["systemctl log followed by the unit name", "journalctl -u followed by the unit name", "ps -L followed by the PID", "cat /var/log/systemd.log"], "answer": 1, "explanation": "systemd's journal stores services' output; journalctl -u filters it to one unit."}, {"id": "Q23", "layer": "Recall", "anchor": "c-services", "label": "Services and how they are supervised", "stem": "What is the Windows Server equivalent of systemd's service supervision?", "options": ["The Windows registry", "Task Manager", "The Service Control Manager", "The Group Policy management engine"], "answer": 2, "explanation": "The SCM starts, stops and recovers services according to their startup type and recovery actions."}, {"id": "Q24", "layer": "Recall", "anchor": "c-services", "label": "Services and how they are supervised", "stem": "Which Windows startup type starts a service shortly after boot, to spread the load?", "options": ["Automatic", "Automatic (Delayed Start)", "Disabled", "Manual (Trigger Start) after login"], "answer": 1, "explanation": "Automatic starts at boot; Automatic (Delayed Start) waits a short time after boot."}, {"id": "Q25", "layer": "Recall", "anchor": "c-services", "label": "Services and how they are supervised", "stem": "What replaces cron in modern systemd systems for running a unit on a schedule?", "options": ["A slice unit", "A timer unit", "A target unit", "A socket unit"], "answer": 1, "explanation": "A timer unit starts a companion service on a schedule, replacing the older cron scheduler."}, {"id": "Q26", "layer": "Recall", "anchor": "c-users", "label": "Users, groups and permissions", "stem": "What is root's user ID on Linux?", "options": ["65534", "0", "1", "1000"], "answer": 1, "explanation": "UID 0 is root, for which the kernel skips almost every permission check."}, {"id": "Q27", "layer": "Recall", "anchor": "c-users", "label": "Users, groups and permissions", "stem": "Why is a Linux service account's login shell set to /usr/sbin/nologin?", "options": ["So the service starts faster at boot", "So the account can only run Python programs", "So systemd can find the service's unit file", "So nobody can log in as that account"], "answer": 3, "explanation": "The account exists only to give the service an identity; nologin refuses interactive logins."}, {"id": "Q28", "layer": "Applied", "anchor": "c-users", "label": "Users, groups and permissions", "stem": "What are the permissions of a folder with mode 750?", "options": ["rwxr-xr-x: owner all, everyone else read and enter", "rwxr-x---: owner all, group read and enter", "rwxrwx---: owner and group all, others nothing", "rw-r-----: owner read and write, group read only"], "answer": 1, "explanation": "7 = 4+2+1 (rwx), 5 = 4+1 (r-x), 0 = ---. On a folder, x means being allowed to enter it."}, {"id": "Q29", "layer": "Applied", "anchor": "c-users", "label": "Users, groups and permissions", "stem": "/etc/shadow is -rw-r----- root shadow. Who can read it?", "options": ["Every user on the system", "Only root", "root and members of the shadow group", "Only members of the shadow group, not root"], "answer": 2, "explanation": "Owner root has rw-, group shadow has r--, others have ---."}, {"id": "Q30", "layer": "Recall", "anchor": "c-users", "label": "Users, groups and permissions", "stem": "With systemd's default service umask of 022, what is removed from new files?", "options": ["Write for group and others", "All permissions for others", "Read permission for everyone", "Execute permission for the owner"], "answer": 0, "explanation": "The umask removes rights; 022 removes write (2) from group and others."}, {"id": "Q31", "layer": "Recall", "anchor": "c-users", "label": "Users, groups and permissions", "stem": "How does Windows express file permissions?", "options": ["As three octal digits for owner, group and the rest", "As a single read-only flag set on each file", "As a list of programs allowed to open the file", "As access control lists for users and groups"], "answer": 3, "explanation": "Windows uses ACLs, finer-grained than Linux's owner, group and other; icacls shows and changes them."}, {"id": "Q32", "layer": "Recall", "anchor": "c-users", "label": "Users, groups and permissions", "stem": "What does Microsoft's documentation say about running services as LocalSystem?", "options": ["It cannot be used on Windows Server 2025 at all", "It is the recommended default for every service", "It is required for any service that uses the network", "Most services do not need it; lower accounts suffice"], "answer": 3, "explanation": "LocalSystem has extensive rights and acts as the computer on the network; Microsoft advises lower-privilege accounts where possible."}, {"id": "Q33", "layer": "Recall", "anchor": "c-users", "label": "Users, groups and permissions", "stem": "What is a Windows virtual account?", "options": ["A per-service identity on one machine, with no password", "An account that exists only while a user is logged on", "The built-in Administrator account, renamed per service", "A domain account shared by every service on a server"], "answer": 0, "explanation": "Virtual accounts give each service its own identity on one machine; on the network they act as the computer."}, {"id": "Q34", "layer": "Recall", "anchor": "c-users", "label": "Users, groups and permissions", "stem": "What does a group managed service account (gMSA) provide?", "options": ["A shared account for administrators to sign in with", "Administrator rights limited to working hours", "A domain identity with a password Windows rotates", "A local account with a password that never expires"], "answer": 2, "explanation": "gMSAs remove manual password handling for services that need a domain identity. dMSAs, new in Windows Server 2025, are tied to one machine."}, {"id": "Q35", "layer": "Recall", "anchor": "c-users", "label": "Users, groups and permissions", "stem": "What does a delegated managed service account (dMSA) require?", "options": ["An existing gMSA to be migrated into it first", "A separate licence per service", "A Windows Server 2025 domain controller", "Linux servers in the same domain"], "answer": 2, "explanation": "dMSA is new in Windows Server 2025, is tied to one machine and needs a Windows Server 2025 domain controller."}, {"id": "Q36", "layer": "Recall", "anchor": "c-privilege", "label": "Least privilege, and why services should not run as administrator", "stem": "Why does a compromise of a service running as root mean the server is lost?", "options": ["Root services cannot be restarted after a compromise", "Attacker code runs as the service's identity: root", "The kernel switches off logging for root processes", "Root services share their memory with the kernel"], "answer": 1, "explanation": "Identity belongs to the process, so injected code inherits it. As root, every protection between users is already off."}, {"id": "Q37", "layer": "Recall", "anchor": "c-privilege", "label": "Least privilege, and why services should not run as administrator", "stem": "What does an empty CapabilityBoundingSet= line in a unit file do?", "options": ["Removes all file permissions from the service", "Lets the service choose its own capabilities at start-up", "Gives the service every capability root has", "Withholds all of root's capabilities from the service"], "answer": 3, "explanation": "Root's powers are split into about forty capabilities; an empty bounding set means none, even if the process became root."}, {"id": "Q38", "layer": "Recall", "anchor": "c-privilege", "label": "Least privilege, and why services should not run as administrator", "stem": "Which capability would a non-root service need to open port 443?", "options": ["Reading any file regardless of permissions", "Loading kernel modules", "Changing the system clock", "Binding to network ports below 1024"], "answer": 3, "explanation": "Ports below 1024 are privileged on Linux; the capability to bind them can be granted alone instead of running as root."}, {"id": "Q39", "layer": "Applied", "anchor": "c-privilege", "label": "Least privilege, and why services should not run as administrator", "stem": "systemd-analyze security rates a unit 9.6 UNSAFE. What does that indicate?", "options": ["It runs with almost no restrictions", "It is fully locked down and needs no further work", "It has a security vulnerability in its code", "It has failed to start and cannot be scored"], "answer": 0, "explanation": "The score runs from 0 (locked down) to 10 (no restrictions). The lab's root unit scored 9.6; the hardened one 5.8."}, {"id": "Q40", "layer": "Recall", "anchor": "c-privilege", "label": "Least privilege, and why services should not run as administrator", "stem": "What is the blast radius of a service?", "options": ["The network address range it listens on", "What an attacker in it could reach", "The number of users the service serves", "The amount of memory it is allowed to use"], "answer": 1, "explanation": "Least privilege makes the blast radius small: the same flaw reaches one folder instead of the whole server."}, {"id": "Q41", "layer": "Recall", "anchor": "c-linux-windows", "label": "Linux and Windows Server, compared", "stem": "Where does Windows keep most configuration that Linux keeps in text files under /etc?", "options": ["In the Event Log", "In Active Directory only", "In each program's own folder only", "In the registry"], "answer": 3, "explanation": "The registry is Windows' central settings database; Linux uses mostly text files under /etc."}, {"id": "Q42", "layer": "Recall", "anchor": "c-linux-windows", "label": "Linux and Windows Server, compared", "stem": "What is Microsoft's current long-term servicing release of Windows Server?", "options": ["Windows Server 2022", "Windows Server 2025", "Windows Server 2016", "Windows Server 2019"], "answer": 1, "explanation": "Windows Server 2025 is the current long-term release; its successor is in preview. Servers run long-term releases because they get security fixes for years."}, {"id": "Q43", "layer": "Recall", "anchor": "c-cli", "label": "The command line: Bash and PowerShell", "stem": "What does 2>&1 do in a shell command?", "options": ["Sends output to file descriptor 2 only", "Runs the command twice", "Sends errors to the same place as normal output", "Runs the second command only if the first fails"], "answer": 2, "explanation": "2 is standard error and 1 standard output; 2>&1 joins them."}, {"id": "Q44", "layer": "Applied", "anchor": "c-cli", "label": "The command line: Bash and PowerShell", "stem": "In Bash, what does make_backup && upload_backup do?", "options": ["Runs upload_backup only if make_backup succeeded", "Runs upload_backup in the background", "Runs both at the same time", "Runs upload_backup only if make_backup failed"], "answer": 0, "explanation": "&& checks the first command's exit code: 0 runs the second. || runs it only on failure."}, {"id": "Q45", "layer": "Recall", "anchor": "c-cli", "label": "The command line: Bash and PowerShell", "stem": "What is the first line of a script that starts with #! called, and what does it do?", "options": ["The comment line; the shell ignores it entirely", "The banner; it is printed every time the script starts", "The header; it sets the script's permissions", "The shebang; it names the program that runs the script"], "answer": 3, "explanation": "#!/bin/bash makes the kernel run the script with Bash. The file also needs execute permission."}, {"id": "Q46", "layer": "Recall", "anchor": "c-cli", "label": "The command line: Bash and PowerShell", "stem": "What flows through a PowerShell pipeline that does not flow through a Bash one?", "options": ["Plain text, one line at a time", "Objects with named properties", "Binary files only", "Exit codes and signals"], "answer": 1, "explanation": "Bash passes text, which each step must cut up; PowerShell passes objects, so the next command picks a property by name."}, {"id": "Q47", "layer": "Recall", "anchor": "c-cli", "label": "The command line: Bash and PowerShell", "stem": "Where does PowerShell 7 run?", "options": ["Windows and Windows Server only", "Windows, Linux and macOS", "Linux only, in containers", "Windows only"], "answer": 1, "explanation": "PowerShell 7 is cross-platform; this page's PowerShell output was captured on Ubuntu. Windows-specific commands such as Get-Service exist only on Windows."}, {"id": "Q48", "layer": "Applied", "anchor": "c-cli", "label": "The command line: Bash and PowerShell", "stem": "In PowerShell, Where-Object Length -gt 1MB keeps files larger than how many bytes?", "options": ["1,048,576", "1,000,000,000", "1,000,000", "1,024"], "answer": 0, "explanation": "PowerShell's MB suffix is binary: 1MB = 1,048,576 bytes (binary units: P01-T02)."}, {"id": "Q49", "layer": "Applied", "anchor": "c-cli", "label": "The command line: Bash and PowerShell", "stem": "In find /data -type f -size +1M -printf '%s %f\\n' | sort -rn | head -3, what does sort -rn do?", "options": ["Sorts files by modification time", "Sorts the text lines numerically, largest first", "Reads the file sizes from each file's properties", "Removes duplicate file names"], "answer": 1, "explanation": "-n compares numerically and -r reverses the order. Each step only sees text."}, {"id": "Q50", "layer": "Recall", "anchor": "ex-unit", "label": "The ingest service's unit file", "stem": "In a unit file, how do After= and Wants= differ?", "options": ["After= pulls the unit in; Wants= orders start-up", "After= applies at boot; Wants= to manual starts", "They are two spellings of the same setting", "After= orders start-up; Wants= pulls the unit in"], "answer": 3, "explanation": "Most services need both: Wants to bring the dependency up, After to start once it is up."}, {"id": "Q51", "layer": "Recall", "anchor": "ex-unit", "label": "The ingest service's unit file", "stem": "What does StateDirectory=meter-ingest do?", "options": ["Stores the unit file in /var/lib", "Creates /var/lib/meter-ingest owned by the service's user", "Makes the service's folder read-only", "Saves the service's memory to disk across reboots automatically"], "answer": 1, "explanation": "systemd creates the folder with the right owner and passes its path in STATE_DIRECTORY, so the service needs no right to create folders."}, {"id": "Q52", "layer": "Recall", "anchor": "ex-unit", "label": "The ingest service's unit file", "stem": "With Restart=on-failure, which ending does NOT cause a restart?", "options": ["A start-up timeout", "Exit code 2", "A clean exit with code 0", "Being killed by SIGKILL"], "answer": 2, "explanation": "on-failure restarts after non-zero exits, signals and timeouts, but not after exit 0 or a deliberate stop."}, {"id": "Q53", "layer": "Recall", "anchor": "ex-unit", "label": "The ingest service's unit file", "stem": "What does NoNewPrivileges=yes guarantee?", "options": ["Nothing it starts can ever gain more rights", "The service cannot create any new files", "The service runs with no network access at all", "The service cannot start child processes"], "answer": 0, "explanation": "Even a program designed to raise privileges cannot do so under NoNewPrivileges."}, {"id": "Q54", "layer": "Applied", "anchor": "ex-unit", "label": "The ingest service's unit file", "stem": "A journal shows \"Main process exited, code=killed, status=9/KILL\", then \"Scheduled restart job\" 5 s later. What happened?", "options": ["The service was restarted because its unit file changed", "SIGKILL ended it; systemd restarted it after RestartSec", "The service exited with code 9 and was stopped for good", "An administrator stopped the service in the normal way"], "answer": 1, "explanation": "code=killed means a signal, 9 is SIGKILL, and the restart after RestartSec=5s is the restart policy working."}, {"id": "Q55", "layer": "Applied", "anchor": "ex-unit", "label": "The ingest service's unit file", "stem": "systemctl show meter-ingest -p User returns an empty value. What does that mean?", "options": ["The service runs as root", "The setting is hidden for security", "The service has no identity and cannot start", "The service runs as the logged-in user"], "answer": 0, "explanation": "Without User= a system service runs as root; an empty value is the finding."}, {"id": "Q56", "layer": "Applied", "anchor": "ex-script", "label": "A scheduled export, and how its failure was hidden", "stem": "A script runs curl … | gzip > out.gz, curl fails, and the script exits 0. Why?", "options": ["The shell ignores errors in scripts by default only when run by cron", "curl does not set exit codes on failure", "A pipeline's exit code is its last command's, and gzip succeeded", "gzip passes curl's error on as a warning only"], "answer": 2, "explanation": "Without pipefail the pipeline reports gzip's 0, and the script's last command also succeeded."}, {"id": "Q57", "layer": "Recall", "anchor": "ex-script", "label": "A scheduled export, and how its failure was hidden", "stem": "In set -euo pipefail, what does -u do?", "options": ["Treats use of an unset variable as an error", "Unsets every variable at the start", "Runs the whole script as an unprivileged user account", "Updates the script before running it"], "answer": 0, "explanation": "-e stops at the first failure, -u catches unset variables, -o pipefail fails a pipeline if any part fails."}, {"id": "Q58", "layer": "Recall", "anchor": "ex-script", "label": "A scheduled export, and how its failure was hidden", "stem": "What is the PowerShell counterpart of Bash's set -e?", "options": ["Set-StrictMode -Version Latest", "Start-Transcript -Path log.txt", "$LASTEXITCODE = 0", "$ErrorActionPreference = 'Stop'"], "answer": 3, "explanation": "Setting ErrorActionPreference to Stop makes errors halt the script."}, {"id": "Q59", "layer": "Applied", "anchor": "ex-windows", "label": "The same service on Windows Server", "stem": "What does icacls 'D:\\data' /grant 'NT SERVICE\\RVWMeterIngest:(OI)(CI)M' grant?", "options": ["Full control of the whole D: drive and its files", "Ownership of the folder, passed to the service", "Modify, inherited by new files and subfolders", "Read-only access to the files already in the folder"], "answer": 2, "explanation": "M is Modify; OI and CI make new files and subfolders inherit it."}, {"id": "Q60", "layer": "Applied", "anchor": "ex-windows", "label": "The same service on Windows Server", "stem": "sc.exe failure Svc reset= 86400 actions= restart/5000/restart/5000/restart/60000 means what?", "options": ["Restart after 5 s, 5 s, then 60 s; reset daily", "Stop the service after three failures in a day", "Restart once, then reboot the server after 60 s", "Restart every 5 s, for up to 86,400 attempts"], "answer": 0, "explanation": "Each action/delay pair is in milliseconds; reset= is seconds without failure before the count resets."}, {"id": "Q61", "layer": "Applied", "anchor": "ex-windows", "label": "The same service on Windows Server", "stem": "Get-CimInstance Win32_Service shows StartName LocalSystem for an application service. What is it?", "options": ["A finding: it runs with the machine's top rights", "A sign that the service is disabled", "Correct: LocalSystem is the safest available choice", "Normal for any service that starts at boot"], "answer": 0, "explanation": "StartName is the identity. LocalSystem for an application service is the Windows equivalent of running it as root."}, {"id": "Q62", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "With systemd's default start limit (5 starts in 10 s), a unit sets RestartSec=4s. A permanent fault makes it exit at once. What happens?", "options": ["It is marked failed after 20 seconds of restarts", "It stops after the first failure and stays down", "It is marked failed after exactly five restarts", "It is never marked failed: 900 restarts an hour"], "answer": 3, "explanation": "Starts 4 s apart put at most 3 in any 10 s window, under 5, so the limit never trips: 3,600 ÷ 4 = 900 restarts an hour."}, {"id": "Q63", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "A crashing service exits in 50 ms; RestartSec is the default 100 ms. Roughly how soon does systemd give up?", "options": ["Never: it keeps restarting", "After about 0.75 s", "After 90 seconds", "After 10 seconds"], "answer": 1, "explanation": "Five cycles of 0.1 + 0.05 s = 0.75 s, well inside the 10 s window, so the start limit trips."}, {"id": "Q64", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "A service's longest request takes 20 s and flushing takes 5 s. It runs in Docker with the default stop timeout. What is wrong?", "options": ["The 90 s default wastes 65 s on every routine stop", "Docker sends SIGKILL first, so no timeout applies", "Nothing: Docker waits for requests to finish", "The 10 s default is 15 s short; work is killed"], "answer": 3, "explanation": "20 + 5 = 25 s needed; Docker waits 10 s, so start the container with --stop-timeout above 25."}, {"id": "Q65", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A new Linux service must write readings to one folder and listen on port 8080. Which identity should it run as?", "options": ["The deploying engineer's account", "A shared account used by all the company's services", "root, since it needs the network", "Its own system account owning only that folder"], "answer": 3, "explanation": "One service, one unprivileged account; port 8080 needs no capability, and only its data folder needs write access."}, {"id": "Q66", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A Windows service must authenticate to a SQL Server database on another server. Which identity fits best?", "options": ["A named administrator's domain account", "A group managed service account", "LocalSystem", "A virtual account on its own"], "answer": 1, "explanation": "It needs a domain identity to present to the database; a gMSA gives one with a password Windows manages. A virtual account acts as the computer."}, {"id": "Q67", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A service needs to bind port 443 directly. What is the least-privilege way to allow it?", "options": ["Add its account to the sudo group for start-up", "Run it as root, as it needs only one more right", "Give its folder mode 777 so binding cannot fail", "Grant only the low-port capability to the service"], "answer": 3, "explanation": "Grant the one named capability, or put it behind a proxy on 443; never root for one right."}, {"id": "Q68", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A service fails at boot because its database is not yet ready. What is the best fix?", "options": ["Set it to start manually after each reboot", "Add a fixed 60-second sleep before it starts", "Declare the dependency and make it retry", "Give it administrator rights so it starts first"], "answer": 2, "explanation": "Declared dependencies help on one server; retrying is the only thing that works across servers, where start order cannot be guaranteed."}, {"id": "Q69", "layer": "Recall", "anchor": "f-loop", "label": "The service that will not come back after a change", "stem": "A unit shows failed, and the last journal line is \"Start request repeated too quickly\". Where is the cause?", "options": ["In that last line: restarts are the fault", "In the first failure, earlier in the journal", "In the unit file's [Install] section", "In the kernel log, not the journal"], "answer": 1, "explanation": "The last line describes the restarting. The program's own error is at the first failure, e.g. a missing configuration file."}, {"id": "Q70", "layer": "Recall", "anchor": "f-loop", "label": "The service that will not come back after a change", "stem": "After fixing the cause of a start-limit failure, what clears systemd's failure counter?", "options": ["systemctl reset-failed", "journalctl --rotate", "systemctl daemon-reload", "systemctl disable"], "answer": 0, "explanation": "reset-failed clears the failed state and counter so the unit can be started again."}, {"id": "Q71", "layer": "Applied", "anchor": "f-term", "label": "Work lost on every deployment", "stem": "After docker stop, a container exits 137 and docker inspect shows OOMKilled: false. What is the likely cause?", "options": ["Docker could not find its image on restart", "It ran out of memory and the kernel killed it", "It ignored SIGTERM until the stop timeout ran out", "It exited normally and chose 137 as its own exit code"], "answer": 2, "explanation": "137 is SIGKILL. With OOMKilled false, memory is ruled out; the stop timeout is the usual sender."}, {"id": "Q72", "layer": "Judgement", "anchor": "f-term", "label": "Work lost on every deployment", "stem": "A wrapper script starts a program, which never receives SIGTERM on stop. What is the fix?", "options": ["Run the wrapper script as the root user", "Start the program with exec in the script", "Lengthen the stop timeout to 10 minutes", "Send SIGKILL directly instead of SIGTERM"], "answer": 1, "explanation": "exec replaces the shell with the program, so signals go straight to it."}, {"id": "Q73", "layer": "Applied", "anchor": "f-nofile", "label": "\"Too many open files\" as traffic grows", "stem": "A service's LimitNOFILESoft is 1024 and it holds one file descriptor per connection. What happens at 1,500 concurrent connections?", "options": ["The service restarts and doubles the limit", "The kernel raises the limit automatically", "Connections queue harmlessly until some close", "New connections fail with \"Too many open files\""], "answer": 3, "explanation": "Each connection uses a descriptor; above the soft limit the service fails. Set LimitNOFILE in the unit from the design's peak."}, {"id": "Q74", "layer": "Judgement", "anchor": "f-silent", "label": "The scheduled job that always succeeds", "stem": "A nightly job always shows success, but its report went empty three weeks ago. What monitoring would have caught it?", "options": ["A longer timeout for the nightly job", "A check that the job's exit code was 0", "An alert on the output's size or row count", "A check that the server was still running"], "answer": 2, "explanation": "The exit code had already failed to reflect the work; only checking the result catches it."}, {"id": "Q75", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "A deployment fails with Permission denied writing to /srv/data. What should the engineer do?", "options": ["Give the service's account write access to it", "Run the service as root so the error goes away", "Disable the file system's permission checks", "chmod 777 /srv/data so any account can write"], "answer": 0, "explanation": "Grant one right to one identity. 777 lets every account on the server change the folder's contents."}, {"id": "Q76", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Why is running a service under a named employee's account a problem beyond security?", "options": ["It cannot write to the system's log files", "It breaks when they change password or leave", "It uses more memory than a service account", "It prevents the service starting at boot"], "answer": 1, "explanation": "The service inherits the person's rights and their lifecycle: password expiry and leaving both stop it."}, {"id": "Q77", "layer": "Recall", "anchor": "as-run", "label": "Checking a running Linux service", "stem": "Which command shows how many times systemd has restarted a service?", "options": ["systemctl list-timers --all", "journalctl --disk-usage", "systemctl show -p NRestarts", "ps -L followed by the PID"], "answer": 2, "explanation": "NRestarts counts automatic restarts; a rising count means a fault hidden by the restart policy."}, {"id": "Q78", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Why must a password never be passed on a command line?", "options": ["Passwords on command lines are hashed by the shell", "Command lines are copied into the kernel log", "Any user can read every command line with ps", "The shell limits command lines to 8 characters"], "answer": 2, "explanation": "In the lab the unprivileged service account read a root process's --db-password argument. Use a protected file or a secret store."}, {"id": "Q79", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "A D4s_v5 costs £0.1693 an hour with Linux and £0.3096 with Windows in UK South. What is the Windows premium for five VMs over a year of 730-hour months?", "options": ["About £1,229", "About £12,290", "About £6,145", "About £512"], "answer": 2, "explanation": "(0.3096 − 0.1693) × 730 × 12 × 5 = £6,145. One VM is £1,229 a year. Illustrative prices, 1 December 2026."}, {"id": "Q80", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What lets an organisation that owns Windows Server licences with Software Assurance pay the Linux rate on Azure?", "options": ["Azure Reserved Instances", "Azure Advisor", "Azure Hybrid Benefit", "Azure Spot pricing"], "answer": 2, "explanation": "Hybrid Benefit applies existing licences, removing the Windows licence from the hourly price."}, {"id": "Q81", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Under Cyber Essentials v3.3, how should administrative work be done?", "options": ["With separate accounts not used for email or web browsing", "With a shared team administrator account", "Only from the server's own console", "With the same account, protected by a long, complex password"], "answer": 0, "explanation": "The user access control requirements separate administrative accounts from everyday ones, and require MFA for cloud services."}, {"id": "Q82", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Which UK GDPR article requires security of processing appropriate to the risk?", "options": ["Article 5(1)(d)", "Article 16", "Article 32", "Article 6"], "answer": 2, "explanation": "Article 32 covers security of processing, including controlling access to personal data."}, {"id": "Q83", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A service account was given domain administrator rights for a two-week migration. What should have prevented the later breach?", "options": ["Turning off the scanning service at night", "An expiry date and review on the elevated right", "Running the scanner on a faster server", "A longer and more complex password on the service account"], "answer": 1, "explanation": "Service account rights drift; temporary rights need an expiry and periodic review like people's."}, {"id": "Q84", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A collector is active on the dashboard but restarts every 10 seconds. What single check would have exposed it?", "options": ["Its restart count", "Whether its unit is enabled", "Its CPU time in systemctl status", "Whether its process is running now"], "answer": 0, "explanation": "A restart policy keeps it mostly active, which hides the fault; the restart count shows it at once."}, {"id": "Q85", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Which statement about Linux daemons is correct?", "options": ["They are Linux's services, supervised by systemd", "They always run as root, as the kernel requires", "They can only be started by hand after each boot", "Linux has no background services; all run in a terminal"], "answer": 0, "explanation": "Daemons are services: started at boot, given an identity, logged, restarted and stopped by systemd."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p01-t03-operating-systems-processes-and-services.html';
+    var KEY='sa-qb-p01-t03';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id];
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>

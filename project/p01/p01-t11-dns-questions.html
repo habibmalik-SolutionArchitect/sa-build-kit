@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T11 Question bank — DNS</title>
+<meta name="description" content="Solution Architecture · Question bank · P01-T11 DNS">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T11 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p01-t11-dns.html"><span class="n">←</span><span class="t">P01-T11 topic page</span></a><a href="sa_curriculum.html#p01-t11"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t12-http.html"><span class="n">→</span><span class="t">P01-T12</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T11 · Question bank · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">DNS</span></h1>
+  <div class="meta"><span class="pill"><b>134</b> questions</span><span class="pill">Recall <b>74</b></span><span class="pill">Applied <b>34</b></span><span class="pill">Judgement <b>26</b></span><span class="pill">File <b>p01-t11-dns-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:198">
+<div class="panel" id="startview">
+<p>Answer without looking anything up, and do the arithmetic on paper. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p01-t11-dns.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T11 question bank</span>
+  <span><a href="p01-t11-dns.html">Topic page</a> · <a href="p01-t12-http.html">Next: P01-T12 HTTP</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "Why does the lab use the top-level domain example?", "options": ["It resolves faster because it has no glue records", "It is the only TLD that BIND will accept in a lab", "It is reserved for documentation and will never exist", "It is the TLD that Azure DNS uses for private zones"], "answer": 2, "explanation": "example is reserved for documentation, so ribblevalewater.example can never collide with a real name."}, {"id": "Q02", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "In the lab, what is corpdns?", "options": ["The lab's root server, which delegates every TLD", "RVW's office DNS server, with its own copy of the zone", "An internet provider's resolver used by customers", "The cloud provider's name server for its own endpoints"], "answer": 1, "explanation": "corpdns is the office DNS server; holding its own copy of RVW's zone is what makes split-horizon possible."}, {"id": "Q03", "layer": "Recall", "anchor": "c-tree", "label": "Names, zones and delegation", "stem": "How is a domain name read as a path through the tree?", "options": ["From the longest label to the shortest label", "From right to left, starting at the unnamed root", "From left to right, starting with the host label", "Only the last two labels form a path at all"], "answer": 1, "explanation": "www.ribblevalewater.example. is read from the root (the final dot), then example, then ribblevalewater, then www."}, {"id": "Q04", "layer": "Recall", "anchor": "c-tree", "label": "Names, zones and delegation", "stem": "What is a zone?", "options": ["A part of the tree one organisation manages and publishes", "One resolver's cache of the records it has fetched", "A group of name servers sharing one anycast address", "The full list of every name registered under a top-level domain"], "answer": 0, "explanation": "No server holds the whole tree; it is cut into zones, each managed and published by one organisation."}, {"id": "Q05", "layer": "Recall", "anchor": "c-tree", "label": "Names, zones and delegation", "stem": "How does a parent zone delegate a branch to a child zone?", "options": ["It sends the child a NOTIFY for every change", "It copies the child's records into its own zone", "It publishes NS records naming the child's servers", "It forwards each question it gets to the child"], "answer": 2, "explanation": "Delegation is NS records in the parent naming the servers authoritative for the branch."}, {"id": "Q06", "layer": "Recall", "anchor": "c-tree", "label": "Names, zones and delegation", "stem": "Why does a parent publish glue records for some delegations?", "options": ["The child's zone is not signed with DNSSEC", "The child's zone has more than two name servers listed", "The child's servers are named inside the child itself", "The child's servers use IPv6 addresses only"], "answer": 2, "explanation": "If ns1.ribblevalewater.example serves ribblevalewater.example, nobody could find its address without the parent giving it."}, {"id": "Q07", "layer": "Applied", "anchor": "c-tree", "label": "Names, zones and delegation", "stem": "The zone rvw-billing.example is served by ns1.dnshost.net and ns2.dnshost.net. Does the example TLD need glue for them?", "options": ["No; their addresses come from dnshost.net", "No; glue is only ever used by the root", "Yes; glue is needed for any two servers", "Yes; every delegation needs glue records"], "answer": 0, "explanation": "Glue is needed only when the servers' names are inside the delegated zone; these are found through dnshost.net's own delegation."}, {"id": "Q08", "layer": "Recall", "anchor": "c-tree", "label": "Names, zones and delegation", "stem": "Which records does a parent zone hold for its child?", "options": ["Every record in the child's zone", "The NS, SOA and MX records", "Only the child's apex address", "Only the NS records and any glue"], "answer": 3, "explanation": "A parent never holds the child's records; a resolver must reach the child's own servers to learn its names."}, {"id": "Q09", "layer": "Recall", "anchor": "c-tree", "label": "Names, zones and delegation", "stem": "What is the difference between a registrar and a registry?", "options": ["They are two names for the same organisation", "Registrar runs the TLD; registry sells the domain", "Registrar hosts the zone; registry signs it", "Registrar sells the domain; registry runs the TLD"], "answer": 3, "explanation": "The registrar passes the domain's NS records to the registry, which publishes them in the TLD's zone (Nominet runs uk)."}, {"id": "Q10", "layer": "Applied", "anchor": "c-tree", "label": "Names, zones and delegation", "stem": "A +trace shows `example. 172800 IN NS a.tld.example.` How long may a resolver reuse that delegation?", "options": ["Two hours", "Five minutes", "Two days", "One day"], "answer": 2, "explanation": "172,800 s ÷ 86,400 = 2 days, a value typical of delegations in the root and TLDs."}, {"id": "Q11", "layer": "Recall", "anchor": "c-resolve", "label": "Resolving a name: stub, resolver and authoritative servers", "stem": "What does the stub resolver in the operating system do?", "options": ["Holds zones and answers for them with authority", "Searches the whole tree itself, starting from the root", "Sends the whole question to one configured DNS server", "Copies zones from a primary by zone transfer"], "answer": 2, "explanation": "The stub does no searching; it passes the question to a recursive resolver, usually set by DHCP."}, {"id": "Q12", "layer": "Recall", "anchor": "c-resolve", "label": "Resolving a name: stub, resolver and authoritative servers", "stem": "Which server does the whole search on the client's behalf and caches what it learns?", "options": ["The registry's server", "The recursive resolver", "The stub resolver", "The authoritative server"], "answer": 1, "explanation": "The recursive resolver takes the question, searches the tree and keeps what it learns in a cache."}, {"id": "Q13", "layer": "Recall", "anchor": "c-resolve", "label": "Resolving a name: stub, resolver and authoritative servers", "stem": "When does DNS use TCP port 53 instead of UDP?", "options": ["For answers too large for one packet and zone transfers", "Only when DNSSEC validation is switched off", "For every single query sent to an authoritative server", "Only for queries crossing a VPN or ExpressRoute"], "answer": 0, "explanation": "Single queries and replies normally use UDP; large answers and zone transfers use TCP on the same port, so firewalls must allow both."}, {"id": "Q14", "layer": "Applied", "anchor": "c-resolve", "label": "Resolving a name: stub, resolver and authoritative servers", "stem": "A dig reply shows `flags: qr aa rd`. What does it tell you?", "options": ["An authoritative server answered, not a cache", "The answer came from a recursive resolver's cache", "The reply came over TCP rather than UDP", "The name does not exist in the zone"], "answer": 0, "explanation": "aa marks an authoritative answer; the missing ra shows the server offers no recursion, as authoritative servers usually don't."}, {"id": "Q15", "layer": "Recall", "anchor": "c-resolve", "label": "Resolving a name: stub, resolver and authoritative servers", "stem": "What is QNAME minimisation?", "options": ["Caching only the shortest form of each name", "Shortening long names so they fit a single UDP packet", "Telling each server only as much of the name as it needs", "Removing labels a resolver has already cached"], "answer": 2, "explanation": "The resolver asks the root only about example., not the full name; it is a privacy measure in current resolvers."}, {"id": "Q16", "layer": "Recall", "anchor": "c-resolve", "label": "Resolving a name: stub, resolver and authoritative servers", "stem": "What are a resolver's root hints?", "options": ["The list of root servers it starts from", "The names it has been told never to cache", "The TTLs the root sets on its referrals", "The forwarders it sends unknown names to"], "answer": 0, "explanation": "Before first using the root, the resolver confirms the list of root servers it was given at start-up."}, {"id": "Q17", "layer": "Applied", "anchor": "c-resolve", "label": "Resolving a name: stub, resolver and authoritative servers", "stem": "A dig answer shows `www 3600 IN CNAME web.cdn.example.` then `web.cdn.example. 300 IN A 192.0.2.8`. When does the resolver next ask for the A record?", "options": ["After 3,600 seconds, the TTL of the alias record", "After 300 seconds; each record keeps its own TTL", "After 3,900 seconds, the two TTLs added", "Never; the CNAME fixes the address for good"], "answer": 1, "explanation": "Each record in a chain keeps the TTL its owner set; the provider's 300 s A record expires first."}, {"id": "Q18", "layer": "Applied", "anchor": "c-resolve", "label": "Resolving a name: stub, resolver and authoritative servers", "stem": "A record arrives with TTL 1,800. The same resolver is asked again 25 seconds later. What TTL does it hand out?", "options": ["1,825", "25", "1,775", "1,800"], "answer": 2, "explanation": "The resolver hands out each record with the time it has left in the cache: 1,800 − 25 = 1,775."}, {"id": "Q19", "layer": "Judgement", "anchor": "c-resolve", "label": "Resolving a name: stub, resolver and authoritative servers", "stem": "Why is the first lookup of a name slow across the internet?", "options": ["Authoritative servers always throttle new clients at first", "TCP must be used until a name is cached", "Each referral is a round trip of tens of milliseconds", "The stub must download the root zone first"], "answer": 2, "explanation": "The lab's first lookup sent six queries out; across the internet each is a round trip, which is why caches matter."}, {"id": "Q20", "layer": "Recall", "anchor": "c-cache", "label": "Caching and TTLs", "stem": "What sets a record's TTL?", "options": ["The TLD's registry, for every name under it", "The registrar the domain was bought from", "The owner of the zone that holds the record", "Each resolver that caches the record"], "answer": 2, "explanation": "Every record carries a TTL in seconds, set by the zone's owner."}, {"id": "Q21", "layer": "Recall", "anchor": "c-cache", "label": "Caching and TTLs", "stem": "After a record is changed, what is the worst-case delay before every user sees it?", "options": ["The TTL the record had before the change", "The TTL the record has after the change", "The zone's negative-caching time", "24 to 48 hours, whatever the TTL is"], "answer": 0, "explanation": "Each resolver keeps the old answer until its copy expires, so the old TTL sets the delay (plus any cache that ignores TTLs)."}, {"id": "Q22", "layer": "Recall", "anchor": "c-cache", "label": "Caching and TTLs", "stem": "Why does the page say DNS changes do not 'propagate'?", "options": ["Changes travel only between authoritative servers", "The registry pushes changes to resolvers once a day", "Nothing is pushed; each cache expires in its own time", "Resolvers poll every zone for changes each hour"], "answer": 2, "explanation": "Nothing is pushed anywhere; each user sees a new answer when their resolver's cached copy expires."}, {"id": "Q23", "layer": "Recall", "anchor": "c-cache", "label": "Caching and TTLs", "stem": "How does OpenJDK's Java runtime cache successful lookups by default?", "options": ["For 30 seconds, whatever the record's TTL", "Not at all; it asks the resolver every time", "For exactly the record's TTL, as resolvers do", "For the life of the process, always"], "answer": 0, "explanation": "OpenJDK caches successful lookups for 30 s by default, ignoring the TTL, and can be set to cache for ever."}, {"id": "Q24", "layer": "Recall", "anchor": "c-cache", "label": "Caching and TTLs", "stem": "How long does a resolver cache an NXDOMAIN?", "options": ["The TTL the missing record would have had if it existed", "Always exactly 300 seconds by default", "The smaller of the SOA's TTL and its last field", "Until the zone's serial number changes"], "answer": 2, "explanation": "The NXDOMAIN carries the zone's SOA; the resolver caches 'does not exist' for the smaller of the SOA's TTL and its negative-caching field."}, {"id": "Q25", "layer": "Applied", "anchor": "c-cache", "label": "Caching and TTLs", "stem": "An NXDOMAIN arrives with an SOA whose TTL is 900 and whose last field is 600. How long is 'does not exist' cached?", "options": ["1,500 seconds", "900 seconds", "3,600 seconds", "600 seconds"], "answer": 3, "explanation": "The smaller of the two: 600 s."}, {"id": "Q26", "layer": "Applied", "anchor": "c-cache", "label": "Caching and TTLs", "stem": "A monitor looks up new.ribblevalewater.example at 09:00 and gets NXDOMAIN, with a negative-caching time of 900 s. The record is created at 09:02. When, at the latest, does that resolver return it?", "options": ["About 09:02", "About 10:02", "About 09:15", "About 09:17"], "answer": 2, "explanation": "The cached NXDOMAIN lasts 900 s from 09:00, so it expires about 09:15, whenever the record was created."}, {"id": "Q27", "layer": "Judgement", "anchor": "c-cache", "label": "Caching and TTLs", "stem": "What does the page advise before testing a newly created name?", "options": ["Set its TTL to zero until testing is finished", "Look it up first to warm the resolvers' caches", "Create it, wait a few seconds, then look it up", "Ask the registrar to publish it at the TLD"], "answer": 2, "explanation": "Any lookup before the record exists plants a 'does not exist' in some cache for the negative-caching time."}, {"id": "Q28", "layer": "Recall", "anchor": "c-records", "label": "Record types", "stem": "Which record type holds an IPv6 address?", "options": ["PTR", "SRV", "A", "AAAA"], "answer": 3, "explanation": "A holds an IPv4 address; AAAA holds an IPv6 address."}, {"id": "Q29", "layer": "Applied", "anchor": "c-records", "label": "Record types", "stem": "A domain has `MX 20 mx2.example.net.` and `MX 10 mx1.example.net.` Which server is tried first?", "options": ["mx1, with the lower number", "mx2, with the higher number", "Either, chosen at random", "Both, with every message copied"], "answer": 0, "explanation": "The lowest preference number is tried first."}, {"id": "Q30", "layer": "Recall", "anchor": "c-records", "label": "Record types", "stem": "What does a CAA record control?", "options": ["Which resolvers may cache the domain's records", "Which certificate authorities may issue for the domain", "Which servers may send email as the domain", "Which name servers may hold copies of the domain's zone"], "answer": 1, "explanation": "CAA names the certificate authorities allowed to issue TLS certificates; a request to any other should be refused."}, {"id": "Q31", "layer": "Recall", "anchor": "c-records", "label": "Record types", "stem": "Where is a PTR record for an address held?", "options": ["In a reverse zone run by whoever holds the range", "In the resolver's configuration file", "In the TLD's zone, beside the domain's NS records", "In the same zone as the name's A record"], "answer": 0, "explanation": "Reverse lookups use PTR records in a separate reverse zone run by the holder of the address range."}, {"id": "Q32", "layer": "Recall", "anchor": "c-records", "label": "Record types", "stem": "Which record tells receivers what to do with mail that fails SPF and DKIM checks?", "options": ["CAA, with the iodef property", "SPF, a TXT record at the apex", "DMARC, a TXT record at _dmarc", "MX, with a preference number"], "answer": 2, "explanation": "DMARC tells receivers what to do with failing mail and where to send reports."}, {"id": "Q33", "layer": "Applied", "anchor": "c-records", "label": "Record types", "stem": "RVW's SPF record ends `-all`. A billing printer's mail service starts sending as RVW without a change to the record. What happens?", "options": ["Nothing; SPF is only advisory", "Its mail passes; -all allows all", "Its mail fails the SPF check", "Its mail is delayed, then sent"], "answer": 2, "explanation": "-all means mail from anywhere not listed fails; the page says add the sender to SPF first."}, {"id": "Q34", "layer": "Recall", "anchor": "c-records", "label": "Record types", "stem": "Why can the apex of a zone never be a CNAME?", "options": ["CNAMEs are allowed only inside reverse zones", "The apex holds SOA and NS; a CNAME allows no other data", "Resolvers never follow aliases found at an apex", "The TLD refuses any delegation that ends at a CNAME record"], "answer": 1, "explanation": "A name with a CNAME may have no other records, and the apex always has the SOA and NS."}, {"id": "Q35", "layer": "Applied", "anchor": "c-records", "label": "Record types", "stem": "named-checkzone reports `CNAME and other data` and exits with code 1. What should a deployment pipeline do?", "options": ["Deploy it; resolvers ignore the clash", "Stop: a server would refuse to load the zone", "Deploy it; the server will drop the CNAME", "Retry: the checker sometimes fails at random"], "answer": 1, "explanation": "A real server would refuse to load the zone and stop answering for it, so the pipeline stops before deployment."}, {"id": "Q36", "layer": "Recall", "anchor": "c-records", "label": "Record types", "stem": "What does an Azure DNS alias record do?", "options": ["Copies a resource's addresses once, at creation", "Forwards queries for the name to another DNS provider", "Refers to an Azure resource and follows its addresses", "Redirects web visitors from one name to another"], "answer": 2, "explanation": "An alias record set refers to a public IP, Traffic Manager, CDN endpoint or Front Door and follows it, including at the apex."}, {"id": "Q37", "layer": "Judgement", "anchor": "c-records", "label": "Record types", "stem": "Why do CDNs and Azure Front Door make the CNAME apex rule matter?", "options": ["They require their own name servers for the zone", "They refuse traffic for any domain's apex", "They can be reached only over IPv6 addresses", "They give customers a name, not a fixed address"], "answer": 3, "explanation": "Front ends expect a CNAME to their name, which the apex cannot hold; alias records or CNAME flattening solve it within one provider."}, {"id": "Q38", "layer": "Recall", "anchor": "c-servers", "label": "Authoritative servers: primary, secondary and the serial", "stem": "How do secondary servers get a zone's data?", "options": ["From the registry, which keeps a copy", "From the resolvers that cached the records", "By each fetching every record over UDP", "By zone transfer from the primary, over TCP"], "answer": 3, "explanation": "Secondaries copy the whole zone from the primary by zone transfer over TCP."}, {"id": "Q39", "layer": "Recall", "anchor": "c-servers", "label": "Authoritative servers: primary, secondary and the serial", "stem": "When does a secondary copy the zone from the primary?", "options": ["When the primary's serial is higher than its own", "Every refresh interval, whatever the serial number says", "Only when an administrator runs a transfer", "When a resolver asks it for a missing name"], "answer": 0, "explanation": "A secondary copies the zone only when the primary's serial is higher; NOTIFY tells it to check at once."}, {"id": "Q40", "layer": "Recall", "anchor": "c-servers", "label": "Authoritative servers: primary, secondary and the serial", "stem": "What does a secondary do if it cannot reach the primary for the SOA's expire time?", "options": ["Keeps answering with its copy", "Stops answering for the zone", "Becomes the primary itself", "Asks the registry for a copy"], "answer": 1, "explanation": "After expire (14 days in RVW's zone) it stops answering rather than serve data that may be wrong."}, {"id": "Q41", "layer": "Applied", "anchor": "c-servers", "label": "Authoritative servers: primary, secondary and the serial", "stem": "RVW's serial is 2026120403 after three changes on 4 December. What should the first change on 5 December set it to?", "options": ["2026120403", "2026120501", "2026120404", "2026120500"], "answer": 1, "explanation": "The convention is the date followed by a two-digit change number; a new date starts at 01, and the number is higher than before."}, {"id": "Q42", "layer": "Applied", "anchor": "c-servers", "label": "Authoritative servers: primary, secondary and the serial", "stem": "ns1 answers a new name with aa; ns2 answers NXDOMAIN with aa; dig +nssearch shows the same serial on both. What is the cause?", "options": ["ns2 is a split-horizon copy for the office", "The zone was edited without raising the serial", "The delegation at the TLD points at ns2 only", "A resolver cached an old NXDOMAIN for the name"], "answer": 1, "explanation": "Same serial with different data means the serial was not raised, so ns2 never fetched the change."}, {"id": "Q43", "layer": "Recall", "anchor": "c-servers", "label": "Authoritative servers: primary, secondary and the serial", "stem": "Why can a test straight after a change reach an old copy even when the serial was raised?", "options": ["The registry must approve each new serial", "Resolvers cache serial numbers for an hour", "BIND delays a NOTIFY for a quick second change", "Secondaries ignore every NOTIFY they receive"], "answer": 2, "explanation": "BIND holds back a NOTIFY for a second change within 5 seconds of the first, which is why the project waits 10 s."}, {"id": "Q44", "layer": "Recall", "anchor": "c-servers", "label": "Authoritative servers: primary, secondary and the serial", "stem": "How many name servers does Azure DNS give each zone?", "options": ["Two, in two Azure regions the customer chooses", "As many as the customer adds by hand", "Four, under four different top-level domains", "One, served by anycast from many sites"], "answer": 2, "explanation": "One each under azure-dns.com, .net, .org and .info, each announced by anycast."}, {"id": "Q45", "layer": "Applied", "anchor": "c-servers", "label": "Authoritative servers: primary, secondary and the serial", "stem": "With one of two authoritative servers silent, a first lookup takes 1,210 ms and the next 0 ms. Why?", "options": ["The resolver waited for the dead server, then cached", "The live server was slow until it warmed up", "The NOTIFY from the primary arrived late", "The client retried over TCP after its first try timed out"], "answer": 0, "explanation": "The resolver tried the silent server, waited about 1.2 s, asked the other, then answered later lookups from its cache."}, {"id": "Q46", "layer": "Recall", "anchor": "c-servers", "label": "Authoritative servers: primary, secondary and the serial", "stem": "What does extended DNS error 22 say alongside SERVFAIL?", "options": ["DNSSEC Bogus", "Not Authoritative Answer", "No Reachable Authority", "Stale Answer"], "answer": 2, "explanation": "22 is 'No Reachable Authority': the resolver could not reach any authoritative server."}, {"id": "Q47", "layer": "Judgement", "anchor": "c-servers", "label": "Authoritative servers: primary, secondary and the serial", "stem": "What happens to a domain when all of its authoritative servers fail?", "options": ["Nothing; the TLD answers in their place", "Resolvers fall back to the root's copy", "It fades out as cached answers expire", "It disappears for everyone at once"], "answer": 2, "explanation": "It fades over minutes or hours depending on the TTLs: the resilience long TTLs buy."}, {"id": "Q48", "layer": "Judgement", "anchor": "c-servers", "label": "Authoritative servers: primary, secondary and the serial", "stem": "What should a domain's authoritative servers not share?", "options": ["A building, network or provider", "The same zone data and serial", "The same TTLs for their records", "The same NS records at the parent"], "answer": 0, "explanation": "They must hold the same data, but anything else shared can take them down together."}, {"id": "Q49", "layer": "Recall", "anchor": "c-split", "label": "Split-horizon and private DNS", "stem": "What is split-horizon DNS?", "options": ["Sending half of all queries to each name server", "Splitting one zone across several primary name servers", "Different answers to the same name for different askers", "Serving IPv4 and IPv6 answers from separate zones"], "answer": 2, "explanation": "RVW's office server gives staff a private address for the portal while customers get the public one."}, {"id": "Q50", "layer": "Recall", "anchor": "c-split", "label": "Split-horizon and private DNS", "stem": "Why will .internal never be delegated on the internet?", "options": ["It is too short to be a top-level domain", "Azure claims it for Private DNS zones only", "ICANN reserved it for private use in July 2024", "It is reserved for multicast DNS on local networks"], "answer": 2, "explanation": "ICANN, which coordinates the root zone, reserved .internal for private use in July 2024."}, {"id": "Q51", "layer": "Applied", "anchor": "c-split", "label": "Split-horizon and private DNS", "stem": "From the office, `tariffs.ribblevalewater.example` returns NXDOMAIN with aa from corpdns; from home it resolves. What is wrong?", "options": ["The TLD's delegation points at corpdns", "The status record has a TTL of zero", "The record exists only in the public copy", "The office resolver cached an old NXDOMAIN"], "answer": 2, "explanation": "corpdns is authoritative for its own copy of the zone and never asks the public servers, so a record missing there fails for staff."}, {"id": "Q52", "layer": "Recall", "anchor": "c-split", "label": "Split-horizon and private DNS", "stem": "Where can Azure-provided DNS at 168.63.129.16 be reached from?", "options": ["Only from inside an Azure VNet", "From anywhere on the internet", "From sites over a VPN tunnel", "From sites over ExpressRoute"], "answer": 0, "explanation": "It is a special address that works from inside every VNet and from nowhere else, so sites need an inbound endpoint."}, {"id": "Q53", "layer": "Recall", "anchor": "c-split", "label": "Split-horizon and private DNS", "stem": "Where does an Azure Private DNS zone answer?", "options": ["Only in the VNets linked to it", "On the internet, for anyone who asks", "In every VNet in the subscription", "Only on the Private Resolver itself"], "answer": 0, "explanation": "A private zone answers only in linked VNets; a link can also register VMs' names automatically."}, {"id": "Q54", "layer": "Recall", "anchor": "c-split", "label": "Split-horizon and private DNS", "stem": "What does a Private Resolver's inbound endpoint do?", "options": ["Holds the private zones for the linked VNets", "Sends Azure's queries for site domains outwards", "Gives sites an address to send queries into Azure", "Signs the public zones with DNSSEC keys"], "answer": 2, "explanation": "On-premises DNS servers send queries to it over a VPN or ExpressRoute to resolve Azure's private zones."}, {"id": "Q55", "layer": "Recall", "anchor": "c-split", "label": "Split-horizon and private DNS", "stem": "What does a DNS forwarding ruleset do, with an outbound endpoint?", "options": ["Copies private zones to on-premises DNS servers", "Sends Azure's queries for named domains to other servers", "Lets on-premises servers query Azure's private DNS zones", "Blocks queries for known malicious domains"], "answer": 1, "explanation": "Rules send queries for domains such as rvw.internal to on-premises servers."}, {"id": "Q56", "layer": "Applied", "anchor": "c-split", "label": "Split-horizon and private DNS", "stem": "Which subnet can hold a Private Resolver endpoint?", "options": ["A /23 delegated to the service", "A /27 delegated to the service", "A /29 shared with VMs", "The GatewaySubnet"], "answer": 1, "explanation": "Each endpoint needs its own subnet between /28 and /24, delegated to the service."}, {"id": "Q57", "layer": "Judgement", "anchor": "c-split", "label": "Split-horizon and private DNS", "stem": "What is the price of split-horizon?", "options": ["It cannot be used with private endpoints", "Every lookup takes two queries instead of one", "Public TTLs must all be set to 60 seconds", "Two copies of a zone that must be kept in step"], "answer": 3, "explanation": "Anything added to one copy but not the other works for one audience and fails for the other."}, {"id": "Q58", "layer": "Recall", "anchor": "c-outages", "label": "Why DNS sits behind so many outages", "stem": "Why do DNS failures often not look like DNS failures?", "options": ["Applications report 'could not resolve host' or time out", "DNS failures always appear as TLS errors first", "Operating systems retry until the name resolves", "Resolvers hide all DNS errors from the applications using them"], "answer": 0, "explanation": "The error rarely says DNS, so a failure looks like a network or application problem."}, {"id": "Q59", "layer": "Judgement", "anchor": "c-outages", "label": "Why DNS sits behind so many outages", "stem": "Why are DNS changes risky even when each one is simple?", "options": ["Each one needs a registry's approval to proceed", "They can only be made by the TLD's operator", "Each one forces every resolver to flush its cache", "They are rare, manual, and often done by a newcomer"], "answer": 3, "explanation": "Renewals, name-server moves and key changes are rare and done in portals, often by someone who has never done them."}, {"id": "Q60", "layer": "Recall", "anchor": "c-outages", "label": "Why DNS sits behind so many outages", "stem": "What makes DNS failures partial, working for one person and not the next?", "options": ["Different resolvers hold different cached answers", "Clients pick a random TTL for each record they get", "The root sends each resolver to a different TLD", "Authoritative servers answer each client differently"], "answer": 0, "explanation": "Different users ask different resolvers with different caches, some from a split-horizon copy."}, {"id": "Q61", "layer": "Recall", "anchor": "c-artefacts", "label": "Artefacts table", "stem": "Which command shows the SOA serial on every name server for a zone?", "options": ["dig +norecurse @server", "dig +trace name", "rndc flushname name", "dig +nssearch zone"], "answer": 3, "explanation": "+nssearch asks every server address it finds for the SOA."}, {"id": "Q62", "layer": "Recall", "anchor": "c-artefacts", "label": "Artefacts table", "stem": "Which command shows what one authoritative server says, with no cache in the way?", "options": ["dig name through a resolver", "dig +nssearch zone", "Get-DnsClientCache", "dig +norecurse @server name"], "answer": 3, "explanation": "+norecurse asks one server directly, without a search or a cache."}, {"id": "Q63", "layer": "Recall", "anchor": "compare", "label": "Where a name is answered, compared", "stem": "What is the main risk of a hosts-file entry?", "options": ["It doubles the queries sent to resolvers", "It is seen by everyone on the internet", "It needs a private zone link in every VNet it is used in", "It overrides DNS for years after it is forgotten"], "answer": 3, "explanation": "Hosts files are edited by hand on each machine, and forgotten entries quietly override DNS."}, {"id": "Q64", "layer": "Judgement", "anchor": "why", "label": "Why it matters to an architect", "stem": "Why are naming decisions expensive to undo once made?", "options": ["Names spread into config, certificates and partners' systems", "DNS servers cannot be moved once they hold a zone's live records", "Registrars charge a large fee for each change of zone host", "Every rename needs the TLD's registry to approve it first"], "answer": 0, "explanation": "Names end up in configuration, certificates, partners' systems and printed letters, so changing them later touches all of those."}, {"id": "Q65", "layer": "Recall", "anchor": "why", "label": "Why it matters to an architect", "stem": "What does the page say an expired domain renewal takes offline?", "options": ["Only the website; email has its own records", "Only the email, through the domain's MX records", "Nothing at first; the registrar keeps serving it", "The website and its email, at the same time"], "answer": 3, "explanation": "A forgotten renewal takes a website and its email offline at once."}, {"id": "Q66", "layer": "Judgement", "anchor": "experts", "label": "How experts think about it", "stem": "Why is a test from your own laptop weak evidence that a DNS change is done?", "options": ["It always queries the old name server", "Laptops never use recursive resolvers", "Laptops ignore TTLs on every record", "It shows only one resolver's cache"], "answer": 3, "explanation": "The change reaches everyone else as their own resolvers' copies expire."}, {"id": "Q67", "layer": "Judgement", "anchor": "experts", "label": "How experts think about it", "stem": "When does an expert say the time to plan a DNS change was?", "options": ["Whenever the registrar allows it", "One TTL before the change was made", "The moment the change is made", "A week after, when caches clear"], "answer": 1, "explanation": "The old TTL decides how long the old answer survives, so the lowering must happen at least one TTL ahead."}, {"id": "Q68", "layer": "Recall", "anchor": "experts", "label": "How experts think about it", "stem": "In the page's analogy, what does the TTL correspond to?", "options": ["The 'good until' time on each card", "The head office that knows every regional area", "The number of operators in the country", "The organisation's own switchboard"], "answer": 0, "explanation": "Resolvers are operators who write each number on a card with a 'good until' time and cannot be recalled."}, {"id": "Q69", "layer": "Applied", "anchor": "ex-records", "label": "RVW's public records, reviewed and designed", "stem": "In the zone file for ribblevalewater.example, a line reads `shop IN CNAME shop.cdn.example.net` with no final dot. What does the alias point at?", "options": ["shop.cdn.example.net.ribblevalewater.example", "shop.ribblevalewater.example itself", "shop.cdn.example.net, as written", "Nothing; the whole line is rejected as invalid"], "answer": 0, "explanation": "A name without a final dot has the zone's name appended, which is a common zone-file mistake."}, {"id": "Q70", "layer": "Recall", "anchor": "ex-records", "label": "RVW's public records, reviewed and designed", "stem": "In a zone file, what does `@` mean?", "options": ["The zone's apex", "The default TTL", "Any name at all", "The primary server"], "answer": 0, "explanation": "@ stands for the zone's own name; $TTL sets the default TTL."}, {"id": "Q71", "layer": "Judgement", "anchor": "ex-records", "label": "RVW's public records, reviewed and designed", "stem": "Why does RVW point www at its provider's endpoint name with a CNAME?", "options": ["The provider charges less for CNAME lookups than for A", "The provider can move addresses without RVW changing", "CNAMEs resolve faster than A records do", "CNAMEs are the only type that can be cached"], "answer": 1, "explanation": "The alias follows the provider's own records, so RVW does not need to track its addresses."}, {"id": "Q72", "layer": "Recall", "anchor": "ex-records", "label": "RVW's public records, reviewed and designed", "stem": "What is a dangling record?", "options": ["A record that is missing its trailing dot", "A record held only in the split-horizon internal copy", "A record whose TTL has run down to zero", "A record pointing at something that no longer exists"], "answer": 3, "explanation": "RVW's campaign CNAME still pointed at a provider endpoint deleted when the campaign ended."}, {"id": "Q73", "layer": "Judgement", "anchor": "ex-records", "label": "RVW's public records, reviewed and designed", "stem": "Why can a dangling CNAME let someone serve content under RVW's name?", "options": ["The registrar reassigns names that stop resolving", "Anyone can create the target name at the provider", "Expired CNAMEs are taken over by the TLD's registry", "Resolvers fall back to a random address on NXDOMAIN"], "answer": 1, "explanation": "When the target is in a provider's shared domain, whoever creates an endpoint with that name controls what RVW's name serves."}, {"id": "Q74", "layer": "Recall", "anchor": "ex-records", "label": "RVW's public records, reviewed and designed", "stem": "Why can a taken-over name often get a valid TLS certificate?", "options": ["Certificates for subdomains need no validation of any kind", "CAA records are ignored for CNAME targets", "Authorities check control of the name, which they now have", "The old certificate transfers with the endpoint name"], "answer": 2, "explanation": "Certificate authorities check control of the name, and the attacker now controls what it serves."}, {"id": "Q75", "layer": "Judgement", "anchor": "ex-records", "label": "RVW's public records, reviewed and designed", "stem": "Why does the page prefer alias records in Azure for resources that support them?", "options": ["Alias records are free while ordinary CNAMEs are charged", "An alias stops answering when its target is deleted", "Alias records cannot be changed by mistake", "Alias records are cached longer by resolvers"], "answer": 1, "explanation": "Tying the record's life to the resource's prevents a dangling name."}, {"id": "Q76", "layer": "Recall", "anchor": "ex-records", "label": "RVW's public records, reviewed and designed", "stem": "Where do organisations usually start a new DMARC policy, according to the page?", "options": ["p=reject, then relaxing it if mail is lost", "p=none, reading reports before moving to reject", "p=quarantine for a year, then removing it", "With no DMARC record at all until SPF is complete"], "answer": 1, "explanation": "Starting at p=none lets them read the reports before rejecting failing mail."}, {"id": "Q77", "layer": "Applied", "anchor": "ex-cutover", "label": "Predicting and planning a cut-over", "stem": "A record has TTL 7,200 and its address is changed with no preparation. When could the last resolvers still hand out the old address?", "options": ["Up to 4 hours after the change", "Up to 2 hours after the change", "Only a few seconds after the change", "Up to 1 hour after the change"], "answer": 1, "explanation": "Each resolver may keep the old answer for up to the old TTL: 7,200 s = 2 hours."}, {"id": "Q78", "layer": "Applied", "anchor": "ex-cutover", "label": "Predicting and planning a cut-over", "stem": "With TTL 1,800 and no preparation, about how long on average does a resolver that cached the record at a random moment keep the old answer?", "options": ["About 15 minutes", "About 1 minute", "About 30 minutes", "About 60 minutes"], "answer": 0, "explanation": "A random moment leaves on average half the TTL: 1,800 ÷ 2 = 900 s."}, {"id": "Q79", "layer": "Applied", "anchor": "ex-cutover", "label": "Predicting and planning a cut-over", "stem": "Customers must reach a new system within 2 minutes of a switch. What is the largest TTL caches may hold at the moment of the switch?", "options": ["60 seconds", "3,600 seconds", "120 seconds", "300 seconds"], "answer": 2, "explanation": "The worst case after the switch is the TTL in caches then: at most 120 s."}, {"id": "Q80", "layer": "Applied", "anchor": "ex-cutover", "label": "Predicting and planning a cut-over", "stem": "A record's TTL is 14,400 s. At the latest, how long before a switch must it be lowered?", "options": ["14 minutes", "1 day", "4 hours", "1 hour"], "answer": 2, "explanation": "At least one old TTL ahead: 14,400 s = 4 hours. The page leaves a day for margin."}, {"id": "Q81", "layer": "Recall", "anchor": "ex-cutover", "label": "Predicting and planning a cut-over", "stem": "Why did lowering the TTL to 60 do nothing at first in the prepared cut-over?", "options": ["The serial was not raised along with the new TTL", "Cached copies keep their old TTL until they expire", "The change had not reached the secondary", "Resolvers ignore TTLs below 300 seconds"], "answer": 1, "explanation": "The resolver still held its copy with 3,598 s left; only after that expired did it cache TTL 60."}, {"id": "Q82", "layer": "Judgement", "anchor": "ex-cutover", "label": "Predicting and planning a cut-over", "stem": "Why does RVW keep the old hosting answering for a day after the switch?", "options": ["Resolvers need it to raise the TTL again", "Clients that ignore TTLs still arrive there", "The registrar needs a day to update the NS", "Azure DNS charges less while both answer"], "answer": 1, "explanation": "Applications and devices that cache names, such as a Java process caching for ever, still arrive at the old address."}, {"id": "Q83", "layer": "Applied", "anchor": "ex-cutover", "label": "Predicting and planning a cut-over", "stem": "A minute's TTL on one name, with 1,000 resolvers each asking once a minute, for 30 days. About how many queries is that?", "options": ["1.44 million", "4.32 million", "86.4 million", "43.2 million"], "answer": 3, "explanation": "1,000 × 1,440 a day = 1.44 million a day; × 30 = 43.2 million."}, {"id": "Q84", "layer": "Recall", "anchor": "ex-hybrid", "label": "Designing name resolution between RVW's sites and Azure", "stem": "In RVW's hybrid design, where do spoke VNets send their DNS queries?", "options": ["To the Private Resolver's inbound endpoint", "Directly to the site DNS servers over ExpressRoute", "To 168.63.129.16 in their own VNet", "To the outbound endpoint's subnet"], "answer": 0, "explanation": "Every spoke's DNS setting is the inbound endpoint, so the private zones need linking to the hub only."}, {"id": "Q85", "layer": "Recall", "anchor": "ex-hybrid", "label": "Designing name resolution between RVW's sites and Azure", "stem": "How does a staff PC at a site resolve a storage account's private endpoint?", "options": ["The PC asks 168.63.129.16 over ExpressRoute directly", "Site DNS forwards the private-link zone to the inbound endpoint", "The PC resolves it on the internet, then uses NAT", "The outbound endpoint pushes the record to the site DNS servers"], "answer": 1, "explanation": "A conditional forwarder for each private-link zone sends queries to 10.40.3.4, which resolves through Azure-provided DNS."}, {"id": "Q86", "layer": "Judgement", "anchor": "ex-hybrid", "label": "Designing name resolution between RVW's sites and Azure", "stem": "Why forward whole private-link zones rather than individual records?", "options": ["Forwarders cannot hold individual record names", "New endpoints resolve without changes on site", "Records forwarded alone lose their TTLs", "Zones are cheaper to forward than records"], "answer": 1, "explanation": "Forwarding the parent zone name means each new private endpoint works with no site change."}, {"id": "Q87", "layer": "Recall", "anchor": "ex-hybrid", "label": "Designing name resolution between RVW's sites and Azure", "stem": "What forwarding timeout does Microsoft advise for Windows DNS servers sending queries to Azure?", "options": ["More than four seconds", "Less than one second", "More than sixty seconds", "Exactly two seconds"], "answer": 0, "explanation": "With shorter timeouts, private records may resolve to public addresses."}, {"id": "Q88", "layer": "Judgement", "anchor": "ex-hybrid", "label": "Designing name resolution between RVW's sites and Azure", "stem": "Where should the hybrid resolution paths be tested from?", "options": ["From the hub VNet, where the resolver itself is deployed", "From the Azure portal's DNS zone viewer only", "From any public resolver on the internet", "From where each path starts: a site PC and a spoke VM"], "answer": 3, "explanation": "Each path starts somewhere different, and a test from the hub misses the spokes' and sites' settings."}, {"id": "Q89", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "What default TTL does the page give for records that rarely change?", "options": ["86,400 seconds", "60 seconds", "3,600 seconds", "300 seconds"], "answer": 2, "explanation": "3,600 by default; 300 for names that may move or fail over; 60 only around a planned change; a day or more for NS and MX."}, {"id": "Q90", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "Which TTL suits a name used for failover?", "options": ["300 seconds", "3,600 seconds", "Two days", "60 seconds, always"], "answer": 0, "explanation": "300 s lets failover take effect in minutes without giving up all the protection of caching."}, {"id": "Q91", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "What does a registry lock add to a domain?", "options": ["DNSSEC signing of every record set", "Extra checks before its name servers can change", "A second name server hosted in another country", "Automatic renewal on the expiry date"], "answer": 1, "explanation": "For the main domains, a registry lock means name-server changes need extra checks."}, {"id": "Q92", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "What does the page prefer for internal names?", "options": ["Hosts files kept on each internal machine", "A split-horizon copy of every one of the public zones", "Their own names under an owned domain or .internal", "An invented TLD such as .corp or .lan"], "answer": 2, "explanation": "Split-horizon only where the same name must work from both sides, and then from one source."}, {"id": "Q93", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "One name is asked for by 1,000 resolvers with a TTL of 300 s. At £0.305 per million queries, about what does it cost in a 30-day month?", "options": ["£26.35", "£2.64", "£0.26", "£8.64"], "answer": 1, "explanation": "1,000 × 86,400 ÷ 300 = 288,000 a day; × 30 = 8.64 million; × £0.305 = £2.64."}, {"id": "Q94", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "Why does the page usually prefer a Private Resolver to two DNS VMs, though the VMs cost less?", "options": ["The resolver has no monthly charge at all", "VMs cannot hold forwarders for private zones", "VMs cannot answer queries from on-premises sites", "The VMs need patching, monitoring and DNS skills"], "answer": 3, "explanation": "£276.41 against £123.52, but the managed service needs no patching, high availability or BIND expertise."}, {"id": "Q95", "layer": "Recall", "anchor": "f-cutover", "label": "Some users still reach the old system long after a move", "stem": "Who keeps arriving at the old system days after a move?", "options": ["The new system's own health probes", "Clients that cache names and ignore the TTL", "Resolvers whose TTLs were set by the owner", "Visitors who typed the address by mistake"], "answer": 1, "explanation": "A long-running Java service, a device or a partner's integration that caches names itself."}, {"id": "Q96", "layer": "Recall", "anchor": "f-negative", "label": "The new record exists, but users still get \"not found\"", "stem": "How do you confirm a cached NXDOMAIN?", "options": ["The resolver returns SERVFAIL with EDE 22", "The record's TTL is zero on the authoritative server", "dig +trace stops at the TLD with a referral", "SOA in authority with a falling TTL; the server has it"], "answer": 3, "explanation": "dig through the resolver shows NXDOMAIN with the SOA counting down, while +norecurse to an authoritative server shows the record."}, {"id": "Q97", "layer": "Recall", "anchor": "f-negative", "label": "The new record exists, but users still get \"not found\"", "stem": "Which BIND command removes one name from a resolver's cache?", "options": ["dig +nssearch", "named-checkzone", "rndc reload", "rndc flushname"], "answer": 3, "explanation": "rndc flushname clears one name; Clear-DnsServerCache does the same job on Windows DNS."}, {"id": "Q98", "layer": "Judgement", "anchor": "f-serial", "label": "The answer depends on which name server is asked", "stem": "How does the page prevent forgotten serials?", "options": ["Generate zones and serials from a repository", "Flush every resolver straight after each change", "Set the SOA refresh to one minute", "Run a single authoritative server only"], "answer": 0, "explanation": "Generated zones and serials, plus monitoring that every server reports the same serial."}, {"id": "Q99", "layer": "Judgement", "anchor": "f-split", "label": "Staff cannot reach something every customer can", "stem": "What prevents records missing from the internal copy of a split zone?", "options": ["A shorter TTL on every record held in the internal copy of it", "Monitoring the office resolver's cache every minute", "One source, checked so each public name has an internal answer", "A conditional forwarder from the office to Azure DNS"], "answer": 2, "explanation": "Or stop copying the whole zone and delegate only the internal names."}, {"id": "Q100", "layer": "Recall", "anchor": "f-dangling", "label": "A forgotten name serves someone else's content", "stem": "How do you find dangling records in a zone?", "options": ["Compare the SOA serials on every one of the authoritative servers", "Resolve every CNAME and alias target, looking for NXDOMAIN", "Look for records with a TTL longer than a day", "Run named-checkzone and read its warnings"], "answer": 1, "explanation": "Targets returning NXDOMAIN are dangling; ones resolving outside the organisation's subscriptions are taken over."}, {"id": "Q101", "layer": "Applied", "anchor": "f-dnssec", "label": "After moving DNS host, the domain fails for some users only", "stem": "After a host move, some providers' customers get SERVFAIL, and `dig +cd` through the same resolver gets an answer. What is the likely cause?", "options": ["A cached NXDOMAIN from before the move", "A dangling CNAME at the zone's apex", "A forgotten serial on the new DNS host's name servers", "An old DS record at the registrar for an unsigned zone"], "answer": 3, "explanation": "+cd disables checking; validating resolvers reject answers that do not match the old key's DS record."}, {"id": "Q102", "layer": "Judgement", "anchor": "f-dnssec", "label": "After moving DNS host, the domain fails for some users only", "stem": "How should DNSSEC be handled in a DNS host move?", "options": ["Remove the DS first, wait the parent's TTL, move, sign again", "Switch off validation at every public resolver during the move", "Move first, then remove the DS once customers complain", "Keep the old DS; the new host inherits the old keys"], "answer": 0, "explanation": "Turn signing off and remove the DS in advance, wait for the parent's TTL, move, then sign at the new host."}, {"id": "Q103", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "20 popular names, each asked for by 2,000 resolvers. How many times more queries a month does a TTL of 60 cause than 3,600?", "options": ["The same", "3,600 times", "6 times", "60 times"], "answer": 3, "explanation": "Queries scale with 1 ÷ TTL: 3,600 ÷ 60 = 60."}, {"id": "Q104", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Those 20 names at TTL 60 give 1,728 million queries a month. At £0.305 per million for the first billion and £0.1525 after, what do they cost?", "options": ["£305.00", "£416.02", "£527.04", "£263.52"], "answer": 1, "explanation": "1,000 × 0.305 = £305; 728 × 0.1525 = £111.02; total £416.02."}, {"id": "Q105", "layer": "Recall", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Why does .local cause slow or failed lookups?", "options": ["Resolvers cache .local names for only one second at most", "Azure DNS refuses to host any .local zone", "It is a real TLD delegated on the internet", "It is reserved for multicast DNS, tried first by devices"], "answer": 3, "explanation": "Apple devices and others try multicast DNS first for .local; Microsoft advises against it for private zones."}, {"id": "Q106", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Using .internal for internal names, what must still be planned?", "options": ["A public DNS host for the zone", "A delegation from the public root", "A registrar account for the domain", "An internal certificate authority"], "answer": 3, "explanation": "No public certificate authority will issue for it, so certificates come from an internal one."}, {"id": "Q107", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "An audit of a 600-record zone finds 54 records pointing at nothing. What share is that?", "options": ["9%", "5.4%", "54%", "11%"], "answer": 0, "explanation": "54 ÷ 600 = 0.09, 9%, each a possible takeover."}, {"id": "Q108", "layer": "Recall", "anchor": "as-design", "label": "Assessing a design", "stem": "What should an assessor find for the authoritative servers?", "options": ["Servers in the same rack for low latency", "At least two, on separate networks and providers", "Every server signing with its own DNSSEC key", "One server, so there is no chance of disagreement"], "answer": 1, "explanation": "A hosted service with anycast meets this."}, {"id": "Q109", "layer": "Recall", "anchor": "as-design", "label": "Assessing a design", "stem": "What should an assessor find for DNSSEC?", "options": ["Never signed, because it adds a way to fail", "Always signed, whatever the host supports", "Signed with an owner, or deliberately not signed", "Signed only on the internal split-horizon copy"], "answer": 2, "explanation": "Either signed with an owner and a written host-move procedure, or a deliberate decision not to sign."}, {"id": "Q110", "layer": "Applied", "anchor": "as-run", "label": "Investigating \"it works for some people and not others\"", "stem": "Authoritative servers agree and are right, but one user's resolver returns the old answer with 1,200 s left. What is the cure?", "options": ["Time, or a flush of that resolver", "Remove the DS record at the registrar", "Add the record to the internal copy", "Raise the zone's serial and reload"], "answer": 0, "explanation": "Servers right and a resolver wrong means a cache; servers disagreeing means the zone; office and outside disagreeing means the split view."}, {"id": "Q111", "layer": "Recall", "anchor": "as-run", "label": "Investigating \"it works for some people and not others\"", "stem": "Which PowerShell command shows a Windows machine's own DNS cache?", "options": ["Add-DnsServerConditionalForwarderZone", "Get-DnsClientCache", "Resolve-DnsName -DnsOnly", "Clear-DnsServerCache"], "answer": 1, "explanation": "Step 4 checks the user's machine for its own cache and hosts-file entries."}, {"id": "Q112", "layer": "Recall", "anchor": "as-run", "label": "Investigating \"it works for some people and not others\"", "stem": "Which three things does the page say to read in every dig answer?", "options": ["Serial, refresh and retry", "Status, flags and TTL", "Class, type and section counts", "Query time, server and size"], "answer": 1, "explanation": "The status, the aa flag and the TTL say what answered and how long a wrong answer will last."}, {"id": "Q113", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What does a DS record hold?", "options": ["The zone's serial and negative-caching time", "The list of a zone's authoritative servers", "A parent's fingerprint of its child's key", "Which authorities may issue certificates"], "answer": 2, "explanation": "Each parent publishes a DS record for its child's key, forming a chain of trust from the root."}, {"id": "Q114", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Does Azure-provided DNS validate DNSSEC?", "options": ["Yes, for every name it resolves", "Only when a DS record exists", "Only for names held in Azure Private DNS zones", "No, though Azure DNS can sign public zones"], "answer": 3, "explanation": "Azure DNS can sign public zones; Azure-provided DNS at 168.63.129.16 does not validate."}, {"id": "Q115", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What is a protective DNS service?", "options": ["A resolver that refuses known-malicious domains", "A registrar lock on name-server changes", "A hosted zone that signs every record set", "An anycast network for authoritative servers"], "answer": 0, "explanation": "The NCSC's PDNS is free to eligible public-sector organisations."}, {"id": "Q116", "layer": "Judgement", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Why are resolver query logs worth keeping?", "options": ["Malware can hide data in queries to its own domain", "Registrars require them to renew a domain", "They are needed for zone transfers to work", "They let resolvers skip the root servers the next time round"], "answer": 0, "explanation": "DNS is a channel out of a network; logs show it, but they identify people, so UK GDPR applies."}, {"id": "Q117", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "A company hosts 40 public zones in Azure DNS at £0.3813 each for the first 25 and £0.0763 after. What do the zones cost a month?", "options": ["£10.68", "£3.05", "£15.25", "£9.91"], "answer": 0, "explanation": "25 × 0.3813 = £9.53; 15 × 0.0763 = £1.14; total £10.68."}, {"id": "Q118", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "A month has 1,500 million public queries. At £0.305 per million for the first billion and £0.1525 after, what do they cost?", "options": ["£305.00", "£381.25", "£457.50", "£228.75"], "answer": 1, "explanation": "1,000 × 0.305 = £305; 500 × 0.1525 = £76.25; total £381.25."}, {"id": "Q119", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Two regions each have a Private Resolver with an inbound and an outbound endpoint (£137.2527 each) and one ruleset (£1.9063). What is the monthly total?", "options": ["£276.41", "£549.01", "£278.32", "£552.82"], "answer": 3, "explanation": "4 × 137.2527 = £549.01; 2 × 1.9063 = £3.81; total £552.82."}, {"id": "Q120", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "An AWS Route 53 Resolver inbound endpoint has three IP addresses at US$0.125 an hour each. What is it for a 730-hour month?", "options": ["US$182.50", "US$273.75", "US$91.25", "US$365.00"], "answer": 1, "explanation": "3 × 0.125 × 730 = US$273.75."}, {"id": "Q121", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Under the CAF, which DNS items belong in the asset inventory (principle A3)?", "options": ["Domains, zones, registrar accounts and name servers", "Only the resolvers that staff machines use", "Every individual record set with its TTL", "Only the public zones that customers can resolve"], "answer": 0, "explanation": "They support essential functions, so they need owners and renewal dates."}, {"id": "Q122", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "In the project, what stands in for the hour of waiting during the prepared cut-over?", "options": ["Lowering the TTL to zero, then back to 60", "Restarting ns1 and ns2 with docker restart", "Raising the serial twice in quick succession", "Flushing the resolver's cache with rndc flush"], "answer": 3, "explanation": "rndc flush empties the cache, as if the old copies had expired."}, {"id": "Q123", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "Why does the lab's resolver set `dnssec-validation no`?", "options": ["Validation needs TCP port 853", "It speeds up the zone transfers", "BIND cannot validate in containers", "The lab's root is not signed"], "answer": 3, "explanation": "A validating resolver would reject every answer from an unsigned root."}, {"id": "Q124", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "How does the project make ns1 silent, like an unreachable server?", "options": ["Stopping named with rndc stop", "Deleting the zone file from ns1", "An nft rule dropping UDP port 53", "Removing ns1 from the NS records"], "answer": 2, "explanation": "A stopped server refuses at once; dropping packets makes it silent, as an unreachable one would be."}, {"id": "Q125", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A TLD publishes a delegation with TTL 86,400 s. The old servers' zones are deleted 4 hours after the name-server change. For how long might some resolvers still send users to the old servers?", "options": ["Up to 28 hours", "Up to 24 hours", "Up to 4 hours", "Up to 20 hours"], "answer": 3, "explanation": "24 − 4 = 20 hours, as in the utilities scenario's 48 − 6 = 42."}, {"id": "Q126", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "What is the lesson of the utilities DNS move?", "options": ["Keep the old servers answering for the parent's TTL", "Lower every record's TTL before the move", "Never move zones to a cloud DNS service", "Ask the TLD's registry to flush every resolver's cache"], "answer": 0, "explanation": "A name-server change is governed by the parent's TTL, which the zone owner does not control."}, {"id": "Q127", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Why did the hospital's integration engine fail after the old API servers were switched off?", "options": ["Its resolver ignored the lowered TTL", "The new API's record was missing internally", "The record had dangled at the provider", "It cached the name for the life of its process"], "answer": 3, "explanation": "DNS did its job; the Java engine had resolved the name once at start-up and never asked again."}, {"id": "Q128", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "An engine queues 2,000 messages a day for three days before a restart. How many are queued in all?", "options": ["4,000", "7,750", "2,000", "6,000"], "answer": 3, "explanation": "2,000 × 3 = 6,000."}, {"id": "Q129", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Why did the council's domain expire?", "options": ["Its DS record no longer matched", "The TLD withdrew the delegation", "The registrar went out of business", "Reminders went to a leaver's mailbox"], "answer": 3, "explanation": "The domain was held by a supplier, and renewal reminders went to an employee who had left."}, {"id": "Q130", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Which DNS changes really are bound by someone else's TTL, often two days?", "options": ["TTL changes on a record", "Changes to MX records only", "Every record change in a zone", "Delegation changes at the parent"], "answer": 3, "explanation": "Record changes take at most their old TTL, which the owner controls; the parent's delegation TTL is not the owner's."}, {"id": "Q131", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Does a CNAME redirect a visitor's browser to the other site?", "options": ["No; the browser still asks for the original name", "No; CNAMEs are used only for email delivery", "Yes; the browser shows the target name instead", "Yes, but only for sites served over HTTPS"], "answer": 0, "explanation": "It only tells resolvers where the address is, so the server and its certificate must accept the original name."}, {"id": "Q132", "layer": "Judgement", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Does putting a service's name in a private zone make the service private?", "options": ["Yes, once the zone is linked to a VNet", "Yes; nobody can reach an unnamed address", "Only when the zone uses the .internal TLD", "No; a name is not a control on access"], "answer": 3, "explanation": "Anyone who knows or guesses the address can connect unless the network or service blocks them."}, {"id": "Q133", "layer": "Applied", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "A firewall allows only UDP port 53. Which lookups are most likely to fail?", "options": ["Names whose records have very short TTLs", "Names with many records, or signed with DNSSEC", "Names in zones with only two name servers", "Names that are answered from a resolver's cache"], "answer": 1, "explanation": "Large answers need TCP, so they fail intermittently when only UDP is allowed."}, {"id": "Q134", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "What does DNSSEC do?", "options": ["Encrypts queries so nobody sees the names", "Signs records so forgeries can be detected", "Moves DNS lookups from UDP to HTTPS", "Hides a zone's records from the public"], "answer": 1, "explanation": "DNSSEC adds signatures and a chain of trust from the root; it encrypts nothing. DNS over HTTPS is what hides lookups."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p01-t11-dns.html';
+    var KEY='sa-qb-p01-t11';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id];
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>

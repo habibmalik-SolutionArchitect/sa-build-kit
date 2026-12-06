@@ -1,0 +1,1113 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T03 Operating systems, processes and services — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Topic page · P01-T03 Operating systems, processes and services · template v1.3-SA">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T03</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a class="on" href="sa_curriculum.html#p01-t03"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t03-operating-systems-processes-and-services-questions.html"><span class="n">QB</span><span class="t">Question bank</span></a><a href="p01-t04-virtualisation-and-containers.html"><span class="n">→</span><span class="t">P01-T04 Virtualisation and containers</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#concept" data-id="concept" style="--h:198"><span class="no">01</span>The concept</a><a href="#why" data-id="why" style="--h:198"><span class="no">02</span>Why it matters</a><a href="#experts" data-id="experts" style="--h:198"><span class="no">03</span>How experts think</a><a href="#examples" data-id="examples" style="--h:198"><span class="no">04</span>Worked examples</a><a href="#decision" data-id="decision" style="--h:198"><span class="no">05</span>Making the decision</a><a href="#fails" data-id="fails" style="--h:198"><span class="no">06</span>How it fails</a><a href="#antipatterns" data-id="antipatterns" style="--h:198"><span class="no">07</span>Anti-patterns</a><a href="#assess" data-id="assess" style="--h:198"><span class="no">08</span>Assess and investigate</a><a href="#security-cost" data-id="security-cost" style="--h:198"><span class="no">09</span>Security, cost, compliance</a><a href="#project" data-id="project" style="--h:198"><span class="no">10</span>Hands-on project</a><a href="#scenarios" data-id="scenarios" style="--h:198"><span class="no">11</span>Real-world scenarios</a><a href="#misconceptions" data-id="misconceptions" style="--h:198"><span class="no">12</span>Misconceptions</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"concept": {"h": 198, "label": "Section 01", "items": [["Kernel and user space", "c-kernel"], ["Processes and threads", "c-processes"], ["Exit codes and signals", "c-exit"], ["Services", "c-services"], ["Users and permissions", "c-users"], ["Least privilege", "c-privilege"], ["Linux and Windows", "c-linux-windows"], ["The command line", "c-cli"], ["Artefacts table", "c-artefacts"], ["Key terms", "key-terms"], ["The layers", "build-up"], ["Compared", "compare"]]}, "why": {"h": 198, "label": "Section 02", "items": []}, "experts": {"h": 198, "label": "Section 03", "items": [["Expert frame", "expert-frame"]]}, "examples": {"h": 198, "label": "Section 04", "items": [["The unit file", "ex-unit"], ["A scheduled export", "ex-script"], ["On Windows Server", "ex-windows"]]}, "decision": {"h": 198, "label": "Section 05", "items": []}, "fails": {"h": 198, "label": "Section 06", "items": [["Service as root", "f-root"], ["Start limit", "f-loop"], ["Ignored SIGTERM", "f-term"], ["Open files", "f-nofile"], ["Silent job", "f-silent"]]}, "antipatterns": {"h": 198, "label": "Section 07", "items": []}, "assess": {"h": 198, "label": "Section 08", "items": [["Assessing a design", "as-design"], ["Checking a service", "as-run"]]}, "security-cost": {"h": 198, "label": "Section 09", "items": []}, "project": {"h": 198, "label": "Section 10", "items": []}, "scenarios": {"h": 198, "label": "Section 11", "items": []}, "misconceptions": {"h": 198, "label": "Section 12", "items": []}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T03 · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">Operating systems, processes and services</span></h1>
+  <div class="meta"><span class="pill"><span class="tier t-working">Working</span></span><span class="pill">Study time <b>≈ 2 h 30 min</b></span><span class="pill">File <b>p01-t03-operating-systems-processes-and-services.html</b></span></div>
+  <div class="tags"><span class="tl">Prerequisites</span><a class="chip" href="p01-t01-what-a-computer-does.html">P01-T01</a><a class="chip" href="p01-t02-data-representation-and-units.html">P01-T02</a></div>
+  <div class="tags"><span class="tl">Key concepts</span><span class="chip">Kernel</span><span class="chip">Process</span><span class="chip">Exit code</span><span class="chip">Signal</span><span class="chip">Service</span><span class="chip">Least privilege</span><span class="chip">Bash and PowerShell</span></div>
+</div>
+<div class="content">
+
+<!-- 01 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 01</div><h2 id="concept">The concept from first principles</h2><p class="tagline">One kernel, many processes, and an identity for each</p></div>
+
+<h3 id="c-kernel">The kernel and user space</h3>
+<p>An <dfn class="term">operating system</dfn> (OS) is the software that shares one computer's processor (CPU, central processing unit), memory, storage and network between many programs, and stops them interfering with each other. Its core is the <dfn class="term">kernel</dfn>: the one program that runs with full control of the hardware. Linux is a kernel; Ubuntu is a <dfn class="term">distribution</dfn>, the Linux kernel packaged with the commands, libraries and service manager that make a usable system. Windows Server has its own kernel, inside one product.</p>
+<p>The processor itself enforces the split. It runs code in one of two modes: <dfn class="term">kernel mode</dfn>, where any instruction and any memory address is allowed, and <dfn class="term">user mode</dfn>, where touching hardware or another program's memory is refused. The kernel runs in kernel mode; every other program runs in user mode, in what is called <dfn class="term">user space</dfn>. A program that needs something only the kernel can do, such as reading a file, sending network data or starting another program, makes a <dfn class="term">system call</dfn>: a controlled request that switches the processor into kernel mode, lets the kernel check the request and carry it out, and switches back. <dfn class="term">Drivers</dfn>, the code that operates a particular disk or network card, run inside the kernel too.</p>
+<p>That boundary is what makes a server safe to share. A bug in one program can crash that program but cannot overwrite the kernel or another program's memory, because every request crosses a checkpoint where the kernel asks: is this program allowed to do this? The answer depends on <em>who</em> the program is running as, which is why identity runs through the rest of this page.</p>
+<figure class="diagram" id="dg-layers">
+<svg viewBox="0 0 900 300" role="img" aria-labelledby="dgk-t dgk-d"><title id="dgk-t">User space, the system call boundary and the kernel</title><desc id="dgk-d">Three programs run in user space: the meter-reading ingest service as user meteringest, a backup job as root, and a shell as an administrator. Each asks the kernel for work through system calls. The kernel checks each request against the caller's identity, then schedules processes, manages memory, handles files and the network, and drives the hardware through drivers. Below it is the hardware.</desc>
+<rect class="svg-box" x="20" y="20" width="250" height="70" rx="12"/><text class="svg-tb" x="36" y="48">meter-ingest service</text><text class="svg-tm" x="36" y="70">runs as user meteringest</text>
+<rect class="svg-box" x="325" y="20" width="250" height="70" rx="12"/><text class="svg-tb" x="341" y="48">nightly backup job</text><text class="svg-tm" x="341" y="70">runs as root</text>
+<rect class="svg-box" x="630" y="20" width="250" height="70" rx="12"/><text class="svg-tb" x="646" y="48">administrator's shell</text><text class="svg-tm" x="646" y="70">runs as a named person</text>
+<text class="svg-tm" x="20" y="112">user space: user mode, each program in its own memory</text>
+<path class="svg-line" d="M145 90 V140"/><path class="svg-line" d="M139 132 L145 140 L151 132"/>
+<path class="svg-line" d="M450 90 V140"/><path class="svg-line" d="M444 132 L450 140 L456 132"/>
+<path class="svg-line" d="M755 90 V140"/><path class="svg-line" d="M749 132 L755 140 L761 132"/>
+<line x1="20" y1="146" x2="880" y2="146" stroke="var(--violet)" stroke-width="2" stroke-dasharray="6 5"/>
+<text class="svg-tm" x="600" y="138">system calls: checked against identity</text>
+<rect class="svg-acc" x="20" y="158" width="860" height="70" rx="12"/><text class="svg-tb" x="36" y="186">Kernel (kernel mode)</text><text class="svg-tm" x="36" y="208">schedules processes · manages memory · files and network · permission checks · drivers</text>
+<rect class="svg-alt" x="20" y="240" width="860" height="46" rx="12"/><text class="svg-tb" x="36" y="268">Hardware: processor, memory, disks, network card</text>
+</svg>
+<figcaption>Notice that the three programs reach the hardware only through the kernel, and the kernel's answer to each request depends on the identity on the left of each box, not on what the program is.</figcaption>
+</figure>
+
+<h3 id="c-processes">Processes and threads</h3>
+<p>A <dfn class="term">program</dfn> is a file of instructions on disk. A <dfn class="term">process</dfn> is one running copy of it: the instructions loaded into memory, plus everything the kernel keeps for that run. Start the same program twice and you have two processes. The kernel gives each process a number, its <dfn class="term">process ID</dfn> (PID); a private range of memory addresses; a list of open files; its own set of <dfn class="term">environment variables</dfn>, named settings such as <code>PATH</code> that the program can read; and, crucially, an owner, the user it runs as.</p>
+<p>Every process is started by another, its <dfn class="term">parent</dfn>, whose PID it records as its PPID (parent process ID), so the processes on a machine form a tree. On Linux the root of the tree is PID 1, the <dfn class="term">init process</dfn>, which the kernel starts at boot and which starts everything else. On Ubuntu, and on most Linux distributions, PID 1 is <dfn class="term">systemd</dfn>, the service manager described below. The real capture below is from the Ubuntu 26.04 lab used on this page, which runs one example service throughout: the meter-reading ingest of Ribble Vale Water (RVW), the fictional north-west water company this curriculum designs for. It is a small program in Python, a programming language, that receives readings from customers' smart meters and appends them to a file for billing. <code>ps</code> lists processes; <code>-e</code> means every process, <code>-o</code> picks the columns, and <code>--forest</code> draws the tree.</p>
+<div class="code"><div class="code-head"><span>ps on Ubuntu 26.04.1, selected lines · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ ps -eo pid,ppid,user,stat,nlwp,rss,args --forest</span>
+<span class="out">    PID    PPID USER     STAT NLWP   RSS COMMAND</span>
+<span class="out hl">      1<span class="mk">1</span>       0 root     Ss      1 14280 /sbin/init</span>
+<span class="out">     27       1 root     S&lt;s     1 13392 /usr/lib/systemd/systemd-journald</span>
+<span class="out hl">    157     1<span class="mk">2</span> meterin+<span class="mk">3</span> Ss<span class="mk">4</span>      1<span class="mk">5</span> 19908 /usr/bin/python3 /opt/meter-ingest/ingest.py</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Value</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>PID 1</td><td>The init process. <code>/sbin/init</code> is a link to systemd. It runs as <code>root</code>, the Linux all-powerful account.</td></tr>
+<tr><td><span class="mk">2</span></td><td>PPID 1</td><td>The ingest service's parent is systemd: systemd started it and will be told when it ends.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>meterin+</code></td><td>The owner, <code>meteringest</code>, cut to eight characters. This service is not root.</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>Ss</code></td><td>The state: <code>S</code> is sleeping, waiting for work, which is normal for a service; <code>s</code> marks the leader of its session (a session is a group of processes started together). Other states: <code>R</code> running, <code>D</code> waiting on storage and unable to be interrupted, <code>Z</code> finished but not yet collected (below).</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>NLWP</code></td><td>Number of threads. <code>RSS</code> is the memory it is using, in KiB. The other line, <code>systemd-journald</code>, is the log collector described under services.</td></tr>
+</tbody></table></div>
+<p>A <dfn class="term">thread</dfn> is one stream of instructions inside a process (P01-T01 showed threads being scheduled onto cores). A process starts with one thread and may create more. The difference that matters to an architect is what they share: <strong>threads in one process share its memory and its identity; separate processes share neither</strong>. Threads are cheap to create and can pass data instantly, but one thread that corrupts memory can bring down all of them. Separate processes are isolated by the kernel, at the cost of more memory and slower communication. A web server that handles each request in a thread trades isolation for speed. In the lab, a Python program that started four extra threads showed <code>NLWP 5</code> in <code>ps</code>, and <code>ps -L</code>, which lists threads, showed five lines with the same PID.</p>
+<p>When a process finishes, it leaves a small record holding its <a href="#c-exit">exit code</a> until its parent reads it. Until then it shows in <code>ps</code> with state <code>Z</code> and the label <code>&lt;defunct&gt;</code>: a <dfn class="term">zombie</dfn>. A zombie uses no processor or memory beyond that record; thousands of them mean a parent program that never collects its children, which is a bug in the parent. If a parent dies first, its children are handed to PID 1, which collects them.</p>
+<p>Windows has the same ideas with different names: processes have PIDs, belong to a user, contain threads and have a parent. Task Manager and the PowerShell command <code>Get-Process</code> list them. Windows does not keep zombies in the same way, and has no single PID 1; the closest equivalent to systemd is the <a href="#c-services">Service Control Manager</a>.</p>
+<figure class="diagram" id="dg-lifecycle">
+<svg viewBox="0 0 900 250" role="img" aria-labelledby="dgl-t dgl-d"><title id="dgl-t">The life of a process, from start to exit code</title><desc id="dgl-d">A parent process asks the kernel to start a program. The new process runs, sleeping when it waits for work. It ends either by exiting with a code it chooses, or by being ended by a signal. Either way it becomes a zombie holding its exit code until the parent collects it, and then it is gone.</desc>
+<rect class="svg-box" x="10" y="90" width="140" height="70" rx="12"/><text class="svg-tb" x="26" y="120">Parent</text><text class="svg-tm" x="26" y="142">asks the kernel</text>
+<path class="svg-line" d="M150 125 H190"/><path class="svg-line" d="M182 119 L190 125 L182 131"/>
+<rect class="svg-acc" x="196" y="60" width="190" height="130" rx="12"/><text class="svg-tb" x="212" y="90">Running process</text><text class="svg-tm" x="212" y="114">R: running</text><text class="svg-tm" x="212" y="134">S: sleeping, waiting</text><text class="svg-tm" x="212" y="154">D: waiting on storage</text>
+<path class="svg-line" d="M386 95 H470"/><path class="svg-line" d="M462 89 L470 95 L462 101"/>
+<path class="svg-line" d="M386 160 H470"/><path class="svg-line" d="M462 154 L470 160 L462 166"/>
+<rect class="svg-box" x="476" y="70" width="170" height="50" rx="10"/><text class="svg-t" x="490" y="100">exits: code 0–255</text>
+<rect class="svg-alt" x="476" y="135" width="170" height="50" rx="10"/><text class="svg-t" x="490" y="165">ended by a signal</text>
+<path class="svg-line" d="M646 95 C 680 95, 680 125, 712 125"/><path class="svg-line" d="M646 160 C 680 160, 680 125, 712 125"/><path class="svg-line" d="M704 119 L712 125 L704 131"/>
+<rect class="svg-box" x="718" y="90" width="170" height="70" rx="12"/><text class="svg-tb" x="734" y="118">Zombie (Z)</text><text class="svg-tm" x="734" y="140">holds exit code</text>
+<path class="svg-line" d="M803 90 V 40 H 80 V 88" stroke-dasharray="5 4"/><path class="svg-line" d="M74 80 L80 88 L86 80"/>
+<text class="svg-tm" x="300" y="32">the parent reads the exit code; the record is removed</text>
+<text class="svg-tm" x="476" y="215">signal ends it: code reported as 128 + signal number</text>
+</svg>
+<figcaption>Notice that both endings arrive at the same place: an exit code waiting for the parent. That code is the only thing a supervisor or scheduler learns about how the run went.</figcaption>
+</figure>
+
+<h3 id="c-exit">Exit codes and signals</h3>
+<p>Every process ends with an <dfn class="term">exit code</dfn>, a number from 0 to 255 that it hands to its parent. The convention is universal and simple: <strong>0 means success, anything else means failure</strong>, and the program decides which non-zero number means what. Supervisors, schedulers and deployment pipelines decide what to do next almost entirely from this number, so a program that exits 0 after failing has hidden its failure from everything around it.</p>
+<p>A <dfn class="term">signal</dfn> is a short message the kernel delivers to a process, sent by another process or by the kernel itself. Each has a number and a name. Four matter day to day:</p>
+<div class="tw"><table><thead><tr><th>Signal</th><th>Number</th><th>Meaning</th><th>Can the program handle it?</th></tr></thead><tbody>
+<tr><td><code>SIGTERM</code></td><td>15</td><td>"Please stop." The polite request supervisors send first. The default for <code>kill</code>.</td><td>Yes: finish in-flight work, close files, then exit</td></tr>
+<tr><td><code>SIGKILL</code></td><td>9</td><td>Stop now. The kernel removes the process; no clean-up runs.</td><td>No</td></tr>
+<tr><td><code>SIGINT</code></td><td>2</td><td>Interrupt; what <kbd>Ctrl</kbd>+<kbd>C</kbd> sends in a terminal, the window where commands are typed.</td><td>Yes</td></tr>
+<tr><td><code>SIGHUP</code></td><td>1</td><td>Originally "the terminal hung up"; many services treat it as "reload your configuration".</td><td>Yes</td></tr>
+</tbody></table></div>
+<p>When a signal ends a process, the shell reports its exit code as <strong>128 plus the signal number</strong>: 143 for <code>SIGTERM</code>, 137 for <code>SIGKILL</code>, 130 for <kbd>Ctrl</kbd>+<kbd>C</kbd>. P01-T01 met 137 from the out-of-memory killer; the same code appears whenever anything sends <code>SIGKILL</code>, so 137 says how a process died, not why. The real capture below shows the codes a shell reports. Bash, the usual Linux command shell (the program that reads and runs typed commands, <a href="#c-cli">below</a>), keeps the last exit code in <code>$?</code>; <code>&amp;</code> starts a command in the background and <code>$!</code> is its PID.</p>
+<div class="code"><div class="code-head"><span>Exit codes in Bash 5.3 on Ubuntu 26.04.1, each line run with <code>bash -c</code> · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ nosuchcommand; echo "exit code: $?"</span>
+<span class="out">bash: line 1: nosuchcommand: command not found</span>
+<span class="out hl">exit code: 127<span class="mk">1</span></span>
+<span class="cmd">$ ./report.sh; echo "exit code: $?"</span>
+<span class="out">bash: line 1: ./report.sh: Permission denied</span>
+<span class="out hl">exit code: 126<span class="mk">2</span></span>
+<span class="cmd">$ bash -c "exit 300"; echo "exit code: $?"</span>
+<span class="out hl">exit code: 44<span class="mk">3</span></span>
+<span class="cmd">$ sleep 60 &amp; kill -TERM $!; wait $!; echo "exit code: $?"</span>
+<span class="out hl">exit code: 143<span class="mk">4</span></span>
+<span class="cmd">$ sleep 60 &amp; kill -KILL $!; wait $!; echo "exit code: $?"</span>
+<span class="out">bash: line 1:   400 Killed                     sleep 60</span>
+<span class="out hl">exit code: 137<span class="mk">5</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Code</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>127</td><td>Command not found: the shell searched every folder in <code>PATH</code> and found nothing with that name.</td></tr>
+<tr><td><span class="mk">2</span></td><td>126</td><td>Found but cannot be run: here the file has no execute permission (<a href="#c-users">below</a>).</td></tr>
+<tr><td><span class="mk">3</span></td><td>44</td><td>Codes are one byte, so 300 wraps to 300 − 256 = 44 (P01-T02). Programs should use 0–125 for their own meanings.</td></tr>
+<tr><td><span class="mk">4</span></td><td>143</td><td>128 + 15: ended by <code>SIGTERM</code>. <code>sleep</code> does not handle it, so it ended at once.</td></tr>
+<tr><td><span class="mk">5</span></td><td>137</td><td>128 + 9: ended by <code>SIGKILL</code>. <code>wait</code> waits for a background process and returns its code.</td></tr>
+</tbody></table></div>
+<p>Windows uses 32-bit exit codes, so its numbers can be much larger (they are often shown in hexadecimal, P01-T02, such as <code>0xC0000005</code>, an illegal memory access), but 0 still means success. PowerShell keeps the exit code of the last program it ran in <code>$LASTEXITCODE</code>.</p>
+<p>Signals are how a service is stopped well. A <dfn class="term">graceful shutdown</dfn> means that on <code>SIGTERM</code> the program stops accepting new work, finishes what it has, writes everything to disk and exits 0. Supervisors give it a fixed time to do so, then send <code>SIGKILL</code>: <strong>systemd waits 90 seconds by default, Docker 10 seconds</strong> for a Linux container. Docker is the container tool used in this curriculum's hands-on projects; a <dfn class="term">container</dfn> is a process run with its own isolated view of the system (P01-T04). Work still in progress at that moment is lost.</p>
+
+<h3 id="c-services">Services and how they are supervised</h3>
+<p>A <dfn class="term">service</dfn> is a program that runs in the background without a person at a keyboard, starts with the machine and waits for work: a web server, a database, the meter-reading ingest. Linux traditionally calls one a <dfn class="term">daemon</dfn>. A service needs something to look after it, a <dfn class="term">service manager</dfn> or supervisor, which does six jobs:</p>
+<ol>
+<li><strong>Start it at boot,</strong> in the right order, after the things it depends on.</li>
+<li><strong>Run it as the right identity,</strong> with the right limits.</li>
+<li><strong>Collect its output</strong> into a log.</li>
+<li><strong>Notice when it ends</strong>, through its exit code or signal.</li>
+<li><strong>Restart it</strong> when it fails, without restarting forever.</li>
+<li><strong>Stop it well</strong>: <code>SIGTERM</code>, a time limit, then <code>SIGKILL</code>.</li>
+</ol>
+<p>On Linux that is systemd. Each service is described by a <dfn class="term">unit file</dfn>, a short text file of settings, read in full in <a href="#ex-unit">Section 04</a>. <code>systemctl</code> is the command that controls units: <code>systemctl start</code>, <code>stop</code>, <code>restart</code>, <code>status</code>, and <code>systemctl enable</code>, which makes a unit start at boot. Output a service writes goes to the <dfn class="term">journal</dfn>, systemd's log store, run by the <code>systemd-journald</code> process seen above; <code>journalctl -u</code> followed by a unit's name reads it. A unit can also be started on a schedule by a companion <dfn class="term">timer</dfn> unit, the modern replacement for <code>cron</code>, the older Linux scheduler.</p>
+<div class="code"><div class="code-head"><span>systemctl status on Ubuntu 26.04.1 (systemd 259) · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ systemctl status meter-ingest --no-pager -n 3</span>
+<span class="out">● meter-ingest.service - RVW meter-reading ingest service</span>
+<span class="out hl">     Loaded: loaded (/etc/systemd/system/meter-ingest.service; enabled<span class="mk">1</span>; preset: enabled)</span>
+<span class="out hl">     Active: active (running)<span class="mk">2</span> since Tue 2026-12-01 09:44:05 UTC; 8s ago</span>
+<span class="out"> Invocation: e0da4cc7339643c6bcd65592c41110da</span>
+<span class="out hl">   Main PID: 157 (python3)<span class="mk">3</span></span>
+<span class="out">        CPU: 58ms</span>
+<span class="out hl">     CGroup: /docker/7956deac9acf0011f3e33c6242167899a338a739b2bada73bc4f8f44a0e94883/system.slice/meter-ingest.service<span class="mk">4</span></span>
+<span class="out">             └─157 /usr/bin/python3 /opt/meter-ingest/ingest.py</span>
+<span class="out"></span>
+<span class="out">Dec 01 09:44:05 7956deac9acf systemd[1]: Started meter-ingest.service - RVW meter-reading ingest service.</span>
+<span class="out hl">Dec 01 09:44:05 7956deac9acf python3[157]: meter-ingest started as uid 994, writing to /var/lib/meter-ingest/readings.log<span class="mk">5</span></span>
+<span class="out">Dec 01 09:44:07 7956deac9acf python3[157]: request: "POST / HTTP/1.1" 202 -</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>enabled</code></td><td>The unit file it was loaded from, and that it will start at boot. <code>disabled</code> would mean it runs only when started by hand. <code>preset: enabled</code> is the distribution's default for this setting.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>active (running)</code></td><td>Its state now, with the time it started in UTC, Coordinated Universal Time. <code>failed</code> means it ended with an error and systemd stopped restarting it. <code>Invocation</code> is an ID for this run of the service.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Main PID</td><td>The process systemd watches; when it ends, the service has ended.</td></tr>
+<tr><td><span class="mk">4</span></td><td>CGroup</td><td>A <dfn class="term">control group</dfn>, the kernel feature systemd uses to keep track of every process a service starts and to limit their resources (P01-T04). The path begins <code>/docker/</code> because this lab runs inside a container; on a normal server it begins <code>/system.slice/</code>. <code>CPU</code> above is the processor time it has used.</td></tr>
+<tr><td><span class="mk">5</span></td><td>log lines</td><td>The last lines from the journal. The service reports its user number, 994: it is not root, which is user 0. The last line is a reading arriving: an HTTP request (HTTP is the web's protocol, P01-T12) of type <code>POST</code>, which sends data, answered with status 202, "accepted".</td></tr>
+</tbody></table></div>
+<p>On Windows Server the same jobs are done by the <dfn class="term">Service Control Manager</dfn> (SCM). Each service has a <dfn class="term">startup type</dfn>: Automatic (at boot), Automatic (Delayed Start) (shortly after boot, to spread the load), Manual or Disabled. Its <dfn class="term">recovery actions</dfn> say what to do on the first, second and later failures: restart the service, run a program, or restart the computer. Services can declare other services they depend on. The Services console (<code>services.msc</code>), the <code>sc.exe</code> command and the PowerShell commands <code>Get-Service</code> and <code>Set-Service</code> manage them, and the Windows Event Log records starts, stops and failures.</p>
+<figure class="diagram" id="dg-supervision">
+<svg viewBox="0 0 900 270" role="img" aria-labelledby="dgs-t dgs-d"><title id="dgs-t">How systemd supervises a service</title><desc id="dgs-d">At boot, systemd starts the service after its dependencies. While running, if the service exits with a failure or is killed, systemd waits RestartSec and starts it again, up to five starts in ten seconds, after which the unit is marked failed. To stop it, systemd sends SIGTERM and waits TimeoutStopSec, ninety seconds by default; if the process is still running, it sends SIGKILL.</desc>
+<rect class="svg-box" x="10" y="100" width="130" height="60" rx="12"/><text class="svg-tb" x="24" y="128">Boot</text><text class="svg-tm" x="24" y="148">after dependencies</text>
+<path class="svg-line" d="M140 130 H180"/><path class="svg-line" d="M172 124 L180 130 L172 136"/>
+<rect class="svg-acc" x="186" y="90" width="180" height="80" rx="12"/><text class="svg-tb" x="202" y="122">active (running)</text><text class="svg-tm" x="202" y="146">watched by PID</text>
+<path class="svg-line" d="M276 90 V 40 H 520"/><path class="svg-line" d="M512 34 L520 40 L512 46"/>
+<rect class="svg-alt" x="526" y="14" width="200" height="56" rx="10"/><text class="svg-t" x="540" y="38">fails: exit ≠ 0 or killed</text><text class="svg-tm" x="540" y="58">wait RestartSec, start again</text>
+<path class="svg-line" d="M626 70 V 98"/><path class="svg-line" d="M620 90 L626 98 L632 90"/>
+<rect class="svg-box" x="526" y="100" width="200" height="56" rx="10"/><text class="svg-t" x="540" y="124">5 starts in 10 s?</text><text class="svg-tm" x="540" y="144">yes: failed, no more restarts</text>
+<path class="svg-line" d="M526 46 C 420 60, 330 60, 300 88" stroke-dasharray="5 4"/><path class="svg-line" d="M304 80 L300 88 L296 80"/>
+<text class="svg-tm" x="350" y="76">no: back to running</text>
+<path class="svg-line" d="M276 170 V 220 H 520"/><path class="svg-line" d="M512 214 L520 220 L512 226"/>
+<rect class="svg-box" x="526" y="190" width="170" height="60" rx="10"/><text class="svg-t" x="540" y="214">stop: SIGTERM</text><text class="svg-tm" x="540" y="234">wait TimeoutStopSec</text>
+<path class="svg-line" d="M696 220 H730"/><path class="svg-line" d="M722 214 L730 220 L722 226"/>
+<rect class="svg-alt" x="736" y="190" width="150" height="60" rx="10"/><text class="svg-t" x="750" y="214">still running?</text><text class="svg-tm" x="750" y="234">SIGKILL</text>
+</svg>
+<figcaption>Notice the two clocks: one limits how often a failing service is restarted, the other limits how long a stopping service is allowed. Both have defaults that a service's design should set on purpose.</figcaption>
+</figure>
+
+<h3 id="c-users">Users, groups and permissions</h3>
+<p>Every process runs as a <dfn class="term">user</dfn>, an identity the kernel knows by number. On Linux it is the <dfn class="term">UID</dfn> (user ID); a <dfn class="term">group</dfn> is a named set of users, known by its GID (group ID). User 0 is <dfn class="term">root</dfn>, the superuser: the kernel skips almost every permission check for root. Not every user is a person. A <dfn class="term">service account</dfn> exists only so a service has an identity of its own; it has no password to log in with and, on Linux, its login shell is set to <code>/usr/sbin/nologin</code>, which refuses interactive logins.</p>
+<p>Every file and folder has an owner, a group, and <dfn class="term">permissions</dfn> for three classes of user: the owner, members of the group, and everyone else ("other"). Each class gets up to three rights: <strong>r</strong>ead, <strong>w</strong>rite and e<strong>x</strong>ecute. On a folder, execute means being allowed to enter it. Permissions are often written as three octal (base 8) digits, one per class, adding 4 for read, 2 for write and 1 for execute: <code>640</code> is <code>rw-r-----</code>, owner reads and writes, group reads, others nothing; <code>755</code> is <code>rwxr-xr-x</code>. <code>chmod</code> changes them and <code>chown</code> changes the owner. New files get default permissions set by the <dfn class="term">umask</dfn>, a mask of rights to remove; a systemd service's default umask, 022, removes write for group and others.</p>
+<div class="code"><div class="code-head"><span>The service's identity and files on Ubuntu 26.04.1 · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ id meteringest</span>
+<span class="out hl">uid=994(meteringest) gid=994(meteringest) groups=994(meteringest)<span class="mk">1</span></span>
+<span class="cmd">$ getent passwd meteringest</span>
+<span class="out hl">meteringest:x:994:994::/home/meteringest:/usr/sbin/nologin<span class="mk">2</span></span>
+<span class="cmd">$ ls -ld /var/lib/meter-ingest /var/lib/meter-ingest/readings.log /opt/meter-ingest/ingest.py /etc/shadow</span>
+<span class="out hl">-rw-r-----<span class="mk">3</span> 1 root        shadow       651 Dec  1 09:44 /etc/shadow</span>
+<span class="out hl">-rwxr-xr-x 1 root        root        1023 Dec  1 09:44 /opt/meter-ingest/ingest.py<span class="mk">4</span></span>
+<span class="out hl">drwxr-xr-x 2 meteringest meteringest 4096 Dec  1 09:44 /var/lib/meter-ingest<span class="mk">5</span></span>
+<span class="out">-rw-r--r-- 1 meteringest meteringest   12 Dec  1 09:44 /var/lib/meter-ingest/readings.log</span>
+<span class="cmd">$ runuser -u meteringest -- cat /etc/shadow</span>
+<span class="out hl">cat: /etc/shadow: Permission denied<span class="mk">6</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Value</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>uid=994</code></td><td><code>id</code> prints an account's user and group numbers. A system account, numbered below 1000 by convention, with its own group and nothing else.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>nologin</code></td><td><code>getent passwd</code> prints the account's entry in the account list, whose last field is the login shell. Nobody can log in as this account.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>-rw-r-----</code></td><td>The first character is the type (<code>-</code> file, <code>d</code> folder), then owner, group and other rights. <code>/etc/shadow</code> holds password hashes, scrambled forms of passwords that cannot easily be turned back: root can write, the <code>shadow</code> group can read, others nothing.</td></tr>
+<tr><td><span class="mk">4</span></td><td>program file</td><td>Owned by root and read-only to the service: a compromised service cannot alter its own code.</td></tr>
+<tr><td><span class="mk">5</span></td><td>data folder</td><td>Owned by the service account: the one place it can write.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Permission denied</td><td><code>runuser -u</code> runs a command as another user. As the service account, the password file is out of reach; as root, the same command prints it.</td></tr>
+</tbody></table></div>
+<p>Windows identifies users and groups by a <dfn class="term">security identifier</dfn> (SID). The all-powerful identity is the built-in Administrators group and, above it, the LocalSystem account. File permissions are an <dfn class="term">access control list</dfn> (ACL): a list of entries, each granting or denying specific rights, such as read or modify, to a user or group. ACLs are finer-grained than Linux's three classes. Linux has ACLs too, but most servers rely on the three classes. On Windows, <code>icacls</code> shows and changes ACLs.</p>
+<p>Windows offers several identities for services. <strong>LocalSystem</strong> has extensive rights on the machine and presents the computer's own credentials to other servers on the network. Microsoft's guidance is that most services do not need it and should use <strong>LocalService</strong> or <strong>NetworkService</strong>, which have minimal rights. A <strong>virtual account</strong>, named <code>NT SERVICE\</code> followed by the service name, gives each service its own identity on one machine with no password to manage. For services that need a domain identity, a <dfn class="term">domain</dfn> being the central directory of users and computers that an organisation runs in Microsoft's directory service, Active Directory, Microsoft offers <strong>group managed service accounts</strong> (gMSA), whose password Windows sets and rotates itself and which can be shared by several servers, and, new in Windows Server 2025, <strong>delegated managed service accounts</strong> (dMSA), which are tied to one machine and need a Windows Server 2025 domain controller, a server that runs the directory.</p>
+
+<h3 id="c-privilege">Least privilege, and why services should not run as administrator</h3>
+<p>The <dfn class="term">principle of least privilege</dfn> says every identity gets the rights it needs for its job and no more. For a service, the reason is simple: <strong>a service is the part of a system that strangers talk to</strong>. It reads requests from the network, parses files from other organisations and runs <dfn class="term">libraries</dfn>, code from other projects that the program uses. Assume one day one of those has a flaw that lets an attacker run their own code inside the service's process. That code runs <em>as the service's identity</em>, because identity belongs to the process. If the service runs as root or LocalSystem, the attacker now owns the server: they can read every file, install software that survives a reboot, read other services' credentials and use the server to reach the rest of the network. If the service runs as its own unprivileged account, the attacker has what that account has: one data folder, and no way to change the program or the system.</p>
+<p>The difference between a breach of one service and a breach of a server is called the <dfn class="term">blast radius</dfn>, and least privilege is the cheapest way to make it small. Three layers apply to a Linux service:</p>
+<ol>
+<li><strong>A dedicated account,</strong> not root and not shared with any other service.</li>
+<li><strong>File permissions</strong> that let it write only its own data and logs.</li>
+<li><strong>Restrictions the service manager applies</strong>, so that even a flaw that would raise privileges fails. On Linux, root's powers are split into about forty <dfn class="term">capabilities</dfn>, such as changing the system clock or opening network ports below 1024 (a port is the number that identifies a program on a networked machine, P01-T08); a service can be given none at all. systemd can also make the operating system's files read-only to the service, hide users' home folders, and forbid gaining new privileges.</li>
+</ol>
+<p>systemd will score a unit's restrictions for you. <code>systemd-analyze security</code> rates exposure from 0 (locked down) to 10 (none applied). These are the same program, first as it was deployed with no settings, then with the unit read in <a href="#ex-unit">Section 04</a>:</p>
+<div class="code"><div class="code-head"><span>systemd-analyze security, before and after · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ systemd-analyze security --no-pager meter-ingest-root.service | tail -1</span>
+<span class="out hl">→ Overall exposure level for meter-ingest-root.service: 9.6 UNSAFE :-{<span class="mk">1</span></span>
+<span class="cmd">$ systemd-analyze security --no-pager meter-ingest.service | tail -1</span>
+<span class="out hl">→ Overall exposure level for meter-ingest.service: 5.8 MEDIUM :-|<span class="mk">2</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Score</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>9.6</td><td>Runs as root with no restrictions. Any code that reaches this process can do anything on the machine.</td></tr>
+<tr><td><span class="mk">2</span></td><td>5.8</td><td>Own account, no capabilities, operating system files read-only, no new privileges. The score is still medium because many optional restrictions are unset; each further one is a trade-off against what the service must do. Use the score to find gaps, not as a target.</td></tr>
+</tbody></table></div>
+<figure class="diagram" id="dg-blast">
+<svg viewBox="0 0 900 230" role="img" aria-labelledby="dgb-t dgb-d"><title id="dgb-t">Blast radius of a compromised service, as root and as a service account</title><desc id="dgb-d">Left: a service running as root is compromised; the attacker can read all files including password hashes and other services' credentials, change programs, install persistent software and reach the network as a trusted server. Right: the same service running as its own account is compromised; the attacker can read and write only the service's data folder and cannot change the program or the system.</desc>
+<rect class="svg-alt" x="10" y="10" width="430" height="210" rx="14"/><text class="svg-tb" x="28" y="40">Service as root: flaw = server lost</text>
+<text class="svg-t" x="28" y="72">✗ read every file, including password hashes</text>
+<text class="svg-t" x="28" y="98">✗ read other services' credentials</text>
+<text class="svg-t" x="28" y="124">✗ replace programs, install a back door</text>
+<text class="svg-t" x="28" y="150">✗ survive reboot, hide in logs</text>
+<text class="svg-t" x="28" y="176">✗ attack the network as a trusted server</text>
+<rect class="svg-acc" x="460" y="10" width="430" height="210" rx="14"/><text class="svg-tb" x="478" y="40">Service as meteringest: flaw = one folder</text>
+<text class="svg-t" x="478" y="72">✓ read and write /var/lib/meter-ingest only</text>
+<text class="svg-t" x="478" y="98">✓ cannot change its own program</text>
+<text class="svg-t" x="478" y="124">✓ cannot read /etc/shadow or other services</text>
+<text class="svg-t" x="478" y="150">✓ cannot gain new privileges</text>
+<text class="svg-t" x="478" y="176">✓ still a serious incident, but a contained one</text>
+</svg>
+<figcaption>Notice that the flaw is the same on both sides. Only the identity changed, and with it the size of the incident.</figcaption>
+</figure>
+<p>People need least privilege too. An administrator should do ordinary work, such as email and browsing, as an ordinary account, and use a separate administrative account only for administration; on Linux, <code>sudo</code> runs a single command as root and records who did it. On Windows, accounts in the Administrators group run with ordinary rights until a task asks for more and the user confirms.</p>
+
+<h3 id="c-linux-windows">Linux and Windows Server, compared</h3>
+<p>An architect will meet both. They solve the same problems with different mechanisms, and most designs can be expressed in either:</p>
+<div class="tw"><table><thead><tr><th>Concern</th><th>Linux (Ubuntu)</th><th>Windows Server</th></tr></thead><tbody>
+<tr><td>Service manager</td><td>systemd, PID 1; unit files</td><td>Service Control Manager; services registry</td></tr>
+<tr><td>All-powerful identity</td><td>root, UID 0</td><td>LocalSystem; the Administrators group</td></tr>
+<tr><td>Service identity</td><td>Dedicated system account, <code>nologin</code></td><td>Virtual account, LocalService, NetworkService, gMSA or dMSA</td></tr>
+<tr><td>Permissions</td><td>Owner, group, other with rwx; ACLs optional</td><td>ACLs with fine-grained rights</td></tr>
+<tr><td>Configuration</td><td>Text files, mostly under <code>/etc</code></td><td>The <dfn class="term">registry</dfn>, a central settings database, plus files</td></tr>
+<tr><td>Logs</td><td>The journal (<code>journalctl</code>), text files under <code>/var/log</code></td><td>Event Log (<code>Get-WinEvent</code>, Event Viewer)</td></tr>
+<tr><td>Shell</td><td>Bash: text in, text out</td><td>PowerShell: objects in, objects out</td></tr>
+<tr><td>Software installation</td><td>Package manager (<code>apt</code> on Ubuntu)</td><td>Installers, <code>winget</code> (Windows' package manager), server roles and features</td></tr>
+<tr><td>Licence on a cloud virtual machine (VM, P01-T04)</td><td>Ubuntu: none for the OS itself</td><td>Windows Server licence in the hourly price, unless your own is brought</td></tr>
+</tbody></table></div>
+<p>Windows Server's current long-term release is Windows Server 2025; its successor is in preview. Ubuntu's is 26.04 LTS (long-term support). Long-term releases are the ones servers run, because they receive security fixes for years without changing underneath the services.</p>
+
+<h3 id="c-cli">The command line: Bash and PowerShell</h3>
+<p>A <dfn class="term">shell</dfn> is the program that reads a typed command, runs it and shows the result; the <dfn class="term">command line</dfn> is the text interface it provides. Servers are run through it because commands can be repeated, scripted, reviewed and logged, and because many servers have no graphical desktop at all. An architect needs to <em>read</em> commands and scripts in design documents, runbooks and pipelines and know what they do, not to write long programs.</p>
+<p>A command is a program name followed by <dfn class="term">arguments</dfn>; arguments that start with <code>-</code> are <dfn class="term">options</dfn> that change behaviour. Every process starts with three standard channels: <dfn class="term">standard input</dfn> (stdin, number 0), where it reads, <dfn class="term">standard output</dfn> (stdout, 1), where it writes results, and <dfn class="term">standard error</dfn> (stderr, 2), where it writes errors. The shell connects them:</p>
+<div class="tw"><table><thead><tr><th>Syntax</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>a | b</code></td><td>A <dfn class="term">pipe</dfn>: <code>a</code>'s output becomes <code>b</code>'s input</td></tr>
+<tr><td><code>&gt; file</code>, <code>&gt;&gt; file</code></td><td>Write output to a file, replacing it or adding to the end</td></tr>
+<tr><td><code>2&gt;&amp;1</code></td><td>Send errors (2) to the same place as output (1)</td></tr>
+<tr><td><code>a &amp;&amp; b</code>, <code>a || b</code></td><td>Run <code>b</code> only if <code>a</code> succeeded, or only if it failed: the exit code decides</td></tr>
+<tr><td><code>$NAME</code></td><td>The value of a variable, such as <code>$?</code> or <code>$HOME</code></td></tr>
+</tbody></table></div>
+<p>A script is a file of commands. Its first line, the <dfn class="term">shebang</dfn>, starting <code>#!</code>, names the program that runs it, such as <code>#!/bin/bash</code> (P01-T02 showed what a stray carriage return there does). The file needs execute permission, or the shell reports 126.</p>
+<p>Bash and PowerShell differ in what flows through a pipe. In Bash it is <strong>text</strong>: each program prints lines, and the next has to cut the piece it wants out of them. In PowerShell it is <strong>objects</strong>: structured records with named properties, so the next command picks a property by name. PowerShell commands are named verb-noun, such as <code>Get-ChildItem</code>, and PowerShell 7 runs on Linux and macOS as well as Windows. The same task in each, from the lab:</p>
+<div class="code"><div class="code-head"><span>Bash and PowerShell 7.7 on Ubuntu 26.04.1, same files; PowerShell lines run with <code>pwsh -c</code> (<code>pwsh</code> is the PowerShell 7 program) · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt"># Bash: the three largest export files over 1 MiB, largest first</span>
+<span class="cmd">$ find /data/exports -type f -size +1M -printf '%s %f\n' | sort -rn | head -3</span>
+<span class="out hl">3145728 wo_20261128.csv<span class="mk">1</span></span>
+<span class="out">2621440 wo_20261129.csv</span>
+<span class="out">1258291 wo_20261130.csv</span>
+<span class="cmt"># PowerShell: the same question</span>
+<span class="cmd">PS&gt; Get-ChildItem /data/exports -File | Where-Object Length -gt 1MB |</span>
+<span class="cmd">      Sort-Object Length -Descending | Select-Object -First 3 Name, Length</span>
+<span class="out"></span>
+<span class="out">Name             Length</span>
+<span class="out">----             ------</span>
+<span class="out hl">wo_20261128.csv 3145728<span class="mk">2</span></span>
+<span class="out">wo_20261129.csv 2621440</span>
+<span class="out">wo_20261130.csv 1258291</span>
+<span class="cmd">PS&gt; (Get-ChildItem /data/exports/wo_20261128.csv).LastWriteTime.DayOfWeek</span>
+<span class="out hl">Saturday<span class="mk">3</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Part</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Bash pipeline</td><td><code>find</code> lists files (<code>-type f</code>) larger than 1 MiB (<code>-size +1M</code>), printing size and name as text; <code>sort -rn</code> sorts that text numerically, largest first; <code>head -3</code> keeps three lines. Each step only sees characters.</td></tr>
+<tr><td><span class="mk">2</span></td><td>PowerShell pipeline</td><td><code>PS&gt;</code> is PowerShell's prompt. Each file travels as an object. <code>Where-Object</code> filters on its <code>Length</code> property, <code>Sort-Object</code> sorts by it and <code>Select-Object</code> picks two properties. <code>1MB</code> in PowerShell means 1,048,576 bytes.</td></tr>
+<tr><td><span class="mk">3</span></td><td>a property of a property</td><td>The file's last-write time is a date object, so its day of the week is one step away. In Bash that would mean parsing a date string.</td></tr>
+</tbody></table></div>
+<p>PowerShell has two error indicators: <code>$?</code> is true or false for the last command, and <code>$LASTEXITCODE</code> holds the exit code of the last external program. Setting <code>$ErrorActionPreference = 'Stop'</code> at the top of a script makes errors stop it, which is the PowerShell counterpart of Bash's <code>set -e</code> (<a href="#ex-script">Section 04</a>).</p>
+
+<div class="callout scen"><div class="clabel">Scenario · Ribble Vale Water</div><p>RVW's meter-reading ingest service was first deployed running as root, "to get it working", and a penetration test, an authorised simulated attack, found that a flaw in a parsing library let a crafted reading run code on the server. As root, that meant the whole server, including the billing database's credentials. The fix took one afternoon: a <code>meteringest</code> account, a data folder it owns, and a unit file that withholds every capability. The same flaw, re-tested, reached one folder.</p></div>
+
+<div class="callout warn"><div class="clabel">Warning</div><p>Never put a password or key on a command line. Any user on a Linux server can see every process's full command line with <code>ps</code>: in the lab, the unprivileged <code>meteringest</code> account read <code>--db-password=EXAMPLE-NOT-REAL</code> from a root process's arguments. Pass secrets in a file readable only by the service, or through the platform's secret store (P05).</p></div>
+
+<h4 id="c-artefacts">Artefacts table</h4>
+<div class="tw"><table><thead><tr><th>Command or artefact</th><th>What it tells you</th><th>It is read in</th></tr></thead><tbody>
+<tr><td><code>ps -eo …</code> (Linux)</td><td>Processes, owners, states, threads</td><td><a href="#c-processes">Processes</a>; <a href="#as-run">Section 08</a></td></tr>
+<tr><td><code>systemctl status</code>, <code>systemctl show</code></td><td>A service's state, main PID, restarts and settings</td><td><a href="#c-services">Services</a>; <a href="#as-run">Section 08</a></td></tr>
+<tr><td><code>journalctl -u</code></td><td>A service's log, including why it stopped</td><td><a href="#ex-unit">Section 04</a>; <a href="#fails">Section 06</a></td></tr>
+<tr><td><code>id</code>, <code>ls -l</code>, <code>runuser -u</code></td><td>Identities, file permissions, what an account can reach</td><td><a href="#c-users">Users and permissions</a></td></tr>
+<tr><td><code>systemd-analyze security</code></td><td>How exposed a service is if compromised</td><td><a href="#c-privilege">Least privilege</a></td></tr>
+<tr><td>Unit file</td><td>How a Linux service is started, run, restarted and stopped</td><td><a href="#ex-unit">Section 04</a></td></tr>
+<tr><td><code>Get-CimInstance Win32_Service</code>, <code>sc.exe</code>, <code>icacls</code></td><td>A Windows service's identity, recovery actions and folder rights</td><td><a href="#ex-windows">Section 04</a>; <a href="#as-run">Section 08</a></td></tr>
+<tr><td>Exit code (<code>$?</code>, <code>$LASTEXITCODE</code>)</td><td>Whether the last program succeeded</td><td><a href="#c-exit">Exit codes</a>; <a href="#ex-script">Section 04</a></td></tr>
+</tbody></table></div>
+
+<h3 id="key-terms">Key terms</h3>
+<dl class="defs">
+<dt>Kernel</dt><dd>The core of the OS, running in kernel mode; programs reach it through system calls.</dd>
+<dt>Process, PID</dt><dd>One running copy of a program, with its own memory and identity; its number.</dd>
+<dt>Thread</dt><dd>A stream of instructions inside a process; threads share the process's memory.</dd>
+<dt>Exit code</dt><dd>0–255 on Linux; 0 is success. Ended by a signal: 128 + the signal number.</dd>
+<dt>SIGTERM, SIGKILL</dt><dd>"Please stop", which can be handled; "stop now", which cannot.</dd>
+<dt>Service</dt><dd>A background program started, logged, restarted and stopped by a service manager.</dd>
+<dt>systemd, SCM</dt><dd>The service managers of Linux and Windows Server.</dd>
+<dt>Service account</dt><dd>An identity that exists only for one service; no interactive login.</dd>
+<dt>Permissions</dt><dd>rwx for owner, group and other on Linux; ACLs on Windows.</dd>
+<dt>Least privilege</dt><dd>Only the rights the job needs, so a compromise reaches as little as possible.</dd>
+<dt>Shell</dt><dd>The command interpreter: Bash passes text, PowerShell passes objects.</dd>
+</dl>
+
+<h3 id="build-up">From program file to supervised service: the layers</h3>
+<ol class="chain">
+<li><span class="c-name">Program</span><span class="c-desc">A file of instructions, owned by root so the service cannot change it.</span></li>
+<li><span class="c-name">Process</span><span class="c-desc">The kernel loads it, gives it a PID, memory and an identity.</span></li>
+<li><span class="c-name">Identity</span><span class="c-desc">A service account decides every file and right the process can reach.</span></li>
+<li><span class="c-name">Supervision</span><span class="c-desc">The service manager starts, logs, restarts and stops it, reading its exit code.</span></li>
+<li><span class="c-name">Restrictions</span><span class="c-desc">No capabilities, read-only system files, no new privileges: a small blast radius.</span></li>
+</ol>
+
+<h3 id="compare">Service identities compared</h3>
+<div class="tw"><table><thead><tr><th>Identity</th><th>Rights on the machine</th><th>On the network</th><th>Choose it for</th></tr></thead><tbody>
+<tr><td>root (Linux), LocalSystem (Windows)</td><td>Everything</td><td>LocalSystem acts as the computer</td><td>Only parts of the OS itself; never an application service</td></tr>
+<tr><td>Dedicated Linux system account</td><td>What its files and the unit allow</td><td>Its own credentials, if any</td><td>Every Linux application service</td></tr>
+<tr><td>Virtual account, <code>NT SERVICE\name</code></td><td>Minimal, plus what ACLs grant</td><td>Acts as the computer</td><td>A Windows service needing no domain identity</td></tr>
+<tr><td>LocalService, NetworkService</td><td>Minimal; shared by every service using them</td><td>None, or acts as the computer</td><td>Older services; prefer a virtual account, which is per service</td></tr>
+<tr><td>gMSA, dMSA</td><td>Minimal, plus what is granted</td><td>Its own domain identity; password managed by Windows</td><td>Services that must authenticate to other servers, such as a database</td></tr>
+<tr><td>A named person's account</td><td>Whatever that person has</td><td>That person</td><td>Never (<a href="#antipatterns">Section 07</a>)</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 02 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 02</div><h2 id="why">Why it matters to an architect</h2><p class="tagline">Identity decides the size of an incident; supervision decides its length</p></div>
+<p>Every design that puts software on a server answers three questions, deliberately or by default: which identity each service runs as, what starts and restarts it, and how it stops. Left to default, the answers are often "root", "whatever the installer did" and "killed after ten seconds". The first turns any flaw in the service into a compromise of the server, and of everything that trusts the server. The second produces a service that is down for hours after a reboot because it started before its database. The third loses in-flight work on every deployment.</p>
+<p>These are design decisions, not operations details, because they are expensive to change later: a service written to assume root access needs code changes to run without it, and an estate where twenty services share one administrator account cannot rotate that password without twenty outages. The outcome of this topic, explaining why services should not run with administrative rights, is a question architects are asked in design reviews and interviews alike, and the answer is the blast radius.</p>
+</section>
+
+<!-- 03 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 03</div><h2 id="experts">How experts think about it</h2><p class="tagline">The questions they ask of every service on every server</p></div>
+<ol>
+<li><strong>What identity does it run as, and who else uses that identity?</strong> One service, one account.</li>
+<li><strong>What is the least it needs?</strong> Which files to write, which ports, which other servers. Everything else is withheld.</li>
+<li><strong>If an attacker ran code inside it tomorrow, what could they reach?</strong> That is the blast radius, and it is the security review in one question.</li>
+<li><strong>What starts it, in what order, and what restarts it?</strong> And what stops the restarting when the fault is permanent?</li>
+<li><strong>How does it stop?</strong> Does it handle <code>SIGTERM</code>, and is the stop timeout longer than its longest piece of work?</li>
+<li><strong>What does its exit code mean, and does whatever runs it check?</strong> For scheduled jobs this is the whole of monitoring.</li>
+<li><strong>Where do its logs go, and where are its secrets?</strong> Never on the command line.</li>
+</ol>
+<p>The beginner's mistake is to treat "it works" as the goal and the account it runs under as a detail: run it as administrator until it works, and fix permissions later. Later never comes. The expert starts from the unprivileged account and grants each right only when a specific need is shown.</p>
+<div class="callout frame" id="expert-frame"><div class="clabel">Expert frame</div>
+<p>A server is a building, the kernel is its security desk and every process is a contractor wearing a badge. The badge, not the contractor's honesty, decides which doors open. A service account is a badge for one room. Running a service as root is handing a contractor the master key because they once needed the plant room: fine until the day someone else is wearing their overalls. The building manager, systemd or the SCM, signs contractors in each morning, notices when one leaves, sends a replacement, and at closing time asks everyone to finish up before locking the doors.</p>
+<p class="limit"><b>Where the analogy breaks:</b> a stolen badge is noticed when a stranger wears it. An attacker running code inside a service looks exactly like the service to the kernel, because it is the same process with the same identity. Nothing at the desk can tell them apart, which is why the badge must be limited in advance.</p>
+</div>
+</section>
+
+<!-- 04 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 04</div><h2 id="examples">Worked examples</h2><p class="tagline">A Linux unit file, a scheduled script and the Windows equivalent, every part read</p></div>
+<h3 id="ex-unit">The ingest service's unit file</h3>
+<p>This is the unit file RVW's meter-reading ingest service runs under, as tested in the lab. Unit files live in <code>/etc/systemd/system/</code> for services an organisation adds. A unit file has sections in square brackets and <code>Name=value</code> settings.</p>
+<div class="code"><div class="code-head"><span>/etc/systemd/system/meter-ingest.service · systemd 259 · tested 1 Dec 2026</span><span class="lang">ini</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">[Unit]</span>
+<span class="out">Description=RVW meter-reading ingest service</span>
+<span class="out hl">After=network-online.target<span class="mk">1</span></span>
+<span class="out">Wants=network-online.target</span>
+<span class="out"></span>
+<span class="cmd">[Service]</span>
+<span class="out">Type=simple</span>
+<span class="out hl">User=meteringest<span class="mk">2</span></span>
+<span class="out">Group=meteringest</span>
+<span class="out">ExecStart=/usr/bin/python3 /opt/meter-ingest/ingest.py</span>
+<span class="out hl">StateDirectory=meter-ingest<span class="mk">3</span></span>
+<span class="out hl">Restart=on-failure<span class="mk">4</span></span>
+<span class="out">RestartSec=5s</span>
+<span class="out hl">TimeoutStopSec=30s<span class="mk">5</span></span>
+<span class="out hl">NoNewPrivileges=yes<span class="mk">6</span></span>
+<span class="out">ProtectSystem=strict</span>
+<span class="out">ProtectHome=yes</span>
+<span class="out">PrivateTmp=yes</span>
+<span class="out hl">CapabilityBoundingSet=<span class="mk">7</span></span>
+<span class="out"></span>
+<span class="cmd">[Install]</span>
+<span class="out hl">WantedBy=multi-user.target<span class="mk">8</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Setting</th><th>What it does</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>After=</code>, <code>Wants=</code></td><td>Ordering and dependency: start after the network is up, and ask for it to be brought up. <code>After</code> alone orders but does not pull the other unit in; <code>Wants</code> pulls it in but does not order. Most services need both.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>User=</code>, <code>Group=</code></td><td>The identity. Without these lines a system service runs as root. <code>ExecStart</code> is the command to run; <code>Type=simple</code> says the process stays in the foreground, which systemd watches.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>StateDirectory=</code></td><td>systemd creates <code>/var/lib/meter-ingest</code>, owned by the service's user, and tells the program its path in the <code>STATE_DIRECTORY</code> environment variable. The service needs no right to create folders.</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>Restart=on-failure</code></td><td>Restart after a non-zero exit, a signal or a timeout, but not after a clean exit 0 or a deliberate stop. <code>RestartSec=5s</code> waits five seconds first; the default is 100 ms.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>TimeoutStopSec=</code></td><td>On stop, systemd sends <code>SIGTERM</code> and waits this long before <code>SIGKILL</code>. The default is 90 s; 30 s is set from the service's longest request (<a href="#decision">Section 05</a>).</td></tr>
+<tr><td><span class="mk">6</span></td><td><code>NoNewPrivileges=</code> and the <code>Protect…</code> lines</td><td>The process and anything it starts can never gain more rights. <code>ProtectSystem=strict</code> makes the whole file system read-only except the state folder. <code>ProtectHome</code> hides users' home folders. <code>PrivateTmp</code> gives it a temporary folder no other process can see.</td></tr>
+<tr><td><span class="mk">7</span></td><td><code>CapabilityBoundingSet=</code></td><td>Empty: none of root's capabilities, even if the process somehow became root.</td></tr>
+<tr><td><span class="mk">8</span></td><td><code>[Install]</code></td><td>What <code>systemctl enable</code> hooks it into: <code>multi-user.target</code> is the normal state of a running server, so it starts at boot.</td></tr>
+</tbody></table></div>
+<p>The lab then tested the two supervision paths. First, the main process was killed with <code>SIGKILL</code>, as an out-of-memory kill or a crash would; then the service was stopped normally. The journal records both:</p>
+<div class="code"><div class="code-head"><span>journalctl -u meter-ingest, after kill -9 and after systemctl stop; date and host name removed from each line · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt"># after: kill -9 &lt;main PID&gt;</span>
+<span class="out hl">09:44:36 systemd[1]: meter-ingest.service: Main process exited, code=killed, status=9/KILL<span class="mk">1</span></span>
+<span class="out">09:44:36 systemd[1]: meter-ingest.service: Failed with result 'signal'.</span>
+<span class="out hl">09:44:41 systemd[1]: meter-ingest.service: Scheduled restart job, restart counter is at 1.<span class="mk">2</span></span>
+<span class="out">09:44:41 systemd[1]: Started meter-ingest.service - RVW meter-reading ingest service.</span>
+<span class="out">09:44:41 python3[205]: meter-ingest started as uid 994, writing to /var/lib/meter-ingest/readings.log</span>
+<span class="cmt"># after: systemctl stop meter-ingest   (took 0.159 s)</span>
+<span class="out hl">09:44:43 python3[205]: received signal 15; finishing in-flight requests<span class="mk">3</span></span>
+<span class="out">09:44:43 systemd[1]: Stopping meter-ingest.service - RVW meter-reading ingest service...</span>
+<span class="out">09:44:43 python3[205]: meter-ingest stopped cleanly</span>
+<span class="out hl">09:44:43 systemd[1]: meter-ingest.service: Deactivated successfully.<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>code=killed, status=9/KILL</code></td><td>systemd saw its main process end by signal 9, and recorded the result as a failure caused by a signal.</td></tr>
+<tr><td><span class="mk">2</span></td><td>restart counter</td><td>Exactly 5 s later, <code>RestartSec</code>, it started a new process, PID 205. <code>systemctl show -p NRestarts</code> reads the counter.</td></tr>
+<tr><td><span class="mk">3</span></td><td>signal 15</td><td><code>SIGTERM</code> arrived and the program's handler began finishing its work. Note the program logged this before systemd's own "Stopping" line was written.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Deactivated successfully</td><td>The program exited 0 within the timeout: a clean stop, and no restart, because the stop was deliberate.</td></tr>
+</tbody></table></div>
+
+<h3 id="ex-script">A scheduled export, and how its failure was hidden</h3>
+<p>RVW's billing team runs a nightly script that downloads the day's readings from the ingest service and compresses them. <code>curl</code> fetches a web address; <code>-f</code> makes it fail with a non-zero exit code on an HTTP error, and <code>-sS</code> hides progress but shows errors. <code>gzip</code> compresses what it reads. The first version, run while the ingest service was down:</p>
+<div class="code"><div class="code-head"><span>export_v1.sh, run with the service stopped · Ubuntu 26.04.1 · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">#!/bin/bash</span>
+<span class="cmt"># nightly export, as first written</span>
+<span class="cmd">curl -fsS http://127.0.0.1:8080/export | gzip &gt; /root/readings_20261130.gz</span>
+<span class="cmd">echo "export complete"</span>
+<span class="out"></span>
+<span class="cmd">$ ./export_v1.sh; echo "exit code: $?"</span>
+<span class="out hl">curl: (7) Failed to connect to 127.0.0.1 port 8080 after 0 ms: Could not connect to server<span class="mk">1</span></span>
+<span class="out">export complete</span>
+<span class="out hl">exit code: 0<span class="mk">2</span></span>
+<span class="cmd">$ stat -c "%s %n" readings_20261130.gz</span>
+<span class="out hl">20 readings_20261130.gz<span class="mk">3</span></span></code></pre></div>
+<p>The fixed version adds one line after the shebang:</p>
+<div class="code"><div class="code-head"><span>export_v2.sh, same conditions · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">#!/bin/bash</span>
+<span class="cmd hl">set -euo pipefail<span class="mk">4</span></span>
+<span class="cmd">curl -fsS http://127.0.0.1:8080/export | gzip &gt; /root/readings_20261130.gz</span>
+<span class="cmd">echo "export complete"</span>
+<span class="out"></span>
+<span class="cmd">$ ./export_v2.sh; echo "exit code: $?"</span>
+<span class="out">curl: (7) Failed to connect to 127.0.0.1 port 8080 after 0 ms: Could not connect to server</span>
+<span class="out hl">exit code: 7<span class="mk">5</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>curl: (7)</code></td><td><code>curl</code> failed, with its own exit code 7, "could not connect", and wrote the error to stderr.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>exit code: 0</code></td><td>The script reported success. A pipeline's exit code is that of its <em>last</em> command, <code>gzip</code>, which happily compressed nothing. Then <code>echo</code> succeeded too, and a script's exit code is that of its last command.</td></tr>
+<tr><td><span class="mk">3</span></td><td>20 bytes</td><td>An empty compressed file. Billing would load zero readings and raise no alarm.</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>set -euo pipefail</code></td><td><code>-e</code>: stop at the first command that fails. <code>-u</code>: treat an unset variable as an error instead of an empty string. <code>-o pipefail</code>: a pipeline fails if any command in it fails.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>exit code: 7</code></td><td>The script stopped at the failing pipeline and passed <code>curl</code>'s code up. "export complete" was never printed, and whatever runs the script now sees a failure.</td></tr>
+</tbody></table></div>
+<p>The script still leaves a partial output file behind; a production version also writes to a temporary name and renames it only on success. The lesson for review: in any script that runs unattended, look for <code>set -euo pipefail</code> in Bash, or <code>$ErrorActionPreference = 'Stop'</code> in PowerShell, on one of the first lines.</p>
+
+<h3 id="ex-windows">The same service on Windows Server</h3>
+<p>If the ingest service were a Windows program, the same design would be expressed with Windows tools. The PowerShell below creates the service, gives it a virtual account, sets recovery actions and grants it one folder. These are Windows-only commands; the block is illustrative and was not executed for this page.</p>
+<div class="code"><div class="code-head"><span>Creating the ingest service on Windows Server 2025 · PowerShell · illustrative, not executed</span><span class="lang">powershell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">New-Service -Name RVWMeterIngest -DisplayName 'RVW meter-reading ingest' `</span>
+<span class="cmd">  -BinaryPathName '"C:\Program Files\RVW\MeterIngest\ingest.exe"' -StartupType Automatic</span><span class="mk">1</span>
+<span class="cmd hl">sc.exe config RVWMeterIngest obj= "NT SERVICE\RVWMeterIngest"<span class="mk">2</span></span>
+<span class="cmd hl">sc.exe failure RVWMeterIngest reset= 86400 actions= restart/5000/restart/5000/restart/60000<span class="mk">3</span></span>
+<span class="cmd hl">icacls 'D:\MeterIngest\data' /grant 'NT SERVICE\RVWMeterIngest:(OI)(CI)M'<span class="mk">4</span></span>
+<span class="cmd">Get-CimInstance Win32_Service -Filter "Name='RVWMeterIngest'" |</span>
+<span class="cmd">  Select-Object Name, StartName, StartMode, State</span><span class="mk">5</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Command</th><th>Linux equivalent and meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>New-Service</code></td><td>Registers the service with the SCM, starting at boot. The backtick <code>`</code> continues a PowerShell command on the next line. Equivalent: writing the unit file and <code>systemctl enable</code>. Without a further step it would run as LocalSystem.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>obj= "NT SERVICE\…"</code></td><td>Runs it as its own virtual account, with no password. Equivalent: <code>User=meteringest</code>. <code>sc.exe</code> needs the space after each <code>=</code>.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>sc.exe failure</code></td><td>Recovery actions: restart after 5 s on the first and second failures, after 60 s on later ones, and reset the failure count after a day (86,400 s). Equivalent: <code>Restart=</code> and <code>RestartSec=</code>.</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>icacls … :(OI)(CI)M</code></td><td>Grants the account Modify (<code>M</code>) on its data folder, inherited by files (<code>OI</code>) and subfolders (<code>CI</code>) created inside. Equivalent: <code>StateDirectory=</code>.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>Win32_Service</code></td><td><code>Get-CimInstance</code> reads Windows' management information; the <code>Win32_Service</code> class lists services. Shows the identity it runs as in <code>StartName</code>: the line to check in any review. <code>LocalSystem</code> there is a finding.</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 05 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">Setting a service's identity, restart policy and stop timeout</p></div>
+<p>The inputs are what the service must read, write and connect to; its longest single piece of work; how it behaves when a dependency is missing; and what watches it. The procedure:</p>
+<ol>
+<li><strong>Give it its own identity.</strong> A dedicated system account on Linux; a virtual account on Windows, or a gMSA if it must authenticate to another server. Never root, LocalSystem or a person's account.</li>
+<li><strong>List what it must write</strong> and grant exactly that: one data folder, one log location. Program files stay owned by an administrator.</li>
+<li><strong>Withhold everything else.</strong> No capabilities unless one is named and justified; read-only system files; no new privileges. Check the result with <code>systemd-analyze security</code>.</li>
+<li><strong>Declare its dependencies</strong> (<code>After=</code> with <code>Wants=</code> or <code>Requires=</code>, which also stops this service if the dependency fails; Windows service dependencies), and make the program retry a missing dependency rather than exit at once.</li>
+<li><strong>Set the restart policy on purpose.</strong> Restart on failure, with a delay long enough that a permanent fault stops quickly and visibly, and alert on the restart count.</li>
+<li><strong>Set the stop timeout</strong> above the longest piece of work plus the time to flush data, and make sure the program handles <code>SIGTERM</code>.</li>
+<li><strong>Keep secrets off the command line,</strong> and send logs to the journal or Event Log.</li>
+</ol>
+<p><em>Worked, restart policy:</em> systemd's default allows 5 starts in 10 seconds before it gives up and marks the unit failed. In the lab, the ingest service with a missing configuration file exited in 31 ms; with the default 100 ms restart delay, five restarts took 5 × (0.1 + 0.031) = 0.66 s, well inside the window, so systemd stopped after five attempts and showed <code>failed</code>: the fault was visible in under a second. With <code>RestartSec=5s</code>, starts are 5 s apart, so at most 3 fall in any 10-second window, below the limit of 5. The unit is never marked failed: it restarts about 3,600 ÷ 5 = 720 times an hour, indefinitely, and looks <code>active</code> most of the time. Neither is wrong, but the second needs an alert on <code>NRestarts</code>, or a longer window set with <code>StartLimitIntervalSec=</code>, or the fault can run for weeks.</p>
+<p><em>Worked, stop timeout:</em> RVW's ingest accepts batch uploads from meter concentrators, and the longest takes 12 s; flushing the file takes up to 3 s. A clean stop therefore needs 15 s. systemd's default of 90 s is enough but slows every deployment for a service that will not stop; the unit sets 30 s, double the need. Run in a container under Docker instead, the default 10 s is 5 s short: every deployment would kill uploads in progress, so the container must be started with <code>--stop-timeout 30</code>.</p>
+</section>
+
+<!-- 06 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 06</div><h2 id="fails">How it fails</h2><p class="tagline">What you see, what is happening, how to confirm and fix it</p></div>
+<div class="fcard" id="f-root"><div class="fcard-head"><span class="fname">One flaw, and the whole server is lost</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Usually nothing, until a security alert, an unknown process, or data appearing elsewhere. Investigators find the entry point was an ordinary application service, but the attacker has root, new accounts and software that starts at boot.</p></div>
+<div><span class="fl">What is actually happening</span><p>The service ran as root or LocalSystem. A flaw let an attacker run code inside it, and that code inherited the service's identity, so every protection the kernel enforces between users was switched off from the start.</p></div>
+<div><span class="fl">How to confirm</span><p>On Linux, <code>ps -o user,pid,args -C</code> with the program name, or <code>systemctl show -p User</code> (empty means root). On Windows, <code>Get-CimInstance Win32_Service</code> and the <code>StartName</code> column. An estate-wide list of services running as root or LocalSystem is the finding.</p></div>
+<div><span class="fl">Fix</span><p>Treat the server as compromised: rebuild it, and rotate every credential it held. Then redeploy the service under its own account with only the rights it needs.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>A dedicated account per service as a design standard, checked in review and by automated checks of every server; hardening settings in every unit file.</p></div>
+</div></div>
+
+<div class="fcard" id="f-loop"><div class="fcard-head"><span class="fname">The service that will not come back after a change</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>After a configuration change or deployment, the service is down. <code>systemctl status</code> shows <code>failed (Result: exit-code)</code>, and the last journal lines say <code>Start request repeated too quickly</code>. Restarting by hand fails the same way.</p></div>
+<div><span class="fl">What is actually happening</span><p>The program exits at once, here with code 2 because its configuration file is missing. systemd restarted it five times in under a second, hit its start limit and gave up. The message at the bottom is about the restarting; the cause is five failures earlier.</p></div>
+<div><span class="fl">How to confirm</span><p>Read the <em>first</em> failure, not the last line: <code>journalctl -u meter-ingest -b</code> (<code>-b</code>: since this boot) shows <code>config file /etc/meter-ingest/ingest.toml not found</code> then <code>Main process exited, code=exited, status=2/INVALIDARGUMENT</code>. <code>INVALIDARGUMENT</code> is systemd's conventional label for exit code 2, not a message from the program.</p></div>
+<div><span class="fl">Fix</span><p>Correct the cause, then <code>systemctl reset-failed</code> to clear the counter, and start it.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Validate configuration before restarting (in the deployment pipeline, or with a check command in <code>ExecStartPre=</code>), and alert on any unit in the <code>failed</code> state.</p></div>
+</div></div>
+
+<div class="fcard" id="f-term"><div class="fcard-head"><span class="fname">Work lost on every deployment</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>A few uploads or jobs fail or vanish during each release, never at other times. Each stop takes exactly as long as the stop timeout, and the journal shows <code>Failed with result 'timeout'</code> on what should be a planned stop.</p></div>
+<div><span class="fl">What is actually happening</span><p>The program ignores <code>SIGTERM</code>, or never receives it because a wrapper script started it and did not pass the signal on. systemd waits out the timeout, then sends <code>SIGKILL</code>, ending work mid-way. In the lab, a process that ignored <code>SIGTERM</code> with a 5 s timeout took 5.111 s to stop.</p></div>
+<div><span class="fl">How to confirm</span><p>The journal shows <code>State 'stop-sigterm' timed out. Killing.</code> then <code>code=killed, status=9/KILL</code>. Under Docker, the exit code is 137 while <code>docker inspect</code> shows <code>OOMKilled: false</code>, which rules out memory (P01-T01).</p></div>
+<div><span class="fl">Fix</span><p>Handle <code>SIGTERM</code>: stop accepting work, finish, flush, exit 0. In wrapper scripts, start the program with <code>exec</code>, which replaces the script with the program so the signal reaches it.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Set the stop timeout from the longest piece of work (<a href="#decision">Section 05</a>), and test a stop under load before go-live.</p></div>
+</div></div>
+
+<div class="fcard" id="f-nofile"><div class="fcard-head"><span class="fname">"Too many open files" as traffic grows</span><span class="badge b-gradual">Gradual</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>A service that ran for months starts rejecting connections at peak times, with <code>OSError: [Errno 24] Too many open files</code> or "Too many open files" in its log. Quiet periods are fine.</p></div>
+<div><span class="fl">What is actually happening</span><p>Every open file and every network connection uses a <dfn class="term">file descriptor</dfn>, a number the kernel gives the process to refer to it. Each process has a limit. For services, systemd's default soft limit is 1,024, raisable by the program itself up to the hard limit of 524,288. A service holding one descriptor per connection fails at about 1,000 concurrent connections.</p></div>
+<div><span class="fl">How to confirm</span><p><code>systemctl show meter-ingest -p LimitNOFILESoft</code> shows the limit (1024 in the lab); <code>ls /proc/&lt;PID&gt;/fd | wc -l</code> counts descriptors in use. Near-equal numbers at the failure time confirm it.</p></div>
+<div><span class="fl">Fix</span><p>Set <code>LimitNOFILE=65536</code> (or what the design needs) in the unit file, then restart. Also check the program closes connections it has finished with.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>State peak concurrent connections in the sizing record, set the limit from it, and graph descriptors in use against the limit.</p></div>
+</div></div>
+
+<div class="fcard" id="f-silent"><div class="fcard-head"><span class="fname">The scheduled job that always succeeds</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>The scheduler shows every nightly run as successful. Weeks later, someone notices a downstream report has been empty or stale since a particular date.</p></div>
+<div><span class="fl">What is actually happening</span><p>The job's exit code does not reflect its work: a pipeline returns its last command's code, a final <code>echo</code> returns 0, or someone added <code>|| true</code> to silence a noisy step. The scheduler can only report what the exit code says.</p></div>
+<div><span class="fl">How to confirm</span><p>Run the job by hand with a dependency stopped and check <code>echo $?</code> (or <code>$LASTEXITCODE</code>). Check the output's size or row count over time: a sudden drop to near zero dates the fault.</p></div>
+<div><span class="fl">Fix</span><p><code>set -euo pipefail</code> in Bash or <code>$ErrorActionPreference = 'Stop'</code> in PowerShell; write output under a temporary name and rename on success.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Monitor the result, not just the exit code: alert when an output is missing, empty or much smaller than usual.</p></div>
+</div></div>
+</section>
+
+<!-- 07 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 07</div><h2 id="antipatterns">Anti-patterns</h2><p class="tagline">Shortcuts that work on the day and cost later</p></div>
+<div class="ap"><div class="ap-label">Root to get it working</div><div class="ap-title">"It needs root for now; we'll lock it down after go-live."</div>
+<p class="ap-row"><b>Assumption:</b> permissions are a hardening task for later, and nobody will attack it before then.</p>
+<p class="ap-row"><b>Damage:</b> later never arrives, because removing root now risks breaking a working service. When a flaw is found, the response is a server rebuild, not a service patch. In an illustrative incident, rebuilding the server, rotating the 14 credentials it held and investigating what was reached takes two engineers six days at £650 a day: £7,800, against an afternoon to have created the account at the start.</p>
+<p class="ap-fix"><b>Fix:</b> create the service account and unit restrictions before the first deployment, and grant each right only when a failure shows it is needed.</p></div>
+
+<div class="ap"><div class="ap-label">A person's account for a service</div><div class="ap-title">"Run it as me; I've got the access it needs."</div>
+<p class="ap-row"><b>Assumption:</b> the person's account is convenient and already has the right access.</p>
+<p class="ap-row"><b>Damage:</b> the service now has everything that person can do, often administrator rights across many servers, and anything done by the service is logged as the person. When their password changes, the service fails at its next start, with Windows reporting a logon failure; when they leave, it stops for good. With a 90-day password policy and an illustrative three hours to diagnose each time, that is four outages and 12 hours a year, before counting the day they leave.</p>
+<p class="ap-fix"><b>Fix:</b> a service account per service: a Linux system account, a Windows virtual account, or a gMSA or dMSA when it needs a domain identity, whose passwords Windows manages.</p></div>
+
+<div class="ap"><div class="ap-label">777 to fix a permission error</div><div class="ap-title">"Permission denied, so I gave the folder 777."</div>
+<p class="ap-row"><b>Assumption:</b> wider permissions only make things work; nothing else uses the folder.</p>
+<p class="ap-row"><b>Damage:</b> <code>777</code> is <code>rwxrwxrwx</code>: every account on the server can change every file in it. If a root scheduled job runs a script from that folder, any of the server's accounts, including every service account and any service an attacker has compromised, can replace the script and have root run it. On a server with 23 accounts, the root job's safety now depends on all 23.</p>
+<p class="ap-fix"><b>Fix:</b> find which identity needs which right, and grant that: change the owner to the service account, or add it to a group with <code>chmod 770</code>, or on Windows grant one ACL entry to one account.</p></div>
+</section>
+
+<!-- 08 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 08</div><h2 id="assess">How to assess and investigate</h2><p class="tagline">Reviewing a service's design, then checking a running one</p></div>
+<h3 id="as-design">Assessing a service in a design</h3>
+<ol class="diag">
+<li><p class="dq">Is each service's identity named?</p>The deployment design or runbook.<p class="dread"><b>Judge:</b> one named service account per service. "Runs as root", "LocalSystem", "admin" or a person's name fails, as does no answer.</p></li>
+<li><p class="dq">Are its rights listed and minimal?</p>The files, folders, ports and other systems it needs.<p class="dread"><b>Judge:</b> write access only to its own data and logs; program files owned by an administrator; any capability or extra right named with its reason.</p></li>
+<li><p class="dq">What happens when it fails?</p>The restart policy, the limit on restarts, and the alert.<p class="dread"><b>Judge:</b> restart on failure with a stated delay, and an alert on failed state or restart count. "Restart always", with no alert, fails.</p></li>
+<li><p class="dq">How does it stop?</p>The stop timeout and the longest piece of work.<p class="dread"><b>Judge:</b> handles <code>SIGTERM</code>; timeout above the longest work plus flushing.</p></li>
+<li><p class="dq">Where are its secrets and logs?</p>The configuration and logging sections.<p class="dread"><b>Judge:</b> no secrets in command lines or unit files; files readable only by the service, or a secret store; logs to the journal or Event Log.</p></li>
+</ol>
+<h3 id="as-run">Checking a running Linux service</h3>
+<ol class="diag">
+<li><p class="dq">Is it running, and since when?</p><code>systemctl status meter-ingest</code><p class="dread"><b>Read:</b> <code>active (running)</code> and a recent "since" after an unexpected restart; <code>failed</code> means systemd has given up.</p></li>
+<li><p class="dq">Who is it running as, and how often has it restarted?</p><code>systemctl show meter-ingest -p User,Restart,NRestarts,LimitNOFILESoft</code><p class="dread"><b>Read:</b> an empty <code>User</code> means root. A rising <code>NRestarts</code> means a fault being hidden by restarts.</p></li>
+<li><p class="dq">Why did it last stop?</p><code>journalctl -u meter-ingest -b --no-pager | tail -50</code><p class="dread"><b>Read:</b> <code>code=exited, status=N</code> is the program's own exit code; <code>code=killed</code> is a signal; <code>result 'timeout'</code> means it ignored <code>SIGTERM</code>.</p></li>
+<li><p class="dq">What can it reach?</p><code>systemd-analyze security meter-ingest</code> and <code>ls -ld</code> on its folders<p class="dread"><b>Read:</b> an exposure above about 9 is unrestricted; check every folder it can write is its own.</p></li>
+</ol>
+<p>On Windows the same questions use PowerShell: <code>Get-CimInstance Win32_Service | Select-Object Name, StartName, StartMode, State</code> for identity and state; <code>sc.exe qfailure</code> followed by the service name for recovery actions; and <code>Get-WinEvent -FilterHashtable @{LogName='System'; ProviderName='Service Control Manager'} -MaxEvents 20</code> for recent starts, stops and failures.</p>
+</section>
+
+<!-- 09 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 09</div><h2 id="security-cost">Security, cost and compliance</h2><p class="tagline">What this topic decides about risk, money and duties</p></div>
+<p><strong>Security.</strong> The attack surface of a server is the set of services strangers can reach, and the identity of each decides what a compromise of it reaches. Run each service as its own unprivileged account, withhold capabilities, keep program files out of its reach, and keep secrets off the command line, where any account can read them with <code>ps</code>. Environment variables are less exposed: Linux shows a process's environment only to its own user and root. Even so, a file readable only by the service, or a secret store (P05), is better. Administrators use separate administrative accounts, and every use of root through <code>sudo</code> is logged.</p>
+<p><strong>Cost.</strong> The operating system is part of the hourly price of a cloud VM. On Microsoft Azure, in its UK South region, a <code>Standard_D4s_v5</code> VM size costs £0.1693 an hour with Linux and £0.3096 with Windows Server, pay-as-you-go, from Microsoft's published prices in pounds (illustrative, checked 1 December 2026, excluding VAT, value added tax; check at time of use). The Windows Server licence is £0.1403 an hour on top: £102.42 a month per VM over 730 hours, and £1,229 a year. For the three VMs that run RVW's meter-reading API (application programming interface: the service other programs call, P02), sized in P01-T01, that is £3,687 a year, for the operating system alone. Organisations that already own Windows Server licences with Software Assurance, Microsoft's maintenance agreement, can apply them through Azure Hybrid Benefit and pay the Linux rate. The choice of operating system for a new service is therefore a cost decision as well as a skills one.</p>
+<p><strong>Compliance.</strong> Under UK GDPR, the UK's main data protection law, Article 32 requires security appropriate to the risk, which includes controlling who and what can access personal data; a billing service running as root with access to every file on its server is hard to defend as appropriate. Cyber Essentials, the UK government's baseline security certification, which many public-sector contracts require, has a user access control requirement: in its current version, v3.3, which applies to assessments started from 27 April 2026, accounts get only the access they need, administrative work uses separate accounts not used for email or browsing, and multi-factor authentication, proving identity with more than one factor such as a password and a phone, is required for cloud services. Service accounts with administrator rights, and administrators working day to day with administrator accounts, are common findings against it. This is information, not legal advice.</p>
+</section>
+
+<!-- 10 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 10</div><h2 id="project">Hands-on project</h2><p class="tagline">Run a service, break it, and shrink its blast radius</p></div>
+<div class="project"><span class="tag">Project · 75 minutes · £0</span>
+<h3 id="proj">Supervise the meter-reading ingest service</h3>
+<p class="pmeta">Needs: the laptop and Docker Desktop (or another container runtime) from your set-up; about 1 GB (gigabyte) of free disk. Runs locally, so nothing is billed. The test system is Ubuntu 26.04 LTS, brought up to date first (syllabus S6). systemd normally runs a whole server, so here it runs as the first process of a container that is given extra rights with <code>--privileged</code>; systemd needs them to manage control groups. That is acceptable only for a throwaway lab container, and it is exactly the kind of exception a design should name and justify. Step 2's command is the documented recipe for Docker Desktop and other cgroup version 2 hosts; the captures on this page were taken on a host that needed a different mount.</p>
+<ol class="psteps">
+<li><strong>Build a lab image with systemd.</strong> Run <code>docker run --name rvw-build ubuntu:26.04 bash -c "apt-get update &amp;&amp; apt-get upgrade -y &amp;&amp; apt-get install -y systemd systemd-sysv python3 curl procps"</code>, then <code>docker commit rvw-build rvw-systemd</code> to save the result as an image, and <code>docker rm rvw-build</code>.</li>
+<li><strong>Start it and look at the process tree.</strong> Run <code>docker run -d --name rvw --privileged --cgroupns=host -v /sys/fs/cgroup:/sys/fs/cgroup:rw --tmpfs /run --tmpfs /run/lock rvw-systemd /sbin/init</code> (<code>--cgroupns=host</code> and the <code>/sys/fs/cgroup</code> mount let systemd manage control groups; <code>--tmpfs</code> gives it the in-memory <code>/run</code> folders it expects), then <code>docker exec -it rvw bash</code> for a shell inside. Run <code>ps -eo pid,ppid,user,stat,args --forest</code>. Observe: PID 1 is <code>/sbin/init</code>, and the system services are its children.</li>
+<li><strong>See exit codes and signals.</strong> Run <code>nosuchcommand; echo $?</code>, then <code>sleep 60 &amp; kill $!; wait $!; echo $?</code> and the same with <code>kill -KILL</code>. Observe 127, 143 and 137, and that <code>kill</code> with no option sends <code>SIGTERM</code>.</li>
+<li><strong>Create the service account and the program.</strong> Run <code>useradd --system --no-create-home --shell /usr/sbin/nologin meteringest</code>, then <code>mkdir -p /opt/meter-ingest</code> and <code>chmod 755 /opt/meter-ingest</code>, so the program folder is root's and read-only to everyone else. Create <code>/opt/meter-ingest/ingest.py</code> with the program below, using <code>cat &gt; /opt/meter-ingest/ingest.py &lt;&lt;'EOF'</code>, pasting the program, and a line containing only <code>EOF</code>: <code>&lt;&lt;'EOF'</code> tells the shell to pass the lines that follow, up to that line, to <code>cat</code>, which writes them to the file. Then <code>chmod 755 /opt/meter-ingest/ingest.py</code>.</li>
+<li><strong>Create the unit and start it.</strong> Write the unit file from <a href="#ex-unit">Section 04</a> to <code>/etc/systemd/system/meter-ingest.service</code> the same way, then <code>systemctl daemon-reload</code> (reread unit files) and <code>systemctl enable --now meter-ingest</code>. Send a reading with <code>curl -X POST --data "4471,1203.5" http://127.0.0.1:8080/</code>. Observe: <code>systemctl status meter-ingest</code>, the user number in the log line, and <code>ls -l /var/lib/meter-ingest</code>: the reading file belongs to <code>meteringest</code>.</li>
+<li><strong>Prove the boundary.</strong> Run <code>runuser -u meteringest -- cat /etc/shadow</code>, then <code>runuser -u meteringest -- touch /opt/meter-ingest/x</code>. Observe: both are denied.</li>
+<li><strong>Kill it, then stop it.</strong> Run <code>kill -9 $(systemctl show -p MainPID --value meter-ingest)</code>, wait ten seconds, and read <code>journalctl -u meter-ingest -n 6 --no-pager</code>: a restart after 5 s. Then <code>time systemctl stop meter-ingest</code> and read the journal again: <code>SIGTERM</code>, a clean exit, well under the 30 s timeout.</li>
+<li><strong>Measure the blast radius.</strong> Copy the unit to <code>/etc/systemd/system/meter-ingest-root.service</code>, delete every line in <code>[Service]</code> except <code>ExecStart=</code>, run <code>systemctl daemon-reload</code>, then compare <code>systemd-analyze security meter-ingest-root.service | tail -1</code> with the same for <code>meter-ingest.service</code>. Observe: about 9.6 against about 5.8.</li>
+<li><strong>Tear down.</strong> <code>exit</code> the shell, then <code>docker rm -f rvw</code> and <code>docker image rm rvw-systemd ubuntu:26.04</code>. Check with <code>docker ps -a</code> and <code>docker images</code> that nothing from the project remains.</li>
+</ol>
+<div class="code"><div class="code-head"><span>/opt/meter-ingest/ingest.py · Python 3 · tested 1 Dec 2026</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">#!/usr/bin/env python3</span>
+<span class="cmt">"""RVW meter-reading ingest: accepts readings over HTTP, appends to a file."""</span>
+<span class="cmd">import http.server, os, signal, sys, threading</span>
+<span class="out"></span>
+<span class="cmd">DATA = os.path.join(os.environ.get("STATE_DIRECTORY", "/var/lib/meter-ingest"), "readings.log")</span>
+<span class="out"></span>
+<span class="cmd">class H(http.server.BaseHTTPRequestHandler):</span>
+<span class="cmd">    def do_POST(self):</span>
+<span class="cmd">        body = self.rfile.read(int(self.headers.get("Content-Length", 0)))</span>
+<span class="cmd">        with open(DATA, "ab") as f:</span>
+<span class="cmd">            f.write(body + b"\n")</span>
+<span class="cmd">        self.send_response(202); self.end_headers()</span>
+<span class="cmd">    def log_message(self, fmt, *args):</span>
+<span class="cmd">        print("request:", fmt % args, flush=True)</span>
+<span class="out"></span>
+<span class="cmd">srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8080), H)</span>
+<span class="cmd hl">srv.daemon_threads = False</span>
+<span class="out"></span>
+<span class="cmd">def stop(signum, frame):</span>
+<span class="cmd">    print(f"received signal {signum}; finishing in-flight requests", flush=True)</span>
+<span class="cmd">    threading.Thread(target=srv.shutdown).start()</span>
+<span class="out"></span>
+<span class="cmd hl">signal.signal(signal.SIGTERM, stop)</span>
+<span class="cmd">print(f"meter-ingest started as uid {os.getuid()}, writing to {DATA}", flush=True)</span>
+<span class="cmd">srv.serve_forever()</span>
+<span class="cmd hl">srv.server_close()</span>
+<span class="cmd">print("meter-ingest stopped cleanly", flush=True)</span>
+<span class="cmd">sys.exit(0)</span></code></pre></div>
+<p class="pmeta">The highlighted lines are the graceful shutdown: on <code>SIGTERM</code> the program stops its server from another thread. <code>daemon_threads = False</code> makes the server keep track of each request's thread, and <code>server_close()</code> waits for them, so requests in flight finish before the program exits 0. Without those two lines, Python's threading server would drop them and still print "stopped cleanly". Everything it prints goes to the journal.</p>
+<div class="deliv"><b>Deliverable:</b> a journal note with the three exit codes from step 3, the user number the service ran as, the two "Permission denied" results, the journal lines showing the restart and the clean stop with the stop time, and the two exposure scores with one sentence on what changed between them.</div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 11</div><h2 id="scenarios">Real-world scenarios</h2><p class="tagline">Composite cases, each with a lesson of its own</p></div>
+<div class="scen-card"><div class="sh"><span class="sector">Utilities</span><span class="st">Up on the dashboard, restarting all day</span></div><div class="sb">
+<p><b>Situation:</b> a water company's telemetry collector, which gathers pressure readings from pumping stations, showed green on the monitoring dashboard for three weeks while the network team reported small gaps in the pressure data.</p>
+<p><b>First reading:</b> a radio link problem at the outstations.</p>
+<p><b>Real cause:</b> a library update made the collector crash on one malformed message type, every few seconds. Its unit had <code>Restart=always</code> with <code>RestartSec=10s</code>, so it was never stopped by the start limit and was <code>active</code> most of the time. The dashboard checked only whether it was active. Each crash lost the readings buffered in memory.</p>
+<p><b>The numbers:</b> at most one restart every 10 s, so up to 360 an hour and 181,440 over three weeks. <code>systemctl show -p NRestarts</code> would have shown it in one command.</p>
+<p class="lesson"><b>Lesson:</b> a restart policy turns a crash into a gap instead of an outage, which is also what hides it. Monitor restart counts, not only up or down.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Public sector</span><span class="st">The temporary domain administrator</span></div><div class="sb">
+<p><b>Situation:</b> a council's document-scanning service needed to write to a new file share during a migration. Its service account was added to the Domain Admins group, administrators of every computer in the directory, "until the migration is done".</p>
+<p><b>First reading:</b> after ransomware, malicious software that encrypts data and demands payment, spread across the estate two years later, the investigation looked for an administrator tricked by a fake email.</p>
+<p><b>Real cause:</b> the scanning service's account, still a domain administrator, had its password in a configuration file on the scanning server. An attacker who reached that server through an unpatched web interface used the account to sign in everywhere.</p>
+<p><b>The numbers:</b> one right granted for a two-week migration, unreviewed for 26 months; every one of the council's servers in the blast radius of one scanning application.</p>
+<p class="lesson"><b>Lesson:</b> service account rights drift. Every elevated right needs an owner, a reason and an expiry date, and service accounts need the same periodic review as people.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Health</span><span class="st">Results that waited for someone to restart a service</span></div><div class="sb">
+<p><b>Situation:</b> after each monthly patching reboot, a hospital trust's laboratory results interface stopped passing results to the patient record until someone restarted it by hand, usually two hours later.</p>
+<p><b>First reading:</b> the patches were breaking the interface.</p>
+<p><b>Real cause:</b> the interface service started automatically at boot and tried to connect to the database once. On the database server's slower reboot the database was not yet ready, so the interface logged an error and sat idle, still "Running". Nothing declared the dependency, and the program never retried.</p>
+<p><b>The numbers:</b> twelve reboots a year, about two hours each: 24 hours a year of results not reaching clinicians.</p>
+<p class="lesson"><b>Lesson:</b> start order is not a dependency. Declare dependencies where the service manager can see them, and make every service retry its dependencies, because across separate servers no start order can be guaranteed.</p></div></div>
+</section>
+
+<!-- 12 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 12</div><h2 id="misconceptions">Common misconceptions</h2><p class="tagline">Plausible, and wrong</p></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A program and a process are the same thing.</div><div class="reality"><span class="fl">Reality</span>A program is a file; a process is one running copy of it, with its own PID, memory and identity. One program can run as many processes, as different users.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span><code>kill</code> kills a process.</div><div class="reality"><span class="fl">Reality</span>With no option it sends <code>SIGTERM</code>, a request the program can handle or ignore. Only <code>kill -9</code>, <code>SIGKILL</code>, cannot be refused, and it skips all clean-up.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Threads in one process are isolated from each other, like separate processes.</div><div class="reality"><span class="fl">Reality</span>Threads share the process's memory and identity. That is what makes them fast, and why one faulty thread can crash all of them.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Linux has no equivalent of Windows services.</div><div class="reality"><span class="fl">Reality</span>Linux calls them daemons, and systemd supervises them much as the Service Control Manager does: start at boot, identity, restart, logging and stop.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>PowerShell is a Windows-only tool.</div><div class="reality"><span class="fl">Reality</span>PowerShell 7 runs on Linux and macOS too; this page's PowerShell output was captured on Ubuntu. Windows-specific commands, such as <code>Get-Service</code>, exist only on Windows.</div></div>
+</section>
+
+</div>
+
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T03 Operating systems, processes and services</span>
+  <span><a href="sa_curriculum.html#p01-t03">Syllabus entry</a> · <a href="p01-t03-operating-systems-processes-and-services-questions.html">Question bank</a> · <a href="p01-t04-virtualisation-and-containers.html">Next: P01-T04 Virtualisation and containers</a></span>
+</div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+<script>(function(){
+  /* Script-bound reveals: one mechanism per file. Never add an inline onclick to .toggle-btn. */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.toggle-btn').forEach(function(b){
+      var shown=b.textContent, panel=document.getElementById(b.getAttribute('aria-controls'));
+      if(!panel) return;
+      b.addEventListener('click',function(){
+        var open=b.getAttribute('aria-expanded')==='true';
+        b.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+        b.textContent=open?shown:shown.replace(/^Show/,'Hide');
+      });
+    });
+    document.querySelectorAll('.code .copy').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=b.closest('.code').querySelector('pre').innerText;
+        function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+        else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+      });
+    });
+    window.addEventListener('beforeprint',function(){document.querySelectorAll('.cq-answer[hidden]').forEach(function(p){p.dataset.wasHidden='1';p.hidden=false;});});
+    window.addEventListener('afterprint',function(){document.querySelectorAll('.cq-answer[data-was-hidden]').forEach(function(p){p.hidden=true;delete p.dataset.wasHidden;});});
+  });
+})();
+</script>
+</body>
+</html>

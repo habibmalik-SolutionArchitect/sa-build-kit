@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T10 Question bank — Hybrid connectivity</title>
+<meta name="description" content="Solution Architecture · Question bank · P01-T10 Hybrid connectivity">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T10 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p01-t10-hybrid-connectivity.html"><span class="n">←</span><span class="t">P01-T10 topic page</span></a><a href="sa_curriculum.html#p01-t10"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t11-dns.html"><span class="n">→</span><span class="t">P01-T11</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T10 · Question bank · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">Hybrid connectivity</span></h1>
+  <div class="meta"><span class="pill"><b>114</b> questions</span><span class="pill">Recall <b>67</b></span><span class="pill">Applied <b>20</b></span><span class="pill">Judgement <b>27</b></span><span class="pill">File <b>p01-t10-hybrid-connectivity-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:198">
+<div class="panel" id="startview">
+<p>Answer without looking anything up, and do the arithmetic on paper. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p01-t10-hybrid-connectivity.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T10 question bank</span>
+  <span><a href="p01-t10-hybrid-connectivity.html">Topic page</a> · <a href="p01-t11-dns.html">Next: P01-T11 DNS</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Judgement", "anchor": "why", "label": "Why it matters to an architect", "stem": "Why is the hybrid connection an architecture decision rather than a procurement detail?", "options": ["Every hybrid workload shares it; slow to change", "It only affects the network team's own systems", "It is the cheapest part of a cloud migration", "Cloud providers choose it on the customer's behalf"], "answer": 0, "explanation": "Every system that needs the sites depends on it; circuits take months to order and renumbering takes longer, so changing it later is expensive."}, {"id": "Q02", "layer": "Judgement", "anchor": "why", "label": "Why it matters to an architect", "stem": "Which outcome does the page give for a VPN chosen only to save money?", "options": ["It always costs more each month than a private circuit", "It cannot be used at all with Azure's hub and spoke", "It can never carry any of the private address ranges", "Fine for months, then fails when the internet is busy"], "answer": 3, "explanation": "The VPN crosses the internet, so it may work for months and then fail an audit or a payroll run when the path is congested."}, {"id": "Q03", "layer": "Recall", "anchor": "c-lab", "label": "The lab network used on this page", "stem": "In the lab, what stands in for ExpressRoute?", "options": ["A direct link from depot-pc straight to the VM", "A VXLAN tunnel across the internet network", "A small private network joining the two routers", "The Docker default bridge network on the host"], "answer": 2, "explanation": "The circuit network 172.16.255.0/29 joins onprem and azgw directly, like a private circuit."}, {"id": "Q04", "layer": "Recall", "anchor": "c-lab", "label": "The lab network used on this page", "stem": "Why does the lab's VPN use VXLAN instead of IPsec?", "options": ["IPsec cannot carry BGP sessions", "The lab's kernel cannot run IPsec", "VXLAN is what Azure's gateways use", "VXLAN encrypts more strongly than IPsec"], "answer": 1, "explanation": "The sandbox kernel has no IPsec support; VXLAN behaves the same for routing and failover but does not encrypt."}, {"id": "Q05", "layer": "Recall", "anchor": "c-lab", "label": "The lab network used on this page", "stem": "Which ASN does the lab's azgw router use, matching Azure's gateways?", "options": ["64512", "65010", "12076", "65515"], "answer": 3, "explanation": "Azure's VPN and ExpressRoute gateways use 65515 by default; the lab's azgw copies it. 65010 is the depot's own."}, {"id": "Q06", "layer": "Recall", "anchor": "c-options", "label": "Three ways to join a site to the cloud", "stem": "What does a site-to-site VPN do with each packet between the private networks?", "options": ["Sends it unchanged over a private provider circuit", "Encrypts it and wraps it between public addresses", "Splits it across the internet and a private circuit", "Translates its private addresses into public ones"], "answer": 1, "explanation": "The packet is encrypted, wrapped in a new packet addressed between the two devices' public addresses, and unwrapped at the far end."}, {"id": "Q07", "layer": "Recall", "anchor": "c-options", "label": "Three ways to join a site to the cloud", "stem": "Where is an ExpressRoute circuit delivered by the connectivity provider?", "options": ["Directly into the customer's VNet subnet", "To a Microsoft peering location", "To the nearest Azure region's data centre", "To any internet exchange the customer picks"], "answer": 1, "explanation": "Providers carry the circuit to a peering location, where Microsoft's network meets theirs."}, {"id": "Q08", "layer": "Recall", "anchor": "c-options", "label": "Three ways to join a site to the cloud", "stem": "What is the bandwidth range of an ExpressRoute circuit ordered through a provider?", "options": ["1 Mbps to 1 Gbps", "50 Mbps to 10 Gbps", "10 Gbps to 400 Gbps", "100 Mbps to 100 Gbps"], "answer": 1, "explanation": "Circuits are ordered from 50 Mbps to 10 Gbps; ExpressRoute Direct offers pairs of 10, 100 or 400 Gbps ports."}, {"id": "Q09", "layer": "Recall", "anchor": "c-options", "label": "Three ways to join a site to the cloud", "stem": "What makes ExpressRoute Direct different from an ordinary circuit?", "options": ["It is the only ExpressRoute plan with data included", "It is delivered to the site over the public internet", "Your own equipment connects at the peering location", "It needs no gateway of any kind inside the VNet"], "answer": 2, "explanation": "ExpressRoute Direct connects the organisation's own equipment at a peering location, on pairs of 10, 100 or 400 Gbps ports."}, {"id": "Q10", "layer": "Recall", "anchor": "c-options", "label": "Three ways to join a site to the cloud", "stem": "Why should the Basic VPN gateway SKU not be used for a design with a backup path?", "options": ["It cannot run BGP", "It works only with ExpressRoute", "It cannot use IPsec", "It supports only one tunnel"], "answer": 0, "explanation": "Microsoft lists Basic as unsuitable for production, not least because it cannot run BGP, which failover between paths needs."}, {"id": "Q11", "layer": "Recall", "anchor": "c-options", "label": "Three ways to join a site to the cloud", "stem": "What does a VPN gateway SKU's throughput figure represent?", "options": ["The guaranteed speed of each separate tunnel", "The site's internet bandwidth Microsoft measured", "The total across all tunnels, in good conditions", "The maximum for traffic into Azure only"], "answer": 2, "explanation": "It is Microsoft's benchmark for the gateway's aggregate across all tunnels; the internet path and the site device often set a lower ceiling."}, {"id": "Q12", "layer": "Applied", "anchor": "c-options", "label": "Three ways to join a site to the cloud", "stem": "A VpnGw1AZ gateway has 15 site-to-site tunnels. What do the tunnels themselves add a month (730 hours)?", "options": ["Nothing; all tunnels are included", "About £124.83", "About £85.32", "About £41.61"], "answer": 3, "explanation": "Ten tunnels are included; the other 5 cost £0.0114 an hour each: 5 × 0.0114 × 730 = £41.61."}, {"id": "Q13", "layer": "Recall", "anchor": "c-options", "label": "Three ways to join a site to the cloud", "stem": "On an ExpressRoute metered plan, what is charged per gigabyte?", "options": ["Data in both directions equally", "Data entering Azure through the circuit", "Data leaving Azure through the circuit", "Nothing; only the port is charged"], "answer": 2, "explanation": "Metered plans charge outbound data per GB (£0.0191 in Zone 1); data into Azure is free on every plan."}, {"id": "Q14", "layer": "Recall", "anchor": "c-options", "label": "Three ways to join a site to the cloud", "stem": "When can the ExpressRoute Local plan be used?", "options": ["Only with ExpressRoute Direct ports", "From any peering location in the world", "From a peering location near the region", "Only for circuits of 10 Gbps and above"], "answer": 2, "explanation": "Local includes data in the port charge but is available only from a peering location in or near the region's metropolitan area."}, {"id": "Q15", "layer": "Recall", "anchor": "c-options", "label": "Three ways to join a site to the cloud", "stem": "Which ExpressRoute cost does not appear on the Azure bill?", "options": ["The circuit's monthly port charge", "Metered data leaving Azure", "The ExpressRoute gateway's hourly charge", "The connectivity provider's charge"], "answer": 3, "explanation": "The provider's charge for carrying the circuit to the peering location is separate and often the larger part."}, {"id": "Q16", "layer": "Recall", "anchor": "c-options", "label": "Three ways to join a site to the cloud", "stem": "How many connections does each ExpressRoute circuit have, and to what?", "options": ["Four, one in each availability zone", "Two, to two Microsoft edge routers (MSEEs)", "One, to the ExpressRoute gateway in the VNet", "Two, to two different peering locations"], "answer": 1, "explanation": "Each circuit has two connections to two MSEEs at the same peering location, with a BGP session on each."}, {"id": "Q17", "layer": "Recall", "anchor": "c-options", "label": "Three ways to join a site to the cloud", "stem": "What does Microsoft say the secondary ExpressRoute connection is for?", "options": ["Doubling the circuit's usable bandwidth", "Carrying the VPN backup's tunnels", "Carrying only Microsoft 365 traffic", "Failover, not sustained extra traffic"], "answer": 3, "explanation": "Microsoft's guidance is that the secondary connection is for failover, not for sustained traffic beyond the circuit's bandwidth."}, {"id": "Q18", "layer": "Recall", "anchor": "c-options", "label": "Three ways to join a site to the cloud", "stem": "What does the Premium add-on change about private peering routes?", "options": ["Lowers it to protect Microsoft's routers", "Removes the route limit entirely", "Raises the limit from 400 to 1,000", "Raises the limit from 4,000 to 10,000"], "answer": 3, "explanation": "Premium extends reach to every region and raises the number of routes the organisation may advertise from 4,000 to 10,000."}, {"id": "Q19", "layer": "Applied", "anchor": "c-tunnel", "label": "What a tunnel adds to every packet", "stem": "A tcpdump shows an outer UDP packet of length 184 carrying an inner packet of length 134. What is the tunnel's overhead?", "options": ["50 bytes", "134 bytes", "318 bytes", "184 bytes"], "answer": 0, "explanation": "Overhead is the outer length minus the inner: 184 − 134 = 50 bytes, the same 50 as the lab's VXLAN tunnel."}, {"id": "Q20", "layer": "Applied", "anchor": "c-tunnel", "label": "What a tunnel adds to every packet", "stem": "A tunnel adds 73 bytes to every packet on a 1,500-byte network. What is the largest inner packet it can carry without fragmenting?", "options": ["1,400 bytes", "1,573 bytes", "1,427 bytes", "1,450 bytes"], "answer": 2, "explanation": "1,500 − 73 = 1,427 bytes; anything larger no longer fits once the tunnel's headers are added."}, {"id": "Q21", "layer": "Recall", "anchor": "c-tunnel", "label": "What a tunnel adds to every packet", "stem": "What could the lab's tcpdump read inside the tunnel that IPsec would hide?", "options": ["The total length of the outer UDP packet", "The UDP port number 4789 in the outer header", "The original ping and its private addresses", "The two routers' public addresses outside"], "answer": 2, "explanation": "VXLAN does not encrypt, so the inner packet is readable; with IPsec only the outer public addresses and unreadable payload would show."}, {"id": "Q22", "layer": "Recall", "anchor": "c-tunnel", "label": "What a tunnel adds to every packet", "stem": "What does Microsoft recommend for VPN devices connecting to Azure?", "options": ["Tunnel MTU 9,000 to allow for jumbo frames", "Tunnel MTU 1,500 and no MSS clamping at all", "MSS clamped to 1,460 on every VPN device", "Tunnel MTU 1,400 and MSS clamped to 1,350"], "answer": 3, "explanation": "Tunnel headers mean a 1,500-byte packet no longer fits, so Microsoft recommends MTU 1,400 and MSS 1,350."}, {"id": "Q23", "layer": "Recall", "anchor": "c-tunnel", "label": "What a tunnel adds to every packet", "stem": "What does IKE do before an IPsec tunnel carries traffic?", "options": ["Announces each side's prefixes to the other", "Assigns private addresses to each end of the tunnel", "Authenticates both ends and agrees algorithms and keys", "Measures the path MTU between the two devices"], "answer": 2, "explanation": "IKE proves each side's identity (pre-shared key or certificates) and agrees the algorithms and keys; most failed set-ups are a mismatch here."}, {"id": "Q24", "layer": "Recall", "anchor": "c-tunnel", "label": "What a tunnel adds to every packet", "stem": "Why does ExpressRoute not need the MTU allowance that a VPN does?", "options": ["Its MSEEs rewrite every MSS value", "It carries packets with no tunnel", "It uses jumbo frames end to end", "It fragments every large packet"], "answer": 1, "explanation": "ExpressRoute carries packets at the normal 1,500-byte size, with no tunnel headers added."}, {"id": "Q25", "layer": "Recall", "anchor": "c-bgp", "label": "BGP: how each router learns which path to use", "stem": "Which ASN range is private, for use without registration?", "options": ["64512 to 65534", "65535 to 65551", "1 to 64511", "12076 to 12999"], "answer": 0, "explanation": "64512–65534 are private ASNs, like private address ranges; 12076 is Microsoft's public ASN."}, {"id": "Q26", "layer": "Recall", "anchor": "c-bgp", "label": "BGP: how each router learns which path to use", "stem": "How do two BGP neighbors talk to each other?", "options": ["Over ICMP messages every 60 s", "Over UDP broadcasts on the link", "Over a TCP connection to port 179", "Over an IPsec tunnel only"], "answer": 2, "explanation": "BGP neighbors open a TCP connection to port 179; once they agree, the session is Established."}, {"id": "Q27", "layer": "Applied", "anchor": "c-bgp", "label": "BGP: how each router learns which path to use", "stem": "A router hears 10.40.16.0/24 twice: path A with local preference 150 and AS path 65515 65515; path B with local preference 100 and AS path 65515. Which is best?", "options": ["Both, shared equally between the two paths", "Path B, because its AS path is shorter", "Path A: local preference comes first", "Neither, until MED settles the tie"], "answer": 2, "explanation": "Local preference comes before AS-path length; the highest wins, so A is best despite its longer path."}, {"id": "Q28", "layer": "Recall", "anchor": "c-bgp", "label": "BGP: how each router learns which path to use", "stem": "What does AS-path prepending do?", "options": ["Merges several prefixes into one announcement", "Makes a path less attractive to other networks", "Makes a path preferred inside your own network", "Hides your ASN from the networks you talk to"], "answer": 1, "explanation": "Repeating your own ASN in what you announce lengthens the AS path, so others prefer a different path."}, {"id": "Q29", "layer": "Applied", "anchor": "c-bgp", "label": "BGP: how each router learns which path to use", "stem": "A `show bgp summary` line ends `00:04:10  Active` instead of a number. What does that mean?", "options": ["The session is not Established", "The neighbor sent four routes", "The neighbor is the preferred path", "The session has been up for 4 minutes"], "answer": 0, "explanation": "A state name such as Active or Connect in the last columns means the session is down; a number means Established, with that many prefixes."}, {"id": "Q30", "layer": "Recall", "anchor": "c-bgp", "label": "BGP: how each router learns which path to use", "stem": "In `show ip bgp`, what does `*>` mark?", "options": ["A prefix announced by this router", "The best path for that prefix", "A path learned over the VPN", "A route that has been withdrawn"], "answer": 1, "explanation": "* means valid and > means best; only the best path goes into the route table."}, {"id": "Q31", "layer": "Recall", "anchor": "c-bgp", "label": "BGP: how each router learns which path to use", "stem": "Which paths reach the kernel's route table, which forwards packets?", "options": ["Only paths learned over the circuit", "Only the best path for each prefix", "Every valid path, shared equally", "Only paths with local preference over 100"], "answer": 1, "explanation": "BGP keeps alternatives in its own table, but only the best path is installed; `proto bgp` marks it as learned."}, {"id": "Q32", "layer": "Judgement", "anchor": "c-bgp", "label": "BGP: how each router learns which path to use", "stem": "Why must preferences be set at both ends of a two-path connection?", "options": ["The circuit needs it to bring up its session", "Each end's preference steers only what it sends", "Azure ignores any preference set on its side", "BGP refuses to start if the two values differ"], "answer": 1, "explanation": "Each end's preference decides only its own outbound traffic; without both, traffic can go one way and return the other."}, {"id": "Q33", "layer": "Recall", "anchor": "c-bgp", "label": "BGP: how each router learns which path to use", "stem": "Which route does an Azure gateway prefer when it learns the same prefix over ExpressRoute and a VPN?", "options": ["The ExpressRoute route", "The VPN route", "Whichever arrived first", "Both, sharing traffic equally"], "answer": 0, "explanation": "Azure prefers ExpressRoute over VPN for the same prefix; Microsoft advises the on-premises side to prefer ExpressRoute too."}, {"id": "Q34", "layer": "Judgement", "anchor": "c-bgp", "label": "BGP: how each router learns which path to use", "stem": "What happens if a site announces a default route, 0.0.0.0/0, over ExpressRoute by mistake?", "options": ["Nothing at all; Azure ignores default routes", "Azure rejects the session until it is removed", "Only the site's own outbound traffic changes path", "The VNet's internet traffic is pulled to the site"], "answer": 3, "explanation": "An announcement is a promise to carry traffic; a default route pulls all the VNet's internet-bound traffic back through the site."}, {"id": "Q35", "layer": "Recall", "anchor": "c-bgp", "label": "BGP: how each router learns which path to use", "stem": "What does FRR's ebgp-requires-policy check do, which the lab turns off?", "options": ["Forces local preference onto every learned route", "Blocks any session with a private ASN neighbor", "Requires a password on every BGP session it has", "Refuses to exchange routes until filters exist"], "answer": 3, "explanation": "It stops routes being exchanged with an external neighbor until filters are configured; production routers should keep it and have the filters."}, {"id": "Q36", "layer": "Recall", "anchor": "c-failover", "label": "How failover happens, and how long it takes", "stem": "Why did the lab's circuit stay Established for minutes after it failed?", "options": ["The VPN session kept refreshing the circuit's routes", "BGP never notices a failure on a private circuit", "Its interface stayed up; only the hold timer could tell", "The routers were configured to ignore keepalives"], "answer": 2, "explanation": "When the failure is in the provider's network, the router's interface stays up and BGP learns of it only when the hold time expires."}, {"id": "Q37", "layer": "Applied", "anchor": "c-failover", "label": "How failover happens, and how long it takes", "stem": "Pings every 0.5 s run through a circuit failure; 340 are lost. How long was traffic interrupted?", "options": ["About 34 seconds", "About 340 seconds", "About 680 seconds", "About 170 seconds"], "answer": 3, "explanation": "340 lost × 0.5 s = 170 s, consistent with a default 180-second hold time."}, {"id": "Q38", "layer": "Applied", "anchor": "c-failover", "label": "How failover happens, and how long it takes", "stem": "With a keepalive every 10 s and a hold time of 30 s, what range of outage should a silent circuit failure cause?", "options": ["10 to 30 seconds", "Exactly 30 seconds", "20 to 30 seconds", "30 to 40 seconds"], "answer": 2, "explanation": "The hold timer runs from the last keepalive received, which arrived up to 10 s before the cut: 30 − 10 = 20 up to 30 s."}, {"id": "Q39", "layer": "Applied", "anchor": "c-failover", "label": "How failover happens, and how long it takes", "stem": "One end sets a hold time of 30 s and the other 9 s. What hold time does the session use?", "options": ["9 seconds", "39 seconds", "19.5 seconds", "30 seconds"], "answer": 0, "explanation": "The two ends agree the lower of their hold times."}, {"id": "Q40", "layer": "Recall", "anchor": "c-failover", "label": "How failover happens, and how long it takes", "stem": "In the lab, how long did the switch to the VPN take once the hold timer expired?", "options": ["About 60 seconds, one keepalive interval", "It was immediate; the wait was detection", "About 3 minutes, while routes re-learned", "About 9 seconds, one short hold time"], "answer": 1, "explanation": "The VPN's route was already in BGP's table; it became best at once. All the delay was detecting the failure."}, {"id": "Q41", "layer": "Judgement", "anchor": "c-failover", "label": "How failover happens, and how long it takes", "stem": "Why can a failover expose an MTU problem that was hidden before?", "options": ["The backup tunnel carries smaller packets", "The circuit drops ICMP while it is failing", "BGP resets every MSS setting on failover", "Failover turns off path MTU discovery"], "answer": 0, "explanation": "The circuit carried 1,500-byte packets; the tunnel carries 1,450 in the lab, so full-size packets now rely on PMTU discovery or clamping."}, {"id": "Q42", "layer": "Recall", "anchor": "c-failover", "label": "How failover happens, and how long it takes", "stem": "What does BFD give that short BGP timers do not?", "options": ["A second physical path when one fails", "Encryption of the BGP session's messages", "Automatic failback after a fixed delay", "Sub-second detection, BGP timers left alone"], "answer": 3, "explanation": "BFD exchanges small packets many times a second and tells BGP at once, so BGP's own timers can stay safe."}, {"id": "Q43", "layer": "Judgement", "anchor": "c-failover", "label": "How failover happens, and how long it takes", "stem": "What is the risk of setting a very short BGP hold time without BFD?", "options": ["Failover becomes slower, not faster", "A busy router can drop a healthy session", "Keepalives stop being sent altogether", "The circuit's prefix limit is lowered"], "answer": 1, "explanation": "If a busy router delays a few keepalives, the session is torn down even though the path works."}, {"id": "Q44", "layer": "Recall", "anchor": "c-failover", "label": "How failover happens, and how long it takes", "stem": "Why is a failover measured with ping the best case?", "options": ["Ping packets are always sent over the circuit", "Ping traffic is given priority by BGP", "Stateful devices may drop moved connections", "Ping cannot detect a failover at all"], "answer": 2, "explanation": "Traffic in the failed path is lost and stateful firewalls on the new path may drop connections they did not see start, so applications must reconnect."}, {"id": "Q45", "layer": "Judgement", "anchor": "c-failover", "label": "How failover happens, and how long it takes", "stem": "Why might automatic failback be unwanted for a circuit that keeps failing?", "options": ["Traffic swings between paths at each flap", "It raises the circuit's monthly charge", "It stops the VPN from ever taking over", "It forces BFD to be switched off"], "answer": 0, "explanation": "A circuit that keeps failing and recovering drags traffic back and forth each time."}, {"id": "Q46", "layer": "Applied", "anchor": "c-overlap", "label": "Overlapping address ranges", "stem": "A router has 10.40.16.0/24 via the circuit and 10.40.16.128/25 via an acquired company. Where does traffic to 10.40.16.200 go?", "options": ["To Azure through the circuit", "Split between the two paths", "Nowhere; the overlap blocks it", "To the acquired company"], "answer": 3, "explanation": "10.40.16.200 is inside the /25, and the longest matching prefix wins."}, {"id": "Q47", "layer": "Applied", "anchor": "c-overlap", "label": "Overlapping address ranges", "stem": "Same routes: 10.40.16.0/24 via the circuit and 10.40.16.128/25 via the acquired company. Where does 10.40.16.10 go?", "options": ["To the default route", "To the VPN backup path", "To Azure over the circuit", "To the acquired company"], "answer": 2, "explanation": "10.40.16.10 is outside the /25 (which covers .128–.255), so only the /24 matches."}, {"id": "Q48", "layer": "Recall", "anchor": "c-overlap", "label": "Overlapping address ranges", "stem": "Why were the lab's two overlapping routes not compared as alternatives in BGP?", "options": ["They are different prefixes", "They came from the same neighbor", "They have the same local preference", "BGP compares only VPN routes"], "answer": 0, "explanation": "A /24 and a /25 are different prefixes, so each is best for its own range; longest-prefix matching then decides per address."}, {"id": "Q49", "layer": "Recall", "anchor": "c-overlap", "label": "Overlapping address ranges", "stem": "What error did the lab's overlap produce?", "options": ["An ICMP host unreachable from onprem", "None; traffic silently went elsewhere", "A refused connection to the Azure VM", "A BGP notification from the acquired router"], "answer": 1, "explanation": "No error, warning or failed ping: the acquired server answered for the address, so nothing looked wrong."}, {"id": "Q50", "layer": "Recall", "anchor": "c-overlap", "label": "Overlapping address ranges", "stem": "What does Azure do with two VNets whose address spaces overlap?", "options": ["It refuses to peer them", "It peers them and drops duplicate traffic", "It merges them into a single VNet", "It peers them using NAT automatically"], "answer": 0, "explanation": "Peering requires non-overlapping address spaces."}, {"id": "Q51", "layer": "Judgement", "anchor": "c-overlap", "label": "Overlapping address ranges", "stem": "Why is NAT a bridge to renumbering, not a substitute?", "options": ["It only works for IPv6 ranges, never for IPv4 ones", "It costs more each month than a private ExpressRoute", "It cannot be configured on any Azure VPN Gateway", "It breaks address-carrying protocols and muddies logs"], "answer": 3, "explanation": "Anything carrying addresses inside its data breaks, and logs become harder to follow; renumbering removes the cause."}, {"id": "Q52", "layer": "Recall", "anchor": "c-hub", "label": "Hub and spoke: one connection shared by many networks", "stem": "In hub and spoke, which peering settings let a spoke use the hub's gateway?", "options": ["Gateway transit on both the hub and the spoke", "Hub: use remote gateways; spoke: allow gateway transit", "Hub: allow gateway transit; spoke: use remote gateways", "Allow forwarded traffic on both sides, nothing else"], "answer": 2, "explanation": "The hub's peering allows gateway transit and each spoke's uses remote gateways."}, {"id": "Q53", "layer": "Recall", "anchor": "c-hub", "label": "Hub and spoke: one connection shared by many networks", "stem": "Can two spokes peered with the same hub reach each other through the peering alone?", "options": ["Yes; peering is always transitive", "Only if both use the same region", "No; peering is not transitive", "Only over the hub's VPN gateway"], "answer": 2, "explanation": "Spoke-to-spoke traffic needs routes to something in the hub that forwards it, usually the firewall."}, {"id": "Q54", "layer": "Judgement", "anchor": "c-hub", "label": "Hub and spoke: one connection shared by many networks", "stem": "Why must a hub's gateway and circuit be sized for every spoke together?", "options": ["Each spoke adds its own copy of the circuit", "Spokes cannot be given their own subnets", "The site reaches all spokes over one link", "Peering doubles the traffic each spoke sends"], "answer": 2, "explanation": "One gateway and circuit serve all the spokes, so their combined traffic shares it."}, {"id": "Q55", "layer": "Recall", "anchor": "c-hub", "label": "Hub and spoke: one connection shared by many networks", "stem": "What is Azure Virtual WAN, in this page's terms?", "options": ["Microsoft's managed hub and spoke", "A circuit plan with global data included", "A VPN gateway SKU above VpnGw5AZ", "AWS's equivalent of ExpressRoute"], "answer": 0, "explanation": "Virtual WAN provides hubs Microsoft runs, with transit between spokes built in; AWS uses Transit Gateway for the same shape."}, {"id": "Q56", "layer": "Recall", "anchor": "compare", "label": "Connection options compared", "stem": "Which option on the page encrypts traffic by design?", "options": ["Site-to-site VPN", "Private circuit", "Circuit with VPN backup", "Internet only"], "answer": 0, "explanation": "Only the VPN uses IPsec by design; a circuit is private but unencrypted unless something is added."}, {"id": "Q57", "layer": "Recall", "anchor": "compare", "label": "Connection options compared", "stem": "Which option has the longest typical lead time?", "options": ["A site-to-site VPN, hours to days", "A VPN gateway resize", "A private circuit, weeks to months", "Internet only, no lead time"], "answer": 2, "explanation": "Circuits need a provider and a peering location; a VPN can work within days."}, {"id": "Q58", "layer": "Recall", "anchor": "compare", "label": "Connection options compared", "stem": "What is the main weakness the comparison lists for a circuit with a VPN backup?", "options": ["Bandwidth that always varies with the internet", "It cannot use BGP between the two separate paths", "No private addressing between the two networks", "Complexity; asymmetry if preferences are wrong"], "answer": 3, "explanation": "Two paths need the routing right in both directions; wrong preferences cause asymmetric routing."}, {"id": "Q59", "layer": "Judgement", "anchor": "experts", "label": "How experts think about it", "stem": "Why does an expert distrust a backup path that has never carried production traffic?", "options": ["BGP cannot fail over to an unused path", "Backups are always slower than circuits", "Its SLA is lower than the circuit's", "It is a hope rather than a tested backup"], "answer": 3, "explanation": "Until it has carried real load in a test, nobody knows whether it works or has the capacity."}, {"id": "Q60", "layer": "Judgement", "anchor": "experts", "label": "How experts think about it", "stem": "What question does an expert ask about two supposedly separate paths?", "options": ["What do they have in common?", "Which one has the higher SLA?", "Which is cheaper per gigabyte?", "Which one Azure prefers by default?"], "answer": 0, "explanation": "Anything shared, such as a building, provider or duct, fails together."}, {"id": "Q61", "layer": "Recall", "anchor": "experts", "label": "How experts think about it", "stem": "In the page's delivery analogy, what does the hold timer correspond to?", "options": ["The toll charged for using the public roads", "How long the dispatcher waits for a check-in", "The top speed of the armoured delivery van", "How long the private road takes to build"], "answer": 1, "explanation": "BGP is the dispatcher's board, and the hold timer is how long the dispatcher waits before assuming the road is closed."}, {"id": "Q62", "layer": "Applied", "anchor": "ex-choose", "label": "Choosing RVW's connection to Azure", "stem": "A metered 1 Gbps circuit costs £332.46 a month plus £0.0191 per GB out; Local 1 Gbps costs £915.02. At 35,000 GB a month, which is cheaper?", "options": ["Metered, by about £583", "Local, by about £86", "Metered, by about £86", "They cost exactly the same"], "answer": 1, "explanation": "Metered: 332.46 + 35,000 × 0.0191 = £1,000.96, against £915.02: Local saves about £85.94."}, {"id": "Q63", "layer": "Applied", "anchor": "ex-choose", "label": "Choosing RVW's connection to Azure", "stem": "Same plans at 12,000 GB a month. Which is cheaper?", "options": ["Metered, at about £332.46", "Local, at about £561.66", "Metered, at about £561.66", "Local, at £915.02"], "answer": 2, "explanation": "332.46 + 12,000 × 0.0191 = 332.46 + 229.20 = £561.66, well under Local's £915.02."}, {"id": "Q64", "layer": "Applied", "anchor": "ex-choose", "label": "Choosing RVW's connection to Azure", "stem": "At 100 Mbps, unlimited costs £438.45 and metered £83.88 plus £0.0191 per GB. Roughly what monthly volume makes them equal?", "options": ["About 4,400 GB", "About 23,000 GB", "About 32,850 GB", "About 18,600 GB"], "answer": 3, "explanation": "(438.45 − 83.88) ÷ 0.0191 = 354.57 ÷ 0.0191 ≈ 18,564 GB."}, {"id": "Q65", "layer": "Applied", "anchor": "ex-choose", "label": "Choosing RVW's connection to Azure", "stem": "How many gigabytes can a 100 Mbps circuit carry in a 730-hour month, running flat out?", "options": ["About 262,800 GB", "About 32,850 GB", "About 3,285 GB", "About 8,760 GB"], "answer": 1, "explanation": "100 × 10⁶ ÷ 8 × 3,600 × 730 ÷ 10⁹ = 32,850 GB."}, {"id": "Q66", "layer": "Applied", "anchor": "ex-choose", "label": "Choosing RVW's connection to Azure", "stem": "An SLA of 99.99% over a 730-hour month allows how much downtime?", "options": ["About 4.4 minutes", "About 0.4 minutes", "About 21.9 minutes", "About 43.8 minutes"], "answer": 0, "explanation": "730 × 60 × 0.0001 = 4.38 minutes; 99.95% would allow 21.9."}, {"id": "Q67", "layer": "Applied", "anchor": "ex-choose", "label": "Choosing RVW's connection to Azure", "stem": "8,000 GB a month leaves Azure through a metered circuit at £0.0191 per GB. What is the data charge?", "options": ["£15.28", "£1,528.00", "£152.80", "£191.00"], "answer": 2, "explanation": "8,000 × 0.0191 = £152.80."}, {"id": "Q68", "layer": "Judgement", "anchor": "ex-choose", "label": "Choosing RVW's connection to Azure", "stem": "Why did the page rule out the VPN as RVW's primary path?", "options": ["Replication needs consistent delay", "It would exceed the budget alone", "Its throughput was below 300 Mbps", "It cannot carry 5,000 GB a month"], "answer": 0, "explanation": "A VPN crosses the internet, so it cannot promise the predictable delay that database replication needs."}, {"id": "Q69", "layer": "Judgement", "anchor": "ex-choose", "label": "Choosing RVW's connection to Azure", "stem": "Why does option D, a 1 Gbps circuit with no backup, fail the requirement?", "options": ["Metered data makes it over budget", "It cannot be connected to a hub VNet", "Its bandwidth is too low for the peak", "Both connections end in one building"], "answer": 3, "explanation": "One circuit, even with two connections, fails if its peering location fails, so it does not survive any single failure."}, {"id": "Q70", "layer": "Judgement", "anchor": "ex-choose", "label": "Choosing RVW's connection to Azure", "stem": "What must be checked before the VPN backup counts toward 'any single component'?", "options": ["Its line takes a different route and provider", "Its prices are fixed for the contract term", "Its gateway SKU matches the circuit's speed", "Its tunnels use the same ASN as the circuit"], "answer": 0, "explanation": "If the internet line shares the building entry or provider with the circuit, one failure takes out both."}, {"id": "Q71", "layer": "Recall", "anchor": "ex-choose", "label": "Choosing RVW's connection to Azure", "stem": "What does the 99.95% SLA on an Azure gateway or circuit cover?", "options": ["The site's internet line", "Microsoft's side only", "The provider's circuit too", "The whole path to the site"], "answer": 1, "explanation": "The provider's SLA covers the circuit, and nobody's covers the office's internet line."}, {"id": "Q72", "layer": "Judgement", "anchor": "ex-bgp", "label": "Designing the routing between the circuit and the VPN", "stem": "If the office announces 10.4.0.0/16 over the circuit and 10.4.20.0/24 over the VPN, which way does Azure send traffic to 10.4.20.15?", "options": ["Shared equally between both paths", "Over the VPN; the longer prefix wins", "Over the circuit; Azure prefers it", "It is dropped as an overlap"], "answer": 1, "explanation": "Longest prefix beats any preference, so both paths must announce identical prefixes."}, {"id": "Q73", "layer": "Judgement", "anchor": "ex-bgp", "label": "Designing the routing between the circuit and the VPN", "stem": "Why might a designer prepend the office ASN on VPN announcements even though Azure already prefers ExpressRoute?", "options": ["It makes the VPN faster during failover", "It raises the circuit's prefix limit", "It guards against mistakes and documents intent", "It is required before Azure accepts the session"], "answer": 2, "explanation": "Azure's own preference makes it unnecessary, but it protects against mistakes and records which path is meant to be second."}, {"id": "Q74", "layer": "Recall", "anchor": "ex-bgp", "label": "Designing the routing between the circuit and the VPN", "stem": "What acceptance test does the page recommend for the two paths?", "options": ["Ping across each path once a day", "Read the provider's SLA document carefully", "Cut the circuit; measure; check both ways", "Compare the two gateways' throughput figures"], "answer": 2, "explanation": "Cut the circuit in a window, measure the interruption with a ping and a real transaction, confirm symmetric return, then restore and measure failback."}, {"id": "Q75", "layer": "Recall", "anchor": "ex-bgp", "label": "Designing the routing between the circuit and the VPN", "stem": "Which timers does the page suggest for the VPN's own BGP session?", "options": ["Hold time 3 s and keepalive 1 s", "Exactly the same as the circuit's", "BFD at sub-second intervals on it", "The defaults: it only matters later"], "answer": 3, "explanation": "Fast detection matters on the primary path; the VPN session can keep the defaults."}, {"id": "Q76", "layer": "Recall", "anchor": "ex-acquired", "label": "Joining an acquired company with an overlapping range", "stem": "What is the first step when joining the acquired company?", "options": ["Connect it to the hub and watch the routes", "Order a second ExpressRoute circuit", "Renumber RVW's production spoke first", "Check its ranges against the address plan"], "answer": 3, "explanation": "Finding the overlap before connecting avoids silently sending part of Azure's traffic to the acquired company."}, {"id": "Q77", "layer": "Judgement", "anchor": "ex-acquired", "label": "Joining an acquired company with an overlapping range", "stem": "Why does the page renumber the acquired network rather than RVW's spoke?", "options": ["Azure forbids renumbering any spoke", "RVW's spoke cannot use NAT rules", "The acquired range is always private", "It is the smaller, less disruptive job"], "answer": 3, "explanation": "Renumbering RVW's production spoke would disrupt every RVW system; a dozen servers is the smaller job."}, {"id": "Q78", "layer": "Recall", "anchor": "ex-acquired", "label": "Joining an acquired company with an overlapping range", "stem": "Why is 10.4.96.0/24 chosen both as the NAT range and the final range?", "options": ["It is the default range of every new VNet", "Names already point at the final addresses", "It is the only range Azure NAT accepts", "It overlaps nothing anywhere in the world"], "answer": 1, "explanation": "Using RVW's planned range for the translation means DNS names already point at the addresses the servers will finally use."}, {"id": "Q79", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A depot needs 20 Mbps and can tolerate an hour's outage. What does the page recommend?", "options": ["A VPN to the hub's existing gateway", "A dedicated VpnGw5AZ gateway", "Two circuits in two peering locations", "A 50 Mbps ExpressRoute circuit"], "answer": 0, "explanation": "Another tunnel within the ten included costs nothing extra; a circuit meets no requirement the depot has."}, {"id": "Q80", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "When is a private connection not needed at all?", "options": ["The site has fewer than 50 users working there in total", "Data volumes are under 100 GB a month in each direction", "The cloud region is in the same country as the site", "Systems use encrypted, authenticated public endpoints"], "answer": 3, "explanation": "If every system is reached at public endpoints with strong encryption and identity, the internet may be enough."}, {"id": "Q81", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "What does a single AZ-SKU VPN gateway already provide?", "options": ["Unlimited throughput across all tunnels", "Encryption on ExpressRoute circuits too", "Two peering locations for each tunnel", "Two instances; active-active is an option"], "answer": 3, "explanation": "Every VPN gateway runs as two instances; active-active mode with two tunnels from the site protects against one failing."}, {"id": "Q82", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "What usually decides between a VPN and a circuit when a project must go live this month?", "options": ["Lead time", "The ASN used", "The tunnel MTU", "The SLA percentage"], "answer": 0, "explanation": "A VPN can be working this week; a circuit may take three months."}, {"id": "Q83", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "Two AWS Site-to-Site VPN connections run all month (730 hours) at US$0.05 an hour each. What do they cost?", "options": ["US$73.00", "US$146.00", "US$7.30", "US$36.50"], "answer": 0, "explanation": "2 × 0.05 × 730 = US$73.00."}, {"id": "Q84", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "How many tunnels does an AWS Site-to-Site VPN connection have?", "options": ["Thirty", "Four", "One", "Two"], "answer": 3, "explanation": "Each connection has two tunnels, each up to 1.25 Gbps, or 5 Gbps with Large Bandwidth Tunnels."}, {"id": "Q85", "layer": "Recall", "anchor": "f-asym", "label": "Some connections fail through the office firewall; others work", "stem": "What turns asymmetric routing into dropped connections at the office?", "options": ["The circuit's prefix limit being exceeded", "A stateful firewall seeing half of each flow", "BGP sessions resetting every few minutes", "An MTU black hole on the VPN tunnel"], "answer": 1, "explanation": "A stateful firewall drops replies to connections it did not see start."}, {"id": "Q86", "layer": "Recall", "anchor": "f-asym", "label": "Some connections fail through the office firewall; others work", "stem": "What fixes asymmetric routing between a circuit and a VPN?", "options": ["Raising the circuit's bandwidth tier", "Shorter hold timers on the VPN session", "Prefer circuit routes at the site as well", "Removing the VPN's BGP session entirely"], "answer": 2, "explanation": "Prefer the circuit at the office too, and announce identical prefixes on both paths."}, {"id": "Q87", "layer": "Recall", "anchor": "f-slowfail", "label": "The backup works, but only after three minutes", "stem": "What log line confirms that a slow failover was caused by BGP timers?", "options": ["Prefix limit exceeded", "Hold Timer Expired", "Connection refused", "No route to host"], "answer": 1, "explanation": "The session reset with Hold Timer Expired, and show bgp neighbors gives hold 180, keepalive 60, no BFD."}, {"id": "Q88", "layer": "Recall", "anchor": "f-prefix", "label": "The circuit drops after a routing change at the office", "stem": "What does Microsoft do when private peering exceeds its prefix limit?", "options": ["Drops only the extra routes", "Raises the limit automatically", "Moves the circuit to Premium", "Drops the BGP session"], "answer": 3, "explanation": "The session is dropped, on both connections at once."}, {"id": "Q89", "layer": "Applied", "anchor": "f-prefix", "label": "The circuit drops after a routing change at the office", "stem": "A Standard circuit's office router starts announcing 4,500 prefixes. What happens?", "options": ["Nothing happens: the limit is 10,000", "The sessions drop: the limit is 4,000", "Only the extra 500 prefixes are ignored", "The circuit's bandwidth is halved"], "answer": 1, "explanation": "Standard allows 4,000 on private peering; 10,000 needs Premium."}, {"id": "Q90", "layer": "Judgement", "anchor": "f-prefix", "label": "The circuit drops after a routing change at the office", "stem": "What prevents a leak from taking down the circuit?", "options": ["A second ExpressRoute gateway in the hub", "Shorter BGP hold timers on both sessions", "A larger circuit bandwidth for headroom", "An outbound filter and a max-prefix alert"], "answer": 3, "explanation": "Allow only agreed summaries out, and alert before Microsoft's limit is reached."}, {"id": "Q91", "layer": "Recall", "anchor": "f-shared", "label": "The circuit and its backup fail together", "stem": "Why were the circuit and the backup cut by the same roadworks?", "options": ["Both used the same cables into the building", "Both used the same Azure gateway subnet", "The VPN ran over the ExpressRoute circuit", "BGP withdrew both paths at the same time"], "answer": 0, "explanation": "The services were separate on paper but shared physical cables underground."}, {"id": "Q92", "layer": "Recall", "anchor": "f-shared", "label": "The circuit and its backup fail together", "stem": "How is physical diversity confirmed?", "options": ["Run traceroute over each path", "Compare the two SLA documents", "Check the two gateways' BGP ASNs", "Ask each provider for its route in"], "answer": 3, "explanation": "Route diversity information shows building entries, ducts and exchanges for each service."}, {"id": "Q93", "layer": "Recall", "anchor": "f-overlap", "label": "Half of a VNet becomes unreachable from one site", "stem": "Which traceroute symptom points to an overlap capturing traffic?", "options": ["It shows the MTU drop to 1,450", "It never leaves the first hop", "It ends in too few hops", "Every hop shows asterisks"], "answer": 2, "explanation": "Traffic reaches another network's machine early, as in the lab's two-hop traceroute."}, {"id": "Q94", "layer": "Judgement", "anchor": "f-overlap", "label": "Half of a VNet becomes unreachable from one site", "stem": "What is the immediate fix when a new network captures part of a VNet's range?", "options": ["Raise the circuit's prefix limit", "Filter its overlapping prefix now", "Renumber the VNet the same day", "Add a second ExpressRoute circuit"], "answer": 1, "explanation": "Filter it immediately, then bridge with NAT and renumber."}, {"id": "Q95", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "What makes a configured VPN backup fail on the day it is needed?", "options": ["BGP refusing ever to use a backup path", "The circuit's SLA overriding the VPN's", "Untested changes: expired keys, resizes", "Azure disabling VPNs when a circuit exists"], "answer": 2, "explanation": "Keys expire, gateways and firewalls change, preferences are wrong; only regular tests and monitoring catch them."}, {"id": "Q96", "layer": "Recall", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "How does the page suggest enforcing the address plan for new VNets?", "options": ["Azure Policy restricting VNet ranges", "NAT on every VNet peering connection", "A larger default range for each VNet", "One /16 per team, chosen by the team"], "answer": 0, "explanation": "Policy stops teams taking a tool's default range."}, {"id": "Q97", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Why is 'announce everything and let BGP sort it out' harmful?", "options": ["It turns off local preference", "Azure charges per route announced", "Leaks and broad routes redirect traffic", "BGP cannot carry more than ten prefixes"], "answer": 2, "explanation": "Extra routes can exceed the prefix limit, pull internet traffic through the office or attract traffic for unreachable ranges."}, {"id": "Q98", "layer": "Recall", "anchor": "as-design", "label": "Assessing a hybrid connectivity design", "stem": "What does the page count as a good failover-time answer in a design review?", "options": ["Measured, within target, in the last year", "Stated in the provider's contract terms", "Calculated from the BGP default timers", "Assumed from the gateway's SLA figure"], "answer": 0, "explanation": "The interruption must be measured, within the requirement, and tested within the last year."}, {"id": "Q99", "layer": "Recall", "anchor": "as-design", "label": "Assessing a hybrid connectivity design", "stem": "What should an assessor find for what is announced and accepted?", "options": ["Filters both ways; counts well under the limit", "No filters, so that failover is never blocked", "Every internal route announced for visibility", "A default route announced over the circuit"], "answer": 0, "explanation": "Prefix lists and route maps both ways, counts well under 4,000 or 10,000, and no unintended default route."}, {"id": "Q100", "layer": "Recall", "anchor": "as-run", "label": "Evidence for each question", "stem": "Which Azure evidence shows the routes a VM's network interface actually uses?", "options": ["Effective routes", "Circuit ARP table", "VPN connection status", "Gateway advertised routes"], "answer": 0, "explanation": "Effective routes show what the NIC uses; Network Watcher next hop answers for one destination."}, {"id": "Q101", "layer": "Recall", "anchor": "as-run", "label": "Evidence for each question", "stem": "Which router command shows what the site is announcing to a neighbor?", "options": ["show ip bgp for the neighbor's prefix", "show bgp summary, its last column", "ip route get with the neighbor", "show bgp neighbors … advertised-routes"], "answer": 3, "explanation": "advertised-routes lists what was sent; show ip bgp lists what was heard."}, {"id": "Q102", "layer": "Judgement", "anchor": "as-run", "label": "Evidence for each question", "stem": "Why record a baseline while the connection is healthy?", "options": ["Later checks become comparisons", "BGP needs it to restart a session", "It is required to order a circuit", "Azure deletes logs after one day"], "answer": 0, "explanation": "Prefix counts, best paths, path MTU and failover time recorded when healthy make changes, such as a leak, stand out."}, {"id": "Q103", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Which encryption option does the page name for ExpressRoute Direct ports?", "options": ["TLS 1.3", "SSH tunnelling", "WireGuard", "MACsec"], "answer": 3, "explanation": "MACsec is link-layer encryption available on Direct ports; IPsec over the circuit or application encryption are the alternatives."}, {"id": "Q104", "layer": "Judgement", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Why are BGP filters described as a security control?", "options": ["They encrypt the BGP session", "An accepted route redirects traffic", "They replace firewall rules", "They hide prefixes from attackers"], "answer": 1, "explanation": "Accepting a route sends traffic to whoever announced it."}, {"id": "Q105", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "A hybrid design costs £520 a month on Azure. What is that over a three-year term?", "options": ["£18,720", "£15,600", "£1,560", "£6,240"], "answer": 0, "explanation": "520 × 36 = £18,720."}, {"id": "Q106", "layer": "Judgement", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Why should a VPN gateway built for a test be deleted afterwards?", "options": ["Idle gateways drop their BGP sessions", "It is charged by the hour even when idle", "Idle gateways expose the VNet to the internet", "Azure limits each subscription to one gateway"], "answer": 1, "explanation": "Gateways are charged per hour whether or not traffic flows."}, {"id": "Q107", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "In the project, how does cut-circuit.sh simulate a provider failure?", "options": ["It stops the BGP daemon running on azgw", "It drops all traffic on azgw's circuit link", "It deletes the circuit Docker network outright", "It removes onprem's circuit interface entirely"], "answer": 1, "explanation": "The interface stays up while everything on it is dropped, like a failure inside the provider's network."}, {"id": "Q108", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "What does the project's route map prefer-circuit do?", "options": ["Prepends the ASN on every VPN announcement", "Sets the hold time to 9 seconds on the circuit", "Sets local preference 200 on circuit routes", "Filters out the acquired company's prefixes"], "answer": 2, "explanation": "It is applied inbound on the circuit neighbor at both routers."}, {"id": "Q109", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "Which prefix-list entry stops the acquired company's overlap in step 7?", "options": ["deny 0.0.0.0/0 le 32", "deny 10.40.16.0/24 only", "deny 10.40.16.0/24 le 32", "permit 10.40.16.0/25"], "answer": 2, "explanation": "le 32 matches the /24 and anything more specific inside it, including the /25."}, {"id": "Q110", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "In the utilities scenario, why did the circuit look 31% busy while the control room saw delays?", "options": ["Hourly averages hid a burst above 500 Mbps", "BGP sent the traffic over the VPN instead", "The circuit's secondary link had failed", "The provider throttled traffic at 07:00"], "answer": 0, "explanation": "The night's upload averaged 120 Mbps over the hour but needed 720 Mbps for ten minutes. A queue on a full circuit delays and drops everything behind it."}, {"id": "Q111", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "In the retail scenario, why did a 10 Gbps circuit not speed up the replication?", "options": ["The ErGw1AZ gateway carries about 1 Gbps", "Metered circuits are capped at 1 Gbps", "The secondary connection carried it", "Azure throttles traffic from one site"], "answer": 0, "explanation": "The gateway behind the circuit was the lowest limit on the path. A larger gateway, not a larger circuit, shortened the replication."}, {"id": "Q112", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A 2 TB restore must cross a 1 Gbps link at its full rate. About how long does it take?", "options": ["About 0.6 hours", "About 4.4 hours", "About 2.2 hours", "About 35.6 hours"], "answer": 1, "explanation": "2 × 10¹² bytes × 8 = 1.6 × 10¹³ bits ÷ 10⁹ bits/s = 16,000 s, about 4.4 hours. 0.6 forgets the factor of eight; 35.6 multiplies by eight twice."}, {"id": "Q113", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Is ExpressRoute traffic encrypted by default?", "options": ["Yes; all circuits use IPsec", "No; private does not mean encrypted", "Yes; MACsec is always on", "Only on the secondary connection"], "answer": 1, "explanation": "The provider carries traffic unencrypted unless IPsec, MACsec or application encryption is added."}, {"id": "Q114", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "When does BGP fail over instantly?", "options": ["Always, on any circuit failure", "Only when it notices the failure", "Never; it waits for 180 s", "Only on ExpressRoute circuits"], "answer": 1, "explanation": "With an interface that stays up, it waits for the hold timer; BFD or short timers bring detection to seconds."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p01-t10-hybrid-connectivity.html';
+    var KEY='sa-qb-p01-t10';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id];
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>

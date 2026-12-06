@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T02 Data representation and units — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Topic page · P01-T02 Data representation and units · template v1.3-SA">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T02</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a class="on" href="sa_curriculum.html#p01-t02"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t02-data-representation-and-units-questions.html"><span class="n">QB</span><span class="t">Question bank</span></a><a href="p01-t03-operating-systems-processes-and-services.html"><span class="n">→</span><span class="t">P01-T03 Operating systems, processes and services</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#concept" data-id="concept" style="--h:198"><span class="no">01</span>The concept</a><a href="#why" data-id="why" style="--h:198"><span class="no">02</span>Why it matters</a><a href="#experts" data-id="experts" style="--h:198"><span class="no">03</span>How experts think</a><a href="#examples" data-id="examples" style="--h:198"><span class="no">04</span>Worked examples</a><a href="#decision" data-id="decision" style="--h:198"><span class="no">05</span>Making the decision</a><a href="#fails" data-id="fails" style="--h:198"><span class="no">06</span>How it fails</a><a href="#antipatterns" data-id="antipatterns" style="--h:198"><span class="no">07</span>Anti-patterns</a><a href="#assess" data-id="assess" style="--h:198"><span class="no">08</span>Assess and investigate</a><a href="#security-cost" data-id="security-cost" style="--h:198"><span class="no">09</span>Security, cost, compliance</a><a href="#project" data-id="project" style="--h:198"><span class="no">10</span>Hands-on project</a><a href="#scenarios" data-id="scenarios" style="--h:198"><span class="no">11</span>Real-world scenarios</a><a href="#misconceptions" data-id="misconceptions" style="--h:198"><span class="no">12</span>Misconceptions</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"concept": {"h": 198, "label": "Section 01", "items": [["Bits and bytes", "c-bits"], ["Binary and hex", "c-hex"], ["Decimal and binary units", "c-units"], ["Bits per second", "c-rates"], ["Text encoding", "c-text"], ["Line endings", "c-lines"], ["Base64", "c-base64"], ["Artefacts table", "c-artefacts"], ["Key terms", "key-terms"], ["The layers", "build-up"], ["Compared", "compare"]]}, "why": {"h": 198, "label": "Section 02", "items": []}, "experts": {"h": 198, "label": "Section 03", "items": [["Expert frame", "expert-frame"]]}, "examples": {"h": 198, "label": "Section 04", "items": [["Reading a received file", "ex-file"], ["The interface specification", "ex-spec"], ["Azure and AWS units", "ex-providers"]]}, "decision": {"h": 198, "label": "Section 05", "items": []}, "fails": {"h": 198, "label": "Section 06", "items": [["Mojibake", "f-mojibake"], ["Too long in bytes", "f-length"], ["CRLF script", "f-crlf"], ["Text-mode transfer", "f-textmode"], ["Invisible BOM", "f-bom"], ["ID overflow", "f-overflow"]]}, "antipatterns": {"h": 198, "label": "Section 07", "items": []}, "assess": {"h": 198, "label": "Section 08", "items": [["Assessing an interface", "as-design"], ["Investigating a file", "as-file"]]}, "security-cost": {"h": 198, "label": "Section 09", "items": []}, "project": {"h": 198, "label": "Section 10", "items": []}, "scenarios": {"h": 198, "label": "Section 11", "items": []}, "misconceptions": {"h": 198, "label": "Section 12", "items": []}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T02 · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">Data representation and units</span></h1>
+  <div class="meta"><span class="pill"><span class="tier t-working">Working</span></span><span class="pill">Study time <b>≈ 2 h 15 min</b></span><span class="pill">File <b>p01-t02-data-representation-and-units.html</b></span></div>
+  <div class="tags"><span class="tl">Prerequisites</span><a class="chip" href="p01-t01-what-a-computer-does.html">P01-T01</a></div>
+  <div class="tags"><span class="tl">Key concepts</span><span class="chip">Bit and byte</span><span class="chip">Hexadecimal</span><span class="chip">GB and GiB</span><span class="chip">Mbps and MB/s</span><span class="chip">Transfer time</span><span class="chip">UTF-8</span><span class="chip">Line endings</span></div>
+</div>
+<div class="content">
+
+<!-- 01 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 01</div><h2 id="concept">The concept from first principles</h2><p class="tagline">Everything is bytes; units and encodings say what they mean</p></div>
+
+<h3 id="c-bits">Bits, bytes and how many values fit</h3>
+<p>A <dfn class="term">bit</dfn> is the smallest unit of data: one 0 or one 1, held in hardware as one of two states, such as a high or low voltage. One bit can tell two things apart. Two bits give four patterns (00, 01, 10, 11), three give eight, and each extra bit doubles the count. So <strong><em>n</em> bits give 2<sup><em>n</em></sup> distinct values</strong>. That one rule decides how large a number a field can hold, how many addresses a network has, and when a counter runs out.</p>
+<p>A <dfn class="term">byte</dfn> is eight bits, and it is the unit almost everything is counted in: memory, file sizes, disk capacity. One byte has 2<sup>8</sup> = 256 patterns. A file is nothing more than a sequence of bytes; what those bytes mean (a number, a letter, part of a photo) is decided by whoever reads them, by agreement. Much of this page is about those agreements, and what happens when two systems hold different ones.</p>
+<p>An <dfn class="term">integer</dfn> is a whole number. A program stores it in a fixed number of bits, its <dfn class="term">width</dfn>. An <dfn class="term">unsigned</dfn> integer uses every pattern for zero and positive values. A <dfn class="term">signed</dfn> integer gives half the patterns to negative values, using a method called two's complement, so its positive range is half as large.</p>
+<div class="tw"><table><thead><tr><th>Width</th><th>Distinct values</th><th>Unsigned range</th><th>Signed range</th><th>Where you meet it</th></tr></thead><tbody>
+<tr><td>8 bits</td><td>256</td><td>0 to 255</td><td>−128 to 127</td><td>One byte; each of the four numbers in an IPv4 address, the numeric address of a device on most networks (P01-T06)</td></tr>
+<tr><td>16 bits</td><td>65,536</td><td>0 to 65,535</td><td>−32,768 to 32,767</td><td>Network port numbers, which identify a program on a networked machine (P01-T08); counters in older devices</td></tr>
+<tr><td>32 bits</td><td>4,294,967,296</td><td>0 to 4,294,967,295</td><td>−2,147,483,648 to 2,147,483,647</td><td>A whole IPv4 address; the database type usually called <code>INT</code></td></tr>
+<tr><td>64 bits</td><td>about 1.8 × 10<sup>19</sup></td><td>0 to 18,446,744,073,709,551,615</td><td>about ±9.2 × 10<sup>18</sup></td><td>The database type usually called <code>BIGINT</code>; modern timestamps</td></tr>
+<tr><td>128 bits</td><td>about 3.4 × 10<sup>38</sup></td><td colspan="2">Used as identifiers, not arithmetic</td><td>IPv6 addresses, the newer and longer form (P01-T06); globally unique identifiers</td></tr>
+</tbody></table></div>
+<p>When a value grows past its width, one of two things happens. Most databases refuse the write with an error. Many programming languages instead let the value <dfn class="term">wrap around</dfn>: one past the largest value becomes the smallest, as a car's mileometer rolls from 99999 to 00000. A well-known case is <dfn class="term">Unix time</dfn>, the count of seconds since 1 January 1970 that Linux and many other systems use for dates: held in a signed 32-bit integer it runs out at 03:14:07 UTC on 19 January 2038 (UTC is Coordinated Universal Time, the world's reference clock). A width chosen in a pilot is a limit for the life of the system.</p>
+
+<h3 id="c-hex">Binary and hexadecimal</h3>
+<p>Ordinary numbers are written in <dfn class="term">decimal</dfn>, base 10: each digit position is worth ten times the one to its right, so 163 means 1 hundred, 6 tens and 3 ones. <dfn class="term">Binary</dfn>, base 2, works the same way with only the digits 0 and 1, and each position worth twice the one to its right: 128, 64, 32, 16, 8, 4, 2, 1 for one byte. To turn 163 into binary, take out the largest place value that fits and repeat: 163 = 128 + 32 + 2 + 1, so it is <code>10100011</code>. To go back, add the place values where the bit is 1.</p>
+<p>Binary is how the machine stores data but it is long and easy to misread, so people write bytes in <dfn class="term">hexadecimal</dfn> (hex), base 16. Hex needs sixteen digits, so it uses 0–9 and then A–F for ten to fifteen. Its advantage is exact: <strong>one hex digit is exactly four bits</strong>, so a byte is always two hex digits. Split <code>10100011</code> into <code>1010</code> (ten, A) and <code>0011</code> (three) and you have <code>A3</code>. Hex is marked by a <code>0x</code> prefix (<code>0xA3</code>), or written as pairs separated by spaces or colons.</p>
+<figure class="diagram" id="dg-byte">
+<svg viewBox="0 0 900 270" role="img" aria-labelledby="dgb-t dgb-d"><title id="dgb-t">One byte written in binary, hexadecimal and decimal</title><desc id="dgb-d">Eight bits 1 0 1 0 0 0 1 1 sit under their place values 128 to 1. The left four bits form the hex digit A and the right four form 3, so the byte is hex A3. The set place values 128, 32, 2 and 1 add to 163. The same byte means the pound sign in Windows-1252 and is the second byte of the pound sign in UTF-8.</desc>
+<text class="svg-tm" x="20" y="40">place value</text>
+<g font-family="JetBrains Mono, monospace">
+<text class="svg-tm" x="148" y="40">128</text><text class="svg-tm" x="236" y="40">64</text><text class="svg-tm" x="320" y="40">32</text><text class="svg-tm" x="404" y="40">16</text><text class="svg-tm" x="494" y="40">8</text><text class="svg-tm" x="578" y="40">4</text><text class="svg-tm" x="662" y="40">2</text><text class="svg-tm" x="746" y="40">1</text>
+</g>
+<text class="svg-tm" x="20" y="88">bit</text>
+<rect class="svg-acc" x="130" y="56" width="70" height="50" rx="8"/><text class="svg-tb" x="160" y="88">1</text>
+<rect class="svg-box" x="214" y="56" width="70" height="50" rx="8"/><text class="svg-tb" x="244" y="88">0</text>
+<rect class="svg-acc" x="298" y="56" width="70" height="50" rx="8"/><text class="svg-tb" x="328" y="88">1</text>
+<rect class="svg-box" x="382" y="56" width="70" height="50" rx="8"/><text class="svg-tb" x="412" y="88">0</text>
+<rect class="svg-box" x="466" y="56" width="70" height="50" rx="8"/><text class="svg-tb" x="496" y="88">0</text>
+<rect class="svg-box" x="550" y="56" width="70" height="50" rx="8"/><text class="svg-tb" x="580" y="88">0</text>
+<rect class="svg-acc" x="634" y="56" width="70" height="50" rx="8"/><text class="svg-tb" x="664" y="88">1</text>
+<rect class="svg-acc" x="718" y="56" width="70" height="50" rx="8"/><text class="svg-tb" x="748" y="88">1</text>
+<path class="svg-line" d="M130 122 H452"/><path class="svg-line" d="M130 116 V122"/><path class="svg-line" d="M452 116 V122"/>
+<path class="svg-line" d="M466 122 H788"/><path class="svg-line" d="M466 116 V122"/><path class="svg-line" d="M788 116 V122"/>
+<text class="svg-t" x="236" y="148">1010 = hex A (ten)</text><text class="svg-t" x="566" y="148">0011 = hex 3</text>
+<text class="svg-tb" x="130" y="196">Hex: A3   ·   Decimal: 128 + 32 + 2 + 1 = 163</text>
+<text class="svg-tm" x="130" y="226">Read as Windows-1252 text: the pound sign £. In UTF-8, £ is two bytes, C2 A3: this byte is the second.</text>
+<text class="svg-tm" x="130" y="250">The bits never change; only the agreement about what they mean.</text>
+</svg>
+<figcaption>One byte, three notations. Notice that each hex digit maps to exactly four bits, which is why hex, not decimal, is used to show raw bytes.</figcaption>
+</figure>
+<p>You will meet hex wherever raw bytes are shown to people: in byte dumps of files, as below; in a network card's hardware address, written as six pairs such as <code>00:1A:2B:3C:4D:5E</code>; in IPv6 addresses (P01-T06); in 128-bit identifiers such as <code>3f2504e0-4f89-11d3-9a0c-0305e82c3301</code>; and in the 64-digit fingerprints that identify certificates and files (P01-T13). A string of hex is just bytes written down. It hides nothing.</p>
+
+<h3 id="c-units">Decimal and binary units</h3>
+<p>The metric prefixes mean powers of ten: kilo (k) is 1,000, mega (M) 1,000,000, giga (G) 10<sup>9</sup>, tera (T) 10<sup>12</sup>, peta (P) 10<sup>15</sup>. Memory, though, is built and addressed in powers of two, and 2<sup>10</sup> = 1,024 is close to 1,000, so for decades "kilobyte" meant 1,024 bytes in some places and 1,000 in others. In 1998 the International Electrotechnical Commission (IEC), the body that sets electrical standards, defined separate <dfn class="term">binary prefixes</dfn>: kibi (Ki) is 1,024, mebi (Mi) 1,024<sup>2</sup>, gibi (Gi) 1,024<sup>3</sup>, tebi (Ti) 1,024<sup>4</sup> and pebi (Pi) 1,024<sup>5</sup>. So a <dfn class="term">GB</dfn> (gigabyte) is 1,000,000,000 bytes and a <dfn class="term">GiB</dfn> (gibibyte) is 1,073,741,824 bytes.</p>
+<div class="tw"><table><thead><tr><th>Decimal</th><th>Bytes</th><th>Binary</th><th>Bytes</th><th>Binary is larger by</th></tr></thead><tbody>
+<tr><td>kB (kilobyte)</td><td>10<sup>3</sup> = 1,000</td><td>KiB (kibibyte)</td><td>2<sup>10</sup> = 1,024</td><td>2.4%</td></tr>
+<tr><td>MB (megabyte)</td><td>10<sup>6</sup></td><td>MiB (mebibyte)</td><td>2<sup>20</sup> = 1,048,576</td><td>4.9%</td></tr>
+<tr><td>GB (gigabyte)</td><td>10<sup>9</sup></td><td>GiB (gibibyte)</td><td>2<sup>30</sup> = 1,073,741,824</td><td>7.4%</td></tr>
+<tr><td>TB (terabyte)</td><td>10<sup>12</sup></td><td>TiB (tebibyte)</td><td>2<sup>40</sup> ≈ 1.0995 × 10<sup>12</sup></td><td>10.0%</td></tr>
+<tr><td>PB (petabyte)</td><td>10<sup>15</sup></td><td>PiB (pebibyte)</td><td>2<sup>50</sup> ≈ 1.1259 × 10<sup>15</sup></td><td>12.6%</td></tr>
+</tbody></table></div>
+<figure class="diagram" id="dg-gap">
+<svg viewBox="0 0 900 250" role="img" aria-labelledby="dgg-t dgg-d"><title id="dgg-t">How far binary units exceed decimal units at each prefix</title><desc id="dgg-d">A bar chart. The binary unit is larger than the decimal unit by 2.4 percent at kilo, 4.9 percent at mega, 7.4 percent at giga, 10.0 percent at tera and 12.6 percent at peta.</desc>
+<line x1="120" y1="20" x2="120" y2="215" stroke="var(--border-2)"/>
+<text class="svg-t" x="20" y="47">kilo</text><rect class="svg-acc" x="120" y="30" width="125" height="26" rx="5"/><text class="svg-tm" x="254" y="48">2.4%</text>
+<text class="svg-t" x="20" y="87">mega</text><rect class="svg-acc" x="120" y="70" width="253" height="26" rx="5"/><text class="svg-tm" x="382" y="88">4.9%</text>
+<text class="svg-t" x="20" y="127">giga</text><rect class="svg-acc" x="120" y="110" width="383" height="26" rx="5"/><text class="svg-tm" x="512" y="128">7.4%: 1 GiB = 1.074 GB</text>
+<text class="svg-t" x="20" y="167">tera</text><rect class="svg-alt" x="120" y="150" width="517" height="26" rx="5"/><text class="svg-tm" x="646" y="168">10.0%: a 1 TB disk is 931 GiB</text>
+<text class="svg-t" x="20" y="207">peta</text><rect class="svg-alt" x="120" y="190" width="655" height="26" rx="5"/><text class="svg-tm" x="784" y="208">12.6%</text>
+</svg>
+<figcaption>The gap is small for files and large for estates. At the tera and peta scale of migrations and archives, mixing the two systems is a 10–13% error.</figcaption>
+</figure>
+<p>Who uses which is a matter of convention, and the conventions disagree:</p>
+<ul>
+<li><strong>Memory</strong> is always binary in practice: a memory module sold as "16 GB" holds 16 GiB, and Azure and AWS state VM memory in GiB.</li>
+<li><strong>Disk and SSD makers</strong> use decimal: a "1 TB" drive holds 10<sup>12</sup> bytes.</li>
+<li><strong>Windows File Explorer</strong> calculates in binary but labels the result KB, MB and GB, so its "KB" means KiB, so that 1 TB drive shows as about 931 GB. Nothing is missing; the label is wrong. Apple's macOS has shown decimal sizes since 2009.</li>
+<li><strong>Linux tools</strong> vary by option. <code>df</code>, which reports file-system sizes, shows binary with <code>-h</code> and decimal with <code>-H</code>, and labels both with a bare <code>G</code>.</li>
+<li><strong>Cloud providers</strong> mix them. Azure sizes managed disks in GiB but states disk throughput in MBps, which Microsoft defines as 10<sup>6</sup> bytes per second. AWS sizes its EBS volumes (Elastic Block Store, its network-attached disks) in GiB and states their throughput in MiB/s; its product pages write "MB/s" with a footnote that MB means 1,024<sup>2</sup> bytes.</li>
+</ul>
+<p>The capture below is real: the same disk, measured both ways.</p>
+<div class="code"><div class="code-head"><span>df on Ubuntu 26.04.1, binary then decimal · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ df -h --output=size,target /</span>
+<span class="out"> Size Mounted on</span>
+<span class="out hl"> 252G<span class="mk">1</span> /</span>
+<span class="cmd">$ df -H --output=size,target /</span>
+<span class="out"> Size Mounted on</span>
+<span class="out hl"> 271G<span class="mk">2</span> /</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Value</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>252G</code></td><td>With <code>-h</code>: 252 GiB. <code>--output=size,target</code> asks for only the size and the folder it serves (<code>/</code>, the top of the file system).</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>271G</code></td><td>With <code>-H</code>: 271 GB. Check: 252 × 1.0737 = 270.6, which rounds up to 271. One disk, two numbers, the same <code>G</code>.</td></tr>
+</tbody></table></div>
+<div class="callout pro"><div class="clabel">Pro tip</div><p>In every design document, write the binary unit when you mean it (GiB, TiB) and say which a figure is when you copy it from a tool. When converting, go to plain bytes first, then to the unit you need. Two steps through bytes never mix prefixes; one clever step often does.</p></div>
+
+<h3 id="c-rates">Bits per second and bytes per second</h3>
+<p>Data moving across a network is measured in <dfn class="term">bits per second</dfn>, written with a lower-case b: Mbps or Mb/s (megabits per second), Gbps (gigabits per second). Data stored, and most transfer tools, use <dfn class="term">bytes per second</dfn>, with a capital B: MB/s or MBps. <strong>Network rates are always decimal</strong>, so 1 Gbps is exactly 10<sup>9</sup> bits per second, and since a byte is eight bits, 1 Gbps carries at most 125 MB/s, which is 119.2 MiB/s. A 100 Mbps line carries at most 12.5 MB/s.</p>
+<p>Not all of that is your data. Data crosses a network in <dfn class="term">packets</dfn>, chunks of up to about 1,500 bytes, each with <dfn class="term">headers</dfn> that say where it is going and how to reassemble it; P01-T05 and P01-T08 cover them. On <dfn class="term">Ethernet</dfn>, the standard wired network technology, a full packet carries 1,460 bytes of data in the time the line takes to send 1,538 bytes, about 95%. Sharing the link with other traffic, and the way connections behave over distance (P01-T08), take more. A planning figure of 70–80% of the line rate is common; measure the real one where you can.</p>
+<figure class="diagram" id="dg-transfer">
+<svg viewBox="0 0 900 210" role="img" aria-labelledby="dgt-t dgt-d"><title id="dgt-t">Converting a data size and a link speed into a transfer time</title><desc id="dgt-d">Four steps. Start from the size in its stated unit, for example 50 GiB. Multiply by the unit's bytes to get bytes. Multiply by eight to get bits. Divide by the usable rate, which is the link rate times the share you may use times protocol efficiency. The result is seconds.</desc>
+<rect class="svg-box" x="10" y="40" width="190" height="96" rx="12"/><text class="svg-tb" x="26" y="70">Size, as stated</text><text class="svg-tm" x="26" y="94">50 GiB</text><text class="svg-tm" x="26" y="114">check the prefix</text>
+<path class="svg-line" d="M200 88 H230"/><path class="svg-line" d="M222 82 L230 88 L222 94"/>
+<rect class="svg-acc" x="236" y="40" width="190" height="96" rx="12"/><text class="svg-tb" x="252" y="70">Bytes</text><text class="svg-tm" x="252" y="94">× 2<tspan dy="-5" font-size="9">30</tspan><tspan dy="5"> per GiB</tspan></text><text class="svg-tm" x="252" y="114">= 53,687,091,200</text>
+<path class="svg-line" d="M426 88 H456"/><path class="svg-line" d="M448 82 L456 88 L448 94"/>
+<rect class="svg-acc" x="462" y="40" width="190" height="96" rx="12"/><text class="svg-tb" x="478" y="70">Bits</text><text class="svg-tm" x="478" y="94">× 8</text><text class="svg-tm" x="478" y="114">= 429,496,729,600</text>
+<path class="svg-line" d="M652 88 H682"/><path class="svg-line" d="M674 82 L682 88 L674 94"/>
+<rect class="svg-alt" x="688" y="40" width="200" height="96" rx="12"/><text class="svg-tb" x="704" y="70">Seconds</text><text class="svg-tm" x="704" y="94">÷ usable bits per second</text><text class="svg-tm" x="704" y="114">100 Mbps: 4,295 s</text>
+<text class="svg-tm" x="236" y="172">usable rate = line rate (decimal) × share you may use × protocol efficiency</text>
+<text class="svg-tm" x="236" y="194">at 80% of 100 Mbps: 4,295 ÷ 0.8 = 5,369 s, about 89.5 minutes</text>
+</svg>
+<figcaption>Always go through bytes and bits. Notice that the two conversions people skip, the binary prefix and the factor of eight, are the first two arrows.</figcaption>
+</figure>
+<p>So the transfer-time equation is <strong>seconds = size in bytes × 8 ÷ usable bits per second</strong>. Tools report in different units, so read each one's label. The capture below is a real download, slowed down to imitate a modest link. <code>curl</code> is a command-line tool that fetches a file over the web; its <code>-w</code> option prints figures about the transfer when it ends.</p>
+<div class="code"><div class="code-head"><span>curl download with transfer figures, Ubuntu 26.04.1 · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ curl -s -o /dev/null --limit-rate 6M \</span>
+<span class="cmd">    -w 'size_download=%{size_download} bytes\ntime_total=%{time_total} s\nspeed_download=%{speed_download} bytes/s\n' \</span>
+<span class="cmd">    http://127.0.0.1:8765/archive.zip</span>
+<span class="out hl">size_download=52428800 bytes<span class="mk">1</span></span>
+<span class="out">time_total=8.003963 s</span>
+<span class="out hl">speed_download=6550355 bytes/s<span class="mk">2</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Value</th><th>Meaning</th></tr></thead><tbody>
+<tr><td></td><td>Options</td><td><code>-s</code> hides the progress display, <code>-o /dev/null</code> throws the file away (<code>/dev/null</code> is Linux's discard device), and <code>--limit-rate 6M</code> caps the speed at 6 MiB/s (curl's M is 1,048,576 bytes). curl applies the cap as an average over a few seconds, so a short transfer can finish slightly above it, as here. The address is a test web server on the same machine.</td></tr>
+<tr><td><span class="mk">1</span></td><td><code>size_download</code></td><td>52,428,800 bytes, which is exactly 50 MiB (50 × 1,048,576).</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>speed_download</code></td><td>Average bytes per second: 52,428,800 ÷ 8.004 = 6,550,355. In network terms that is × 8 = 52.4 Mbps; in binary units it is 6.25 MiB/s. A speed-test website would call this line "about 52 Mbps"; a download dialog might call it "6.2 MB/s". Both are right. Your own run will differ a little: timings vary between runs.</td></tr>
+</tbody></table></div>
+<p>The two units also sit side by side in a VM's own specification. Azure's <code>Standard_D4s_v5</code> (P01-T01) is rated for 12,500 Mbps of network bandwidth, which is 1,562.5 MB/s, but its disks are capped at 145 MBps. Data arriving at full network speed would arrive over ten times faster than the VM could write it to disk.</p>
+
+<h3 id="c-text">Text encoding: from characters to bytes</h3>
+<p>A <dfn class="term">character</dfn> is a unit of written text: a letter, a digit, a punctuation mark, a currency sign. Computers store only numbers, so text needs two agreements: a numbered list of characters, called a <dfn class="term">character set</dfn>, and an <dfn class="term">encoding</dfn>, the rule for turning each number into bytes. Writing text into bytes is <dfn class="term">encoding</dfn> it; reading bytes back as text is <dfn class="term">decoding</dfn>. A text file does not say which encoding it uses. The reader has to know, or guess.</p>
+<p><dfn class="term">ASCII</dfn> (American Standard Code for Information Interchange), from 1963, numbers 128 characters, 0 to 127, so it needs seven bits: the English letters, digits, common punctuation, and <dfn class="term">control characters</dfn> that are instructions rather than marks, such as line feed (10) and carriage return (13), used for line endings <a href="#c-lines">below</a>. The letter A is 65, <code>0x41</code>. ASCII has a dollar sign but no pound sign and no accented letters.</p>
+<p>Because a byte has 256 patterns and ASCII uses 128, many 8-bit <dfn class="term">code pages</dfn> filled 128–255 with extra characters, each differently. <dfn class="term">ISO-8859-1</dfn> (Latin-1, a standard from ISO, the International Organization for Standardization) and Microsoft's <dfn class="term">Windows-1252</dfn> cover Western European languages and are still common in older UK systems; Oracle databases call the latter <code>WE8MSWIN1252</code>. Both put £ at <code>0xA3</code>; Windows-1252 also puts € at <code>0x80</code>, which Latin-1 lacks. "Extended ASCII" is not one standard but a name for this family of incompatible code pages, and none of them has room for every language.</p>
+<p><dfn class="term">Unicode</dfn> replaced them with one character set for every writing system, with room for over a million characters. Each has a number called a <dfn class="term">code point</dfn>, written U+ and hex: £ is U+00A3, the Welsh ŵ (w with circumflex) is U+0175, € is U+20AC. Unicode is the list; it still needs an encoding:</p>
+<ul>
+<li><dfn class="term">UTF-8</dfn> uses one to four bytes per character. Code points 0–127 take one byte, identical to ASCII, so plain English ASCII text is already valid UTF-8. £ and ŵ take two bytes (<code>C2 A3</code>, <code>C5 B5</code>), € takes three (<code>E2 82 AC</code>), and an emoji such as 😀 takes four (<code>F0 9F 98 80</code>). UTF-8 is the default for files, web pages and APIs (application programming interfaces: defined ways for one program to call another, covered in P02), and the JSON standard, RFC 8259 (RFCs, or Requests for Comments, are the internet's numbered standards documents), requires it for JSON (JavaScript Object Notation, the common data format of APIs, P02-T05) exchanged between systems that are not part of a closed ecosystem.</li>
+<li><dfn class="term">UTF-16</dfn> uses two bytes for most characters and four for the rest, such as emoji. Windows, Java, .NET and JavaScript (the programming language of web pages) use it inside programs, which is why a JavaScript program reports the length of "😀" as 2.</li>
+</ul>
+<figure class="diagram" id="dg-encode">
+<svg viewBox="0 0 900 290" role="img" aria-labelledby="dge-t dge-d"><title id="dge-t">Encoding and decoding text, and what a mismatch does</title><desc id="dge-d">The sender has the text pound five. Unicode gives code points U+00A3 and U+0035. UTF-8 encodes them as bytes C2 A3 35, which cross the wire unlabelled. A receiver that decodes them as UTF-8 gets pound five. A receiver that decodes them as Windows-1252 maps each byte to its own character and shows A-circumflex, pound, five.</desc>
+<rect class="svg-box" x="10" y="100" width="130" height="80" rx="12"/><text class="svg-tb" x="26" y="130">Text</text><text class="svg-t" x="26" y="156">£5</text>
+<path class="svg-line" d="M140 140 H170"/><path class="svg-line" d="M162 134 L170 140 L162 146"/>
+<rect class="svg-box" x="176" y="100" width="160" height="80" rx="12"/><text class="svg-tb" x="192" y="130">Code points</text><text class="svg-tm" x="192" y="156">U+00A3 U+0035</text>
+<path class="svg-line" d="M336 140 H366"/><path class="svg-line" d="M358 134 L366 140 L358 146"/>
+<rect class="svg-acc" x="372" y="100" width="170" height="80" rx="12"/><text class="svg-tb" x="388" y="130">UTF-8 bytes</text><text class="svg-tm" x="388" y="156">C2 A3 35</text>
+<text class="svg-tm" x="388" y="204">sent with no label</text>
+<path class="svg-line" d="M542 140 C 600 140, 600 60, 650 60"/><path class="svg-line" d="M642 54 L650 60 L642 66"/>
+<path class="svg-line" d="M542 140 C 600 140, 600 220, 650 220"/><path class="svg-line" d="M642 214 L650 220 L642 226"/>
+<rect class="svg-acc" x="656" y="22" width="234" height="80" rx="12"/><text class="svg-tb" x="672" y="52">Decode as UTF-8</text><text class="svg-t" x="672" y="78">£5   ✓</text>
+<rect class="svg-alt" x="656" y="180" width="234" height="80" rx="12"/><text class="svg-tb" x="672" y="210">Decode as Windows-1252</text><text class="svg-t" x="672" y="236">Â£5   ✗ one byte, one character</text>
+</svg>
+<figcaption>The bytes are never wrong; the reader's agreement is. Notice that the wrong decoding keeps every byte, so it can be reversed if it is caught before the text is changed or re-saved.</figcaption>
+</figure>
+<p>Two different things go wrong with text, and they need telling apart:</p>
+<ol>
+<li><strong>Wrong decoding, called mojibake.</strong> <dfn class="term">Mojibake</dfn> (Japanese for "character transformation") is the garbled text you get when bytes are decoded with the wrong encoding: <code>Â£</code> for £, <code>Ã©</code> for é. The bytes are intact, so the text can be recovered by decoding them correctly, as long as nothing has re-saved the garbled version.</li>
+<li><strong>Lossy conversion.</strong> Converting text into a character set that lacks a character forces a substitute: a question mark, or the nearest plain letter (ŷ becomes y). Windows-1252 has no ŵ or ŷ. The original is gone for good; no later decoding can bring it back.</li>
+</ol>
+<p>The real capture below shows the same text in both encodings. <code>od</code> (octal dump) is a standard Linux command that prints a file's bytes; <code>-A x</code> numbers the rows in hex, <code>-t x1z</code> prints each byte as two hex digits with the printable characters at the end of the row, and <code>-v</code> prints every row. <code>iconv</code> converts text between encodings. <code>printf</code> prints text, with <code>\n</code> standing for a line feed, and <code>&gt;</code> sends a command's output into a file instead of the screen.</p>
+<div class="code"><div class="code-head"><span>The same text in UTF-8 and Windows-1252, Ubuntu 26.04.1 · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ printf '£5 café\n' &gt; utf8.txt</span>
+<span class="cmd">$ od -A x -t x1z -v utf8.txt</span>
+<span class="out hl">000000 c2 a3<span class="mk">1</span> 35 20 63 61 66 c3 a9 0a<span class="mk">2</span>                    &gt;..5 caf...&lt;</span>
+<span class="out">00000a</span>
+<span class="cmd">$ iconv -f UTF-8 -t WINDOWS-1252 utf8.txt &gt; w1252.txt</span>
+<span class="cmd">$ od -A x -t x1z -v w1252.txt</span>
+<span class="out hl">000000 a3<span class="mk">3</span> 35 20 63 61 66 e9 0a                          &gt;.5 caf..&lt;</span>
+<span class="out">000008</span>
+<span class="cmd">$ file utf8.txt w1252.txt</span>
+<span class="out">utf8.txt:  Unicode text, UTF-8 text</span>
+<span class="out hl">w1252.txt: ISO-8859 text<span class="mk">4</span></span>
+<span class="cmd">$ iconv -f UTF-8 -t UTF-8 w1252.txt &gt; /dev/null</span>
+<span class="out hl">iconv: illegal input sequence at position 0<span class="mk">5</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Bytes or line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>c2 a3</code></td><td>£ in UTF-8: two bytes. <code>35</code> is the digit 5 and <code>20</code> a space, both as in ASCII.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>c3 a9</code>, <code>0a</code></td><td>é in UTF-8, then the line feed that ends the line. Seven characters plus a line feed take ten bytes (the last row number, <code>0a</code>, is hex for ten).</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>a3</code></td><td>£ in Windows-1252: one byte, and é is <code>e9</code>. The same text is now eight bytes.</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>ISO-8859 text</code></td><td><code>file</code> guesses a file's type from its bytes. It can tell UTF-8 apart because UTF-8 has strict patterns, but it cannot tell Windows-1252 from Latin-1: both are "one byte per character". A guess, not a label.</td></tr>
+<tr><td><span class="mk">5</span></td><td>illegal input sequence</td><td>Converting UTF-8 to UTF-8 is a validity test: <code>a3</code> on its own cannot start a UTF-8 character, so the file is not UTF-8. Position 0 is the first byte.</td></tr>
+</tbody></table></div>
+<p>Because UTF-8 characters vary in size, <strong>a text's length in characters and in bytes differ</strong>. "Siân" is four characters and five bytes. That matters wherever a limit is set, because systems count differently: an Oracle <code>VARCHAR2(50)</code> column holds 50 bytes unless it was created with character semantics; a Microsoft SQL Server <code>varchar(50)</code> holds 50 bytes and an <code>nvarchar(50)</code> 50 UTF-16 units; a PostgreSQL (a widely used open-source database) <code>varchar(50)</code> holds 50 characters.</p>
+<p>Some files begin with a <dfn class="term">byte order mark</dfn> (BOM), the invisible character U+FEFF placed first to announce the encoding. In UTF-8 it is the three bytes <code>EF BB BF</code>. In UTF-16 it also shows the <dfn class="term">byte order</dfn>, the order in which a multi-byte value's bytes are stored: <code>FF FE</code> means little-endian, least significant byte first, and <code>FE FF</code> big-endian. The Unicode Standard says a BOM in UTF-8 is neither required nor recommended, and RFC 8259 forbids adding one to JSON sent over a network, but the "CSV UTF-8" save option of Microsoft's spreadsheet Excel writes one; CSV (comma-separated values) is a plain-text table format, covered in P02-T05. Software that does not expect it treats the three bytes as part of the first value.</p>
+
+<h3 id="c-lines">Line endings</h3>
+<p>A line break in a text file is itself a character, and two conventions survive from teleprinters, where <dfn class="term">carriage return</dfn> (CR, 13, <code>0x0D</code>) moved the print head back to the start of the line and <dfn class="term">line feed</dfn> (LF, 10, <code>0x0A</code>) moved the paper up one line. Linux, macOS and most internet servers end the lines of their own files with LF alone. Windows ends them with <dfn class="term">CRLF</dfn>, the two bytes <code>0D 0A</code>. Some standards fix CRLF whatever the platform: the header lines of HTTP, the web's protocol (P01-T12), and CSV files as described in RFC 4180.</p>
+<p>Line endings break things in three ways. A Linux program reading a Windows file sees the CR as part of the line, so the last value on each line carries an invisible extra byte. A script written on Windows fails on Linux, because the first line, which names the program to run the script, now names <code>/bin/bash</code> followed by a CR, and no such program exists. And tools convert line endings on your behalf: an editor on save, the version-control tool Git (P02) on checkout, and FTP (File Transfer Protocol, an old protocol still used for file exchange) in its text mode, which converts line endings to the receiving machine's convention, harmlessly in a text file and destructively in a zip archive or a PDF (Portable Document Format) document.</p>
+<div class="code"><div class="code-head"><span>A Windows-edited script run on Linux · captured 1 Dec 2026 (bash 5.3, Ubuntu 26.04.1)</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ ./export.sh</span>
+<span class="out hl">bash: ./export.sh: /bin/bash^M: bad interpreter: No such file or directory<span class="mk">1</span></span>
+<span class="cmd">$ cat -A export.sh</span>
+<span class="out hl">#!/bin/bash^M$<span class="mk">2</span></span>
+<span class="out">echo "nightly export started"^M$</span>
+<span class="cmd">$ file export.sh</span>
+<span class="out hl">export.sh: Bourne-Again shell script, ASCII text executable, with CRLF line terminators<span class="mk">3</span></span>
+<span class="cmd">$ sed -i 's/\r$//' export.sh &amp;&amp; ./export.sh</span>
+<span class="out">nightly export started<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>bad interpreter</td><td>The file exists; the program named in its first line, the interpreter, does not. Bash, the usual Linux command shell, shows the name it looked for: <code>/bin/bash</code> followed by <code>^M</code>, which is how it displays a CR. Bash 5.2, the version in Ubuntu 24.04, says <code>cannot execute: required file not found</code> instead, which hides the cause.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>^M$</code></td><td><code>cat -A</code> prints a file with hidden characters shown: <code>^M</code> is the CR and <code>$</code> marks each line's end. The first line names <code>/bin/bash</code> plus a CR.</td></tr>
+<tr><td><span class="mk">3</span></td><td>with CRLF line terminators</td><td><code>file</code> reports Windows line endings directly.</td></tr>
+<tr><td><span class="mk">4</span></td><td>fixed</td><td><code>sed</code>, a Linux text editor run from the command line, deletes the CR at each line's end (<code>\r</code> is CR); <code>-i</code> edits the file in place, and <code>&amp;&amp;</code> runs the next command only if the one before it succeeded. The script then runs.</td></tr>
+</tbody></table></div>
+
+<h3 id="c-base64">Binary data inside text: Base64</h3>
+<p>Many channels carry only text: JSON and XML (Extensible Markup Language, an older structured text format, P02-T05) documents, email, web addresses, HTTP headers. Arbitrary bytes cannot go into them directly, because many byte values are control characters or are invalid in the text's encoding. <dfn class="term">Base64</dfn> solves this by writing bytes using only 64 safe characters: A–Z, a–z, 0–9, <code>+</code> and <code>/</code>. Each group of three bytes (24 bits) is cut into four 6-bit pieces, and each piece (0 to 63) becomes one character; <code>=</code> pads the end when the length is not a multiple of three. The UTF-8 bytes of "£5", <code>C2 A3 35</code>, become <code>wqM1</code>.</p>
+<p>The cost is size: <strong>Base64 output is 4 ÷ 3 of the input, a third larger</strong>, and more where lines are broken every 76 characters, as in email. A 240,000-byte image becomes 320,000 characters. A variant called <dfn class="term">base64url</dfn> swaps <code>+</code> and <code>/</code> for <code>-</code> and <code>_</code> so the result is safe in web addresses; the security tokens in P10-T07 use it. Base64 is an encoding, not encryption: anyone can reverse it, and the password in a web request that uses the simplest form of HTTP sign-in, called Basic authentication, is carried in Base64, readable by anyone who sees the request.</p>
+
+<div class="callout scen"><div class="clabel">Scenario · Ribble Vale Water</div><p>Ribble Vale Water (RVW) is the fictional north-west water company this curriculum designs for. Its legacy field-work scheduling system stores text in an Oracle database set to <code>WE8MSWIN1252</code>, and sends nightly work-order files to two contractors. One contractor's new system reads UTF-8. On the first night, every customer called Zoë or Siân arrived as <code>Zo�</code> or <code>Si�n</code>, where � is the replacement character a UTF-8 reader shows for bytes that are not valid UTF-8 (a lone Windows-1252 byte such as <code>eb</code> for ë cannot be UTF-8), and every amount with a £ sign failed to parse. Nothing was lost: the bytes were intact, and the contractor re-read the file as Windows-1252. The integration design for P11 now states the encoding of every file, in both directions.</p></div>
+
+<h4 id="c-artefacts">Artefacts table</h4>
+<div class="tw"><table><thead><tr><th>Command or artefact</th><th>What it tells you</th><th>It is read in</th></tr></thead><tbody>
+<tr><td><code>od -A x -t x1z -v</code> (Linux)</td><td>A file's exact bytes, in hex</td><td><a href="#c-text">Text encoding</a>; <a href="#ex-file">Section 04</a></td></tr>
+<tr><td><code>file</code> (Linux)</td><td>A guess at type, encoding, BOM and line endings</td><td><a href="#c-text">Text encoding</a>; <a href="#c-lines">Line endings</a></td></tr>
+<tr><td><code>iconv</code> (Linux)</td><td>Converts between encodings; validates UTF-8</td><td><a href="#c-text">Text encoding</a>; <a href="#as-file">Section 08</a></td></tr>
+<tr><td><code>cat -A</code> (Linux)</td><td>Hidden characters, including CR</td><td><a href="#c-lines">Line endings</a></td></tr>
+<tr><td><code>df -h</code> and <code>df -H</code> (Linux)</td><td>Disk size in binary and decimal units</td><td><a href="#c-units">Units</a></td></tr>
+<tr><td><code>curl -w</code></td><td>Bytes transferred and average bytes per second</td><td><a href="#c-rates">Bits per second</a></td></tr>
+<tr><td><code>Format-Hex</code> (Windows PowerShell)</td><td>A file's bytes in hex, on Windows</td><td><a href="#as-file">Section 08</a></td></tr>
+<tr><td>Interface specification</td><td>The agreed encoding, line endings, field lengths and units of an exchange</td><td><a href="#ex-spec">Section 04</a></td></tr>
+<tr><td>Transfer-time calculation</td><td>Whether data can move in the time allowed</td><td><a href="#decision">Section 05</a></td></tr>
+</tbody></table></div>
+
+<h3 id="key-terms">Key terms</h3>
+<dl class="defs">
+<dt>Bit, byte</dt><dd>A single 0 or 1; eight bits. <em>n</em> bits hold 2<sup><em>n</em></sup> values.</dd>
+<dt>Hexadecimal</dt><dd>Base 16; one digit is four bits, so a byte is two hex digits.</dd>
+<dt>GB and GiB</dt><dd>10<sup>9</sup> bytes and 2<sup>30</sup> bytes; the gap grows from 2.4% at kilo to 10% at tera.</dd>
+<dt>Mbps and MB/s</dt><dd>Megabits and megabytes per second; network rates are decimal bits, so divide by 8 for bytes.</dd>
+<dt>Encoding</dt><dd>The rule turning characters into bytes. Text carries no label; the reader must know it.</dd>
+<dt>UTF-8</dt><dd>The Unicode encoding of one to four bytes per character, identical to ASCII for the first 128.</dd>
+<dt>Mojibake</dt><dd>Garbled text from decoding with the wrong encoding; reversible if caught.</dd>
+<dt>Lossy conversion</dt><dd>Encoding into a set that lacks a character; the original is gone.</dd>
+<dt>BOM</dt><dd>An optional leading U+FEFF; <code>EF BB BF</code> in UTF-8.</dd>
+<dt>LF, CRLF</dt><dd>Line endings: <code>0A</code> on Linux and macOS, <code>0D 0A</code> on Windows and in HTTP headers and RFC 4180 CSV.</dd>
+<dt>Base64</dt><dd>Bytes written as 64 safe characters; a third larger; not encryption.</dd>
+</dl>
+
+<h3 id="build-up">From bits to something another system can read: the layers</h3>
+<ol class="chain">
+<li><span class="c-name">Bits and bytes</span><span class="c-desc">Everything stored or sent is a sequence of bytes, with no meaning of its own.</span></li>
+<li><span class="c-name">Numbers</span><span class="c-desc">A width and a sign decide which values fit, and what happens past the end.</span></li>
+<li><span class="c-name">Characters</span><span class="c-desc">A character set and an encoding turn bytes into text; both ends must agree.</span></li>
+<li><span class="c-name">Lines and files</span><span class="c-desc">Line endings, a BOM and Base64 decide how text and binary data are framed.</span></li>
+<li><span class="c-name">Quantities</span><span class="c-desc">Sizes and rates need a prefix (decimal or binary) and a unit (bits or bytes) before any arithmetic.</span></li>
+</ol>
+
+<h3 id="compare">Text encodings compared</h3>
+<div class="tw"><table><thead><tr><th>Encoding</th><th>Characters</th><th>Bytes per character</th><th>Where you meet it</th><th>Choose it for</th></tr></thead><tbody>
+<tr><td>ASCII</td><td>128: English letters, digits, punctuation, controls</td><td>1</td><td>Protocols, identifiers, old systems</td><td>Nothing new; it is a subset of UTF-8</td></tr>
+<tr><td>Windows-1252, ISO-8859-1</td><td>256: Western European</td><td>1</td><td>Older Windows software and databases</td><td>Only to talk to a system that cannot change; no ŵ or ŷ</td></tr>
+<tr><td>UTF-8</td><td>All of Unicode</td><td>1–4</td><td>Files, web, APIs, JSON, Linux</td><td>Every new interface, file and database</td></tr>
+<tr><td>UTF-16</td><td>All of Unicode</td><td>2 or 4</td><td>Inside Windows, Java, .NET, JavaScript; SQL Server <code>nvarchar</code></td><td>What those platforms use internally; rarely for exchange</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 02 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 02</div><h2 id="why">Why it matters to an architect</h2><p class="tagline">Units decide whether plans fit; encodings decide whether data survives</p></div>
+<p>An architect turns sizes and rates into decisions: whether a migration fits its window, whether a device or a disk holds the data, whether a link is big enough. Each of those is arithmetic on quantities that arrive in mixed units, and the two common slips, bytes for bits and decimal for binary, are a factor of eight and up to 13% respectively. A plan that says "180 TB over 1 Gbps takes two days" is out by a factor of nine before anyone has touched a cable.</p>
+<p>Integration is moving data between systems that were built with different agreements about what bytes mean. Every interface an architect specifies must state the encoding, the line endings and how lengths are counted, or each team will assume its own. The failure is rarely loud: a name becomes <code>SiÃ¢n</code>, or <code>Llyr</code> where it should be <code>Llŷr</code>, and sits in a database for months, wrong, in letters to customers.</p>
+</section>
+
+<!-- 03 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 03</div><h2 id="experts">How experts think about it</h2><p class="tagline">The questions they ask of every number and every file</p></div>
+<ol>
+<li><strong>Bits or bytes, decimal or binary?</strong> No figure is used until its unit and prefix are known, and copied figures are labelled with the tool they came from.</li>
+<li><strong>What is the usable rate, and what is the window?</strong> The line rate is an upper bound, not a plan.</li>
+<li><strong>Which encoding, declared where, with or without a BOM?</strong> In the interface specification, for every hop, not only the ends.</li>
+<li><strong>Which line endings, and what in the path could rewrite them?</strong> Editors, Git and transfer tools all can.</li>
+<li><strong>Are lengths counted in characters or bytes, at every hop?</strong> The tightest hop sets the real limit.</li>
+<li><strong>What is the largest value this field will ever hold, and what happens one past it?</strong> Over the system's life, at full scale, not in the pilot.</li>
+</ol>
+<p>The beginner's mistake is to trust a number without its unit, and to test an interface with data such as "John Smith, £0" that cannot reveal an encoding fault. The expert's test data always includes £, é, ŵ, ŷ and an emoji, and every size in their documents carries its prefix.</p>
+<div class="callout frame" id="expert-frame"><div class="clabel">Expert frame</div>
+<p>Bytes are a page of numbers, and an encoding is the code book that turns numbers into letters. Sender and receiver must use the same book. Read with the wrong one, every number still comes through, but the words come out wrong; that is mojibake, and anyone holding the right book can still read the page. Units are the same kind of agreement for quantities: "120" is meaningless until you know whether the book says bytes or bits, thousands or 1,024s.</p>
+<p class="limit"><b>Where the analogy breaks:</b> a person with the wrong code book notices nonsense; software usually stores it and carries on. And some code books have no entry for a word at all, so translating into them destroys it, which no later reader can undo.</p>
+</div>
+</section>
+
+<!-- 04 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 04</div><h2 id="examples">Worked examples</h2><p class="tagline">A file read byte by byte, the specification that governs it, and two providers' units</p></div>
+<h3 id="ex-file">Reading a received file byte by byte</h3>
+<p>A contractor sends RVW a nightly completion file, <code>wo_20261130.csv</code>. RVW's old importer, which reads Windows-1252, shows the first column name as <code>ï»¿WorkOrderId</code> and the customer as <code>SiÃ¢n Hughes</code>. The analyst's first step is to look at the bytes. This is a real capture of a file built to match.</p>
+<div class="code"><div class="code-head"><span>Byte dump of a received CSV file, Ubuntu 26.04.1 · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ wc -c wo_20261130.csv; file wo_20261130.csv</span>
+<span class="out">59 wo_20261130.csv</span>
+<span class="out">wo_20261130.csv: CSV Unicode text, UTF-8 (with BOM) text</span>
+<span class="cmd">$ od -A x -t x1z -v wo_20261130.csv</span>
+<span class="out hl">000000 ef bb bf<span class="mk">1</span> 57 6f 72 6b 4f 72 64 65 72 49 64 2c 43  &gt;...WorkOrderId,C&lt;</span>
+<span class="out hl">000010 75 73 74 6f 6d 65 72 2c 41 6d 6f 75 6e 74 0d 0a<span class="mk">2</span>  &gt;ustomer,Amount..&lt;</span>
+<span class="out hl">000020 34 34 37 31 2c 53 69 c3 a2<span class="mk">3</span> 6e 20 48 75 67 68 65  &gt;4471,Si..n Hughe&lt;</span>
+<span class="out hl">000030 73 2c c2 a3<span class="mk">4</span> 38 35 2e 30 30 0d 0a                 &gt;s,..85.00..&lt;</span>
+<span class="out">00003b</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Bytes</th><th>What they are</th><th>Against RVW's specification</th></tr></thead><tbody>
+<tr><td></td><td><code>wc -c</code></td><td><code>wc</code> counts; <code>-c</code> counts bytes. 59 bytes, which matches the last row number, <code>3b</code> (hex for 59).</td><td>—</td></tr>
+<tr><td><span class="mk">1</span></td><td><code>ef bb bf</code></td><td>A UTF-8 BOM. The old importer decoded these three bytes as Windows-1252 characters <code>ï»¿</code> and glued them to the first column name.</td><td>Breach: no BOM allowed</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>0d 0a</code></td><td>CRLF line endings, on both lines.</td><td>Correct</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>c3 a2</code></td><td>â in UTF-8: "Siân" is correct UTF-8. Read as Windows-1252, the two bytes become <code>Ã¢</code>.</td><td>Correct encoding; the importer is wrong</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>c2 a3</code></td><td>A £ sign in UTF-8, in the amount field.</td><td>Breach: amounts are integer pence, no symbol</td></tr>
+</tbody></table></div>
+<p>Two parties are at fault. The contractor's file breaks the specification twice, almost certainly because it was saved from Excel's "CSV UTF-8" option, which adds the BOM. RVW's importer is decoding a UTF-8 file as Windows-1252. Because the bytes are intact, fixing the importer and asking the contractor to drop the BOM and the symbol repairs everything; no data has been lost yet.</p>
+
+<h3 id="ex-spec">The interface specification that governs it</h3>
+<p>An <dfn class="term">interface specification</dfn> is the agreed description of an exchange between two systems: what is sent, in what format, how, and when. The fragment below is RVW's for the contractor files, and the parts that concern this topic.</p>
+<div class="code"><div class="code-head"><span>RVW-INT-007 · Contractor work-order files · illustrative</span><span class="lang">markdown</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">## 4. File format</span>
+<span class="out hl">Encoding:       UTF-8, without byte order mark (BOM)<span class="mk">1</span></span>
+<span class="out hl">Line endings:   CRLF (0x0D 0x0A), as RFC 4180<span class="mk">2</span></span>
+<span class="out hl">CustomerName:   max 60 characters (not bytes); target column<span class="mk">3</span></span>
+<span class="out">                VARCHAR2(60 CHAR)</span>
+<span class="out hl">Amount:         integer, pence; no symbol, no separator (8500 = £85.00)<span class="mk">4</span></span>
+<span class="out">## 5. Transfer</span>
+<span class="out hl">Protocol:       SFTP, binary mode; a .sha256 file sent with each file<span class="mk">5</span></span>
+<span class="out hl">Size limit:     50,000,000 bytes per file<span class="mk">6</span></span>
+<span class="out hl">Test data:      every test file includes £ é ŵ ŷ and one emoji<span class="mk">7</span></span>
+<span class="out">                in the free-text Notes field</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Why it is written this way</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Encoding</td><td>Names the encoding and the BOM rule. "UTF-8" alone would leave the BOM to whichever tool saves the file.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Line endings</td><td>Names the bytes, not just "Windows style", so a tester can check them in a dump.</td></tr>
+<tr><td><span class="mk">3</span></td><td>CustomerName</td><td>Counts in characters and names the target column's semantics; <code>CHAR</code> tells Oracle to count characters, not bytes.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Amount</td><td>Whole pence avoid both the £ encoding question and decimal separators, which differ between countries.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Transfer</td><td>SFTP (SSH File Transfer Protocol) is an encrypted file-transfer protocol that runs over SSH (Secure Shell), the standard encrypted way to log in to and copy files to a remote server (P05). Binary mode stops any tool rewriting line endings. The <code>.sha256</code> file holds a fingerprint of the exact bytes (P01-T13), so the receiver can prove nothing changed in transit.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Size limit</td><td>In bytes, so no one has to guess whether "50 MB" means 50,000,000 or 52,428,800.</td></tr>
+<tr><td><span class="mk">7</span></td><td>Test data</td><td>Forces every encoding fault to appear in testing, not in production. ŵ and ŷ are absent from Windows-1252; the emoji needs four bytes in UTF-8.</td></tr>
+</tbody></table></div>
+
+<h3 id="ex-providers">The same quantities on Azure and AWS</h3>
+<div class="tw"><table><thead><tr><th>Quantity</th><th>Azure</th><th>AWS</th></tr></thead><tbody>
+<tr><td>VM memory</td><td>GiB</td><td>GiB</td></tr>
+<tr><td>Disk size</td><td>Managed disks in GiB; a P30 disk is 1 TiB, 1,024 GiB</td><td>EBS volumes in GiB and TiB</td></tr>
+<tr><td>Disk throughput</td><td>MBps, defined as 10<sup>6</sup> bytes per second</td><td>MiB/s in the documentation; "MB/s" on product pages, footnoted as 1,024<sup>2</sup> bytes. A gp3 volume (its general-purpose SSD type) includes 125 MiB/s</td></tr>
+<tr><td>VM network</td><td>Mbps, decimal bits; <code>Standard_D4s_v5</code> is 12,500 Mbps</td><td>Gbps, decimal bits</td></tr>
+<tr><td>Data transfer billing</td><td>Per GB; the price page notes 1 TB = 1,000 GB</td><td>Per GB</td></tr>
+<tr><td>Offline transfer devices</td><td>Data Box: devices Microsoft ships to you to copy data on and send back. Data Box 120 and Data Box 525 hold 120 TB and 525 TB usable; Data Box Disk holds 7 TB usable, up to five per order</td><td>Its equivalent device, Snowball Edge, closed to new customers on 7 November 2025; AWS points new customers to its online DataSync service or its Data Transfer Terminal sites</td></tr>
+</tbody></table></div>
+<p>The lesson of the throughput row: "125 MB/s" on AWS and "125 MBps" on Azure differ by 4.9%, because one provider's MB is 1,048,576 bytes and the other's is 1,000,000. Compare providers in bytes per second.</p>
+</section>
+
+<!-- 05 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">Move it over the network, or ship it on a device?</p></div>
+<p>The inputs are the data's size in bytes (with the tool and unit it came from), its growth until cut-over, the link's rate and the share of it you may use, and the window you have. The procedure:</p>
+<ol>
+<li><strong>Get the size in bytes.</strong> Note whether the source tool reported decimal or binary units, and convert.</li>
+<li><strong>Find the usable rate.</strong> Line rate × the share you are allowed × about 0.95 for protocol headers. Measure a real transfer where you can.</li>
+<li><strong>Compute the time.</strong> Bytes × 8 ÷ usable bits per second. Add time to check fingerprints and resend failures.</li>
+<li><strong>Compare with the window.</strong> If it fits with a margin, use the network.</li>
+<li><strong>If it does not fit, change something:</strong> send less (only what the target needs; compression helps text but not images, zips or PDFs, which are already compressed), get more bandwidth for the period, or ship the data on a device and send only the changes over the network afterwards.</li>
+<li><strong>Size any device in its own units, with headroom.</strong> Device capacities are quoted in decimal TB; your measurement may be TiB.</li>
+</ol>
+<p><em>Worked:</em> RVW's asset document archive, scanned drawings and inspection photos, is 180 TiB by the storage system's report, and must move to Azure. The network team allows the migration 600 Mbps of RVW's 1 Gbps link, 19:00 to 07:00 each night. 180 TiB is 180 × 2<sup>40</sup> = 197,912,092,999,680 bytes, 197.9 TB. Usable rate: 600 Mbps × 0.95 = 570 Mbps, which moves 570,000,000 × 43,200 s ÷ 8 = 3.08 TB a night. The archive needs 197.9 ÷ 3.08 = <strong>64.3 nights</strong>, more than nine weeks, and even the whole 1 Gbps link, day and night, would take 19.3 days. Two Data Box 120 devices hold 240 TB, so the archive fills them to 82%. The plan: copy to the devices, ship them, and once Azure has the data, send the changes made since the copy over the network. At an estimated 1.5 TiB of changes, 1.65 TB, that is 0.54 of a night, about six and a half hours. Allow for ordering, on-site copying, shipping both ways and upload at the Azure end, and check Microsoft's current timings when you plan; these figures and the device range are as checked on 1 December 2026.</p>
+</section>
+
+<!-- 06 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 06</div><h2 id="fails">How it fails</h2><p class="tagline">What you see, what is happening, how to confirm and fix it</p></div>
+<div class="fcard" id="f-mojibake"><div class="fcard-head"><span class="fname">Names and symbols arrive garbled</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Customer records and letters show <code>SiÃ¢n</code>, <code>Â£</code> or, after a second bad round trip, <code>Ã‚Â£</code>. Plain English names are fine, so tests passed. Customers notice before monitoring does.</p></div>
+<div><span class="fl">What is actually happening</span><p>One hop in the chain decodes UTF-8 bytes as a single-byte code page such as Windows-1252, and then writes the garbled characters back as UTF-8. Each round trip adds a layer.</p></div>
+<div><span class="fl">How to confirm</span><p>Dump the bytes at each hop with <code>od</code>. Correct UTF-8 £ is <code>c2 a3</code>; once double-encoded it is <code>c3 82 c2 a3</code>. The first hop where the bytes change is the faulty one.</p></div>
+<div><span class="fl">Fix</span><p>Correct the decoding at that hop. Repair stored rows by reversing the mistake (encode as Windows-1252, decode as UTF-8), only on rows that contain the tell-tale pairs, tested on a copy first.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>State the encoding at every hop in the interface specification, use UTF-8 throughout, and include non-ASCII characters in every test file.</p></div>
+</div></div>
+
+<div class="fcard" id="f-length"><div class="fcard-head"><span class="fname">Some records rejected as too long</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>A load rejects a handful of records with <code>ORA-12899: value too large for column "RVW"."CUSTOMER"."SURNAME" (actual: 51, maximum: 50)</code>, although the source system allows 50 characters. The rejected names all contain accents.</p></div>
+<div><span class="fl">What is actually happening</span><p>The source counts characters; the Oracle column, created with the default byte semantics, counts bytes. A 50-character name with one accented letter is 51 bytes in UTF-8.</p></div>
+<div><span class="fl">How to confirm</span><p>Compare the character and byte lengths of the rejected values (in Oracle, the functions <code>LENGTH</code> and <code>LENGTHB</code>), and read the column definition: <code>VARCHAR2(50 BYTE)</code> or no unit means bytes.</p></div>
+<div><span class="fl">Fix</span><p>Redefine the column as <code>VARCHAR2(50 CHAR)</code>, or widen it in bytes to allow up to four bytes per character, then reload the rejects.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Specify lengths in characters and check how each hop counts. The tightest hop sets the real limit.</p></div>
+</div></div>
+
+<div class="fcard" id="f-crlf"><div class="fcard-head"><span class="fname">A script that works on Windows fails on Linux</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>A deployment step stops with <code>/bin/bash^M: bad interpreter: No such file or directory</code> (on Bash 5.2, <code>cannot execute: required file not found</code>) for a script that plainly exists.</p></div>
+<div><span class="fl">What is actually happening</span><p>The script was saved with CRLF endings, so its first line names <code>/bin/bash</code> plus a CR, a program that does not exist.</p></div>
+<div><span class="fl">How to confirm</span><p><code>file script.sh</code> reports "with CRLF line terminators"; <code>cat -A script.sh</code> shows <code>^M$</code> at line ends.</p></div>
+<div><span class="fl">Fix</span><p>Convert to LF: <code>sed -i 's/\r$//' script.sh</code>, the <code>dos2unix</code> tool, or the editor's line-ending setting.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Tell Git which files must keep LF, with a <code>.gitattributes</code> file in the repository (the project's folder under Git) containing <code>*.sh text eol=lf</code>, and check line endings in the delivery pipeline, the automated steps that build and deploy each change.</p></div>
+</div></div>
+
+<div class="fcard" id="f-textmode"><div class="fcard-head"><span class="fname">Files that arrive corrupt from a working transfer</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Zip files and PDFs from a partner open as "damaged". Text files from the same transfer are fine. The transfer job reports success every night.</p></div>
+<div><span class="fl">What is actually happening</span><p>The transfer runs in text mode: FTP's ASCII mode, or the text mode that some SFTP programs, such as the Windows file-transfer tool WinSCP, offer. Fetching to Windows, it converts line endings, rewriting every <code>0A</code> byte to <code>0D 0A</code>, which in a binary file are not line endings but data. A random 50 MiB zip contains about 204,800 such bytes, so it arrives about 200 KiB larger.</p></div>
+<div><span class="fl">How to confirm</span><p>Compare the byte count (<code>wc -c</code>) and fingerprint (<code>sha256sum</code> prints a file's SHA-256 fingerprint, P01-T13) at both ends; they differ. The received file is larger.</p></div>
+<div><span class="fl">Fix</span><p>Set the transfer to binary mode and resend. Damaged copies cannot be repaired reliably; fetch them again.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Binary mode for every transfer, stated in the interface specification, and a fingerprint file checked on arrival.</p></div>
+</div></div>
+
+<div class="fcard" id="f-bom"><div class="fcard-head"><span class="fname">The column that is there but cannot be found</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>An import fails with <code>column 'WorkOrderId' not found</code>, though the header plainly shows <code>WorkOrderId</code> first. It started when the sender changed tools.</p></div>
+<div><span class="fl">What is actually happening</span><p>The file now starts with a UTF-8 BOM. The reader does not expect one and treats it as part of the first header, so the column's real name is U+FEFF followed by <code>WorkOrderId</code>.</p></div>
+<div><span class="fl">How to confirm</span><p>The first three bytes in <code>od</code> are <code>ef bb bf</code>, and <code>file</code> says "(with BOM)".</p></div>
+<div><span class="fl">Fix</span><p>Have the reader skip a leading BOM (in Python, open the file with the encoding <code>utf-8-sig</code>), or strip it on arrival.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>State the BOM rule in the specification, and make readers tolerate a BOM even where senders are told not to send one.</p></div>
+</div></div>
+
+<div class="fcard" id="f-overflow"><div class="fcard-head"><span class="fname">Inserts stop after months of normal running</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>A telemetry table stops accepting rows. SQL Server reports <code>Arithmetic overflow error converting IDENTITY to data type int.</code> Nothing has changed for months.</p></div>
+<div><span class="fl">What is actually happening</span><p>The table's automatically numbered identifier is a signed 32-bit integer, which ends at 2,147,483,647. Designed in a pilot of 50 sensors, one reading every 15 seconds, it would have lasted 20.4 years. At 3,500 sensors it adds 20,160,000 rows a day and lasted 106.5 days.</p></div>
+<div><span class="fl">How to confirm</span><p>The largest identifier in the table equals 2,147,483,647, and the column's type is <code>int</code>.</p></div>
+<div><span class="fl">Fix</span><p>Change the column, and every column and system that refers to it, to a 64-bit <code>bigint</code>. On a large table that is a planned outage, not a quick change.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Use 64-bit identifiers for any table that grows with events, re-check widths when scale changes, and alert when a counter passes half its range.</p></div>
+</div></div>
+</section>
+
+<!-- 07 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 07</div><h2 id="antipatterns">Anti-patterns</h2><p class="tagline">Habits that look reasonable and cost time, money or data</p></div>
+<div class="ap"><div class="ap-label">Bytes against a bit rate</div><div class="ap-title">"40 GB at 100 Meg is under seven minutes."</div>
+<p class="ap-row"><b>Assumption:</b> 100 Mbps moves 100 MB a second, and the backup tool's "40 GB" is decimal.</p>
+<p class="ap-row"><b>Damage:</b> a treatment works sends a 40 GiB backup copy off site each night over a 100 Mbps link, in a one-hour window. The plan says 400 seconds. In fact 40 × 2<sup>30</sup> × 8 bits at 80% of 100 Mbps take 4,295 s, 71.6 minutes, 10.7 times the plan. Every night the copy overruns, and the off-site copy falls further behind.</p>
+<p class="ap-fix"><b>Fix:</b> convert to bytes, multiply by eight, divide by the usable rate, and write the units down at each step.</p></div>
+
+<div class="ap"><div class="ap-label">Capacity in the wrong prefix</div><div class="ap-title">"It's 115 TB, so one Data Box 120 will hold it."</div>
+<p class="ap-row"><b>Assumption:</b> the "115 TB" shown by Windows File Explorer is in the same units as the device's 120 TB.</p>
+<p class="ap-row"><b>Damage:</b> Explorer meant 115 TiB, which is 126.4 TB. The device fills with 6.4 TB still to copy, found days into on-site copying. A second device must be ordered, delivered and copied, adding its order and shipping time to the migration.</p>
+<p class="ap-fix"><b>Fix:</b> convert every capacity to bytes before comparing, and plan devices at no more than about 85% full.</p></div>
+
+<div class="ap"><div class="ap-label">Encoding left unstated</div><div class="ap-title">"It's just a CSV."</div>
+<p class="ap-row"><b>Assumption:</b> text is text, so the interface needs no encoding.</p>
+<p class="ap-row"><b>Damage:</b> a customer-data migration writes UTF-8 into a field read as Windows-1252 for a quarter before anyone notices. With an illustrative 1.5% of 1.9 million records holding a non-ASCII character, 28,500 records need checking at 4 minutes each: 1,900 hours, about £53,200 at an illustrative £28 an hour, plus letters sent with garbled names.</p>
+<p class="ap-fix"><b>Fix:</b> state encoding, BOM, line endings and length counting in every interface specification, and test with non-ASCII data.</p></div>
+
+<div class="ap"><div class="ap-label">Size checked before encoding</div><div class="ap-title">"Photos under 256 KB fit in a message."</div>
+<p class="ap-row"><b>Assumption:</b> a file that passes a size check still fits after it is put into a message.</p>
+<p class="ap-row"><b>Damage:</b> RVW's meter-reading API accepts customer photos up to 256 KB and puts them, Base64-encoded in JSON, on an Azure Service Bus queue (Microsoft's message broker, which holds messages until another system collects them; P10). The Standard tier's message limit is 256 KB. A 240,000-byte photo becomes 320,000 characters before the JSON is added, and is rejected. In an illustrative week where 18% of 4,000 daily photos fall between 192,000 and 256,000 bytes, 720 readings a day fail.</p>
+<p class="ap-fix"><b>Fix:</b> check sizes after encoding, or keep the file in storage and send only a reference to it (P10).</p></div>
+</section>
+
+<!-- 08 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 08</div><h2 id="assess">How to assess and investigate</h2><p class="tagline">Reviewing an interface or a transfer plan, then diagnosing a file</p></div>
+<h3 id="as-design">Assessing an interface specification or transfer plan</h3>
+<ol class="diag">
+<li><p class="dq">Does every quantity carry its unit and prefix?</p>The specification's sizes, limits and rates.<p class="dread"><b>Judge:</b> limits in exact bytes or in GiB and MiB; rates in bits per second; no bare "MB" on a limit.</p></li>
+<li><p class="dq">Is the encoding stated, with the BOM rule?</p>The file or message format section.<p class="dread"><b>Judge:</b> "UTF-8 without BOM" (or with, by agreement) for every hop. "Text" or "ASCII" fails where names or currency appear.</p></li>
+<li><p class="dq">Are line endings stated, and is the transfer binary?</p>The format and transfer sections.<p class="dread"><b>Judge:</b> the bytes named (<code>0A</code> or <code>0D 0A</code>), binary mode, and a fingerprint check on arrival.</p></li>
+<li><p class="dq">Are lengths in characters, and do target columns agree?</p>The field list and the receiving database's definitions.<p class="dread"><b>Judge:</b> each column counts characters, or allows four bytes per character.</p></li>
+<li><p class="dq">Will every numeric field hold its largest value for the system's life?</p>Field widths, identifier types, counter widths.<p class="dread"><b>Judge:</b> 64-bit identifiers for event tables; counter widths and rollover rules stated.</p></li>
+<li><p class="dq">Does the transfer arithmetic show its working?</p>The transfer or migration plan.<p class="dread"><b>Judge:</b> bytes, × 8, usable rate with its share and efficiency, the window, and a fall-back if it does not fit.</p></li>
+</ol>
+<h3 id="as-file">Investigating a file that will not load</h3>
+<ol class="diag">
+<li><p class="dq">How big is it, exactly?</p><code>wc -c file</code><p class="dread"><b>Read:</b> compare with the sender's byte count. Different means it changed in transit.</p></li>
+<li><p class="dq">What does it claim to be?</p><code>file file</code><p class="dread"><b>Read:</b> "UTF-8", "ISO-8859", "with BOM", "with CRLF line terminators". A guess, but a fast one.</p></li>
+<li><p class="dq">What are the first bytes?</p><code>od -A x -t x1z -v file | head</code> (<code>|</code> passes one command's output to the next; <code>head</code> keeps the first ten lines)<p class="dread"><b>Read:</b> <code>ef bb bf</code> is a BOM; <code>0d 0a</code> is CRLF; pairs such as <code>c3 a9</code> are UTF-8; single bytes above <code>7f</code>, such as <code>a3</code> or <code>e9</code>, are a single-byte code page.</p></li>
+<li><p class="dq">Is it valid UTF-8?</p><code>iconv -f UTF-8 -t UTF-8 file &gt; /dev/null</code><p class="dread"><b>Read:</b> silence and exit status 0 means valid. "illegal input sequence at position N" gives the byte offset of the first problem; look there with <code>od</code>.</p></li>
+<li><p class="dq">Has it been double-encoded?</p>Search the dump for <code>c3 82</code> or <code>c3 83</code> followed by another <code>c2</code> or <code>c3</code> pair.<p class="dread"><b>Read:</b> these are UTF-8 for Â and Ã, the start of mojibake that has been saved as UTF-8.</p></li>
+</ol>
+<p>On Windows, PowerShell, Microsoft's command shell, gives the same byte view with <code>Format-Hex -Path file | Select-Object -First 5</code>, which shows the first five rows.</p>
+</section>
+
+<!-- 09 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 09</div><h2 id="security-cost">Security, cost and compliance</h2><p class="tagline">What representation decides about risk, money and duties</p></div>
+<p><strong>Security.</strong> Encoding is not protection: Base64 and hex can be reversed by anyone, so a credential in Base64, as in HTTP Basic authentication, is a credential in clear unless the connection is encrypted (P01-T13). The same text can also be written in several ways, which attackers use to slip past checks. A web address can spell <code>../</code>, the "go up a folder" path that lets a request escape its folder, as <code>%2e%2e%2f</code>, where each <code>%</code> and two hex digits stand for one byte, and Unicode has look-alike characters, such as the Cyrillic а (U+0430) beside the Latin a (U+0061), that make a fake name or domain name (the readable part of a web address, P01-T11) look genuine. Software must decode input to one standard form before it checks it, never after.</p>
+<p><strong>Cost.</strong> Data leaving a cloud is billed by volume, so representation choices show up on the bill. Azure charges for internet data transfer out of Europe at US$0.087 per GB after the first 100 GB a month, on its Microsoft-network routing (illustrative, as checked 1 December 2026, excluding VAT; check at time of use). An API that returns 3,000 GB of documents a month costs about US$252, about £194 at £1 = US$1.30. Returning the same documents Base64-encoded inside JSON makes them 4,000 GB: about £261, so £67 a month spent on encoding alone.</p>
+<p><strong>Compliance.</strong> Under UK GDPR, the UK's main data protection law, Article 5(1)(d) requires personal data to be accurate, with reasonable steps taken to correct inaccurate data without delay, and Article 16 gives people the right to have it corrected. A garbled or lossily converted name is inaccurate personal data. Public bodies in Wales also have duties under the Welsh Language Standards, made under the Welsh Language (Wales) Measure 2011, not to treat Welsh less favourably than English; the Welsh Government's bilingual technology toolkit (November 2024) makes full support of the Welsh character set, ŵ and ŷ included, a "must" for interfaces, processing and storage, and asks for the encoding to be stated explicitly. This is information, not legal advice.</p>
+</section>
+
+<!-- 10 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 10</div><h2 id="project">Hands-on project</h2><p class="tagline">See every byte, and break things on purpose</p></div>
+<div class="project"><span class="tag">Project · 60 minutes · £0</span>
+<h3 id="proj">Bytes, encodings, line endings and rates</h3>
+<p class="pmeta">Needs: the laptop and Docker Desktop (or another container runtime) from your set-up. Runs locally, so nothing is billed. As in P01-T01, <code>docker run</code> starts a program in a container (P01-T04). The test system is Ubuntu 26.04.1 LTS. Most of its basic commands, such as <code>od</code>, <code>wc</code>, <code>cat</code> and <code>head</code>, come from uutils, a rewrite in the Rust programming language of the versions from GNU, the free-software project that wrote the usual Linux tools; a few, such as <code>df</code>, are still GNU. The captures on this page were taken on Ubuntu 26.04.1. On Ubuntu 24.04 the bytes and counts are the same, but the error in step 4 reads differently (see <a href="#c-lines">Line endings</a>).</p>
+<ol class="psteps">
+<li><strong>Start a workspace.</strong> Run <code>docker run --rm -it ubuntu:26.04 bash</code> for a shell in an Ubuntu Linux 26.04 container (the image tag follows the latest point release, 26.04.1 at the time of writing; <code>cat /etc/os-release</code> shows which), then inside it <code>apt-get update &amp;&amp; apt-get upgrade -y &amp;&amp; apt-get install -y file curl python3</code> (<code>apt-get</code> is Ubuntu's package installer; <code>upgrade</code> brings the image's own packages up to date first) and <code>export LANG=C.UTF-8</code>, which tells the tools to treat text as UTF-8.</li>
+<li><strong>See the bytes.</strong> Run <code>printf '£5 café\n' &gt; t.txt</code>, then <code>od -A x -t x1z -v t.txt</code>, <code>wc -c t.txt</code> and <code>wc -m t.txt</code> (<code>-m</code> counts characters). Observe: 10 bytes, 8 characters; find <code>c2 a3</code> and <code>c3 a9</code>.</li>
+<li><strong>Make mojibake, then lose data.</strong> Run <code>iconv -f WINDOWS-1252 -t UTF-8 t.txt</code>, which deliberately decodes the UTF-8 file as Windows-1252: observe <code>Â£5 cafÃ©</code>. Then run <code>printf 'Llŷr\n' | iconv -f UTF-8 -t WINDOWS-1252</code>, where <code>|</code> passes one command's output to the next: observe the error, because Windows-1252 has no ŷ. Add <code>//TRANSLIT</code> to the target, which tells <code>iconv</code> to substitute the nearest character, and observe <code>Llyr</code>: converted, and wrong for good.</li>
+<li><strong>Break a script with line endings.</strong> Run <code>printf '#!/bin/bash\r\necho hello\r\n' &gt; s.sh; chmod +x s.sh; ./s.sh</code> (<code>chmod +x</code> marks the file as runnable). Observe the error, then <code>cat -A s.sh</code> and <code>file s.sh</code>. Fix it with <code>sed -i 's/\r$//' s.sh</code> and run it again.</li>
+<li><strong>Measure a disk both ways.</strong> Run <code>df -h --output=size /</code> and <code>df -H --output=size /</code>. Divide the second by the first: the answer should be close to 1.074.</li>
+<li><strong>Measure a rate and convert it.</strong> Make a 50 MiB file with <code>head -c 52428800 /dev/urandom &gt; f.bin</code> (<code>head -c</code> takes that many bytes; <code>/dev/urandom</code> supplies random ones), start a local web server with <code>python3 -m http.server 8000 &amp;</code> (the final <code>&amp;</code> runs it in the background), and run <code>curl -s -o /dev/null --limit-rate 6M -w '%{size_download} %{speed_download}\n' http://127.0.0.1:8000/f.bin</code>. Convert the bytes-per-second figure to Mbps and to MiB/s.</li>
+<li><strong>Measure Base64's cost.</strong> Run <code>head -c 240000 /dev/urandom | base64 -w0 | wc -c</code> (<code>-w0</code> stops line breaks). Observe 320,000.</li>
+<li><strong>Tear down.</strong> <code>exit</code> the container, which <code>--rm</code> deletes, then <code>docker image rm ubuntu:26.04</code>. Check with <code>docker ps -a</code> (every container, stopped ones included) and <code>docker images</code> (every image on the machine) that nothing from the project remains.</li>
+</ol>
+<div class="deliv"><b>Deliverable:</b> a journal note with the byte and character counts from step 2, the mojibake and transliterated strings from step 3, the error message from step 4, the two disk sizes and their ratio, your measured rate in Mbps and MiB/s with the working, and the Base64 size.</div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 11</div><h2 id="scenarios">Real-world scenarios</h2><p class="tagline">Composite cases, each with a lesson of its own</p></div>
+<div class="scen-card"><div class="sh"><span class="sector">Health</span><span class="st">Welsh names that could not be put back</span></div><div class="sb">
+<p><b>Situation:</b> a Welsh health board connected a new patient system to an older laboratory system. Weeks later, staff found patients named <code>Llyr</code> and <code>Gw?n</code> where the source said <code>Llŷr</code> and <code>Gwŷn</code>.</p>
+<p><b>First reading:</b> mojibake; re-read the data with the right encoding and it will come back.</p>
+<p><b>Real cause:</b> the interface converted UTF-8 to Windows-1252 for the laboratory system, which has no ŵ or ŷ. The converter substituted <code>?</code> or a plain letter. The original characters were never stored, so no decoding could restore them.</p>
+<p><b>The numbers:</b> an illustrative 0.4% of 700,000 patient records, 2,800 people, each needing correction from the source system or from the patient, with patient matching at risk meanwhile.</p>
+<p class="lesson"><b>Lesson:</b> conversion into a smaller character set destroys data, unlike a decoding mistake. Find every hop that converts, require a character set that holds every character the service must support, and test with ŵ and ŷ before go-live.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Utilities</span><span class="st">The leak that appeared every few days</span></div><div class="sb">
+<p><b>Situation:</b> a water company's leakage model began flagging a large leak in one district every few days, each time for a single 15-minute interval.</p>
+<p><b>First reading:</b> a faulty flow meter, and a crew was sent to inspect it.</p>
+<p><b>Real cause:</b> the meter reports a 16-bit pulse counter, each pulse 10 litres, which wraps from 65,535 to 0. The integration subtracted the previous reading from the current one and the model took the size of the result. Across a wrap, 120 − 65,400 = −65,280 pulses was read as 652.8 m³ of flow.</p>
+<p><b>The numbers:</b> the true flow was (120 − 65,400) mod 65,536 = 256 pulses, 2,560 litres. The counter wraps every 655.36 m³, which at that district's flow was every few days.</p>
+<p class="lesson"><b>Lesson:</b> wrapping is normal behaviour for a counter, not a fault. An interface specification for a counter states its width and the rule for differences across a wrap, and the consumer applies it.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Public sector</span><span class="st">Two components, one written limit, two real limits</span></div><div class="sb">
+<p><b>Situation:</b> a council's planning portal told residents that evidence files could be up to "10 MB". Some uploads that the page accepted failed after a long wait.</p>
+<p><b>First reading:</b> a slow or unreliable network on the residents' side.</p>
+<p><b>Real cause:</b> the page checked files against 10 MiB, 10,485,760 bytes; the gateway, a server in front of the application that every request passes through (P01-T14), enforced 10 MB, 10,000,000 bytes. Files between the two were accepted, uploaded in full, then rejected by the gateway with HTTP status 413, "content too large" (P01-T12).</p>
+<p><b>The numbers:</b> the gap is 485,760 bytes, 4.9% of the limit, and the files in it were exactly the large scans residents most needed to send.</p>
+<p class="lesson"><b>Lesson:</b> a limit written as "10 MB" in two components can be two different limits. Write limits in exact bytes in the design, and set every layer from the same number.</p></div></div>
+</section>
+
+<!-- 12 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 12</div><h2 id="misconceptions">Common misconceptions</h2><p class="tagline">Plausible, and wrong</p></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A new 1 TB disk that shows as 931 GB is faulty, or has lost space to formatting.</div><div class="reality"><span class="fl">Reality</span>The maker counts 10<sup>12</sup> bytes; Windows counts in GiB and labels them GB. 10<sup>12</sup> bytes is 931 GiB. Nothing is missing.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Network speeds use binary prefixes, like memory: 1 Gbps is 1,024 Mbps.</div><div class="reality"><span class="fl">Reality</span>Network rates are always decimal: 1 Gbps is 1,000 Mbps, exactly 10<sup>9</sup> bits per second.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Base64 or hex keeps data private.</div><div class="reality"><span class="fl">Reality</span>Both are encodings anyone can reverse. They make bytes safe to carry as text; they do not hide them.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Unicode and UTF-8 are the same thing.</div><div class="reality"><span class="fl">Reality</span>Unicode is the numbered list of characters; UTF-8 is one way of turning those numbers into bytes, and UTF-16 is another. "Unicode" alone does not say how a file is encoded.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>ASCII and UTF-8 are interchangeable.</div><div class="reality"><span class="fl">Reality</span>Only one way round: ASCII text is valid UTF-8, but UTF-8 holds far more. "Extended ASCII" is a family of incompatible code pages, not one standard.</div></div>
+</section>
+
+</div>
+
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T02 Data representation and units</span>
+  <span><a href="sa_curriculum.html#p01-t02">Syllabus entry</a> · <a href="p01-t02-data-representation-and-units-questions.html">Question bank</a> · <a href="p01-t03-operating-systems-processes-and-services.html">Next: P01-T03 Operating systems, processes and services</a></span>
+</div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+<script>(function(){
+  /* Script-bound reveals: one mechanism per file. Never add an inline onclick to .toggle-btn. */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.toggle-btn').forEach(function(b){
+      var shown=b.textContent, panel=document.getElementById(b.getAttribute('aria-controls'));
+      if(!panel) return;
+      b.addEventListener('click',function(){
+        var open=b.getAttribute('aria-expanded')==='true';
+        b.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+        b.textContent=open?shown:shown.replace(/^Show/,'Hide');
+      });
+    });
+    document.querySelectorAll('.code .copy').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=b.closest('.code').querySelector('pre').innerText;
+        function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+        else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+      });
+    });
+    window.addEventListener('beforeprint',function(){document.querySelectorAll('.cq-answer[hidden]').forEach(function(p){p.dataset.wasHidden='1';p.hidden=false;});});
+    window.addEventListener('afterprint',function(){document.querySelectorAll('.cq-answer[data-was-hidden]').forEach(function(p){p.hidden=true;delete p.dataset.wasHidden;});});
+  });
+})();
+</script>
+</body>
+</html>

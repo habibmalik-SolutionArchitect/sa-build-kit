@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T12 Question bank — HTTP</title>
+<meta name="description" content="Solution Architecture · Question bank · P01-T12 HTTP">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T12 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p01-t12-http.html"><span class="n">←</span><span class="t">P01-T12 topic page</span></a><a href="sa_curriculum.html#p01-t12"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t13-tls-certificates-and-public-key-cryptography.html"><span class="n">→</span><span class="t">P01-T13</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T12 · Question bank · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">HTTP</span></h1>
+  <div class="meta"><span class="pill"><b>135</b> questions</span><span class="pill">Recall <b>78</b></span><span class="pill">Applied <b>35</b></span><span class="pill">Judgement <b>22</b></span><span class="pill">File <b>p01-t12-http-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:198">
+<div class="panel" id="startview">
+<p>Answer without looking anything up, and do the arithmetic on paper. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p01-t12-http.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T12 question bank</span>
+  <span><a href="p01-t12-http.html">Topic page</a> · <a href="p01-t13-tls-certificates-and-public-key-cryptography.html">Next: P01-T13 TLS, certificates and public-key cryptography</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "In the lab, what is gw?", "options": ["The customer's computer that sends every request", "An nginx reverse proxy standing in for a gateway service", "A DNS server that resolves api.ribblevalewater.example", "RVW's accounts API, written as a Python program"], "answer": 1, "explanation": "gw receives each request, forwards it to the API and passes the response back, like Application Gateway or API Management."}, {"id": "Q02", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "Which machine does the name api.ribblevalewater.example point at in the lab?", "options": ["The API container", "The DNS resolver", "The gateway", "The client itself"], "answer": 2, "explanation": "The client never talks to the API directly: everything it receives was written by the API and passed on, or written by the gateway."}, {"id": "Q03", "layer": "Applied", "anchor": "c-message", "label": "Requests and responses", "stem": "In https://api.example.org:8443/accounts/7?view=full#top, which part is never sent to the server?", "options": ["view=full, the query string", "8443, the port", "#top, the fragment", "/accounts/7, the path"], "answer": 2, "explanation": "The fragment stays in the browser; the path and query string travel in the request line, and the host in a header."}, {"id": "Q04", "layer": "Recall", "anchor": "c-message", "label": "Requests and responses", "stem": "Which default ports does a URL imply for https and http?", "options": ["443 for both, with TLS optional", "443 for https, 80 for http", "8443 for https, 8080 for http", "80 for https, 443 for http"], "answer": 1, "explanation": "An optional port follows the host; when it is left out, https means 443 and http means 80."}, {"id": "Q05", "layer": "Recall", "anchor": "c-message", "label": "Requests and responses", "stem": "What does an HTTP/1.1 response start with?", "options": ["A request line: method, path and protocol version", "A blank line, followed directly by the message body", "A status line: version, status code and reason phrase", "The Content-Length header, so the body can be read"], "answer": 2, "explanation": "A request starts with a request line; a response starts with a status line such as HTTP/1.1 200 OK."}, {"id": "Q06", "layer": "Recall", "anchor": "c-message", "label": "Requests and responses", "stem": "What ends the headers of an HTTP/1.1 message?", "options": ["An empty line: a CRLF on its own", "A Content-Length header with value 0", "A semicolon after the final header", "The first line that starts with a brace"], "answer": 0, "explanation": "Every line ends in CRLF; an empty line separates the headers from any body."}, {"id": "Q07", "layer": "Recall", "anchor": "c-message", "label": "Requests and responses", "stem": "Why does HTTP/1.1 require the Host header?", "options": ["It carries the client's credentials to the identity provider", "One server or gateway often serves many names on one address", "It names the cache that may store the response afterwards", "It tells the server which IP address the client is using"], "answer": 1, "explanation": "The host is not in the request line, so the server needs the header to know which site is meant."}, {"id": "Q08", "layer": "Applied", "anchor": "c-message", "label": "Requests and responses", "stem": "A response carries Content-Length: 250. How does the receiver know the message has ended?", "options": ["The server closes the connection", "It has read 250 bytes of body", "A zero-size chunk arrives", "A blank line follows the body"], "answer": 1, "explanation": "The length tells the receiver exactly how much body to read, which lets one connection carry message after message."}, {"id": "Q09", "layer": "Recall", "anchor": "c-message", "label": "Requests and responses", "stem": "What does the X-Request-ID header in the lab do?", "options": ["Lets one request be followed through every hop's logs", "Proves the caller is allowed to use the API at all", "Numbers the requests sent on one TCP connection", "Tells caches which stored copy of a response to use"], "answer": 0, "explanation": "The gateway generates it, forwards it to the API and returns it; both log it."}, {"id": "Q10", "layer": "Recall", "anchor": "c-message", "label": "Requests and responses", "stem": "What does Azure Front Door use for the same job as the lab's X-Request-ID?", "options": ["X-Cache-Status", "X-Forwarded-For", "WWW-Authenticate", "X-Azure-Ref"], "answer": 3, "explanation": "Names starting X- are conventions, not standards; Front Door's reference header is X-Azure-Ref."}, {"id": "Q11", "layer": "Recall", "anchor": "c-message", "label": "Requests and responses", "stem": "Why could the client see the API's Server header through the lab's gateway?", "options": ["The gateway was set to pass the API's Server header through", "nginx always forwards every header it receives unchanged", "HTTP/1.1 forbids proxies from changing the Server header", "The API added a second Server header for the gateway"], "answer": 0, "explanation": "nginx hides the upstream Server header unless proxy_pass_header Server is set, which makes responses say who wrote them."}, {"id": "Q12", "layer": "Recall", "anchor": "c-methods", "label": "Methods: what a request asks for", "stem": "What does it mean for a method to be idempotent?", "options": ["It must carry a body with a Content-Type", "Its responses may be stored by shared caches", "Sending it twice has the same effect as once", "It only reads, and never changes the server"], "answer": 2, "explanation": "Idempotency is what makes a request safe to resend when the caller is unsure it arrived."}, {"id": "Q13", "layer": "Recall", "anchor": "c-methods", "label": "Methods: what a request asks for", "stem": "Which of these methods is safe, meaning it only reads?", "options": ["HEAD", "DELETE", "PUT", "POST"], "answer": 0, "explanation": "GET, HEAD and OPTIONS are safe; PUT and DELETE are idempotent but change things."}, {"id": "Q14", "layer": "Recall", "anchor": "c-methods", "label": "Methods: what a request asks for", "stem": "Which method is neither safe nor idempotent?", "options": ["DELETE", "GET", "PUT", "POST"], "answer": 3, "explanation": "POST usually creates something new, so sending it again creates another."}, {"id": "Q15", "layer": "Recall", "anchor": "c-methods", "label": "Methods: what a request asks for", "stem": "What does HEAD return?", "options": ["The headers a GET would return, with no body", "The list of methods the resource will accept", "The body of the resource without any headers", "Only the status line, with no headers at all"], "answer": 0, "explanation": "Monitors use HEAD to check a resource cheaply."}, {"id": "Q16", "layer": "Recall", "anchor": "c-methods", "label": "Methods: what a request asks for", "stem": "What must a 405 Method Not Allowed response include?", "options": ["A Location header pointing to the new resource", "A WWW-Authenticate header naming the scheme", "A Retry-After header saying when to try again", "An Allow header listing the methods accepted"], "answer": 3, "explanation": "In the lab, DELETE on an account got 405 with Allow: GET."}, {"id": "Q17", "layer": "Applied", "anchor": "c-methods", "label": "Methods: what a request asks for", "stem": "A client POSTs a reading twice with Idempotency-Key: k9, the same body both times. The API supports the header. How many readings exist afterwards?", "options": ["None; duplicate keys are rejected", "Two; POST always creates a new one", "Two, unless the bodies differ", "One; the retry gets the first result"], "answer": 3, "explanation": "The API stores the result against the key and answers the repeat with the first result, as the lab showed with \"stored\": false."}, {"id": "Q18", "layer": "Recall", "anchor": "c-methods", "label": "Methods: what a request asks for", "stem": "What is the status of the Idempotency-Key header?", "options": ["A widely used convention in an IETF draft", "A required header defined in RFC 9110", "A Microsoft-only header for API Management", "A header that browsers send automatically"], "answer": 0, "explanation": "It is written up in an IETF draft, not yet a standard, but many APIs already support it."}, {"id": "Q19", "layer": "Recall", "anchor": "c-methods", "label": "Methods: what a request asks for", "stem": "In REST, what do the paths and methods usually express?", "options": ["Paths name operations; methods are ignored", "Paths name resources; methods are the verbs", "Paths are versions; methods choose formats", "Paths carry credentials; methods carry data"], "answer": 1, "explanation": "/accounts/40012345/readings names a collection; POST adds to it and GET reads it."}, {"id": "Q20", "layer": "Recall", "anchor": "c-methods", "label": "Methods: what a request asks for", "stem": "How does a conditional write prevent a lost update?", "options": ["The server locks the resource until the client disconnects", "Every PUT is turned into a POST with a new identifier", "The client waits for Retry-After before saving its change", "If-Match sends the ETag read; a changed resource gets 412"], "answer": 3, "explanation": "If the resource is no longer at the version the client read, the server refuses with 412 Precondition Failed, so the clash is visible."}, {"id": "Q21", "layer": "Applied", "anchor": "c-methods", "label": "Methods: what a request asks for", "stem": "Two staff edit the same contact record. The second PUT carries If-Match with the ETag from before the first save. What does it get?", "options": ["304 Not Modified", "405 Method Not Allowed", "200 OK, overwriting the first", "412 Precondition Failed"], "answer": 3, "explanation": "The resource changed since the second person read it, so the conditional write is refused; some APIs use 409 Conflict instead."}, {"id": "Q22", "layer": "Recall", "anchor": "c-headers", "label": "Headers and bodies", "stem": "What does Content-Encoding name?", "options": ["Any compression applied to the body, e.g. gzip", "The character set used for the header names", "The method used to encrypt the whole connection", "The language the body is written in"], "answer": 0, "explanation": "Representation headers describe the body: Content-Type, Content-Length and Content-Encoding."}, {"id": "Q23", "layer": "Recall", "anchor": "c-headers", "label": "Headers and bodies", "stem": "What is content negotiation?", "options": ["The client lists formats it reads; the server picks", "The client and server agree which HTTP version to use", "The cache and origin agree how long to keep a copy", "The gateway and server agree a timeout per request"], "answer": 0, "explanation": "Accept and Accept-Encoding state what the client can read."}, {"id": "Q24", "layer": "Recall", "anchor": "c-headers", "label": "Headers and bodies", "stem": "How does a website remember a signed-in user across requests?", "options": ["Set-Cookie in a response; the browser returns it in Cookie", "The gateway adds X-Forwarded-For with the user's name", "The server stores the client's IP address in Location", "The browser keeps the TCP connection open for the session"], "answer": 0, "explanation": "Cookies are headers: the server sets one and the browser sends it back on every later request to that site."}, {"id": "Q25", "layer": "Recall", "anchor": "c-headers", "label": "Headers and bodies", "stem": "Why is Basic authentication acceptable only over HTTPS?", "options": ["It needs TLS to look up the user in a directory", "It sends the user name and password only encoded", "Browsers refuse it on any plain HTTP connection", "It uses port 443, which only HTTPS can open"], "answer": 1, "explanation": "Basic encodes the credentials but does not encrypt them."}, {"id": "Q26", "layer": "Recall", "anchor": "c-headers", "label": "Headers and bodies", "stem": "What is an origin, for the browser's same-origin policy?", "options": ["The first proxy that handled the page's request", "The scheme, host and port a page was loaded from", "The IP address the client's request came from", "The server that holds the real copy of a resource"], "answer": 1, "explanation": "A page's scripts may read responses only from its own origin unless CORS allows another."}, {"id": "Q27", "layer": "Applied", "anchor": "c-headers", "label": "Headers and bodies", "stem": "A page on www.ribblevalewater.example calls api.ribblevalewater.example with an Authorization header. It works from curl but fails in the browser. What is the likely cause?", "options": ["The API or gateway is missing CORS headers", "The API requires HTTP/2 for every request", "The browser cached an old copy of the page", "curl ignores the response's status code"], "answer": 0, "explanation": "Only browsers enforce CORS; a call with an Authorization header also needs a successful OPTIONS preflight."}, {"id": "Q28", "layer": "Recall", "anchor": "c-headers", "label": "Headers and bodies", "stem": "What is a CORS preflight?", "options": ["A DNS lookup made before the TCP connection opens", "An OPTIONS request asking if the call is allowed", "A HEAD request that checks the resource exists", "A TLS handshake made before the first request"], "answer": 1, "explanation": "A gateway that refuses OPTIONS breaks every preflight."}, {"id": "Q29", "layer": "Recall", "anchor": "c-headers", "label": "Headers and bodies", "stem": "When does a server use chunked transfer encoding?", "options": ["When the response is being served from a cache", "When the client asked for compressed content", "When it does not know the body's size in advance", "When the body is larger than one TCP segment"], "answer": 2, "explanation": "Each piece is sent with its size in hexadecimal, and a zero-size piece ends the body."}, {"id": "Q30", "layer": "Applied", "anchor": "c-headers", "label": "Headers and bodies", "stem": "A chunked body has a piece announced as 1a. How many bytes is it?", "options": ["16", "10", "26", "1"], "answer": 2, "explanation": "Chunk sizes are hexadecimal: 0x1a = 16 + 10 = 26."}, {"id": "Q31", "layer": "Applied", "anchor": "c-headers", "label": "Headers and bodies", "stem": "In a chunked response, which line ends the body?", "options": ["A Content-Length line", "A chunk size of ff", "Any blank line", "A chunk size of 0"], "answer": 3, "explanation": "The zero-size piece says the body is complete."}, {"id": "Q32", "layer": "Judgement", "anchor": "c-headers", "label": "Headers and bodies", "stem": "Does moving from HTTP/1.1 to HTTP/2 change what the API's headers and status codes mean?", "options": ["Yes; headers are replaced by binary fields", "Only for caching headers, which HTTP/2 drops", "Yes; HTTP/2 redefines several status codes", "No; only how messages are framed on the wire"], "answer": 3, "explanation": "HTTP/2 and HTTP/3 carry the same headers and bodies in binary frames; the meaning is unchanged."}, {"id": "Q33", "layer": "Recall", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "What does the first digit 4 in a status code say?", "options": ["The request was wrong; the caller must change it", "The client should go to another URL instead", "The response came from a cache, not the origin", "The server side failed to carry out the request"], "answer": 0, "explanation": "4xx means a client error; 5xx means the server side failed."}, {"id": "Q34", "layer": "Recall", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "What does 401 Unauthorized actually mean?", "options": ["The request body was too large to accept", "The caller is not authenticated", "The resource has been permanently removed", "The caller is authenticated but not permitted"], "answer": 1, "explanation": "Despite its name, 401 means not authenticated, and it comes with WWW-Authenticate saying how to authenticate."}, {"id": "Q35", "layer": "Recall", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "What does 403 Forbidden mean?", "options": ["Authenticated, but not permitted to do this", "Not authenticated; credentials are missing", "The gateway could not reach the server", "The server is down for planned maintenance"], "answer": 0, "explanation": "In the lab, a read-only token got 403 when it tried to write."}, {"id": "Q36", "layer": "Applied", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "curl prints `413 0.0009s server=nginx/1.28.3 (Ubuntu) type=text/html` for an upload. Who wrote it, and did the API see the request?", "options": ["The client; curl refused to send it", "The gateway, after the API answered", "The gateway; the API never saw it", "The API; it rejected the body itself"], "answer": 2, "explanation": "The nginx Server header and HTML body show the gateway refused the body before forwarding it."}, {"id": "Q37", "layer": "Applied", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "A request fails with 504 after 20.0 seconds, every time it fails. What is the most likely cause?", "options": ["A random network glitch", "A caller sending a bad body", "The server rejecting it", "A hop's 20-second timeout"], "answer": 3, "explanation": "A 504 at a round number matches a timeout setting, such as Application Gateway's 20-second default."}, {"id": "Q38", "layer": "Applied", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "A gateway returns 502 in under a millisecond. What does that suggest?", "options": ["The cache held a stale copy of the response", "The server took too long to send its response", "The caller sent more requests than allowed", "The server behind refused the connection at once"], "answer": 3, "explanation": "No usable response from the hop behind; a refused connection fails instantly, as when the lab's API was stopped."}, {"id": "Q39", "layer": "Recall", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "What does a 503 with Retry-After: 120 from the server say?", "options": ["The request was wrong and must change", "The resource has moved for 120 seconds", "Not now; try again after two minutes", "Only 120 requests a minute are allowed"], "answer": 2, "explanation": "In the lab, the API sent 503 with Retry-After during planned maintenance."}, {"id": "Q40", "layer": "Recall", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "When does a gateway itself send 503?", "options": ["When the caller's credentials have expired", "When every server behind it is unhealthy", "When the request body is over the size limit", "When the caller exceeds the rate limit"], "answer": 1, "explanation": "503 means unavailable; gateways send it when they have no healthy server to forward to."}, {"id": "Q41", "layer": "Recall", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "What is the media type for RFC 9457 problem details?", "options": ["application/json; error=true", "application/problem+json", "application/error+json", "text/problem"], "answer": 1, "explanation": "Problem details give errors a standard JSON shape with type, title, status and detail."}, {"id": "Q42", "layer": "Applied", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "Two errors arrive: one with Content-Type application/problem+json and Server: rvw-accounts/1.4, one as an HTML page naming nginx. Which one did the API write?", "options": ["The HTML page naming nginx", "Neither; both came from the cache", "The JSON problem details", "Both; nginx wraps the API's errors"], "answer": 2, "explanation": "The API writes its errors as problem details; the gateway writes its own HTML page."}, {"id": "Q43", "layer": "Applied", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "A gateway log line reads `status=500 upstream=500 time=0.001`. What happened?", "options": ["The request was refused before reaching the server", "The server answered 500 and the gateway passed it on", "The gateway failed and blamed the server behind it", "The gateway timed out after one millisecond"], "answer": 1, "explanation": "Matching status and upstream status mean the gateway passed the server's response through."}, {"id": "Q44", "layer": "Applied", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "A gateway log line reads `status=504 upstream=504 time=30.002`, and the server's log has the same request ID with `200 41000ms`. What happened to the work?", "options": ["It was done twice, by the gateway and server", "It was never started by the server at all", "It was done, but the caller was told it failed", "It was cancelled when the gateway gave up"], "answer": 2, "explanation": "The gateway stopped waiting at 30 s; the server finished at 41 s and its response was never delivered."}, {"id": "Q45", "layer": "Judgement", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "What does the page warn a 504 does not mean?", "options": ["That the request failed", "That a gateway answered", "That the caller waited", "That a timeout fired"], "answer": 0, "explanation": "It means the gateway stopped waiting; the server may still complete the work, so blind retries can repeat it."}, {"id": "Q46", "layer": "Recall", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "When should an API use 202 Accepted?", "options": ["When the client's copy is still current", "When work is taken on but will be done later", "When a resource was created and has a Location", "When the request was valid but empty"], "answer": 1, "explanation": "202 suits long work: the client polls a status resource or is called back."}, {"id": "Q47", "layer": "Recall", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "Which code fits valid JSON whose values are impossible?", "options": ["400 Bad Request", "422 Unprocessable Content", "415 Unsupported Media Type", "409 Conflict"], "answer": 1, "explanation": "400 covers malformed requests; some APIs use 422 when the syntax is valid but the values are not."}, {"id": "Q48", "layer": "Recall", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "Why might an API answer 404 rather than 403 for a resource the caller may not see?", "options": ["Because gateways block every 403 response", "So that caches will store the response", "Because 403 cannot be sent with a body", "So as not to confirm the resource exists"], "answer": 3, "explanation": "It is a deliberate choice to write down in the contract, not an accident."}, {"id": "Q49", "layer": "Applied", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "A gateway allows 3 requests a second with a burst of 2, refusing with 429. A client sends 10 requests at once. How many pass?", "options": ["10", "5", "3", "2"], "answer": 2, "explanation": "One at the rate plus the burst of 2: 1 + 2 = 3 pass, 7 are refused, as the lab's 1 + 4 = 5 of 8."}, {"id": "Q50", "layer": "Recall", "anchor": "c-status", "label": "Status codes, and who wrote the response", "stem": "Does nginx send Retry-After on a 429 by default?", "options": ["Only over HTTP/2", "No; only if configured to", "Yes; it is always sent", "Only for POST requests"], "answer": 1, "explanation": "A 429 may carry Retry-After, and a well-behaved API sends it, but nginx adds it only when configured."}, {"id": "Q51", "layer": "Recall", "anchor": "c-redirect", "label": "Redirects", "stem": "What is the difference between 301 and 308?", "options": ["308 is cached; 301 must never be cached", "301 is temporary; 308 is permanent", "Both permanent; 308 keeps the method and body", "301 keeps the method; 308 changes it to GET"], "answer": 2, "explanation": "Clients may turn a POST into a GET on 301 and 302; 307 and 308 require the method and body unchanged."}, {"id": "Q52", "layer": "Applied", "anchor": "c-redirect", "label": "Redirects", "stem": "A client POSTs to a path that answers 302, and follows it with curl -L. What reaches the new path?", "options": ["A HEAD request only", "Nothing; curl stops there", "The same POST and body", "A GET, without the body"], "answer": 3, "explanation": "curl, like browsers, follows 301 and 302 by switching POST to GET."}, {"id": "Q53", "layer": "Applied", "anchor": "c-redirect", "label": "Redirects", "stem": "After a 301 redirect, curl reports `405 after 1 redirect, final method GET` for a POSTed reading. Was the reading stored?", "options": ["No; a GET reached a path that only accepts POST", "Yes; 405 means it was stored but not returned", "No; the gateway refused the request body", "Yes; the 301 stored it before redirecting"], "answer": 0, "explanation": "The POST became a GET without its body, as in the lab."}, {"id": "Q54", "layer": "Recall", "anchor": "c-redirect", "label": "Redirects", "stem": "Which redirect suits a temporary move that must keep a POST's method and body?", "options": ["307 Temporary Redirect", "302 Found", "301 Moved Permanently", "304 Not Modified"], "answer": 0, "explanation": "307 is temporary and keeps the method; 308 is the permanent equivalent."}, {"id": "Q55", "layer": "Recall", "anchor": "c-cache", "label": "Caching headers", "stem": "What is a shared cache?", "options": ["One that stores only responses marked private", "One shared between the two ends of one connection", "One that serves many users, such as a gateway or CDN", "One kept in a single user's browser on their device"], "answer": 2, "explanation": "Private caches serve one user; shared caches serve many and must never hold one user's data for another."}, {"id": "Q56", "layer": "Recall", "anchor": "c-cache", "label": "Caching headers", "stem": "What does Cache-Control: no-cache mean?", "options": ["Never store it anywhere at all", "Store it for one minute, then discard it", "Store it, but revalidate before every reuse", "Store it only in the user's own browser"], "answer": 2, "explanation": "Despite the name, no-cache allows caching; no-store forbids it."}, {"id": "Q57", "layer": "Recall", "anchor": "c-cache", "label": "Caching headers", "stem": "Which directive should a response with one customer's personal data carry?", "options": ["no-cache", "public, max-age=60", "private, no-store", "immutable"], "answer": 2, "explanation": "no-store forbids any cache from keeping it."}, {"id": "Q58", "layer": "Recall", "anchor": "c-cache", "label": "Caching headers", "stem": "What does s-maxage set?", "options": ["How long a stale copy may still be used", "A separate lifetime for shared caches only", "The longest a server may take to respond", "The lifetime for the user's browser only"], "answer": 1, "explanation": "RVW's tariffs use max-age=60 for browsers and s-maxage=300 for shared caches."}, {"id": "Q59", "layer": "Applied", "anchor": "c-cache", "label": "Caching headers", "stem": "A response carries Cache-Control: private, max-age=600. May a CDN store it?", "options": ["Yes, but it must revalidate each time", "No; private allows only the user's browser", "Yes; for up to 600 seconds, then revalidate", "Only if the request had no credentials"], "answer": 1, "explanation": "private forbids shared caches; max-age applies to the browser."}, {"id": "Q60", "layer": "Applied", "anchor": "c-cache", "label": "Caching headers", "stem": "A cache holds a stale copy with ETag \"v7\". It sends If-None-Match: \"v7\" and the resource has not changed. What does the origin send?", "options": ["304 Not Modified, with no body", "204 No Content", "200 OK with the full body again", "412 Precondition Failed"], "answer": 0, "explanation": "Revalidation keeps the copy and saves sending the body."}, {"id": "Q61", "layer": "Recall", "anchor": "c-cache", "label": "Caching headers", "stem": "What does Vary: Accept-Encoding tell a cache?", "options": ["Keep a separate copy per encoding asked for", "Compress every response before storing it", "Never cache any response that was compressed", "Ignore the request headers when matching"], "answer": 0, "explanation": "Vary names request headers that change the response, so a client that cannot read Brotli is never sent it."}, {"id": "Q62", "layer": "Recall", "anchor": "c-cache", "label": "Caching headers", "stem": "Can a response with no Cache-Control header still be cached?", "options": ["Only by the user's own browser, never by a CDN", "No; caching needs an explicit max-age header", "Only if it also carries an ETag header", "Yes; caches may apply a heuristic lifetime"], "answer": 3, "explanation": "Caches may use a heuristic, such as part of the time since Last-Modified, and CDNs apply their own defaults."}, {"id": "Q63", "layer": "Recall", "anchor": "c-cache", "label": "Caching headers", "stem": "What is a shared cache's key by default?", "options": ["The client's IP address and the request's arrival time", "The response's ETag together with its Content-Length value", "The full set of request headers the client sent", "Method, host, path and query, plus any Vary headers"], "answer": 3, "explanation": "Headers named in Vary are added to the key."}, {"id": "Q64", "layer": "Judgement", "anchor": "c-cache", "label": "Caching headers", "stem": "Why does adding a timestamp to every query string defeat a CDN?", "options": ["The timestamp makes the response private to one user", "CDNs refuse any request that carries a query string", "It forces HTTP/1.1, which cannot use the cache", "Each URL is new to the cache, so every request misses"], "answer": 3, "explanation": "The query string is part of the cache key."}, {"id": "Q65", "layer": "Recall", "anchor": "c-cache", "label": "Caching headers", "stem": "Which caches does a CDN purge reach?", "options": ["Browsers, but not the CDN's edge copies", "Every cache that ever stored the response", "Only the caches the operator controls", "Only caches that use HTTP/2 or HTTP/3"], "answer": 2, "explanation": "Browsers and other organisations' proxies keep their copies until max-age runs out."}, {"id": "Q66", "layer": "Applied", "anchor": "c-cache", "label": "Caching headers", "stem": "In the lab, a conditional request to the gateway got 304 with X-Cache-Status: HIT. Who answered it?", "options": ["The gateway, from its own copy", "Nobody; 304 means no response", "The client's own browser cache", "The API, after the gateway asked"], "answer": 0, "explanation": "The gateway held a fresh copy, so it answered the revalidation itself."}, {"id": "Q67", "layer": "Recall", "anchor": "c-conn", "label": "Connections and versions", "stem": "What does keep-alive save on a later request?", "options": ["The DNS lookup for the host", "The headers of the request", "The server's processing time", "The TCP (and TLS) handshake"], "answer": 3, "explanation": "Reusing an open connection skips the connection set-up (P01-T08)."}, {"id": "Q68", "layer": "Recall", "anchor": "c-conn", "label": "Connections and versions", "stem": "How does HTTP/2 differ from HTTP/1.1 on one connection?", "options": ["It opens a brand new connection for every request sent", "Many requests at once as streams; compressed headers", "One request at a time, but with binary bodies only", "It removes status codes in favour of stream errors"], "answer": 1, "explanation": "HTTP/1.1 sends requests one at a time per connection; HTTP/2 multiplexes them."}, {"id": "Q69", "layer": "Recall", "anchor": "c-conn", "label": "Connections and versions", "stem": "What does HTTP/3 improve over HTTP/2 when a packet is lost?", "options": ["The packet never needs to be re-sent", "The connection falls back to HTTP/1.1", "Nothing; both stall every stream equally", "Only the stream it belongs to is delayed"], "answer": 3, "explanation": "Over QUIC, one lost packet no longer stalls every stream on the connection as it can over TCP."}, {"id": "Q70", "layer": "Recall", "anchor": "c-conn", "label": "Connections and versions", "stem": "Which timeout fires when a server is unreachable?", "options": ["The response timeout", "The cache lifetime", "The connect timeout", "The idle timeout"], "answer": 2, "explanation": "Connect timeouts limit how long the connection may take to open; response timeouts cover a slow server."}, {"id": "Q71", "layer": "Recall", "anchor": "c-conn", "label": "Connections and versions", "stem": "Which timeout in a gateway produces a 504?", "options": ["The connect timeout", "The DNS resolver's timeout", "The response (read) timeout", "The client's idle timeout"], "answer": 2, "explanation": "The gateway sent the request and the server did not answer in time."}, {"id": "Q72", "layer": "Recall", "anchor": "c-conn", "label": "Connections and versions", "stem": "In the lab, which HTTP version did the gateway use to talk to the API when the client used HTTP/2?", "options": ["HTTP/1.1", "HTTP/1.0", "HTTP/3", "HTTP/2"], "answer": 0, "explanation": "Each hop chooses its own version; gateways commonly speak HTTP/2 or 3 to clients and HTTP/1.1 to servers."}, {"id": "Q73", "layer": "Recall", "anchor": "c-conn", "label": "Connections and versions", "stem": "What does HTTP/2 require of header names?", "options": ["They are sent after the body", "They start with X-", "They are compressed by the app", "They are lower case"], "answer": 3, "explanation": "The meaning is unchanged; only the spelling rule differs."}, {"id": "Q74", "layer": "Recall", "anchor": "c-artefacts", "label": "Artefacts table", "stem": "Which PowerShell option stops Invoke-WebRequest throwing on 4xx and 5xx responses?", "options": ["-MaximumRedirection 0", "-DisableKeepAlive", "-SkipHttpErrorCheck", "-UseBasicParsing"], "answer": 2, "explanation": "With it, $r.StatusCode and $r.Headers can be read for error responses too."}, {"id": "Q75", "layer": "Recall", "anchor": "build-up", "label": "One request, hop by hop: the steps", "stem": "According to the page's steps, which hop may answer from a stored copy before a request reaches the gateway?", "options": ["The caller's proxy log", "A CDN or other cache", "The DNS resolver", "The server itself"], "answer": 1, "explanation": "Each hop may answer instead of forwarding."}, {"id": "Q76", "layer": "Recall", "anchor": "compare", "label": "HTTP versions compared", "stem": "Which HTTP version always runs encrypted?", "options": ["None of them", "HTTP/3", "HTTP/2", "HTTP/1.1"], "answer": 1, "explanation": "HTTP/3 runs over QUIC, which is always encrypted; browsers also require TLS for HTTP/2."}, {"id": "Q77", "layer": "Judgement", "anchor": "why", "label": "Why it matters to an architect", "stem": "Why are an API's methods and status codes design decisions rather than coding details?", "options": ["Caching, retries and monitoring all depend on them", "Clients ignore them, so only the body really matters", "They change how fast the TCP handshake completes", "Gateways rewrite them, so the API cannot control them"], "answer": 0, "explanation": "Methods decide whether calls can be cached and retried; status codes decide whether callers and monitoring can tell a mistake from an outage."}, {"id": "Q78", "layer": "Judgement", "anchor": "why", "label": "Why it matters to an architect", "stem": "A partner reports that 'your API returns 5xx'. What does the page say settles the question?", "options": ["Reading each response to see which hop wrote it", "Raising every timeout on the path to the maximum", "Restarting the API servers and watching for errors", "Asking the partner to switch to HTTP/2 instead"], "answer": 0, "explanation": "In the page's example, the 504s were the partner's own gateway timing out; only reading the responses shows that."}, {"id": "Q79", "layer": "Judgement", "anchor": "experts", "label": "How experts think about it", "stem": "What does the expert establish before debugging the application for a 5xx?", "options": ["Which HTTP version was used", "Which method the caller sent", "Which hop wrote the response", "Which cache held the page"], "answer": 2, "explanation": "A gateway's 502, 503 and 504 describe the server behind it; a gateway's 4xx never reached the server."}, {"id": "Q80", "layer": "Judgement", "anchor": "experts", "label": "How experts think about it", "stem": "A gateway answers 413 to a request. Did the server see it?", "options": ["Only if the request was a GET", "Yes, and then timed out on it", "No; the gateway refused it first", "Yes; the server rejected the body"], "answer": 2, "explanation": "A 413 or 429 from a gateway means the server never received the request."}, {"id": "Q81", "layer": "Recall", "anchor": "experts", "label": "How experts think about it", "stem": "In the page's analogy, who is the receptionist?", "options": ["The gateway", "The cache", "The server", "The caller"], "answer": 0, "explanation": "The receptionist can hand back a form without passing it on, as a gateway can answer for the server."}, {"id": "Q82", "layer": "Applied", "anchor": "ex-read", "label": "Attributing a partner's failed calls", "stem": "A partner's failed call returned 502 in under 1 ms, with nothing in RVW's API log for its request ID. Whose problem is it?", "options": ["The partner's: a malformed request", "Nobody's: a cache answered it", "The partner's: rate limit exceeded", "RVW's: the API was unreachable"], "answer": 3, "explanation": "No usable answer from the server behind the gateway; safe for the partner to retry once the API is back."}, {"id": "Q83", "layer": "Applied", "anchor": "ex-read", "label": "Attributing a partner's failed calls", "stem": "A failed call returned 401 as application/problem+json with WWW-Authenticate: Bearer. What is the action?", "options": ["The caller retries the same request", "RVW raises a defect against its own API", "The caller fixes its credential handling", "RVW raises the gateway's timeout"], "answer": 2, "explanation": "The API's own format and a 401 mean the caller's token was missing or expired."}, {"id": "Q84", "layer": "Judgement", "anchor": "ex-read", "label": "Attributing a partner's failed calls", "stem": "Why does the page reply to the partner with each request ID and its verdict?", "options": ["The partner cannot read status codes on its side", "Request IDs are needed to purge the CDN's copies", "Gateways refuse retries without the original ID", "It makes the conversation about evidence, not blame"], "answer": 3, "explanation": "Each verdict can then be checked in both sides' logs."}, {"id": "Q85", "layer": "Recall", "anchor": "ex-cache", "label": "Designing the caching headers for RVW's customer API", "stem": "Where does the page write RVW's caching policy so everyone works from one statement?", "options": ["In each developer's browser bookmarks", "In the API's OpenAPI description", "In the DNS zone's TTLs", "In the CDN's purge schedule"], "answer": 1, "explanation": "OpenAPI is the standard machine-readable contract for an HTTP API."}, {"id": "Q86", "layer": "Judgement", "anchor": "ex-cache", "label": "Designing the caching headers for RVW's customer API", "stem": "Why does RVW's outage map use a short max-age of 30 seconds rather than no caching?", "options": ["CDNs cannot hold any response for longer than 30 seconds", "Outage data is personal, so it must expire quickly", "Demand peaks in incidents; 30 s keeps it fresh and up", "Browsers ignore any lifetime longer than 30 s"], "answer": 2, "explanation": "The data is the same for everyone but must be current; a short lifetime still absorbs the incident peak."}, {"id": "Q87", "layer": "Applied", "anchor": "ex-cache", "label": "Designing the caching headers for RVW's customer API", "stem": "How many seconds is a max-age of 30 days?", "options": ["2,592,000", "259,200", "43,200", "720"], "answer": 0, "explanation": "30 × 86,400 = 2,592,000 seconds."}, {"id": "Q88", "layer": "Judgement", "anchor": "ex-cache", "label": "Designing the caching headers for RVW's customer API", "stem": "Why can a file like app.3f9a1c.js be cached for a year with immutable?", "options": ["CDNs purge scripts automatically", "Its name changes with every release", "It holds no personal data at all", "Browsers never re-download scripts"], "answer": 1, "explanation": "A new release has a new name, so the old one never needs checking."}, {"id": "Q89", "layer": "Recall", "anchor": "ex-cache", "label": "Designing the caching headers for RVW's customer API", "stem": "What must the design state about Front Door's own cache rules for the accounts paths?", "options": ["They must cache the accounts paths for one minute at most", "They must add an ETag to every account response", "They must purge the accounts paths every hour", "They must not override the origin's private, no-store"], "answer": 3, "explanation": "Front Door can override origin headers with its own rules; the design forbids that for personal data."}, {"id": "Q90", "layer": "Recall", "anchor": "ex-contract", "label": "Writing the timeout and retry contract", "stem": "What rule orders the timeouts along a request's path?", "options": ["Each hop waits less time than the hop behind it", "Every hop uses the same timeout value", "Only the client should have a timeout", "Each hop waits longer than the hop behind it"], "answer": 3, "explanation": "Then the innermost hop that knows what went wrong is the one that gives up and reports it."}, {"id": "Q91", "layer": "Applied", "anchor": "ex-contract", "label": "Writing the timeout and retry contract", "stem": "An API's deadline is 25 s and Application Gateway is left at its default request timeout. What happens to a 22-second request?", "options": ["Front Door answers 504 at 16 s", "The API answers its own error at 25 s", "Application Gateway answers 504 at 20 s", "It succeeds; 22 s is inside every limit"], "answer": 2, "explanation": "The default 20 s is shorter than the API's deadline, so it must be raised, as the page's chain does to 25 s."}, {"id": "Q92", "layer": "Recall", "anchor": "ex-contract", "label": "Writing the timeout and retry contract", "stem": "What is Azure Front Door's default origin response timeout, and its range?", "options": ["300 s; values over 240 may be dropped", "30 s; settable from 16 to 240 s", "20 s; settable from 1 to 86,400 s", "60 s; settable from 1 to 4,000 s"], "answer": 1, "explanation": "It applies to every endpoint in the profile."}, {"id": "Q93", "layer": "Recall", "anchor": "ex-contract", "label": "Writing the timeout and retry contract", "stem": "What is API Management's default forward-request timeout?", "options": ["60 s, the same as an AWS load balancer's idle limit", "300 s, though over 240 may not be honoured", "29 s, raisable only by a quota request", "30 s, settable from 16 to 240 seconds"], "answer": 1, "explanation": "Microsoft warns that the network can drop idle connections after 240 seconds."}, {"id": "Q94", "layer": "Recall", "anchor": "ex-contract", "label": "Writing the timeout and retry contract", "stem": "What is the default integration timeout for Amazon API Gateway REST APIs?", "options": ["29 seconds", "300 seconds", "60 seconds", "30 seconds"], "answer": 0, "explanation": "Regional and private REST APIs can request more; HTTP APIs are fixed at 30 seconds at most."}, {"id": "Q95", "layer": "Judgement", "anchor": "ex-contract", "label": "Writing the timeout and retry contract", "stem": "What should work that may outlast every platform timeout do instead?", "options": ["Answer 202 with a Location to poll, or call back", "Ask callers to retry until it completes", "Stream the response slowly to keep the connection alive", "Raise every timeout on the path to 240 s"], "answer": 0, "explanation": "Long work should not be done inside one request (P11)."}, {"id": "Q96", "layer": "Judgement", "anchor": "ex-contract", "label": "Writing the timeout and retry contract", "stem": "After a 504, which request may a caller retry?", "options": ["A PUT, or a POST with an Idempotency-Key", "None; 504 means the server rejected it", "Only requests that returned 413 earlier", "Any POST, immediately and repeatedly"], "answer": 0, "explanation": "Only idempotent requests are safe to retry after 502 or 504, with backoff and a limit."}, {"id": "Q97", "layer": "Judgement", "anchor": "ex-contract", "label": "Writing the timeout and retry contract", "stem": "Should a caller retry a 400 Bad Request?", "options": ["Yes, immediately, up to three times in a row", "No; the same request will fail the same way", "Yes, after the time in Retry-After", "Only if it was sent as a POST"], "answer": 1, "explanation": "Fix the request first."}, {"id": "Q98", "layer": "Applied", "anchor": "ex-contract", "label": "Writing the timeout and retry contract", "stem": "A retry policy allows two retries, waiting 2 then 6 seconds plus jitter. Ignoring jitter, how much waiting can it add?", "options": ["2 seconds", "12 seconds", "6 seconds", "8 seconds"], "answer": 3, "explanation": "2 + 6 = 8 seconds before the final attempt."}, {"id": "Q99", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "Why must a GET never change data?", "options": ["GET requests cannot carry a Content-Length header at all", "Gateways convert every GET into a POST on forwarding", "Servers are not allowed to log GET requests", "Caches, crawlers and prefetching browsers send GETs freely"], "answer": 3, "explanation": "Anything may send a GET without asking, so it must be safe."}, {"id": "Q100", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "A resource gets 2 million requests a day through 10 edge caches with max-age 600. At most how many reach the origin a day?", "options": ["14,400", "1,440", "144", "200,000"], "answer": 1, "explanation": "10 × 86,400 ÷ 600 = 1,440; the hit ratio is over 99.9%."}, {"id": "Q101", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "With 20 edge caches and max-age 120, what is the most origin requests a day for one resource?", "options": ["86,400", "1,440", "14,400", "28,800"], "answer": 2, "explanation": "20 × 86,400 ÷ 120 = 14,400."}, {"id": "Q102", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "A peak of 900 requests a second, at 200 per VM, uncached. How many VMs with one spare, and their cost a month at £0.0846 an hour?", "options": ["4 VMs, about £247.03", "6 VMs, about £61.76", "5 VMs, about £308.79", "6 VMs, about £370.55"], "answer": 3, "explanation": "900 ÷ 200 = 4.5, so 5, plus a spare = 6; 6 × 0.0846 × 730 = £370.55."}, {"id": "Q103", "layer": "Recall", "anchor": "f-timeout", "label": "Errors at exactly the same time, and the work done anyway", "stem": "Which symptom points to a gateway timeout shorter than the server's slowest work?", "options": ["Old content served after each new release", "429s that continue after an incident ends", "504s at a round number, then duplicate records", "413s on every upload larger than one megabyte"], "answer": 2, "explanation": "The gateway gives up; the server commits; the caller retries."}, {"id": "Q104", "layer": "Recall", "anchor": "f-413", "label": "Large uploads fail before the server sees them", "stem": "What is nginx's default limit on a request body?", "options": ["4 GB", "2 MB", "1 MB", "64 KB"], "answer": 2, "explanation": "The lab set 64 KB to show the 413; Application Gateway's WAF on CRS 3.2+ defaults to 2 MB."}, {"id": "Q105", "layer": "Applied", "anchor": "f-413", "label": "Large uploads fail before the server sees them", "stem": "A 3 MB JSON body is sent through Application Gateway's WAF on Core Rule Set 3.2 with default settings. What happens?", "options": ["Refused: over the 1 MB nginx default", "Refused: over the 2 MB request body limit", "Accepted: WAFs do not limit body sizes", "Accepted: under the 4 GB file upload limit"], "answer": 1, "explanation": "The 4 GB limit applies to file uploads; other bodies face the 2 MB request body limit."}, {"id": "Q106", "layer": "Recall", "anchor": "f-stale", "label": "A change is live, but users still see the old version", "stem": "What fixes stale content held by a CDN after a release?", "options": ["Lower the DNS TTL", "Restart the origin server", "Purge the CDN's copies", "Switch to HTTP/3"], "answer": 2, "explanation": "Browsers' copies still expire only on their own."}, {"id": "Q107", "layer": "Judgement", "anchor": "f-stale", "label": "A change is live, but users still see the old version", "stem": "Which content may safely get a long max-age?", "options": ["API responses holding customers' account balances", "Pages whose content changes in place", "Files whose names change with each version", "Anything served through a CDN"], "answer": 2, "explanation": "Long lifetimes only for versioned names; short lifetimes plus ETags for anything that changes in place."}, {"id": "Q108", "layer": "Recall", "anchor": "f-redirect", "label": "After a path moved, submitted data goes missing", "stem": "How should API paths that accept writes be redirected?", "options": ["With 301, or 302 if temporary", "With a 200 and a new URL in the body", "With 304 Not Modified", "With 308, or 307 if temporary"], "answer": 3, "explanation": "308 and 307 keep the method and body."}, {"id": "Q109", "layer": "Recall", "anchor": "f-throttle", "label": "A short slowdown becomes an hour of refusals", "stem": "How does the gateway log show that 429s never reached the server?", "options": ["No upstream status on those lines", "The server's Server header on each", "A response time over the timeout", "An upstream status of 504 on each"], "answer": 0, "explanation": "The server never saw them, so there is no upstream status."}, {"id": "Q110", "layer": "Judgement", "anchor": "f-throttle", "label": "A short slowdown becomes an hour of refusals", "stem": "What turns a short slowdown into an hour of 429s?", "options": ["Gateways lowering their rate limits under heavy load", "Callers retrying at once, ignoring Retry-After", "Servers returning 429 for every request", "CDNs caching the 429 responses for an hour"], "answer": 1, "explanation": "Each immediate retry spends the allowance and earns another 429."}, {"id": "Q111", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "What is the main damage of returning 200 OK with an error in the body?", "options": ["Caches refuse to store any of the API's responses", "Browsers refuse to display the error message", "Every tool that reads status codes sees success", "Responses become too large for gateways to carry"], "answer": 2, "explanation": "Gateways, monitoring, alerting and retry logic are all blinded; errors may even be cached."}, {"id": "Q112", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "An API returns 200 for errors. At a 1% failure rate on 3 million calls a day, how many failures a day does monitoring count as successes?", "options": ["3,000", "90,000", "30,000", "300,000"], "answer": 2, "explanation": "3,000,000 × 0.01 = 30,000."}, {"id": "Q113", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Why is 'every call a POST to /api' harmful?", "options": ["It forces every response to be a 201", "Gateways cannot forward POST requests", "POST requests cannot carry a JSON body", "Nothing can be cached or retried safely"], "answer": 3, "explanation": "Every POST may change data, so caches and retry logic cannot help."}, {"id": "Q114", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Why does HTTPS not make a query string private?", "options": ["Every hop that terminates HTTPS logs the URL", "Browsers send query strings over plain HTTP", "Query strings are sent in the TLS handshake", "HTTPS does not encrypt the request line"], "answer": 0, "explanation": "The URL is hidden on the network but logged in full by the CDN, gateway and server."}, {"id": "Q115", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "500,000 requests a day carry an email address in the URL, logged on 3 hops and kept 30 days. How many log lines hold personal data?", "options": ["135 million", "1.5 million", "15 million", "45 million"], "answer": 3, "explanation": "500,000 × 30 × 3 = 45,000,000."}, {"id": "Q116", "layer": "Recall", "anchor": "as-design", "label": "Assessing a design", "stem": "What should an assessor find for request IDs?", "options": ["Created at the edge, then forwarded and logged everywhere", "Generated by each hop afresh, so that none of them can be forged", "Added only to error responses, never to successes", "Kept only in the client, to protect user privacy"], "answer": 0, "explanation": "Each gateway should also log the status it sent and the status it received."}, {"id": "Q117", "layer": "Recall", "anchor": "as-design", "label": "Assessing a design", "stem": "When are retries judged safe in a design review?", "options": ["Only when the gateway retries instead of the client", "Any request, as long as it is retried within a second", "Only requests that returned a 4xx the first time", "Only idempotent requests after 502/504, with backoff"], "answer": 3, "explanation": "Keys must also be kept longer than the retry window."}, {"id": "Q118", "layer": "Applied", "anchor": "as-run", "label": "Investigating a failing call", "stem": "An Application Gateway log shows HttpStatus 504, ServerStatus empty and ServerResponseLatency 20.0. What happened?", "options": ["The caller's request was too large to accept", "The gateway served a stale copy from cache", "The backend did not answer within the timeout", "The backend answered 504 itself, immediately"], "answer": 2, "explanation": "HttpStatus is what the client got; no backend status and a 20 s latency mean a timeout."}, {"id": "Q119", "layer": "Recall", "anchor": "as-run", "label": "Investigating a failing call", "stem": "How does the investigation check whether the fault is in a hop or the server?", "options": ["Raise every timeout and send the request again", "Call the server directly from inside its network", "Switch the client from HTTP/1.1 to HTTP/2", "Purge the CDN and wait for the cache to refill"], "answer": 1, "explanation": "Bypassing the hops isolates the server."}, {"id": "Q120", "layer": "Judgement", "anchor": "as-run", "label": "Investigating a failing call", "stem": "A 4xx written by a gateway rather than the server points to what?", "options": ["A defect in the server's own code", "A stale copy in the client's cache", "A network fault somewhere between the hops", "A limit or rule at the gateway to check"], "answer": 3, "explanation": "A server's 4xx is the caller's to fix; a gateway's 4xx is a limit or rule."}, {"id": "Q121", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What does the HttpOnly cookie attribute do?", "options": ["Stops the cookie being sent to other sites", "Deletes the cookie when the browser closes", "Sends the cookie only over plain HTTP", "Hides the cookie from the page's scripts"], "answer": 3, "explanation": "Secure limits it to HTTPS and SameSite limits cross-site sending."}, {"id": "Q122", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What is request smuggling?", "options": ["Replaying a captured request with a new request ID", "Hiding a second request where two hops disagree on length", "Sending credentials in the query string of a GET request", "Caching one user's response and serving it to another"], "answer": 1, "explanation": "One hop trusts Content-Length and another Transfer-Encoding; patching and rejecting ambiguous messages prevent it."}, {"id": "Q123", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "2,000 GB a month leaves Azure for the internet at US$0.087 per GB after the first 100 GB free. What is that at £1 = US$1.30?", "options": ["About £133.85", "About £165.30", "About £174.00", "About £127.15"], "answer": 3, "explanation": "(2,000 − 100) × 0.087 = US$165.30 ÷ 1.30 = £127.15."}, {"id": "Q124", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Compression cuts those 2,000 GB to a quarter. What does egress cost then?", "options": ["About £33.46", "About £26.77", "About £34.80", "About £31.79"], "answer": 1, "explanation": "500 GB: (500 − 100) × 0.087 = US$34.80 ÷ 1.30 = £26.77."}, {"id": "Q125", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Within what time must a personal data breach that puts people at risk be reported to the ICO?", "options": ["24 hours", "72 hours", "30 days", "7 days"], "answer": 1, "explanation": "A shared cache serving one customer's data to another is a personal data breach."}, {"id": "Q126", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What do the government's API technical and data standards ask for?", "options": ["HTTPS, JSON, RESTful design and OpenAPI", "HTTP/3 only, with no caching allowed", "SOAP, XML and mutual TLS on every API", "A single POST endpoint per department"], "answer": 0, "explanation": "The GDS standards guide public-sector APIs."}, {"id": "Q127", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "Why does the lab's API read every request body before answering?", "options": ["An unread body would be read as the next request", "Reading the body is what triggers the request ID", "The gateway needs the body to compute its cache key", "Python refuses to send a response before reading"], "answer": 0, "explanation": "On a kept-open connection, leftover body bytes corrupt the following request."}, {"id": "Q128", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "In the project, which hop refused a request sent without a Host header?", "options": ["The gateway, with 400", "Both, with 400", "The API, with 400", "Neither; both answered 200"], "answer": 0, "explanation": "Python's http.server accepted it; nginx followed HTTP/1.1 and refused."}, {"id": "Q129", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "What changed the slow report's 504 into a 200 in step 9?", "options": ["Adding the report path to the gateway's cache", "Raising client_max_body_size to 1 MB", "Raising proxy_read_timeout from 3 s to 10 s", "Switching the client to HTTP/2 on port 81"], "answer": 2, "explanation": "The gateway then waited longer than the API's 8 seconds."}, {"id": "Q130", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Why did the utilities supplier's CDN show customers each other's accounts?", "options": ["Customers shared one login through a proxy", "No Cache-Control on the page; a default rule cached it", "The CDN ignored a no-store header sent with the page", "The account page was marked public, max-age=600"], "answer": 1, "explanation": "A response without Cache-Control left the decision to the CDN's default rule."}, {"id": "Q131", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A portal on one origin sends PUT with a custom header to an API on another. How many requests does the browser send for one booking?", "options": ["One: the PUT, with the header included", "Three: OPTIONS, then HEAD, then the PUT", "Two: an OPTIONS preflight, then the PUT", "None until the user grants permission"], "answer": 2, "explanation": "A call to another origin with a custom header needs permission first, so the browser sends OPTIONS, and only if the answer allows it, the PUT. Test tools skip the preflight."}, {"id": "Q132", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A load balancer keeps idle connections open for 120 seconds. What should the application's keep-alive timeout be?", "options": ["Longer than 120 s, such as 125 s", "Zero, to close at once", "Shorter than 120 s, such as 5 s", "Exactly 120 s, to match it"], "answer": 0, "explanation": "The proxy must always close idle connections first, or requests hit closing connections and get 502."}, {"id": "Q133", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Why did the council's 502s happen mostly when traffic was light?", "options": ["Idle connections outlived a 5 s keep-alive", "Fewer servers were running in the evenings", "The load balancer lowered its timeout at night", "Load tests had filled the server's memory earlier"], "answer": 0, "explanation": "Under heavy load connections were never idle long enough to be closed. The 5-second default belonged to the Node.js release the council ran."}, {"id": "Q134", "layer": "Judgement", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Is a 5xx always a bug in the application?", "options": ["Yes; only the application itself can ever write a 5xx response", "Yes, unless the response came from a browser's cache", "No; 5xx codes are written only by the client library", "No; a gateway's 502, 503 and 504 describe the server"], "answer": 3, "explanation": "Only the server's own 500 is reliably its own fault."}, {"id": "Q135", "layer": "Judgement", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Are PUT and POST interchangeable for creating a resource?", "options": ["No; PUT is safe, so it can never change anything", "No; PUT targets a known address and is idempotent", "Yes, provided the request carries a JSON body", "Yes; they differ only in their reason phrases"], "answer": 1, "explanation": "Repeating a PUT leaves the same result; repeating a POST usually creates another."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p01-t12-http.html';
+    var KEY='sa-qb-p01-t12';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id];
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>

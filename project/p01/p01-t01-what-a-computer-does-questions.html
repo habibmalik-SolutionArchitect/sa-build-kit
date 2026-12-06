@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T01 Question bank — What a computer does</title>
+<meta name="description" content="Solution Architecture · Question bank · P01-T01 What a computer does">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T01 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p01-t01-what-a-computer-does.html"><span class="n">←</span><span class="t">P01-T01 topic page</span></a><a href="sa_curriculum.html#p01-t01"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t02-data-representation-and-units.html"><span class="n">→</span><span class="t">P01-T02</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T01 · Question bank · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">What a computer does</span></h1>
+  <div class="meta"><span class="pill"><b>47</b> questions</span><span class="pill">Recall <b>24</b></span><span class="pill">Applied <b>16</b></span><span class="pill">Judgement <b>7</b></span><span class="pill">File <b>p01-t01-what-a-computer-does-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:198">
+<div class="panel" id="startview">
+<p>Answer without looking anything up. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p01-t01-what-a-computer-does.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T01 question bank</span>
+  <span><a href="p01-t01-what-a-computer-does.html">Topic page</a> · <a href="p01-t02-data-representation-and-units.html">Next: P01-T02</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Recall", "anchor": "c-parts", "label": "The four parts of every computer", "stem": "Which part of a computer keeps data when the power is switched off?", "options": ["Memory (RAM)", "The run queue", "The processor's cache", "Storage"], "answer": 3, "explanation": "Memory and processor caches are volatile: they lose their contents at power-off. Storage is the only one of the four parts that keeps data."}, {"id": "Q02", "layer": "Recall", "anchor": "c-cpu", "label": "The processor, cores and threads", "stem": "What does simultaneous multithreading (SMT) do?", "options": ["Lets two sockets share one memory bank so threads can move between them", "Splits one thread across two cores so it finishes in half the time", "Gives each core a second set of working parts so two threads both run at full speed", "Lets one core hold two threads and switch between them when one stalls"], "answer": 3, "explanation": "The two threads share one core's working parts, so the second thread adds a fraction of a core, sometimes almost nothing."}, {"id": "Q03", "layer": "Recall", "anchor": "c-cpu", "label": "The processor, cores and threads", "stem": "What does the run queue tell you that CPU utilisation does not?", "options": ["Whether work was waiting for a processor", "How long each storage read took", "How much memory each thread is using", "How fast each core's clock is running"], "answer": 0, "explanation": "Utilisation says how busy the cores were; the run queue says whether threads were waiting. A queue persistently above the processor count means saturation."}, {"id": "Q04", "layer": "Recall", "anchor": "c-vcpu", "label": "The cloud vCPU, and why it is not a core", "stem": "On most Intel and AMD sizes on Azure and AWS, what is one vCPU?", "options": ["A time slice of whichever core is free, with no fixed size", "One hardware thread, so two vCPUs make one physical core", "One socket's worth of cores, shared with other VMs", "One physical core reserved for the VM"], "answer": 1, "explanation": "SMT is on for most Intel and AMD sizes and each thread is presented as a vCPU. Four vCPUs are usually two cores."}, {"id": "Q05", "layer": "Recall", "anchor": "c-vcpu", "label": "The cloud vCPU, and why it is not a core", "stem": "Why is each vCPU on AWS Graviton a whole physical core?", "options": ["Graviton VMs are always given a dedicated host", "Graviton processors have no SMT", "AWS disables multithreading on every instance type", "Arm instances are licensed per socket instead"], "answer": 1, "explanation": "Graviton is an Arm processor without simultaneous multithreading, so there is one thread per core and one vCPU per core."}, {"id": "Q06", "layer": "Applied", "anchor": "c-vcpu", "label": "The cloud vCPU, and why it is not a core", "stem": "A burstable 4-vCPU size has a baseline of 30% per vCPU. How much processor is it guaranteed once its credits run out?", "options": ["2.8 vCPUs", "4 vCPUs", "0.3 of a vCPU", "1.2 vCPUs"], "answer": 3, "explanation": "The baseline applies to each vCPU: 30% × 4 = 1.2 vCPUs. Above that the VM must spend banked credits."}, {"id": "Q07", "layer": "Recall", "anchor": "c-vcpu", "label": "The cloud vCPU, and why it is not a core", "stem": "When SQL Server is licensed per virtual core in a VM, what is the minimum number of core licences per VM?", "options": ["Eight", "Two", "Four", "Sixteen"], "answer": 2, "explanation": "Microsoft's Product Terms require one licence per virtual core, subject to a minimum of four per virtual operating system environment."}, {"id": "Q08", "layer": "Recall", "anchor": "c-vcpu", "label": "The cloud vCPU, and why it is not a core", "stem": "Under Oracle's cloud licensing policy, with multithreading on, how are Azure vCPUs counted?", "options": ["Four vCPUs count as one Oracle Processor licence", "One vCPU counts as one Oracle Processor licence", "Two vCPUs count as one Oracle Processor licence", "The host's physical cores are counted with Oracle's core factor"], "answer": 2, "explanation": "Two vCPUs equal one Processor licence when multithreading is on; one vCPU equals one licence when it is off. Oracle's core factor table, which it uses for physical servers, does not apply in these authorised clouds."}, {"id": "Q09", "layer": "Applied", "anchor": "c-vcpu", "label": "The cloud vCPU, and why it is not a core", "stem": "Inside a VM, lscpu reports \"Thread(s) per core: 1\". What does this prove?", "options": ["Only the processor layout the hypervisor presents to the VM", "That the VM is on a burstable size", "That each vCPU runs on a whole physical core of the host", "That SMT is switched off on the host server"], "answer": 0, "explanation": "A guest sees what the hypervisor shows it. Whether vCPUs map to threads or cores is stated in the provider's size documentation, not proved from inside."}, {"id": "Q10", "layer": "Applied", "anchor": "c-vcpu", "label": "The cloud vCPU, and why it is not a core", "stem": "Why should you ignore the first line of vmstat output when diagnosing?", "options": ["It always reads zero until the counters have warmed up", "It shows the figures for the vmstat process on its own", "It shows averages since start-up, not this interval", "It is the header row, repeated to keep columns aligned"], "answer": 2, "explanation": "The first data line is the since-boot average. The lines after it show each interval."}, {"id": "Q11", "layer": "Applied", "anchor": "c-vcpu", "label": "The cloud vCPU, and why it is not a core", "stem": "vmstat on a 4-vCPU VM shows r = 6, us = 99 and id = 0 on every line. What does it mean?", "options": ["Storage wait: every request is waiting on the disk", "Memory shortage: the VM is swapping pages to disk", "CPU saturation: two threads are always waiting", "Steal: the hypervisor is taking the processor away"], "answer": 2, "explanation": "Six runnable threads on four logical processors with no idle time is CPU saturation. Swap (si, so), I/O wait (wa) and steal (st) would show in other columns."}, {"id": "Q12", "layer": "Recall", "anchor": "c-vcpu", "label": "The cloud vCPU, and why it is not a core", "stem": "What does the st (steal) column in vmstat measure?", "options": ["Time the processor spent running the operating system rather than programs", "Time the VM was ready to run but the hypervisor ran another VM", "Time threads spent waiting for storage to answer", "Time spent moving memory pages to and from swap"], "answer": 1, "explanation": "Steal is processor time taken away by the hypervisor. 1–2% is normal; a sustained high figure means the VM is not getting the time its vCPUs suggest."}, {"id": "Q13", "layer": "Recall", "anchor": "c-memory", "label": "Memory, and what happens when it runs out", "stem": "In free -h output on Linux, which column tells you how much memory a process could get now?", "options": ["used", "free", "available", "buff/cache"], "answer": 2, "explanation": "free excludes the page cache, which the OS hands back on demand. available counts that cache, so it is the figure to read and to alert on."}, {"id": "Q14", "layer": "Recall", "anchor": "c-memory", "label": "Memory, and what happens when it runs out", "stem": "As working sets outgrow memory, in what order do things happen?", "options": ["Cache shrinks, then a process is killed, then pages go to swap", "Cache shrinks, then pages go to swap, then a process is killed", "A process is killed, then the cache shrinks, then pages go to swap", "Pages go to swap, then a process is killed, then the cache shrinks"], "answer": 1, "explanation": "The OS first gives up cache (slower, nothing breaks), then pages process memory to disk (thrashing), and finally the OOM killer or a failed allocation ends something."}, {"id": "Q15", "layer": "Recall", "anchor": "c-memory", "label": "Memory, and what happens when it runs out", "stem": "A process on Linux ends with exit code 137. What does that code mean?", "options": ["It crashed by reading memory that it did not own", "The program chose to return error number 137 itself", "The platform stopped it after a 137-second time-out", "Killed by SIGKILL (128 + 9), usually the OOM killer"], "answer": 3, "explanation": "A process ended by a signal reports 128 plus the signal number. Signal 9 is SIGKILL, which the out-of-memory killer sends."}, {"id": "Q16", "layer": "Applied", "anchor": "c-memory", "label": "Memory, and what happens when it runs out", "stem": "A Java service fails with java.lang.OutOfMemoryError while the VM still shows plenty of available memory. What is the right fix?", "options": ["Raise the runtime's maximum heap setting", "Add vCPUs so the runtime frees memory faster", "Move to a VM size with more memory", "Add a swap file so the VM has more room"], "answer": 0, "explanation": "The runtime's own heap limit was reached, not the machine's memory. It is a configuration change, not a bigger VM."}, {"id": "Q17", "layer": "Recall", "anchor": "c-memory", "label": "Memory, and what happens when it runs out", "stem": "Why do architects size memory before processor?", "options": ["Providers let you add vCPUs later but never add memory later", "CPU shortage is always absorbed by burstable credits at peak", "Memory costs more per gigabyte than processor costs per vCPU", "CPU shortage slows it; memory shortage makes it thrash or die"], "answer": 3, "explanation": "At 100% CPU requests queue; at 100% memory the system falls off a cliff. Memory is sized first, with 20–30% headroom."}, {"id": "Q18", "layer": "Recall", "anchor": "c-storage", "label": "Storage types", "stem": "What happens to data on an Azure VM's temporary disk when the VM is stopped and deallocated or moved?", "options": ["It is copied automatically to a managed disk", "It is kept, but becomes read-only", "It is kept, but only until the VM is deleted", "It is lost"], "answer": 3, "explanation": "The temporary disk is local to the host. It is wiped whenever the VM leaves that host, so it is only for rebuildable data."}, {"id": "Q19", "layer": "Recall", "anchor": "c-storage", "label": "Storage types", "stem": "Compared with a local SSD, what is the trade-off of a network-attached disk such as an Azure managed disk or an EBS volume?", "options": ["It is cheaper, but only one process at a time can read it", "It survives the VM stopping, but each I/O crosses the network", "It is shared by every VM in the region, but cannot hold a database", "It is faster, but its contents are lost when the VM stops"], "answer": 1, "explanation": "Network-attached disks are durable and outlive the VM; the cost is latency, because each read and write travels over the data centre network."}, {"id": "Q20", "layer": "Recall", "anchor": "c-storage", "label": "Storage types", "stem": "What best describes object storage such as Azure Blob Storage or Amazon S3?", "options": ["A fast local disk inside the host that the VM is running on", "Whole files reached by name over the web; cheap, vast, not a disk", "A shared folder that many servers mount over the network at once", "A raw disk that the operating system formats with a file system"], "answer": 1, "explanation": "Block storage is the raw disk; file storage is the shared folder; object storage keeps whole objects reached by name over the web."}, {"id": "Q21", "layer": "Recall", "anchor": "c-iops", "label": "The two storage measures: IOPS and throughput", "stem": "Which measure limits a database doing thousands of small, scattered reads?", "options": ["Clock speed", "Capacity", "Throughput", "IOPS"], "answer": 3, "explanation": "Small random I/O is limited by operations per second. Large sequential I/O, such as a backup, is limited by throughput."}, {"id": "Q22", "layer": "Applied", "anchor": "c-iops", "label": "The two storage measures: IOPS and throughput", "stem": "A workload does 3,000 IOPS at 8 KiB each. What is its throughput, roughly?", "options": ["About 24.6 MB/s", "About 375 MB/s", "About 240 MB/s", "About 2.4 MB/s"], "answer": 0, "explanation": "Throughput = IOPS × I/O size: 3,000 × 8 KiB = 24,000 KiB/s = 24,576,000 bytes/s, about 24.6 MB/s."}, {"id": "Q23", "layer": "Applied", "anchor": "c-iops", "label": "The two storage measures: IOPS and throughput", "stem": "A program sends one read at a time and each read takes 0.5 ms. What is the most IOPS it can achieve?", "options": ["2,000", "Whatever the disk is rated for", "500", "20,000"], "answer": 0, "explanation": "IOPS ≈ queue depth ÷ latency = 1 ÷ 0.0005 s = 2,000, however fast the disk is rated."}, {"id": "Q24", "layer": "Applied", "anchor": "c-iops", "label": "The two storage measures: IOPS and throughput", "stem": "Two P20 disks (2,300 IOPS and 150 MB/s each) are attached to a Standard_D2s_v5, whose uncached disk cap is 3,750 IOPS and 85 MBps. What can the VM drive in total?", "options": ["3,750 IOPS and 85 MBps", "4,600 IOPS and 300 MB/s", "2,300 IOPS and 150 MB/s", "8,350 IOPS and 385 MB/s"], "answer": 0, "explanation": "The disks and the VM each have limits and the lower one wins: 4,600 IOPS and 300 MB/s on paper, but the VM caps at 3,750 IOPS and 85 MBps."}, {"id": "Q25", "layer": "Recall", "anchor": "c-hierarchy", "label": "The memory hierarchy", "stem": "Roughly how much slower is a read from a network-attached SSD (about 1 ms) than a read from RAM (about 100 ns)?", "options": ["About a million times", "About 100 times", "About 10,000 times", "About 10 times"], "answer": 2, "explanation": "1 ms ÷ 100 ns = 10⁻³ ÷ 10⁻⁷ = 10,000."}, {"id": "Q26", "layer": "Judgement", "anchor": "c-hierarchy", "label": "The memory hierarchy", "stem": "An application was moved to a new region while its database stayed behind. Response times tripled; processor use is low. What is the most likely cause?", "options": ["The VMs in the new region have slower vCPUs than the old ones", "The disks in the new region have lower IOPS limits than before", "Each database call now crosses regions: the data dropped a level", "The application ran out of memory and is now paging to disk"], "answer": 2, "explanation": "Low CPU and a jump in latency after moving a component point at the hierarchy rule: data that was beside the app is now tens of milliseconds away."}, {"id": "Q27", "layer": "Applied", "anchor": "ex-api", "label": "Sizing an API from its workload", "stem": "An API peaks at 200 requests per second, each using 20 ms of processor time. At a 60% target utilisation, how many vCPUs are needed?", "options": ["About 6.7, so 8", "4", "12", "About 2.4, so 4"], "answer": 0, "explanation": "200 × 0.020 = 4 vCPUs busy; 4 ÷ 0.6 = 6.7, so the next size up, 8."}, {"id": "Q28", "layer": "Applied", "anchor": "ex-api", "label": "Sizing an API from its workload", "stem": "A service receives 80 requests per second and each takes 0.5 s to answer. How many requests are in flight at once on average?", "options": ["40", "160", "80", "0.16"], "answer": 0, "explanation": "Little's law: in flight = arrival rate × time each stays = 80 × 0.5 = 40. It sets per-request memory and connection counts."}, {"id": "Q29", "layer": "Judgement", "anchor": "ex-api", "label": "Sizing an API from its workload", "stem": "3.75 vCPUs are busy at peak. Which layout survives losing one VM with the survivors below about 70%, using the fewest vCPUs?", "options": ["Three VMs of 4 vCPUs", "Two VMs of 4 vCPUs", "One VM of 16 vCPUs", "Two VMs of 8 vCPUs"], "answer": 0, "explanation": "3 × 4: after a loss 8 vCPUs remain, at 47%, with 12 in total. 2 × 4 hits 94% after a loss; 2 × 8 also works but uses 16; one VM cannot survive a loss."}, {"id": "Q30", "layer": "Applied", "anchor": "ex-db", "label": "Sizing database storage", "stem": "A nightly backup must copy 360 GiB in a 2-hour window. What throughput does it need?", "options": ["About 51 MiB/s", "About 512 MiB/s", "About 3 MiB/s", "About 180 MiB/s"], "answer": 0, "explanation": "360 × 1,024 MiB ÷ 7,200 s = 51.2 MiB/s. Large sequential copies are throughput-bound."}, {"id": "Q31", "layer": "Recall", "anchor": "ex-db", "label": "Sizing database storage", "stem": "What performance does every Azure Premium SSD v2 disk include free of charge?", "options": ["500 IOPS and 100 MB/s", "5,000 IOPS and 200 MB/s", "3,000 IOPS and 125 MB/s", "80,000 IOPS and 2,000 MB/s"], "answer": 2, "explanation": "Premium SSD v2 sets capacity, IOPS and throughput separately, with a free baseline of 3,000 IOPS and 125 MB/s; 80,000 IOPS and 2,000 MB/s are the maximums."}, {"id": "Q32", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "In Azure, roughly how much memory per vCPU do the Dsv5, Esv5 and Fsv2 series give?", "options": ["D 8 GiB, E 4 GiB, F 2 GiB", "D 4 GiB, E 8 GiB, F 2 GiB", "D 2 GiB, E 8 GiB, F 4 GiB", "D 4 GiB, E 2 GiB, F 8 GiB"], "answer": 1, "explanation": "General-purpose D is 4 GiB per vCPU, memory-optimised E is 8, compute-optimised F is 2. Pick the family whose ratio matches the workload."}, {"id": "Q33", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "What peak processor utilisation do you usually size to, and why?", "options": ["90–95%, so you pay for no idle capacity", "30–40%, so the VM can double its load", "100%, because burstable credits cover spikes", "60–70%, so queues stay short at peak"], "answer": 3, "explanation": "Running at 60–70% at peak keeps run queues short and leaves room for spikes."}, {"id": "Q34", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A database licensed per core needs 128 GiB of memory but only 4 vCPUs of processor. What size choice keeps licences lowest?", "options": ["The full Standard_E16s_v5 with all 16 vCPUs active", "A Standard_D4s_v5 with 16 GiB and a large swap file", "A constrained-vCPU size, e.g. Standard_E16-4s_v5", "Two Standard_E8s_v5 VMs sharing the load between them"], "answer": 2, "explanation": "Memory drove the size. A constrained size keeps the 16-vCPU size's memory with 4 vCPUs active, at the same VM price, so per-core licences count 4."}, {"id": "Q35", "layer": "Applied", "anchor": "f-cap", "label": "The disk is fast but the VM is not", "stem": "At peak, VM Uncached IOPS Consumed Percentage is 100% while each disk's Data Disk IOPS Consumed Percentage is around 60%. What is the bottleneck?", "options": ["The individual disks' IOPS limits", "The VM size's own disk cap", "The database's memory cache", "The VM's processor"], "answer": 1, "explanation": "The VM-level metric is maxed while the disks are not: the size's ceiling, not the disks, is limiting I/O."}, {"id": "Q36", "layer": "Applied", "anchor": "f-credits", "label": "The burstable VM that slows down every afternoon", "stem": "A B-series VM's Percentage CPU sits flat at exactly its baseline from late morning. Which metric confirms the cause?", "options": ["CPU Credits Remaining", "Available memory", "Data Disk IOPS Consumed Percentage", "Percentage CPU on the host"], "answer": 0, "explanation": "A flat line at a round figure is a cap. CPU Credits Remaining at zero confirms the VM has spent its credits and is held to its baseline."}, {"id": "Q37", "layer": "Judgement", "anchor": "f-buffer", "label": "The database that got slower after moving to the cloud", "stem": "After migration, a database's reports take minutes. vmstat shows us 10 and wa 55; read IOPS are five times the old server's. What do you change first?", "options": ["Double the vCPUs to clear the backlog faster", "Add a swap file to give the database more room", "Move to a burstable size to absorb the peaks", "More memory, so the hot data stays cached"], "answer": 3, "explanation": "Low user time, high I/O wait and far more reads mean the cache misses to a network disk. Memory moves the data back up a level."}, {"id": "Q38", "layer": "Applied", "anchor": "f-temp", "label": "Data vanishes after maintenance", "stem": "After a VM resize, files under /mnt on a Linux Azure VM have disappeared. What is the most likely reason?", "options": ["The resize reformatted the operating system disk in place", "The page cache was flushed and took the files with it", "They were on the temporary disk, wiped when the VM left its host", "The managed data disk was detached during the resize and not reattached"], "answer": 2, "explanation": "Azure's temporary disk is usually mounted at /mnt or /mnt/resource on Linux and is lost when the VM is stopped, resized or moved."}, {"id": "Q39", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "An on-premises server with 24 cores (48 threads) peaks at 60%. It is moved to a 24-vCPU VM. What share of the VM does the peak need?", "options": ["60%", "120%", "30%", "100%"], "answer": 1, "explanation": "60% of 48 threads = 28.8 threads busy. 28.8 ÷ 24 vCPUs = 120%: the VM cannot keep up."}, {"id": "Q40", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "A 16-vCPU server averages 20% CPU but its monthly billing run peaks at 85%. A proposal cuts it to 4 vCPUs. What is the flaw?", "options": ["It should cut to 2 vCPUs, since burstable credits will cover the peak", "Nothing: 4 vCPUs covers the 3.2 vCPUs that are busy on average", "It ignores memory, which should always be sized from the average", "It uses the average; the 13.6-vCPU peak takes 3.4 times as long"], "answer": 3, "explanation": "0.85 × 16 = 13.6 vCPUs at peak; 13.6 ÷ 4 = 3.4. Size from the peak or a high percentile."}, {"id": "Q41", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "An 8-vCPU Oracle server (multithreading on) is slow with high I/O wait. The team proposes 16 vCPUs. What is the licensing effect?", "options": ["No change, because cloud VM prices already include Oracle licences", "Licences stay at 4, because Oracle counts the host's physical cores", "Licences rise from 4 to 8, about US$190,000 at list, for no gain", "Licences rise from 8 to 16, but the server runs twice as fast"], "answer": 2, "explanation": "Two vCPUs = one Processor licence: 8 → 4 licences, 16 → 8. Four more at US$47,500 is US$190,000 at list, and an I/O-bound server gets no faster."}, {"id": "Q42", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A batch job on an 8-vCPU VM overruns. Overall CPU shows a steady 12.5%. What does that figure most likely hide?", "options": ["The hypervisor is stealing seven-eighths of the processor", "One thread fully busy: a single-threaded, CPU-bound job", "The job is waiting on storage the whole time", "The VM is out of burst credits"], "answer": 1, "explanation": "1 ÷ 8 = 12.5%. One saturated thread looks idle overall; more vCPUs will not help, a faster core or parallel work will."}, {"id": "Q43", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A telemetry disk has 200 GB free and grows by 2.5 GB a day. How long until it is full?", "options": ["8 days", "45 days", "500 days", "80 days"], "answer": 3, "explanation": "200 ÷ 2.5 = 80 days. Alert on days-until-full, and recheck growth after any change that adds data sources."}, {"id": "Q44", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Why must swap areas, page files and memory dumps be on encrypted disks?", "options": ["Cloud providers will not attach an unencrypted disk for swap", "Secrets and personal data in memory can spill into them", "Encryption stops the OOM killer from reading the pages in them", "Unencrypted swap runs more slowly than swap on an encrypted disk"], "answer": 1, "explanation": "Memory contents spill into these files. UK GDPR Article 32 covers those copies of personal data as well as the database."}, {"id": "Q45", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Which statement about swap or a page file is correct?", "options": ["A safety net that keeps processes alive but is far slower than RAM", "Extra memory that is almost as fast as RAM on SSD-backed VMs", "A way to raise available memory with no effect on performance", "A requirement, because without it the page cache fills all memory"], "answer": 0, "explanation": "Swap is a safety net. Each touched page costs a disk read, thousands of times slower than memory."}, {"id": "Q46", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "What does turning on SMT add to a core's capacity?", "options": ["A second full core's worth of capacity", "Part of a core, sometimes nearly nothing", "Twice the memory bandwidth of the core", "Half a core, on every kind of workload"], "answer": 1, "explanation": "The two threads share one core's working parts. The second thread uses the core while the first is stalled, which adds a fraction of a core that depends on the workload."}, {"id": "Q47", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "A database does small 8 KiB random reads. Which disk figures matter most?", "options": ["Throughput in MB/s", "Capacity in GiB", "IOPS and latency", "The disk's interface speed"], "answer": 2, "explanation": "Small scattered I/O is limited by operations per second and the time each takes; throughput limits large sequential copies such as backups."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p01-t01-what-a-computer-does.html';
+    var KEY='sa-qb-p01-t01';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id]; 
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>

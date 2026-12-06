@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T13 Question bank — TLS, certificates and public-key cryptography</title>
+<meta name="description" content="Solution Architecture · Question bank · P01-T13 TLS, certificates and public-key cryptography">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T13 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p01-t13-tls-certificates-and-public-key-cryptography.html"><span class="n">←</span><span class="t">P01-T13 topic page</span></a><a href="sa_curriculum.html#p01-t13"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t14-load-balancers-proxies-cdns-and-wafs.html"><span class="n">→</span><span class="t">P01-T14</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T13 · Question bank · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">TLS, certificates and public-key cryptography</span></h1>
+  <div class="meta"><span class="pill"><b>148</b> questions</span><span class="pill">Recall <b>75</b></span><span class="pill">Applied <b>45</b></span><span class="pill">Judgement <b>28</b></span><span class="pill">File <b>p01-t13-tls-certificates-and-public-key-cryptography-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:198">
+<div class="panel" id="startview">
+<p>Answer without looking anything up, and do the arithmetic on paper. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p01-t13-tls-certificates-and-public-key-cryptography.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T13 question bank</span>
+  <span><a href="p01-t13-tls-certificates-and-public-key-cryptography.html">Topic page</a> · <a href="p01-t14-load-balancers-proxies-cdns-and-wafs.html">Next: P01-T14 Load balancers, proxies, CDNs and WAFs</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "Which three guarantees does TLS give a connection?", "options": ["Confidentiality, integrity and authentication of the server", "Confidentiality, load balancing and failover between servers", "Availability, integrity and non-repudiation of each request", "Compression, caching and authentication of each client"], "answer": 0, "explanation": "Nobody can read it, nobody can change it unnoticed, and the client knows it reached the server it named."}, {"id": "Q02", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "What is the status of SSL, the protocol TLS replaced?", "options": ["SSL is a newer, faster variant of TLS designed for APIs", "SSL is the name for TLS when it is used over port 443", "SSL 3.0 is still recommended, but for internal links only", "All SSL versions are broken and off; only the name survives"], "answer": 3, "explanation": "Product settings and error messages still say SSL, but they mean TLS."}, {"id": "Q03", "layer": "Recall", "anchor": "c-hash", "label": "Hashes and message authentication codes", "stem": "What does a hash function produce?", "options": ["An encrypted copy of the data that only the key holder can reverse", "A value whose length grows in step with the size of the input", "A short fixed-length value that changes completely if the input does", "A compressed copy of the data that can be expanded back again"], "answer": 2, "explanation": "SHA-256 always gives 256 bits, and nobody can work back from the hash to the data."}, {"id": "Q04", "layer": "Applied", "anchor": "c-hash", "label": "Hashes and message authentication codes", "stem": "A downloaded file's SHA-256 matches the hash published beside it on the same web page. What has this proved?", "options": ["The file came from the publisher, and nobody has altered it", "The file is free of malware and is safe to run on a server", "The file was signed with the publisher's own private key", "The file was not damaged in transit; not that it is genuine"], "answer": 3, "explanation": "Whoever can change the file can also change a hash published next to it; detecting deliberate change needs a MAC or a signature."}, {"id": "Q05", "layer": "Recall", "anchor": "c-hash", "label": "Hashes and message authentication codes", "stem": "How does an HMAC differ from a plain hash?", "options": ["It uses a public key, so anyone can check who sent it", "It encrypts the message as well as producing a hash", "It is longer, which makes collisions completely impossible", "It mixes in a secret key, so only key holders can produce it"], "answer": 3, "explanation": "A plain hash can be recomputed by anyone who changes the data; an HMAC cannot without the key."}, {"id": "Q06", "layer": "Applied", "anchor": "c-hash", "label": "Hashes and message authentication codes", "stem": "A partner's webhook arrives with an HMAC header. RVW recomputes the HMAC with the shared secret and gets a different value. What should RVW conclude?", "options": ["The body was encrypted with the wrong algorithm by the sender", "The message arrived out of order and must be queued first", "The partner's server certificate has expired since last week", "The body was altered, or the sender did not hold the secret"], "answer": 3, "explanation": "Matching HMACs prove integrity and that the sender held the key; a mismatch proves one of those failed."}, {"id": "Q07", "layer": "Judgement", "anchor": "c-hash", "label": "Hashes and message authentication codes", "stem": "Why should passwords not be stored as plain SHA-256 hashes?", "options": ["SHA-256 is fast, so stolen hashes can be guessed at speed", "SHA-256 hashes can be reversed with the server's private key", "SHA-256 produces different values for the same password each time", "SHA-256 is too slow for busy login pages under heavy load"], "answer": 0, "explanation": "Passwords need slow, salted algorithms designed for the job (P05)."}, {"id": "Q08", "layer": "Recall", "anchor": "c-sym", "label": "Symmetric encryption", "stem": "What defines symmetric encryption?", "options": ["A public key encrypts and a private key decrypts", "The same key encrypts and decrypts", "No key is needed, only the algorithm", "Each message uses a key derived from its hash"], "answer": 1, "explanation": "AES is the standard symmetric algorithm."}, {"id": "Q09", "layer": "Recall", "anchor": "c-sym", "label": "Symmetric encryption", "stem": "What does authenticated encryption (AEAD), such as AES-GCM, add to plain encryption?", "options": ["Compression, so the ciphertext is smaller than the plaintext", "A certificate binding the key to a name", "A signature proving which server sent the data", "An integrity check, so any change to the ciphertext is detected"], "answer": 3, "explanation": "The lab's AES-CBC example had no integrity check of its own; TLS uses AES-GCM."}, {"id": "Q10", "layer": "Recall", "anchor": "c-sym", "label": "Symmetric encryption", "stem": "In the lab's openssl enc example, why is a random salt mixed in when deriving the key?", "options": ["So the key can be recovered if the passphrase is lost", "So the same passphrase never gives the same key twice", "So the ciphertext is the same size as the plaintext", "So the data is compressed before it is encrypted"], "answer": 1, "explanation": "PBKDF2 combines the passphrase and the salt, slowly, into the key."}, {"id": "Q11", "layer": "Applied", "anchor": "c-sym", "label": "Symmetric encryption", "stem": "A 50-byte reading is encrypted with openssl enc -aes-256-cbc -salt, which adds a 16-byte header and pads to whole 16-byte blocks. How large is the ciphertext?", "options": ["64 bytes", "66 bytes", "50 bytes", "80 bytes"], "answer": 3, "explanation": "16-byte header plus 50 bytes padded to 64 (four blocks) = 80; the lab's 33 bytes became 16 + 48 = 64."}, {"id": "Q12", "layer": "Applied", "anchor": "c-sym", "label": "Symmetric encryption", "stem": "Another machine's openssl speed shows AES-128-GCM at 6,912,400k bytes a second at 16 KiB blocks. Roughly how fast is that?", "options": ["About 6.9 MB a second on one core", "About 69 GB a second on one core", "About 0.69 GB a second on one core", "About 6.9 GB a second on one core"], "answer": 3, "explanation": "6,912,400 thousand bytes is about 6.9 × 10⁹ bytes a second; the lab's AES-256-GCM managed about 13.9 GB a second."}, {"id": "Q13", "layer": "Recall", "anchor": "c-sym", "label": "Symmetric encryption", "stem": "What problem does symmetric encryption leave unsolved?", "options": ["Encrypting large amounts of data quickly enough", "Working on more than one processor core at once", "Detecting any change made to the ciphertext", "Getting the same key to both ends safely"], "answer": 3, "explanation": "Public-key key exchange solves it."}, {"id": "Q14", "layer": "Recall", "anchor": "c-asym", "label": "Key pairs, key exchange and signatures", "stem": "What can someone learn from a public key?", "options": ["Every message the owner has ever signed", "Nothing that reveals the matching private key", "The private key, given enough time on one server", "The owner's name and organisation"], "answer": 1, "explanation": "The public key can be given to anyone; the private key never leaves its owner."}, {"id": "Q15", "layer": "Recall", "anchor": "c-asym", "label": "Key pairs, key exchange and signatures", "stem": "An ECDSA key on P-256 is about as strong as an RSA key of what size?", "options": ["8,192 bits", "1,024 bits", "3,072 bits", "2,048 bits"], "answer": 2, "explanation": "Elliptic-curve cryptography reaches the same strength with much smaller keys."}, {"id": "Q16", "layer": "Recall", "anchor": "c-asym", "label": "Key pairs, key exchange and signatures", "stem": "What does key exchange such as ECDHE produce?", "options": ["A public key that the server then publishes in DNS", "A certificate signed by both ends of the connection", "A shared secret that an eavesdropper cannot compute", "A hash of every message sent so far on the connection"], "answer": 2, "explanation": "Each side combines its own private key with the other's public key; the secret becomes the symmetric key."}, {"id": "Q17", "layer": "Recall", "anchor": "c-asym", "label": "Key pairs, key exchange and signatures", "stem": "What does forward secrecy protect against?", "options": ["Decrypting recorded traffic after the server key is stolen", "A client connecting to the wrong host name by mistake", "A server certificate expiring in the middle of a connection", "An attacker guessing a weak passphrase used for a key"], "answer": 0, "explanation": "The temporary key-exchange keys are discarded, so the long-term key cannot unlock old sessions."}, {"id": "Q18", "layer": "Recall", "anchor": "c-asym", "label": "Key pairs, key exchange and signatures", "stem": "How is a digital signature made?", "options": ["The data is encrypted with the receiver's public key, then sent", "The data is hashed and the hash transformed with the private key", "The data is hashed with a secret key shared by both ends", "The signer's public key is appended to the end of the data"], "answer": 1, "explanation": "Anyone with the public key can check it; only the private key holder could make it."}, {"id": "Q19", "layer": "Applied", "anchor": "c-asym", "label": "Key pairs, key exchange and signatures", "stem": "A signed tariff file has one digit changed after signing. What does verification with the public key report?", "options": ["Verification failure", "Verified OK, because the key is unchanged", "Certificate has expired", "Unable to get local issuer certificate"], "answer": 0, "explanation": "The lab showed 187.6 changed to 167.6 failing verification."}, {"id": "Q20", "layer": "Applied", "anchor": "c-asym", "label": "Key pairs, key exchange and signatures", "stem": "In the lab, ECDSA P-256 made 47,961 signatures a second and RSA 2048 made 3,081. A server must sign 9,000 TLS handshakes a second. How many cores does each need for signing alone, rounding up?", "options": ["ECDSA 1 core; RSA 3 cores", "ECDSA 2 cores; RSA 9 cores", "ECDSA 1 core; RSA 1 core", "ECDSA 3 cores; RSA 1 core"], "answer": 0, "explanation": "9,000 ÷ 47,961 = 0.19, so 1; 9,000 ÷ 3,081 = 2.9, so 3."}, {"id": "Q21", "layer": "Applied", "anchor": "c-asym", "label": "Key pairs, key exchange and signatures", "stem": "In the same capture, RSA 2048 verified 55,294 signatures a second and ECDSA P-256 14,313. Which side of a TLS connection benefits from RSA's fast verification?", "options": ["The CA, which signs each certificate only once", "The server, which signs once for every handshake", "The client, which verifies the server's signature", "Neither side; verification is not done in TLS"], "answer": 2, "explanation": "Servers sign; clients verify. ECDSA's fast signing helps busy servers most."}, {"id": "Q22", "layer": "Recall", "anchor": "c-asym", "label": "Key pairs, key exchange and signatures", "stem": "What is X25519MLKEM768?", "options": ["A post-quantum signature algorithm used for certificates", "A hybrid of X25519 and post-quantum ML-KEM for key exchange", "The elliptic curve used by the lab's root CA for its key", "A cipher suite using AES-256 for data and SHA-384 for keys"], "answer": 1, "explanation": "It stays safe if either half holds; the lab's connections used it by default."}, {"id": "Q23", "layer": "Recall", "anchor": "c-asym", "label": "Key pairs, key exchange and signatures", "stem": "Which part of TLS is already post-quantum in common libraries, and which is not yet?", "options": ["Key exchange is; certificates are not yet", "Neither; post-quantum TLS is on paper only", "Signatures are, but key exchange is not yet", "Both are, from OpenSSL 3.5 onwards"], "answer": 0, "explanation": "Post-quantum certificates are not yet in general use."}, {"id": "Q24", "layer": "Judgement", "anchor": "c-asym", "label": "Key pairs, key exchange and signatures", "stem": "Why does a quantum computer that does not exist yet matter to traffic sent today?", "options": ["It makes today's AES keys shorter", "It could forge today's certificates retroactively", "Recorded traffic could be decrypted when one exists", "It slows down today's TLS handshakes"], "answer": 2, "explanation": "This 'record now, decrypt later' risk is why key exchange moved to hybrid PQC first."}, {"id": "Q25", "layer": "Recall", "anchor": "c-asym", "label": "Key pairs, key exchange and signatures", "stem": "In the lab, which command extracted a public key from a private key file?", "options": ["openssl genpkey -algorithm EC", "openssl x509 -noout -text", "openssl dgst -sha256 -sign", "openssl pkey -pubout"], "answer": 3, "explanation": "genpkey makes the key pair; dgst signs and verifies."}, {"id": "Q26", "layer": "Recall", "anchor": "c-cert", "label": "Certificates", "stem": "What does a certificate bind together?", "options": ["Names and a public key, signed by a CA", "A private key and a password, signed by the owner", "A user and a role, signed by the server", "A host name and an IP address, signed by DNS"], "answer": 0, "explanation": "The CA's signature vouches that the key belongs to whoever controls the names."}, {"id": "Q27", "layer": "Recall", "anchor": "c-cert", "label": "Certificates", "stem": "What does a certificate signing request (CSR) contain?", "options": ["The public key and names wanted, signed with the private key", "The private key, encrypted with the CA's public key for safety", "The full chain from the requester up to a trusted root", "The CA's signature over the requester's names and dates"], "answer": 0, "explanation": "The private key never leaves its owner."}, {"id": "Q28", "layer": "Recall", "anchor": "c-cert", "label": "Certificates", "stem": "Which field do clients check the host name against?", "options": ["The issuer's distinguished name", "The serial number", "The subject's common name (CN)", "The Subject Alternative Name (SAN)"], "answer": 3, "explanation": "The CN is ignored for the name check."}, {"id": "Q29", "layer": "Applied", "anchor": "c-cert", "label": "Certificates", "stem": "A certificate's SAN lists DNS:*.ribblevalewater.example. Which name does it match?", "options": ["portal.ribblevalewater.example.org", "portal.ribblevalewater.example", "ribblevalewater.example", "api.uk.ribblevalewater.example"], "answer": 1, "explanation": "A wildcard matches exactly one label in that position: not the bare domain, not two labels."}, {"id": "Q30", "layer": "Recall", "anchor": "c-cert", "label": "Certificates", "stem": "What does Basic Constraints CA:FALSE mean on a leaf certificate?", "options": ["It was not issued by a certificate authority", "It is not trusted by any browser", "It may not sign other certificates", "It may be used without checking its dates"], "answer": 2, "explanation": "Only certificates marked CA:TRUE may sign others."}, {"id": "Q31", "layer": "Recall", "anchor": "c-cert", "label": "Certificates", "stem": "What does marking an extension critical mean?", "options": ["A client that does not understand it must reject the certificate", "It overrides the certificate's Not Before and Not After", "The CA must check the extension again before every connection", "It is encrypted inside the certificate for privacy"], "answer": 0, "explanation": "Basic Constraints and Key Usage were critical in the lab's certificate."}, {"id": "Q32", "layer": "Recall", "anchor": "c-cert", "label": "Certificates", "stem": "Which Extended Key Usage does a TLS server certificate need?", "options": ["codeSigning", "keyCertSign", "clientAuth (TLS Web Client Authentication)", "serverAuth (TLS Web Server Authentication)"], "answer": 3, "explanation": "A client certificate carries clientAuth instead."}, {"id": "Q33", "layer": "Recall", "anchor": "c-cert", "label": "Certificates", "stem": "What does the Authority Key Identifier help a client do?", "options": ["Check the private key matches the certificate", "Decrypt the certificate's signature", "Find which CA's key signed the certificate", "Locate the server's IP address"], "answer": 2, "explanation": "It names the issuer's key; the Subject Key Identifier names the certificate's own."}, {"id": "Q34", "layer": "Recall", "anchor": "c-cert", "label": "Certificates", "stem": "What do browsers now show users about EV certificates compared with DV?", "options": ["A padlock only for EV certificates", "A green bar with the organisation's name", "A warning for DV certificates", "No difference; the encryption is identical"], "answer": 3, "explanation": "DV proves domain control; OV and EV add paperwork checks that users no longer see."}, {"id": "Q35", "layer": "Recall", "anchor": "c-cert", "label": "Certificates", "stem": "How does domain validation (DV) usually prove control of a name?", "options": ["A value published in DNS or on a web page", "A video call with the CA", "A payment from a registered company account", "A signed letter from the organisation's directors"], "answer": 0, "explanation": "Most services use DV."}, {"id": "Q36", "layer": "Applied", "anchor": "c-cert", "label": "Certificates", "stem": "openssl x509 shows Not Before: Jan 10 09:00:00 2027 GMT for a certificate. A client checks it on 9 January 2027. What does the client report?", "options": ["Hostname mismatch", "Not yet valid", "Expired", "Valid, since only Not After matters"], "answer": 1, "explanation": "Outside the validity dates the certificate is invalid, whichever side of them."}, {"id": "Q37", "layer": "Recall", "anchor": "c-chain", "label": "Certificate authorities and chains of trust", "stem": "What is a trust store?", "options": ["A log of every certificate a CA has issued", "The certificates a server sends in the handshake", "A vault holding servers' private keys", "The root CA certificates a client already trusts"], "answer": 3, "explanation": "Windows, macOS, Linux distributions, Java, Python's certifi and browsers each keep their own."}, {"id": "Q38", "layer": "Recall", "anchor": "c-chain", "label": "Certificate authorities and chains of trust", "stem": "Why can a root certificate only be trusted by being installed?", "options": ["Its dates are never checked by any client at all", "It is too large to send in a TLS handshake message", "It has no public key for anyone to check with", "It is self-signed, so nothing above can vouch for it"], "answer": 3, "explanation": "Its issuer is itself."}, {"id": "Q39", "layer": "Recall", "anchor": "c-chain", "label": "Certificate authorities and chains of trust", "stem": "What should a server send in its TLS handshake?", "options": ["Its leaf, all intermediates, and the root", "Its leaf and intermediates, but not the root", "Only the root, which the client then checks", "Only its leaf; clients go and find the rest"], "answer": 1, "explanation": "The client must already hold the root; sending it adds nothing."}, {"id": "Q40", "layer": "Applied", "anchor": "c-chain", "label": "Certificate authorities and chains of trust", "stem": "openssl verify -CAfile root.crt leaf.crt (no -untrusted) gives error 20 at 0 depth. What is missing?", "options": ["The root CA's own self-signed certificate", "The leaf certificate's private key", "A SAN entry for the server's host name", "The intermediate that signed the leaf"], "answer": 3, "explanation": "With -untrusted inter.crt the chain builds and the result is OK."}, {"id": "Q41", "layer": "Recall", "anchor": "c-chain", "label": "Certificate authorities and chains of trust", "stem": "What does pathlen:0 on an intermediate CA mean?", "options": ["It is valid for zero days after its root expires", "It must be the first certificate in the chain", "It may sign nothing at all", "It may sign leaf certificates but not further CAs"], "answer": 3, "explanation": "It limits how deep the chain below it can go."}, {"id": "Q42", "layer": "Recall", "anchor": "c-chain", "label": "Certificate authorities and chains of trust", "stem": "When is a private CA the right choice?", "options": ["When certificates must be trusted by partners' own browsers", "When the service faces customers and partners on the public internet", "When the organisation controls every client and installs the root", "When a certificate must legally last longer than 398 days"], "answer": 2, "explanation": "Internal services, devices and client certificates."}, {"id": "Q43", "layer": "Applied", "anchor": "c-chain", "label": "Certificate authorities and chains of trust", "stem": "A Python container calls an internal API with a private-CA certificate and fails with unable to get local issuer certificate, while curl on the host works. Most likely cause?", "options": ["The container image supports only TLS 1.0 connections", "The container's trust store lacks the private root", "The API's certificate names a different host name", "The API's certificate expired since the image was built"], "answer": 1, "explanation": "Python's certifi package keeps its own store, separate from the system's."}, {"id": "Q44", "layer": "Recall", "anchor": "c-chain", "label": "Certificate authorities and chains of trust", "stem": "On Ubuntu, how does a private root join the system trust store?", "options": ["Put it in /usr/local/share/ca-certificates, run update-ca-certificates", "Pass it to every curl command with -k so that each server is accepted", "Install it on the server and run nginx -s reload there", "Add a line for it to /etc/hosts on every client machine that connects"], "answer": 0, "explanation": "The lab showed 1 added, then curl succeeded without --cacert."}, {"id": "Q45", "layer": "Judgement", "anchor": "c-chain", "label": "Certificate authorities and chains of trust", "stem": "Why can a root removed from one trust store break one client while others still work?", "options": ["Removing a root revokes every leaf certificate below it", "All clients share one global, centrally managed store", "Each platform keeps and updates its own trust store", "Roots are cached on the server, not on each client"], "answer": 2, "explanation": "Browsers distrusted the original DigiCert Global Root CA on 15 April 2026; clients on other stores kept working."}, {"id": "Q46", "layer": "Recall", "anchor": "c-handshake", "label": "The TLS handshake", "stem": "How many round trips does a TLS 1.3 handshake need after TCP, before the first request?", "options": ["Three", "Two", "One", "None"], "answer": 2, "explanation": "TLS 1.2 needs two."}, {"id": "Q47", "layer": "Recall", "anchor": "c-handshake", "label": "The TLS handshake", "stem": "Which TLS 1.3 message proves the server holds the certificate's private key?", "options": ["Certificate", "CertificateVerify", "ServerHello", "EncryptedExtensions"], "answer": 1, "explanation": "It is a signature over the handshake so far."}, {"id": "Q48", "layer": "Recall", "anchor": "c-handshake", "label": "The TLS handshake", "stem": "Which part of a TLS 1.3 handshake travels unencrypted?", "options": ["CertificateVerify, the server's signature", "The Finished messages from both sides", "ClientHello, including the server name (SNI)", "The server's certificate chain, in full"], "answer": 2, "explanation": "Everything after ServerHello is encrypted; in TLS 1.2 the certificate was not."}, {"id": "Q49", "layer": "Recall", "anchor": "c-handshake", "label": "The TLS handshake", "stem": "What does ALPN carry in ClientHello?", "options": ["The application protocols the client speaks, such as h2", "The server's IP address, for routing at the edge", "The client's own certificate, for mutual TLS", "The cipher suites the client supports, in its order of preference"], "answer": 0, "explanation": "curl offered h2 and http/1.1; the server accepted http/1.1."}, {"id": "Q50", "layer": "Applied", "anchor": "c-handshake", "label": "The TLS handshake", "stem": "curl -v shows SSL connection using TLSv1.3 / TLS_AES_128_GCM_SHA256 / X25519 / RSASSA-PSS. What protects the bulk data?", "options": ["SHA-256 alone", "RSA with PSS padding", "X25519", "AES-128 in GCM mode"], "answer": 3, "explanation": "The cipher suite names the bulk cipher; X25519 is the key exchange; RSASSA-PSS the server's signature."}, {"id": "Q51", "layer": "Applied", "anchor": "c-handshake", "label": "The TLS handshake", "stem": "curl -v reports Certificate level 0, 1 and 2. Which level came from the client's own trust store?", "options": ["Level 2, the root", "Level 1, the intermediate", "Level 0, the leaf", "All three came from the server"], "answer": 0, "explanation": "The server sent the leaf and intermediate; the root was already held."}, {"id": "Q52", "layer": "Applied", "anchor": "c-handshake", "label": "The TLS handshake", "stem": "s_client lists 0 s: api.example and 1 s: Issuing CA 1, then Verify return code: 0 (ok). How many certificates did the server send?", "options": ["Zero; s_client builds the chain itself", "Two", "Three", "One"], "answer": 1, "explanation": "The root is not sent."}, {"id": "Q53", "layer": "Recall", "anchor": "c-handshake", "label": "The TLS handshake", "stem": "Why is TLS 1.3 0-RTT data safe only for requests that change nothing?", "options": ["It cannot carry HTTP headers", "It skips the certificate check", "It is sent unencrypted", "An attacker could replay it"], "answer": 3, "explanation": "Resumption data in the first flight can be captured and resent (P01-T12)."}, {"id": "Q54", "layer": "Recall", "anchor": "c-handshake", "label": "The TLS handshake", "stem": "Which TLS versions are deprecated, and by which RFC?", "options": ["TLS 1.2, by RFC 8446", "TLS 1.3, by RFC 8996", "TLS 1.0 and 1.1, by RFC 8996", "SSL 3.0 only, by RFC 9325"], "answer": 2, "explanation": "Azure services require TLS 1.2 or later from 31 August 2025."}, {"id": "Q55", "layer": "Applied", "anchor": "c-handshake", "label": "The TLS handshake", "stem": "A client 78 ms from the server opens a new HTTPS connection with TCP then TLS 1.2. Ignoring processing, how long until the first request can be sent?", "options": ["About 78 ms", "About 312 ms", "About 234 ms", "About 156 ms"], "answer": 2, "explanation": "One round trip for TCP plus two for TLS 1.2: 3 × 78 = 234 ms; TLS 1.3 needs 2 × 78 = 156 ms."}, {"id": "Q56", "layer": "Recall", "anchor": "c-failures", "label": "The four common failures", "stem": "Which are the page's four common TLS failures?", "options": ["Wrong port, wrong IP address, firewall rule and DNS record", "Out of date, name mismatch, untrusted chain, no common version", "Slow handshake, large chain, weak key and an old cipher", "Expired, revoked, self-signed and over-long certificates on a server"], "answer": 1, "explanation": "Almost every TLS failure an architect meets is one of these."}, {"id": "Q57", "layer": "Applied", "anchor": "c-failures", "label": "The four common failures", "stem": "curl prints curl: (60) SSL: no alternative certificate subject name matches target hostname 'shop.example'. Which failure is it?", "options": ["Missing intermediate", "Name mismatch", "Expired certificate", "No common TLS version"], "answer": 1, "explanation": "The name the client used is not in the certificate's SAN."}, {"id": "Q58", "layer": "Applied", "anchor": "c-failures", "label": "The four common failures", "stem": "curl fails with exit code 35 and tlsv1 alert protocol version. Why is it not exit code 60?", "options": ["The certificate check passed but the body was empty", "curl skipped verification because of -k", "The handshake ended before any certificate was checked", "The server's certificate expired during the handshake"], "answer": 2, "explanation": "35 is a connection error; 60 is a failed certificate check."}, {"id": "Q59", "layer": "Applied", "anchor": "c-failures", "label": "The four common failures", "stem": "openssl s_client reports Verify return code: 21 (unable to verify the first certificate) and lists only 0 s:. What should the server owner do?", "options": ["Enable TLS 1.0 on the listener", "Add the client's name to the SAN", "Serve the intermediate with the leaf", "Renew the certificate with a later date"], "answer": 2, "explanation": "The chain is broken at the server."}, {"id": "Q60", "layer": "Recall", "anchor": "c-failures", "label": "The four common failures", "stem": "Why does openssl s_client need -verify_hostname to report a name mismatch?", "options": ["By default it checks the chain but not the name", "Without it, s_client connects to the IP address", "The name check needs TLS 1.2 or later to run", "The SAN stays encrypted until the flag is given"], "answer": 0, "explanation": "With it, the lab got code 62 (hostname mismatch)."}, {"id": "Q61", "layer": "Applied", "anchor": "c-failures", "label": "The four common failures", "stem": "What does TLS alert number 70 mean?", "options": ["protocol_version: no version both sides accept", "certificate_expired: the server's certificate", "handshake_failure: no cipher suite in common", "unknown_ca: the client does not know the root"], "answer": 0, "explanation": "The lab's TLS 1.3-only port sent it to a TLS 1.2 client."}, {"id": "Q62", "layer": "Judgement", "anchor": "c-failures", "label": "The four common failures", "stem": "curl -k makes an expired certificate's request return 200. Is the connection safe?", "options": ["No: it is encrypted, but to whoever answered", "Yes, provided the certificate expired recently", "Yes: the data is still encrypted end to end", "No: -k also disables encryption"], "answer": 0, "explanation": "Anyone on the path could have answered instead."}, {"id": "Q63", "layer": "Applied", "anchor": "c-failures", "label": "The four common failures", "stem": "A device's clock reads 2 March 2027 and the server's certificate was issued on 5 March 2027. What does the device see?", "options": ["Hostname mismatch, because of the date", "Not yet valid, though the server is right", "Expired, so the server must renew it", "Unable to get local issuer certificate"], "answer": 1, "explanation": "The client compares the dates with its own clock."}, {"id": "Q64", "layer": "Applied", "anchor": "c-failures", "label": "The four common failures", "stem": "A Java client reports PKIX path building failed. Which of the four failures is it?", "options": ["Name mismatch", "Out of date", "No common version", "Untrusted chain"], "answer": 3, "explanation": "Java's wording for a chain it cannot build to a trusted root."}, {"id": "Q65", "layer": "Applied", "anchor": "c-failures", "label": "The four common failures", "stem": "Chrome shows NET::ERR_CERT_COMMON_NAME_INVALID. Which failure is it?", "options": ["Protocol version mismatch", "Name mismatch", "Untrusted root", "Expired certificate"], "answer": 1, "explanation": "Despite the name, Chrome checks the SAN."}, {"id": "Q66", "layer": "Applied", "anchor": "c-failures", "label": "The four common failures", "stem": "A .NET client reports RemoteCertificateChainErrors with NotTimeValid. Which failure is it?", "options": ["Name mismatch", "Missing intermediate", "No common version", "Out of date"], "answer": 3, "explanation": ".NET reports dates as a chain error with a NotTimeValid status."}, {"id": "Q67", "layer": "Applied", "anchor": "c-failures", "label": "The four common failures", "stem": "Chrome shows ERR_SSL_VERSION_OR_CIPHER_MISMATCH. Which failure is it?", "options": ["No common version or algorithm", "Untrusted chain, missing a root", "Name mismatch against the SAN", "Expired certificate on the server"], "answer": 0, "explanation": "The handshake could not agree anything."}, {"id": "Q68", "layer": "Recall", "anchor": "c-mtls", "label": "Mutual TLS", "stem": "What does mutual TLS add to ordinary TLS?", "options": ["The client also presents a certificate and proves it holds the key", "The server presents two certificates, one held back for redundancy", "The client checks the server's certificate twice over", "Both ends share one symmetric key agreed in advance"], "answer": 0, "explanation": "The server checks it against CAs trusted for client certificates."}, {"id": "Q69", "layer": "Recall", "anchor": "c-mtls", "label": "Mutual TLS", "stem": "How did nginx respond to a request with no client certificate on the mTLS port?", "options": ["Finished the handshake, then returned HTTP 400", "Dropped the TCP connection silently at once", "Sent TLS alert 70 and closed the connection", "Returned 200 OK with an empty JSON body"], "answer": 0, "explanation": "Other products end the handshake with an alert instead."}, {"id": "Q70", "layer": "Recall", "anchor": "c-mtls", "label": "Mutual TLS", "stem": "What does Azure Application Gateway return for every client-certificate failure?", "options": ["HTTP 401", "HTTP 495", "HTTP 400", "HTTP 403"], "answer": 2, "explanation": "Microsoft documents a 400 Bad Request for all client authentication failures."}, {"id": "Q71", "layer": "Applied", "anchor": "c-mtls", "label": "Mutual TLS", "stem": "A client presents a self-signed certificate with the partner's exact name. The server trusts only the partner client CA. What happens?", "options": ["Accepted with a warning in the log", "Accepted: the name matches", "Refused: no trusted CA signed it", "Refused: self-signed certificates cannot use TLS 1.3"], "answer": 2, "explanation": "The lab logged FAILED:self-signed certificate."}, {"id": "Q72", "layer": "Judgement", "anchor": "c-mtls", "label": "Mutual TLS", "stem": "A partner presents a valid client certificate. What does that settle?", "options": ["Which partner is calling, not what it may do", "What the partner may do, so no further checks are needed", "That the request is not a replay", "That the partner's data is valid"], "answer": 0, "explanation": "Authorisation is still needed (P05)."}, {"id": "Q73", "layer": "Judgement", "anchor": "c-mtls", "label": "Mutual TLS", "stem": "Why should client certificates come from a separate CA rather than the one that issues server certificates?", "options": ["Browsers require a separate CA for calls to every API", "Server CAs cannot sign certificates holding EC keys", "Separate CAs make every TLS handshake measurably faster for clients", "Trusting it then admits client certificates only, never servers'"], "answer": 3, "explanation": "A separate client CA keeps the trust decision narrow."}, {"id": "Q74", "layer": "Recall", "anchor": "c-life", "label": "Lifetimes, renewal and revocation", "stem": "What is the maximum lifetime of a public TLS certificate issued in December 2026?", "options": ["47 days", "100 days", "398 days", "200 days"], "answer": 3, "explanation": "SC-081: 200 days from 15 March 2026."}, {"id": "Q75", "layer": "Recall", "anchor": "c-life", "label": "Lifetimes, renewal and revocation", "stem": "From 15 March 2029, what are the maximum certificate lifetime and domain-validation reuse period?", "options": ["47 days and 47 days", "90 days and 30 days", "47 days and 10 days", "100 days and 100 days"], "answer": 2, "explanation": "Ballot SC-081 of the CA/Browser Forum."}, {"id": "Q76", "layer": "Applied", "anchor": "c-life", "label": "Lifetimes, renewal and revocation", "stem": "An organisation holds 40 public certificates. At the 100-day maximum, at least how many renewals a year does it face?", "options": ["365", "73", "40", "146"], "answer": 3, "explanation": "40 × 365 ÷ 100 = 146."}, {"id": "Q77", "layer": "Recall", "anchor": "c-life", "label": "Lifetimes, renewal and revocation", "stem": "What is ACME?", "options": ["A standard protocol that proves domain control and renews automatically", "A certificate authority run by Microsoft for its Azure customers only", "A file format that bundles private keys and their certificates", "A list of revoked certificates published by each public CA"], "answer": 0, "explanation": "RFC 8555; Let's Encrypt created it."}, {"id": "Q78", "layer": "Recall", "anchor": "c-life", "label": "Lifetimes, renewal and revocation", "stem": "What changed at Let's Encrypt in May 2026?", "options": ["It started its OCSP responders again after a year's pause", "Its opt-in tlsserver profile began issuing 45-day certificates", "It began issuing 10-year certificates to its paying customers", "It stopped issuing any certificates for IP addresses"], "answer": 1, "explanation": "Default lifetimes are planned to shorten later."}, {"id": "Q79", "layer": "Recall", "anchor": "c-life", "label": "Lifetimes, renewal and revocation", "stem": "Why is revocation not a reliable defence against a leaked key?", "options": ["Revoked certificates automatically become valid after a day", "Only browsers, not CAs, are able to revoke a certificate", "Revoking one certificate also deletes the CA's root certificate", "Many clients do not check it, or carry on if the check fails"], "answer": 3, "explanation": "Short lifetimes are what limit the damage; Let's Encrypt stopped running OCSP in August 2025."}, {"id": "Q80", "layer": "Recall", "anchor": "c-life", "label": "Lifetimes, renewal and revocation", "stem": "What do Certificate Transparency logs make public?", "options": ["Every TLS session that each public web server accepts in a day", "Every certificate a public CA issues, with all its names", "Every private key that a public CA has generated", "The private key of every certificate that is revoked"], "answer": 1, "explanation": "Anyone can watch for certificates issued in their name; internal names in public certificates become public."}, {"id": "Q81", "layer": "Applied", "anchor": "c-life", "label": "Lifetimes, renewal and revocation", "stem": "openssl x509 -checkend 604800 exits with code 1. What does that mean?", "options": ["The certificate is valid for exactly 604,800 days", "The certificate expires within 7 days", "The command could not read the file", "The certificate expired 7 days ago"], "answer": 1, "explanation": "604,800 seconds is 7 days; exit 1 means it will have expired by then."}, {"id": "Q82", "layer": "Applied", "anchor": "c-life", "label": "Lifetimes, renewal and revocation", "stem": "The SHA-256 of the public key from a certificate and from a key file differ. What follows?", "options": ["The chain is missing an intermediate certificate", "The certificate has expired since it was issued", "The key must be converted to PEM format first", "The key does not belong to the certificate"], "answer": 3, "explanation": "nginx refused such a pair with key values mismatch."}, {"id": "Q83", "layer": "Judgement", "anchor": "c-life", "label": "Lifetimes, renewal and revocation", "stem": "Why should an expiry monitor read the certificate from a live handshake rather than from the vault?", "options": ["Live handshakes also reveal the server's private key", "The vault's dates are kept in a different time zone", "A renewed certificate means nothing until the server presents it", "Vaults do not record certificates' expiry dates in a usable form"], "answer": 2, "explanation": "Propagation delays and fixed versions keep old certificates in service."}, {"id": "Q84", "layer": "Recall", "anchor": "c-artefacts", "label": "Artefacts table", "stem": "Which command shows the chain exactly as a server sends it, with a numbered verdict?", "options": ["openssl verify -CAfile ROOT, against local files", "openssl x509 -in FILE -noout -text, on the file", "openssl s_client -connect host:port -servername name", "curl -k, which skips the checks and connects anyway"], "answer": 2, "explanation": "x509 decodes a file; verify checks a chain from files."}, {"id": "Q85", "layer": "Recall", "anchor": "key-terms", "label": "Key terms", "stem": "Which key term means temporary key-exchange keys are discarded so recorded traffic stays safe?", "options": ["Forward secrecy", "Revocation checking", "Key pinning", "Key usage"], "answer": 0, "explanation": "It protects old sessions if the long-term key is later stolen."}, {"id": "Q86", "layer": "Recall", "anchor": "build-up", "label": "One connection, step by step", "stem": "In the page's step-by-step connection, what does the client check after the server proves its identity?", "options": ["The server's TCP window size and MSS", "Only that the server sent some certificate", "Chain, dates, name and the server's signature", "Its own certificate's expiry date first"], "answer": 2, "explanation": "Then, optionally, the client proves its own identity in mutual TLS."}, {"id": "Q87", "layer": "Recall", "anchor": "compare", "label": "Certificate sources compared", "stem": "Which certificate source suits a public site on Front Door with nobody handling the key?", "options": ["A platform-managed public certificate", "A public certificate copied from another server", "A self-signed certificate", "A private CA certificate"], "answer": 0, "explanation": "The platform issues, renews and holds the key."}, {"id": "Q88", "layer": "Recall", "anchor": "compare", "label": "Certificate sources compared", "stem": "Which certificate source suits client certificates for partners?", "options": ["A self-signed certificate per partner", "A wildcard from a public CA", "A platform-managed public certificate", "A private CA"], "answer": 3, "explanation": "Public CAs have stopped issuing clientAuth certificates."}, {"id": "Q89", "layer": "Judgement", "anchor": "why", "label": "Why it matters to an architect", "stem": "Why does the page call certificate handling a design decision?", "options": ["Certificates are bought once and then never revisited", "Certificates decide the API's status codes, headers and error bodies", "Trust, termination, key custody and renewal shape every interface", "Certificates decide which database a service may use"], "answer": 2, "explanation": "Each interface depends on a certificate somebody must own."}, {"id": "Q90", "layer": "Judgement", "anchor": "experts", "label": "How experts think about it", "stem": "What does an expert do first with a certificate error?", "options": ["Read which of the four checks failed and fix that", "Renew the certificate whatever the error", "Switch off verification to confirm the rest works", "Restart the server and try again"], "answer": 0, "explanation": "The error is evidence, not an obstacle."}, {"id": "Q91", "layer": "Recall", "anchor": "experts", "label": "How experts think about it", "stem": "In the page's passport analogy, what corresponds to the trust store?", "options": ["The passport's printed expiry date", "The passport holder's printed name", "The photograph printed in the passport itself", "The issuing states the officer recognises"], "answer": 3, "explanation": "The CA's signature is the stamp; the trust store is the list of states recognised."}, {"id": "Q92", "layer": "Judgement", "anchor": "experts", "label": "How experts think about it", "stem": "Where does the passport analogy break?", "options": ["Certificates have no expiry date, unlike passports", "Certificates are public; only the private key proves identity", "Passports also carry private keys that prove who the holder is", "Border officers check certificates on every request"], "answer": 1, "explanation": "A copied certificate proves nothing until the server signs with the key."}, {"id": "Q93", "layer": "Applied", "anchor": "ex-spec", "label": "Specifying certificate handling for RVW's customer API", "stem": "Front Door connects to an origin whose certificate is from RVW's private CA. What happens?", "options": ["Front Door downgrades that hop to plain HTTP and carries on as before", "Front Door accepts it, because the link between them is internal", "Front Door installs RVW's private root automatically", "It is rejected: Front Door expects a recognised CA and the right name"], "answer": 3, "explanation": "Front Door checks the origin's certificate as a browser would; the page uses a public certificate there."}, {"id": "Q94", "layer": "Recall", "anchor": "ex-spec", "label": "Specifying certificate handling for RVW's customer API", "stem": "Within what window does Front Door Standard/Premium rotate a managed certificate?", "options": ["Within 45 days of expiry", "Within 7 days of expiry", "Every 398 days", "On the day it expires"], "answer": 0, "explanation": "Provided the DNS name points at Front Door; the apex may need revalidation."}, {"id": "Q95", "layer": "Recall", "anchor": "ex-spec", "label": "Specifying certificate handling for RVW's customer API", "stem": "How often does Application Gateway check Key Vault for a newer certificate version?", "options": ["Every minute", "Once a day at midnight", "Every four hours", "Only when the listener restarts"], "answer": 2, "explanation": "Any configuration change forces an immediate check."}, {"id": "Q96", "layer": "Recall", "anchor": "ex-spec", "label": "Specifying certificate handling for RVW's customer API", "stem": "Why does the Key Vault policy set reuse_key to false?", "options": ["Reused keys cost more per renewal request in Key Vault than new ones do", "Each renewal makes a new key, so a leaked key dies with its certificate", "Application Gateway cannot read private keys that have been reused", "The CA refuses CSRs from new keys for the same name"], "answer": 1, "explanation": "A new key pair at every renewal."}, {"id": "Q97", "layer": "Applied", "anchor": "ex-spec", "label": "Specifying certificate handling for RVW's customer API", "stem": "A Key Vault certificate lasts 90 days with lifetime_percentage 70. About when does it renew, and how much margin is left?", "options": ["Day 27, leaving 63 days", "Day 63, leaving 27 days", "Day 70, leaving 20 days", "Day 90, leaving none"], "answer": 1, "explanation": "70% of 90 = 63 days; 90 − 63 = 27."}, {"id": "Q98", "layer": "Recall", "anchor": "ex-spec", "label": "Specifying certificate handling for RVW's customer API", "stem": "What is 1.3.6.1.5.5.7.3.1 in the Key Vault policy?", "options": ["The DigiCert certificate product", "The numeric identifier of serverAuth", "The CA's serial number for it", "The certificate's P-256 curve OID"], "answer": 1, "explanation": "EKUs are listed by identifier."}, {"id": "Q99", "layer": "Applied", "anchor": "ex-spec", "label": "Specifying certificate handling for RVW's customer API", "stem": "From 15 March 2027, what is the largest whole number of months the policy's validity_months can safely be?", "options": ["1", "6", "12", "3"], "answer": 3, "explanation": "The maximum becomes 100 days; three months is about 90–92 days."}, {"id": "Q100", "layer": "Recall", "anchor": "ex-spec", "label": "Specifying certificate handling for RVW's customer API", "stem": "What are AWS's equivalents of platform-managed and private certificates?", "options": ["ACM public certificates and AWS Private CA", "Key Vault and AD CS, as on Azure", "IAM roles and KMS customer keys", "Route 53 zones and CloudFront distributions"], "answer": 0, "explanation": "ACM's public certificates are free for integrated services."}, {"id": "Q101", "layer": "Recall", "anchor": "ex-mtls", "label": "Designing mutual TLS for the billing partner", "stem": "Why can't RVW's billing partner keep using a public CA certificate as its client certificate?", "options": ["Public CAs have dropped clientAuth from TLS certificates", "Public certificates now last only 10 days, too short", "Public certificates cannot hold elliptic-curve keys", "Application Gateway rejects every public CA's certificate"], "answer": 0, "explanation": "Let's Encrypt finished removing it in July 2026; Chrome requires serverAuth-only public certificates issued from 15 March 2027."}, {"id": "Q102", "layer": "Recall", "anchor": "ex-mtls", "label": "Designing mutual TLS for the billing partner", "stem": "Who generates the partner's private key in the page's design?", "options": ["RVW, which emails it securely", "The partner, which sends a CSR", "Key Vault, which shares it with the partner", "Application Gateway"], "answer": 1, "explanation": "RVW signs; it never generates or emails keys."}, {"id": "Q103", "layer": "Recall", "anchor": "ex-mtls", "label": "Designing mutual TLS for the billing partner", "stem": "What is the size limit on each trusted client CA chain file uploaded to Application Gateway?", "options": ["2 MB", "256 KB", "4 KB", "25 KB"], "answer": 3, "explanation": "Root included, one chain per file."}, {"id": "Q104", "layer": "Applied", "anchor": "ex-mtls", "label": "Designing mutual TLS for the billing partner", "stem": "18 partners each hold a 60-day client certificate. About how many renewals a year must the process handle?", "options": ["About 365", "About 110", "About 18", "About 60"], "answer": 1, "explanation": "18 × 365 ÷ 60 = 109.5."}, {"id": "Q105", "layer": "Judgement", "anchor": "ex-mtls", "label": "Designing mutual TLS for the billing partner", "stem": "How should RVW withdraw a partner's access at once?", "options": ["Change the server certificate so its session fails", "Wait for its certificate to expire at the end of its term", "Rely on every client checking the revocation list", "Remove it from the authorisation mapping, then revoke"], "answer": 3, "explanation": "Faster and more certain than revocation checks."}, {"id": "Q106", "layer": "Applied", "anchor": "ex-diag", "label": "Diagnosing a morning of TLS failures", "stem": "A customer sees NET::ERR_CERT_DATE_INVALID, but s_client from RVW shows the certificate valid until spring. What should be checked next?", "options": ["The certificate's SAN", "The intermediate on the server", "The customer's clock", "The server's TLS policy"], "answer": 2, "explanation": "A wrong client clock makes a good certificate look out of date."}, {"id": "Q107", "layer": "Applied", "anchor": "ex-diag", "label": "Diagnosing a morning of TLS failures", "stem": "A monitor calling https://10.40.16.7/ gets a name mismatch. What is the fix?", "options": ["Call the name in the certificate", "Disable verification in the monitor", "Add the IP address to the trust store", "Renew the certificate"], "answer": 0, "explanation": "The certificate names api-origin.ribblevalewater.example, not the address."}, {"id": "Q108", "layer": "Judgement", "anchor": "ex-diag", "label": "Diagnosing a morning of TLS failures", "stem": "A kiosk offering only TLS 1.0 cannot connect. Why does RVW not lower its policy?", "options": ["Lowering it would break the certificate's dates", "The kiosk would still fail on the name check", "TLS 1.0 is deprecated; the client must be upgraded", "TLS 1.0 needs a different certificate"], "answer": 2, "explanation": "Weakening the policy for everyone to serve one old client is the wrong trade."}, {"id": "Q109", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "Which CA should issue the certificate for a public website?", "options": ["A public CA", "The organisation's client CA", "A self-signed certificate", "A private CA, with the root shipped to customers"], "answer": 0, "explanation": "Browsers and unknown clients trust only public roots."}, {"id": "Q110", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "What key type does the page recommend by default?", "options": ["DSA 2048 keys", "RSA 1024 keys", "ECDSA on P-256", "RSA 4096 keys"], "answer": 2, "explanation": "Smaller and faster to sign with; RSA 2048 only where old clients need it."}, {"id": "Q111", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "50 certificates are renewed manually at 2 hours each and £75 an hour, at the 47-day maximum. What is the yearly labour cost, at least?", "options": ["About £3,750", "About £58,245", "About £116,490", "About £13,688"], "answer": 1, "explanation": "50 × 365 ÷ 47 = 388.3 renewals × 2 h × £75 = £58,245."}, {"id": "Q112", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "Key Vault charges £2.2875 per renewal request. What are the fees for 388 renewals?", "options": ["About £88.76", "About £2,287.50", "About £887.55", "About £8,875.50"], "answer": 2, "explanation": "388 × 2.2875 = £887.55, plus the CA's own charge."}, {"id": "Q113", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "Why does the page say renewal must be automated?", "options": ["Manual work grows eightfold by 2029, and each renewal risks an outage", "Key Vault is cheaper than any CA's certificates, even free ones", "CAs will refuse any CSR made by hand from March 2027", "Automation produces stronger keys than people generating them by hand"], "answer": 0, "explanation": "60 certificates go from 55 to 466 renewals a year."}, {"id": "Q114", "layer": "Recall", "anchor": "f-expiry", "label": "Everything fails at once, at the same minute", "stem": "What made the expired-certificate outage happen at the same minute for everyone?", "options": ["The CA revoked the certificate without warning", "A DNS record for the service expired overnight", "A deployment changed the TLS policy on the gateway that morning", "The Not After time passed for the one certificate everyone used"], "answer": 3, "explanation": "Nothing was deployed; renewal depended on a person."}, {"id": "Q115", "layer": "Recall", "anchor": "f-expiry", "label": "Everything fails at once, at the same minute", "stem": "Which reminder service did Let's Encrypt switch off in June 2025?", "options": ["CAA checking", "Expiry notification emails", "Certificate Transparency logging", "ACME renewals"], "answer": 1, "explanation": "Renewals that relied on those emails now rely on nothing."}, {"id": "Q116", "layer": "Judgement", "anchor": "f-intermediate", "label": "Works in the browser, fails from the partner's code", "stem": "Why does a missing intermediate often work in browsers but fail in code?", "options": ["Browsers often fetch or remember intermediates; libraries do not", "Browsers ignore the server's certificate chain entirely when checking", "Browsers use the server's own root certificate instead", "Libraries need TLS 1.0 to request intermediates"], "answer": 0, "explanation": "Test with s_client or curl, not just a browser."}, {"id": "Q117", "layer": "Recall", "anchor": "f-intermediate", "label": "Works in the browser, fails from the partner's code", "stem": "What is a PFX (PKCS #12) file?", "options": ["A password-protected bundle of a private key and its chain", "A list of trusted root certificates for one client", "A detached signature over a file, such as a tariff", "A text file listing the serial numbers of revoked certificates"], "answer": 0, "explanation": "Windows and Azure use it; export it with the chain."}, {"id": "Q118", "layer": "Recall", "anchor": "f-stale", "label": "Renewed, but the old certificate is still being served", "stem": "How long can Front Door take to spread a renewed certificate to every edge location?", "options": ["Up to 45 days", "Up to 72 hours", "Up to 4 minutes", "Instantly"], "answer": 1, "explanation": "Monitor on the wire and renew early enough to absorb it."}, {"id": "Q119", "layer": "Applied", "anchor": "f-stale", "label": "Renewed, but the old certificate is still being served", "stem": "Key Vault shows a new version expiring in May; s_client against the gateway shows the old one expiring next week. What is the likely cause?", "options": ["The new certificate has a different SAN entry", "The client running s_client has the wrong clock", "The gateway references a fixed version of the secret", "The CA revoked the new version soon after issuing it"], "answer": 2, "explanation": "Reference the secret without a version."}, {"id": "Q120", "layer": "Judgement", "anchor": "f-legacy", "label": "Older clients cannot connect after a security change", "stem": "A few old clients fail after the TLS policy is tightened. What is the right temporary exception, if one is unavoidable?", "options": ["Remove TLS from the service", "Switch off certificate checks for those clients", "A separate listener with an end date", "Lower the policy for every client"], "answer": 2, "explanation": "Never weaken the policy for everyone."}, {"id": "Q121", "layer": "Applied", "anchor": "f-clientauth", "label": "A partner's renewed certificate breaks mutual TLS", "stem": "openssl x509 -ext extendedKeyUsage on a partner's renewed client certificate shows only TLS Web Server Authentication. What is the fix?", "options": ["Allow TLS 1.0 for that partner's connections only", "Issue a client certificate from its own client CA", "Add the partner's new root to the server trust store", "Extend the old client certificate's dates by a year"], "answer": 1, "explanation": "The renewed public certificate is valid for servers only."}, {"id": "Q122", "layer": "Recall", "anchor": "f-key", "label": "The service will not start after a certificate change", "stem": "Which nginx message shows a certificate installed with the wrong key?", "options": ["certificate has expired", "key values mismatch", "alert protocol version", "no alternative certificate subject name"], "answer": 1, "explanation": "From nginx -t when testing the configuration."}, {"id": "Q123", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Why is TrustServerCertificate=True in a SQL Server connection string an anti-pattern?", "options": ["It accepts any certificate, so anyone on the path can pose as the server", "It makes the server's certificate expire sooner than usual", "It disables encryption on the connection to the database server entirely", "It forces the connection down to TLS 1.0 or earlier"], "answer": 0, "explanation": "Encryption to an unverified party protects nothing."}, {"id": "Q124", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "An integration with checking switched off carries 25,000 records a day. How many are exposed in 10 days of interception?", "options": ["2,500,000", "25,000", "250,000", "2,500"], "answer": 2, "explanation": "25,000 × 10 = 250,000, plus every credential sent."}, {"id": "Q125", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "One wildcard certificate sits on 30 servers with 100-day lifetimes. At least how many installations a year?", "options": ["About 30", "About 365", "About 3", "About 110"], "answer": 3, "explanation": "30 × 365 ÷ 100 = 109.5."}, {"id": "Q126", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "What is the main security damage of one wildcard key on every server?", "options": ["One compromised server can impersonate every name in the domain", "Wildcard certificates use weaker encryption than single-name ones", "Wildcard certificates are not logged in CT logs", "Wildcard certificates cannot be renewed at all"], "answer": 0, "explanation": "The same private key is everywhere."}, {"id": "Q127", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Why are ten-year internal certificates an anti-pattern?", "options": ["Browsers reject long-lived certificates inside a network", "They make every TLS handshake measurably slower", "Keys never rotate, and every forced change becomes a manual project", "Private CAs are not allowed to issue certificates lasting ten years"], "answer": 2, "explanation": "Short lifetimes with automation keep rotation routine."}, {"id": "Q128", "layer": "Recall", "anchor": "as-design", "label": "Assessing a design", "stem": "What should an expiry monitor alert on, according to the design review?", "options": ["The vault's copy, on the day the certificate expires", "The DNS record's TTL, whenever it is changed", "The certificate on the wire, 30 days ahead, to a team", "The CA's invoice date, a month before each renewal"], "answer": 2, "explanation": "Plus CT monitoring and CAA records."}, {"id": "Q129", "layer": "Judgement", "anchor": "as-design", "label": "Assessing a design", "stem": "A design shows TLS ending at Front Door and plain HTTP behind it. What does the review conclude?", "options": ["Acceptable as long as the WAF is switched on", "Move TLS termination to the database server", "Re-encrypt behind the edge and validate each hop", "Acceptable, since Front Door is a trusted service"], "answer": 2, "explanation": "Each hop should check the next hop's certificate."}, {"id": "Q130", "layer": "Judgement", "anchor": "as-design", "label": "Assessing a design", "stem": "Why must the TLS policy plan for TLS 1.3 everywhere?", "options": ["Only TLS 1.3 supports post-quantum key exchange", "TLS 1.2 certificates all expire in March 2027", "Browsers block TLS 1.2 connections from 2027", "TLS 1.3 removes the need for certificates"], "answer": 0, "explanation": "The NCSC advises planning the move as part of PQC migration."}, {"id": "Q131", "layer": "Recall", "anchor": "as-run", "label": "Investigating a TLS failure", "stem": "Which Windows command checks a certificate's chain, fetching missing parts from the network?", "options": ["certutil -verify -urlfetch", "Invoke-WebRequest -SkipHttpErrorCheck", "Test-NetConnection -Port 443", "Get-ChildItem Cert:\\LocalMachine\\My"], "answer": 0, "explanation": "Test-NetConnection checks only reachability."}, {"id": "Q132", "layer": "Judgement", "anchor": "as-run", "label": "Investigating a TLS failure", "stem": "Only one partner's client fails while every other client works. Where does the page say to look first?", "options": ["The CA's revocation list for the server", "The server's DNS records and their TTLs", "The server's certificate dates and its SAN entries", "That client's clock, trust store or runtime"], "answer": 3, "explanation": "A server-side fault would affect every client."}, {"id": "Q133", "layer": "Applied", "anchor": "as-run", "label": "Investigating a TLS failure", "stem": "s_client -tls1_3 succeeds and s_client -tls1_2 gets alert 70. What does the server accept?", "options": ["Neither; the certificate is wrong", "TLS 1.2 only", "Both versions", "TLS 1.3 only"], "answer": 3, "explanation": "Alert 70 is protocol_version."}, {"id": "Q134", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What are the NCSC's three post-quantum migration milestones?", "options": ["Plan by 2026, migrate by 2027 and complete by 2029", "Complete the whole migration by 2028 for every system", "Plan by 2028, highest priority by 2031, complete by 2035", "Begin migrating in 2035 and complete it by 2040"], "answer": 2, "explanation": "Moving to TLS 1.3 is the first step."}, {"id": "Q135", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "AWS Private CA costs US$400 a month in general-purpose mode. What is that a year at £1 = US$1.30?", "options": ["About £4,800", "About £3,692", "About £308", "About £6,240"], "answer": 1, "explanation": "400 × 12 ÷ 1.30 = £3,692.31."}, {"id": "Q136", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "An expired certificate blocks online payments for 3 hours at 900 an hour. How many payments are turned away?", "options": ["900", "2,700", "300", "27,000"], "answer": 1, "explanation": "3 × 900 = 2,700."}, {"id": "Q137", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What does the ICO advise for personal data sent over the internet?", "options": ["TLS 1.0 with mutual authentication", "Any TLS version with a public certificate", "SSL 3.0 or above", "TLS 1.2 or above"], "answer": 3, "explanation": "UK GDPR Article 32 names encryption among appropriate measures."}, {"id": "Q138", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What did the NCSC's October 2026 update to Using TLS to protect data add?", "options": ["Mandatory EV certificates", "Recommended post-quantum profiles", "A ban on TLS 1.3 in government", "A 10-year certificate lifetime"], "answer": 1, "explanation": "It also tells TLS 1.2 users to plan the move to 1.3."}, {"id": "Q139", "layer": "Judgement", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Why should internal host names go in private certificates?", "options": ["Private certificates encrypt traffic more strongly", "Public CAs refuse to include any internal names", "Names in public certificates are published in CT logs", "Internal names break the SAN check in browsers"], "answer": 2, "explanation": "CT makes every public certificate's names public."}, {"id": "Q140", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "In the project, what fixes port 9443's broken chain?", "options": ["Adding the root certificate to the server's certificate file", "Renewing the leaf certificate with a later Not After date", "Point ssl_certificate at the full-chain file, then reload nginx", "Switching port 9443 to accept TLS 1.3 connections only"], "answer": 2, "explanation": "The client then gets the intermediate it needs."}, {"id": "Q141", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "Why does up.sh copy root.crt to the client but never server.key?", "options": ["Clients need the root to trust it; only the server holds its key", "root.crt is the client's own certificate for the partner", "The client must sign the server's certificate before it can be used", "server.key is needed only on the client, for mutual TLS"], "answer": 0, "explanation": "The partner's key goes to the client only because the client plays the partner."}, {"id": "Q142", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "What is the lesson of the loggers that went back in time?", "options": ["Loggers should skip certificate checks after each restart", "Devices need a time source that does not depend on the TLS link", "Certificates for field devices should be issued for 20 years", "Batteries must be replaced before any certificate expires"], "answer": 1, "explanation": "They could never connect to set their clocks."}, {"id": "Q143", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "300 loggers send a reading every 15 minutes and are offline for 5 days. How many readings are lost?", "options": ["36,000", "7,200", "144,000", "1,440"], "answer": 2, "explanation": "300 × 96 × 5 = 144,000."}, {"id": "Q144", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Why did 140 services fail at once at the NHS trust?", "options": ["The trust's internal DNS service failed that morning", "A firewall change blocked port 443 between sites", "Every leaf certificate had the same Not After date", "The private root expired, so every leaf below it failed"], "answer": 3, "explanation": "CA certificates expire too; track them and plan rollovers."}, {"id": "Q145", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "What should the council's integration have done instead of pinning one root?", "options": ["Disabled certificate checks for that partner", "Used the platform's maintained trust store", "Asked the partner never to renew its certificate", "Pinned the partner's leaf certificate instead"], "answer": 1, "explanation": "Do not pin unless you control both ends and can change it."}, {"id": "Q146", "layer": "Judgement", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "What does the padlock in a browser prove?", "options": ["The site's owner was checked on paper by the CA", "The connection is encrypted to whoever controls the domain", "The site has been scanned and is free of malware", "The site is run by a trustworthy organisation that was checked"], "answer": 1, "explanation": "Phishing sites on look-alike domains get valid certificates too."}, {"id": "Q147", "layer": "Judgement", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Is a self-signed certificate's encryption weaker than a CA-issued one's?", "options": ["Yes; self-signed servers cannot use TLS 1.3", "No; the problem is trust, not cryptography", "Yes; self-signed keys are always shorter", "No, and it is trusted by every browser too"], "answer": 1, "explanation": "A private CA solves the trust problem properly."}, {"id": "Q148", "layer": "Applied", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "On another server, RSA 4096 made 520 signatures a second and RSA 2048 made 3,120. About how many times slower is RSA 4096?", "options": ["About 60", "About 6", "About 12", "About 2"], "answer": 1, "explanation": "3,120 ÷ 520 = 6.0; the lab measured a similar ratio (2,808 against 476)."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p01-t13-tls-certificates-and-public-key-cryptography.html';
+    var KEY='sa-qb-p01-t13';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id];
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T10 Hybrid connectivity — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Topic page · P01-T10 Hybrid connectivity · template v1.3-SA">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T10</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a class="on" href="sa_curriculum.html#p01-t10"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t10-hybrid-connectivity-questions.html"><span class="n">QB</span><span class="t">Question bank</span></a><a href="p01-t11-dns.html"><span class="n">→</span><span class="t">P01-T11 DNS</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#concept" data-id="concept" style="--h:198"><span class="no">01</span>The concept</a><a href="#why" data-id="why" style="--h:198"><span class="no">02</span>Why it matters</a><a href="#experts" data-id="experts" style="--h:198"><span class="no">03</span>How experts think</a><a href="#examples" data-id="examples" style="--h:198"><span class="no">04</span>Worked examples</a><a href="#decision" data-id="decision" style="--h:198"><span class="no">05</span>Making the decision</a><a href="#fails" data-id="fails" style="--h:198"><span class="no">06</span>How it fails</a><a href="#antipatterns" data-id="antipatterns" style="--h:198"><span class="no">07</span>Anti-patterns</a><a href="#assess" data-id="assess" style="--h:198"><span class="no">08</span>Assess and investigate</a><a href="#security-cost" data-id="security-cost" style="--h:198"><span class="no">09</span>Security, cost, compliance</a><a href="#project" data-id="project" style="--h:198"><span class="no">10</span>Hands-on project</a><a href="#scenarios" data-id="scenarios" style="--h:198"><span class="no">11</span>Real-world scenarios</a><a href="#misconceptions" data-id="misconceptions" style="--h:198"><span class="no">12</span>Misconceptions</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"concept": {"h": 198, "label": "Section 01", "items": [["The lab", "c-lab"], ["Options", "c-options"], ["Tunnels", "c-tunnel"], ["BGP", "c-bgp"], ["Failover", "c-failover"], ["Overlap", "c-overlap"], ["Hub and spoke", "c-hub"], ["Artefacts table", "c-artefacts"], ["Key terms", "key-terms"], ["The steps", "build-up"], ["Compared", "compare"]]}, "why": {"h": 198, "label": "Section 02", "items": []}, "experts": {"h": 198, "label": "Section 03", "items": [["Expert frame", "expert-frame"]]}, "examples": {"h": 198, "label": "Section 04", "items": [["Choosing RVW's connection", "ex-choose"], ["Routing two paths", "ex-bgp"], ["The acquired company", "ex-acquired"]]}, "decision": {"h": 198, "label": "Section 05", "items": []}, "fails": {"h": 198, "label": "Section 06", "items": [["Asymmetric routing", "f-asym"], ["Slow failover", "f-slowfail"], ["Prefix limit", "f-prefix"], ["Shared path", "f-shared"], ["Overlap", "f-overlap"]]}, "antipatterns": {"h": 198, "label": "Section 07", "items": []}, "assess": {"h": 198, "label": "Section 08", "items": [["Assessing a design", "as-design"], ["Evidence", "as-run"]]}, "security-cost": {"h": 198, "label": "Section 09", "items": []}, "project": {"h": 198, "label": "Section 10", "items": []}, "scenarios": {"h": 198, "label": "Section 11", "items": []}, "misconceptions": {"h": 198, "label": "Section 12", "items": []}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T10 · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">Hybrid connectivity</span></h1>
+  <div class="meta"><span class="pill"><span class="tier t-working">Working</span></span><span class="pill">Study time <b>≈ 3 h</b></span><span class="pill">File <b>p01-t10-hybrid-connectivity.html</b></span></div>
+  <div class="tags"><span class="tl">Prerequisites</span><a class="chip" href="p01-t06-ip-addressing-subnets-and-address-planning.html">P01-T06</a><a class="chip" href="p01-t07-routing-nat-firewalls-and-segmentation.html">P01-T07</a><a class="chip" href="p01-t09-reading-network-failures.html">P01-T09</a></div>
+  <div class="tags"><span class="tl">Key concepts</span><span class="chip">Site-to-site VPN</span><span class="chip">ExpressRoute and Direct Connect</span><span class="chip">BGP and local preference</span><span class="chip">Failover timing</span><span class="chip">Overlapping ranges</span><span class="chip">Hub and spoke</span></div>
+</div>
+<div class="content">
+<!-- 01 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 01</div><h2 id="concept">The concept from first principles</h2><p class="tagline">Three ways to join a building to a cloud network, and the routing protocol that decides which one each packet takes</p></div>
+
+<h3 id="c-lab">The lab network used on this page</h3>
+<p><dfn class="term">Hybrid connectivity</dfn> is the set of private paths between an organisation's own sites (offices, depots, data centres) and its networks in a public cloud. Every capture on this page comes from Docker containers (P01-T04) arranged as one such hybrid network. A depot network, 10.4.20.0/24, holds a PC, <code>depot-pc</code>, and the depot's router, <code>onprem</code>. An Azure-style virtual network (VNet, P01-T06), 10.40.16.0/24, holds a virtual machine (VM), <code>vm</code>, and a router, <code>azgw</code>, playing the part of Azure's gateway. The two routers are joined twice: by a small private network, <code>circuit</code>, standing in for a private circuit such as Azure ExpressRoute, and by a tunnel across a network called <code>internet</code>, standing in for a site-to-site VPN (virtual private network). RVW, Ribble Vale Water, is the fictional north-west water company this curriculum designs for.</p>
+<p>The routers run FRRouting (FRR), an open-source routing suite used in production networks, and learn each other's networks with BGP, the Border Gateway Protocol, explained below. Real site-to-site VPNs encrypt with IPsec, a family of standards for encrypting IP traffic, which this lab's kernel cannot run, so the tunnel here is VXLAN (Virtual Extensible LAN), a tunnel format that wraps packets in UDP (User Datagram Protocol, P01-T08) without encrypting them. Everything about routing and failover behaves the same; the tunnel capture below shows what differs, including the tunnel's smaller MTU (maximum transmission unit, the largest packet a link carries, P01-T09). Section 10 builds the same lab.</p>
+<figure class="diagram" id="dg-lab">
+<svg viewBox="0 0 900 300" role="img" aria-labelledby="dgl-t dgl-d"><title id="dgl-t">The lab: a depot and an Azure-style network joined by a private circuit and by a tunnel over the internet</title><desc id="dgl-d">On the left, the depot network 10.4.20.0/24 holds depot-pc at 10.4.20.15 and router onprem at 10.4.20.254, BGP AS 65010. On the right, the Azure network 10.40.16.0/24 holds vm at 10.40.16.10 and router azgw at 10.40.16.254, BGP AS 65515. Between the routers, on top, the circuit network 172.16.255.0/29: onprem .2, azgw .3, preferred with local preference 200. Below, the internet network 198.51.100.0/24: onprem .10, azgw .20, carrying a VXLAN tunnel vpn0 with addresses 169.254.21.1 and .2, MTU 1,450, the backup path. Later the acquired company's router, AS 65020, joins onprem over 172.16.254.0/29 and announces 10.40.16.0/25.</desc>
+<rect class="svg-box" x="20" y="70" width="180" height="110" rx="10"/><text class="svg-tb" x="34" y="96">depot 10.4.20.0/24</text><text class="svg-t" x="34" y="122">depot-pc .15</text><text class="svg-tm" x="34" y="146">site LAN</text>
+<rect class="svg-acc" x="230" y="70" width="130" height="110" rx="10"/><text class="svg-tb" x="244" y="96">onprem</text><text class="svg-tm" x="244" y="120">router, AS 65010</text><text class="svg-tm" x="244" y="140">.254</text>
+<rect class="svg-alt" x="390" y="20" width="160" height="80" rx="10"/><text class="svg-tb" x="404" y="46">circuit</text><text class="svg-t" x="404" y="68">172.16.255.0/29</text><text class="svg-tm" x="404" y="88">preferred, LocPrf 200</text>
+<rect class="svg-box" x="390" y="150" width="160" height="80" rx="10"/><text class="svg-tb" x="404" y="176">vpn0 tunnel</text><text class="svg-t" x="404" y="198">over 198.51.100.0/24</text><text class="svg-tm" x="404" y="218">backup, MTU 1,450</text>
+<rect class="svg-acc" x="580" y="70" width="130" height="110" rx="10"/><text class="svg-tb" x="594" y="96">azgw</text><text class="svg-tm" x="594" y="120">gateway, AS 65515</text><text class="svg-tm" x="594" y="140">.254</text>
+<rect class="svg-box" x="740" y="70" width="140" height="110" rx="10"/><text class="svg-tb" x="754" y="96">azure</text><text class="svg-t" x="754" y="118">10.40.16.0/24</text><text class="svg-t" x="754" y="142">vm .10</text>
+<path class="svg-line" d="M200 125 H230"/><path class="svg-line" d="M360 110 L390 60"/><path class="svg-line" d="M360 140 L390 190"/><path class="svg-line" d="M550 60 L580 110"/><path class="svg-line" d="M550 190 L580 140"/><path class="svg-line" d="M710 125 H740"/>
+<rect class="svg-box" x="20" y="240" width="340" height="50" rx="10"/><text class="svg-tb" x="34" y="262">acquired (added later), AS 65020</text><text class="svg-tm" x="34" y="280">172.16.254.0/29, announces 10.40.16.0/25</text>
+<path class="svg-line" d="M295 180 V240"/>
+</svg>
+<figcaption>Two paths between the same two routers, and BGP running over both. Notice that nothing in the picture says which path is used: that is decided by the routes each router learns and the preferences it applies.</figcaption>
+</figure>
+
+<h3 id="c-options">Three ways to join a site to the cloud</h3>
+<p>The simplest connection is none at all: the site reaches cloud services at their public addresses over the internet, protected by encryption in each application (P01-T13). That works for web applications and software-as-a-service products, but not for a cloud network that should behave as an extension of the organisation's own, where servers use private addresses (P01-T06) that the internet cannot route. Joining private networks needs one of two things.</p>
+<p>A <dfn class="term">site-to-site VPN</dfn> builds an encrypted tunnel between a device at the site and a gateway in the cloud, across the internet. Each packet between the private networks is encrypted, wrapped in a new packet addressed between the two devices' public addresses, sent across the internet and unwrapped at the far end. IPsec is the near-universal choice. In Azure the cloud end is a <dfn class="term">VPN gateway</dfn>, a managed service deployed into a dedicated subnet of the VNet, which Azure runs as a pair of instances. It is quick to set up (hours, not weeks), cheap, and needs nothing but an internet connection, but its bandwidth and delay vary with the internet, and every packet pays the tunnel's overhead.</p>
+<p>A <dfn class="term">private circuit</dfn> is a dedicated connection from the site, or from a data centre where the organisation has equipment, into the cloud provider's network, without crossing the internet. Microsoft calls its service <dfn class="term">ExpressRoute</dfn>; Amazon Web Services (AWS) calls its equivalent Direct Connect, and Google Cloud calls its equivalent Cloud Interconnect. An ExpressRoute circuit is ordered with a fixed bandwidth, from 50 Mbps to 10 Gbps, and delivered by a connectivity provider (a telecoms company) to one of Microsoft's <dfn class="term">peering locations</dfn>, buildings where Microsoft's network meets providers'. ExpressRoute Direct connects the organisation's own equipment at a peering location instead, on pairs of 10, 100 or 400 Gbps ports. The circuit then joins a VNet through an <dfn class="term">ExpressRoute gateway</dfn>, a different gateway type from the VPN gateway, in the same dedicated subnet.</p>
+<figure class="diagram" id="dg-options">
+<svg viewBox="0 0 900 300" role="img" aria-labelledby="dgo-t dgo-d"><title id="dgo-t">Three ways to join a site to a cloud network</title><desc id="dgo-d">Three rows. Internet only: site to the internet to a service's public address; encryption in each application; no private addressing; bandwidth varies. Site-to-site VPN: site VPN device to an IPsec tunnel across the internet to a VPN gateway in the VNet; private addresses; hours to set up; throughput set by the gateway's tier and the internet; overhead of about 50 to 70 bytes per packet. Private circuit: site router to a connectivity provider to a peering location, two connections to Microsoft's edge routers, to an ExpressRoute gateway; fixed bandwidth from 50 Mbps to 10 Gbps; weeks to provision; not encrypted by default.</desc>
+<rect class="svg-box" x="20" y="20" width="860" height="80" rx="10"/><text class="svg-tb" x="36" y="46">Internet only</text><text class="svg-t" x="36" y="70">site → internet → the service's public address</text><text class="svg-tm" x="36" y="90">encryption in each application · no private addressing · bandwidth varies</text>
+<rect class="svg-acc" x="20" y="110" width="860" height="80" rx="10"/><text class="svg-tb" x="36" y="136">Site-to-site VPN</text><text class="svg-t" x="36" y="160">site VPN device ⇄ IPsec tunnel across the internet ⇄ VPN gateway in the VNet</text><text class="svg-tm" x="36" y="180">private addresses · hours to set up · throughput from the gateway's tier and the internet · 50 to 70 bytes per packet</text>
+<rect class="svg-alt" x="20" y="200" width="860" height="80" rx="10"/><text class="svg-tb" x="36" y="226">Private circuit (ExpressRoute)</text><text class="svg-t" x="36" y="250">site router → provider → peering location → two Microsoft edge routers → ExpressRoute gateway</text><text class="svg-tm" x="36" y="270">fixed bandwidth, 50 Mbps to 10 Gbps · weeks to provision · not encrypted by default</text>
+</svg>
+<figcaption>Each step down gives more predictable performance for more cost and lead time. Notice that only the middle option encrypts by design.</figcaption>
+</figure>
+<p>Azure sells VPN gateways in tiers, called SKUs (stock-keeping units), and each tier sets the gateway's throughput, its number of tunnels and its hourly price. Microsoft lists the zone-redundant ("AZ") SKUs, spread across availability zones (separate data centres within one region), as the ones to use for new gateways, and the Basic SKU as unsuitable for production, not least because it cannot run BGP. Prices are UK South, pay-as-you-go, December 2026; a month is taken as 730 hours:</p>
+<div class="tw"><table><thead><tr><th>VPN gateway SKU</th><th>Aggregate throughput (Microsoft's benchmark)</th><th>Site-to-site tunnels</th><th>Price per hour</th><th>Per month</th></tr></thead><tbody>
+<tr><td>Basic</td><td>100 Mbps</td><td>10</td><td>£0.0275</td><td>£20.08; no BGP, not for production</td></tr>
+<tr><td>VpnGw1AZ</td><td>650 Mbps</td><td>30</td><td>£0.1601</td><td>£116.87</td></tr>
+<tr><td>VpnGw2AZ</td><td>1 Gbps (Generation 1), 1.25 Gbps (Generation 2)</td><td>30</td><td>£0.4118</td><td>£300.61</td></tr>
+<tr><td>VpnGw3AZ</td><td>1.25 Gbps (Gen 1), 2.5 Gbps (Gen 2)</td><td>30</td><td>£1.0523</td><td>£768.18</td></tr>
+<tr><td>VpnGw4AZ</td><td>5 Gbps</td><td>100</td><td>£1.7614</td><td>£1,285.82</td></tr>
+<tr><td>VpnGw5AZ</td><td>10 Gbps</td><td>100</td><td>£3.0653</td><td>£2,237.67</td></tr>
+</tbody></table></div>
+<p>Ten site-to-site tunnels are included, and each one above ten costs £0.0114 an hour. Data leaving Azure through a VPN is charged at the ordinary rates for data leaving Azure over the internet. The throughput figures are totals for the gateway across all its tunnels, measured by Microsoft in good conditions; the internet between the site and Azure, and the site's own device, often set a lower ceiling.</p>
+<p>ExpressRoute is priced differently. The circuit has a monthly charge set by its bandwidth, on one of three plans: <dfn class="term">metered</dfn>, where data leaving Azure through the circuit is charged per gigabyte; <dfn class="term">unlimited</dfn>, where it is not; and <dfn class="term">Local</dfn>, where data is included in the port charge, available only from a peering location in or near the same metropolitan area as the Azure region. The ExpressRoute gateway has its own hourly charge, and the connectivity provider's charge for carrying the circuit to the peering location is separate and does not appear on the Azure bill. Some examples (Zone 1, which includes the UK, December 2026):</p>
+<div class="tw"><table><thead><tr><th>ExpressRoute item</th><th>Price</th></tr></thead><tbody>
+<tr><td>Standard metered circuit, 50 Mbps / 500 Mbps / 1 Gbps / 10 Gbps</td><td>£41.94 / £221.13 / £332.46 / £2,592.55 a month, plus £0.0191 per GB out of Azure</td></tr>
+<tr><td>Standard unlimited circuit, 1 Gbps</td><td>£4,346.33 a month</td></tr>
+<tr><td>Local circuit, 1 Gbps (data included)</td><td>£915.02 a month</td></tr>
+<tr><td>Gateways ErGw1AZ / ErGw2AZ / ErGw3AZ (rated about 1,000 / 2,000 / 10,000 Mbps; a circuit carries no more than its gateway)</td><td>£0.2753 / £0.4819 / £1.6402 an hour (£200.97 / £351.79 / £1,197.35 a month)</td></tr>
+<tr><td>Data into Azure</td><td>Free on every plan</td></tr>
+<tr><td>Connectivity provider's charge</td><td>Not included; quoted by the provider</td></tr>
+</tbody></table></div>
+<p>Each ExpressRoute circuit is built from two connections, to two Microsoft Enterprise Edge routers (MSEEs) at the peering location, and Microsoft requires a BGP session on each. The second connection is there for failover: Microsoft's documentation says it should not be used to carry sustained traffic beyond the circuit's bandwidth. Both connections are in the same peering location, so a fire or power failure in that building takes out both; Microsoft recommends two circuits in two peering locations for the highest resilience. The Premium add-on extends a circuit's reach from the regions of one geography to every region worldwide, and raises the number of routes the organisation may advertise over private peering from 4,000 to 10,000.</p>
+
+<h3 id="c-tunnel">What a tunnel adds to every packet</h3>
+<p>A tunnel carries each packet inside another, so each packet grows by the outer headers. The lab's tunnel shows the mechanism, with VXLAN in place of IPsec:</p>
+<div class="code"><div class="code-head"><span>What a tunnel adds · VXLAN standing in for IPsec · iproute2 6.19.0, tcpdump 4.99.6 · captured 2 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ ip link show vpn0</span>
+<span class="out hl">5: vpn0: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1450 qdisc noqueue state UNKNOWN mode DEFAULT group default qlen 1000<span class="mk">1</span></span>
+<span class="out">    link/ether 5a:63:48:f3:d1:8f brd ff:ff:ff:ff:ff:ff</span>
+<span class="cmd">$ ping -c 1 169.254.21.2</span>
+<span class="out">64 bytes from 169.254.21.2: icmp_seq=1 ttl=64 time=0.106 ms</span>
+<span class="cmd">$ tcpdump -n -v -c 2 -i eth2 udp port 4789</span>
+<span class="out hl">05:19:36.209740 IP (tos 0x0, ttl 64, id 46870, offset 0, flags [none], proto UDP (17), length 134)<span class="mk">2</span></span>
+<span class="out hl">    198.51.100.10.56495 &gt; 198.51.100.20.4789: VXLAN, flags [I] (0x08), vni 100<span class="mk">3</span></span>
+<span class="out hl">IP (tos 0x0, ttl 64, id 42093, offset 0, flags [DF], proto ICMP (1), length 84)<span class="mk">4</span></span>
+<span class="out">    169.254.21.1 &gt; 169.254.21.2: ICMP echo request, id 53714, seq 1, length 64</span>
+<span class="out">05:19:36.209808 IP (tos 0x0, ttl 64, id 39045, offset 0, flags [none], proto UDP (17), length 134)</span>
+<span class="out">    198.51.100.20.56495 &gt; 198.51.100.10.4789: VXLAN, flags [I] (0x08), vni 100</span>
+<span class="out">IP (tos 0x0, ttl 64, id 35902, offset 0, flags [none], proto ICMP (1), length 84)</span>
+<span class="out">    169.254.21.2 &gt; 169.254.21.1: ICMP echo reply, id 53714, seq 1, length 64</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>mtu 1450</code></td><td>Linux gave the tunnel interface an MTU 50 bytes below the 1,500 of the network underneath, to leave room for the outer headers.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Outer packet, <code>length 134</code></td><td>What actually crossed the "internet": an IP packet between the routers' public addresses.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>4789: VXLAN</code></td><td>The outer packet is UDP to port 4789, VXLAN's port, with a tunnel identifier (<code>vni 100</code>).</td></tr>
+<tr><td><span class="mk">4</span></td><td>Inner packet, <code>length 84</code></td><td>The original ping, complete with its private addresses. 134 − 84 = 50 bytes of overhead per packet. And tcpdump can read it, because VXLAN does not encrypt: anyone on the path could too.</td></tr>
+</tbody></table></div>
+<p>IPsec in tunnel mode adds a new IP header, an ESP (Encapsulating Security Payload) header and trailer, and an integrity check: roughly 50 to 70 bytes depending on the encryption chosen, and more when the tunnel is wrapped in UDP to pass through a device doing NAT (network address translation, P01-T07). The inner packet is encrypted, so a capture on the path shows only the two public addresses and a stream of unreadable payload. The size consequence is the one P01-T09 covered: a 1,500-byte packet no longer fits, so Microsoft recommends a tunnel MTU of 1,400 bytes and clamping the TCP (Transmission Control Protocol) maximum segment size (MSS) to 1,350 on VPN devices that connect to Azure. ExpressRoute carries packets without a tunnel, at the normal 1,500-byte size.</p>
+<p>Encryption also has to be set up before any traffic flows. IPsec devices first run IKE (Internet Key Exchange) to prove to each other who they are, usually with a pre-shared key or certificates, and to agree the algorithms and keys; then they encrypt traffic with those keys, replacing them at intervals. Both ends must agree every parameter, and most failed VPN set-ups are a mismatch in one of them. Azure publishes the parameters its gateways accept and lists the on-premises devices it has validated.</p>
+
+<h3 id="c-bgp">BGP: how each router learns which path to use</h3>
+<p>A router forwards a packet by looking up the destination in its route table (P01-T07). Routes can be typed in by hand, as static routes, but a network with two paths needs routes that change when a path fails, and a cloud network whose address ranges change needs them to update without someone editing every router. A routing protocol does this: routers tell each other which networks they can reach, and each builds its route table from what it hears.</p>
+<p><dfn class="term">BGP</dfn> is the routing protocol between organisations, the one that holds the internet together, and the one every major cloud uses for hybrid connections. Each organisation's network is an <dfn class="term">autonomous system</dfn> (AS) identified by an AS number (ASN). Numbers from 64512 to 65534 are private, for use inside or between organisations without registration, like private addresses. Azure's VPN and ExpressRoute gateways use 65515 by default, and Microsoft's own network uses 12076 on ExpressRoute. Two routers configured as BGP <dfn class="term">neighbors</dfn> (FRR uses the American spelling in commands and output) open a TCP connection to port 179 and, once they agree, the session is <dfn class="term">Established</dfn>. Each then announces the <dfn class="term">prefixes</dfn> (address ranges, such as 10.40.16.0/24) it can reach, each with attributes describing the route, including the AS path, the list of autonomous systems the announcement has passed through.</p>
+<p>When a router hears the same prefix from more than one neighbor, it chooses one <dfn class="term">best path</dfn> by comparing attributes in a fixed order. The early steps are the ones architects use. <dfn class="term">Local preference</dfn>, a value an organisation sets inside its own network, comes first: the highest wins. A shorter AS path comes next, so an organisation can make a path less attractive to others by repeating its own ASN in what it announces, known as AS-path prepending. Later steps include MED (multi-exit discriminator), a hint from the neighboring network about which of several links into it to use. Only the best path goes into the route table. In the lab, <code>onprem</code> sets local preference 200 on everything it hears over the circuit:</p>
+<div class="code"><div class="code-head"><span>Two BGP sessions and the routes they carry · FRRouting 10.5.1, iproute2 6.19.0, traceroute 2.1.6 · captured 2 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ vtysh -c 'show bgp summary'</span>
+<span class="out">IPv4 Unicast Summary:</span>
+<span class="out">BGP router identifier 10.4.20.254, local AS number 65010 VRF default vrf-id 0</span>
+<span class="out">BGP table version 30</span>
+<span class="out">RIB entries 3, using 384 bytes of memory</span>
+<span class="out">Peers 2, using 47 KiB of memory</span>
+<span class="out">Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc</span>
+<span class="out hl">169.254.21.2    4      65515        48        49       30    0    0 00:15:25            1        2 vpn<span class="mk">1</span></span>
+<span class="out hl">172.16.255.3    4      65515       140       177       30    0    0 00:01:34            1        2 circuit<span class="mk">2</span></span>
+<span class="out">Total number of neighbors 2</span>
+<span class="cmd">$ vtysh -c 'show ip bgp'</span>
+<span class="out">BGP table version is 30, local router ID is 10.4.20.254, vrf id 0</span>
+<span class="out">Default local pref 100, local AS 65010</span>
+<span class="out">Status codes:  s suppressed, d damped, h history, u unsorted, * valid, &gt; best, = multipath,</span>
+<span class="out">               i internal, r RIB-failure, S Stale, R Removed</span>
+<span class="out">Nexthop codes: @NNN nexthop's vrf id, &lt; announce-nh-self</span>
+<span class="out">Origin codes:  i - IGP, e - EGP, ? - incomplete</span>
+<span class="out">RPKI validation codes: V valid, I invalid, N Not found</span>
+<span class="out">     Network          Next Hop            Metric LocPrf Weight Path</span>
+<span class="out"> *&gt;  10.4.20.0/24     0.0.0.0                  0         32768 i</span>
+<span class="out hl"> *&gt;  10.40.16.0/24    172.16.255.3             0    200      0 65515 i<span class="mk">3</span></span>
+<span class="out hl"> *                    169.254.21.2             0             0 65515 i<span class="mk">4</span></span>
+<span class="out">Displayed 2 routes and 3 total paths</span>
+<span class="cmd">$ ip route show proto bgp</span>
+<span class="out hl">10.40.16.0/24 nhid 10 via 172.16.255.3 dev eth1 metric 20 <span class="mk">5</span></span>
+<span class="cmd">$ traceroute -n -q 1 10.40.16.10</span>
+<span class="out">traceroute to 10.40.16.10 (10.40.16.10), 30 hops max, 60 byte packets</span>
+<span class="out"> 1  10.4.20.254  0.073 ms</span>
+<span class="out hl"> 2  172.16.255.3  0.024 ms<span class="mk">6</span></span>
+<span class="out"> 3  10.40.16.10  0.027 ms</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>The VPN session</td><td>A neighbor at 169.254.21.2, across the tunnel, in AS 65515. The last columns say one prefix received and two sent; a number there, rather than a state such as <code>Active</code> or <code>Connect</code>, means the session is Established.</td></tr>
+<tr><td><span class="mk">2</span></td><td>The circuit session</td><td>The same Azure-side router, through the circuit. Two sessions, two copies of every route.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Best path: the circuit</td><td><code>*&gt;</code> marks the best path to 10.40.16.0/24: next hop 172.16.255.3, local preference 200, AS path <code>65515</code>, the network the route came from.</td></tr>
+<tr><td><span class="mk">4</span></td><td>The alternative</td><td>The same prefix via the tunnel, valid (<code>*</code>) but not best: its local preference is the default, 100. It stays in BGP's table, ready.</td></tr>
+<tr><td><span class="mk">5</span></td><td>In the route table</td><td>Only the best path reaches the kernel's route table, which is what forwards packets. <code>proto bgp</code> marks it as learned, not typed.</td></tr>
+<tr><td><span class="mk">6</span></td><td>The traffic follows</td><td>Packets from the depot PC cross <code>onprem</code>, then 172.16.255.3: the circuit.</td></tr>
+</tbody></table></div>
+<p>Local preference affects only the traffic a network sends. Traffic coming back is decided by the other end's choice, so a design must set preferences at both ends. The lab's <code>azgw</code> also sets local preference 200 on the circuit, mirroring Azure, whose gateways prefer a route learned over ExpressRoute to the same prefix learned over a VPN. Microsoft advises giving ExpressRoute routes the higher preference on the on-premises side too, so that traffic goes and returns the same way. When the two directions differ, traffic is <dfn class="term">asymmetric</dfn>, and stateful firewalls (P01-T07) that see only half of each conversation drop it.</p>
+<p>Each side also controls what it announces, and that matters as much as what it prefers. An announcement is a promise to carry traffic for that range. A site that announces a broad summary, such as 10.0.0.0/8, attracts traffic for every address in it, including ranges it cannot reach; a site that announces a default route, 0.0.0.0/0, over ExpressRoute draws all of the VNet's internet-bound traffic back through the site. Every BGP session needs an agreed list of what each side will send and accept, and filters on both ends that enforce it. FRR's <code>no bgp ebgp-requires-policy</code> in the lab turns off a safety check that refuses to exchange routes until such filters exist; a production router should keep the check and have the filters.</p>
+
+<h3 id="c-failover">How failover happens, and how long it takes</h3>
+<p>When a circuit fails, a router learns of it in one of two ways. If its own interface goes down, because the cable or the line to the provider has failed, it withdraws the session at once. But on most circuits the interface stays up: the failure is somewhere in the provider's network or at the far end, and the router's link to the provider's equipment still shows a signal. Then the router learns of the failure only from BGP itself. Each side sends a small <dfn class="term">keepalive</dfn> message at a regular interval, and if nothing arrives within the <dfn class="term">hold time</dfn>, the session is torn down, and every route learned over it is withdrawn. The lab's <code>cut-circuit.sh</code> reproduces that kind of failure: <code>azgw</code> silently drops everything on the circuit while every interface stays up. A ping from the depot PC runs throughout:</p>
+<div class="code"><div class="code-head"><span>The circuit fails silently, default BGP timers · FRRouting 10.5.1, iputils 20250605 · captured 2 Dec 2026 in ubuntu:26.04.1 · vtysh output filtered with grep</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ ping -i 0.2 -w 230 -q 10.40.16.10        # in a second terminal, started first</span>
+<span class="cmd">$ bash cut-circuit.sh</span>
+<span class="out">circuit cut</span>
+<span class="cmt"># 30 seconds after the cut</span>
+<span class="cmd">$ vtysh -c 'show bgp summary' | grep -E "Neighbor|169.254|172.16"</span>
+<span class="out">Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc</span>
+<span class="out">169.254.21.2    4      65515        14        15        6    0    0 00:05:13            1        2 vpn</span>
+<span class="out hl">172.16.255.3    4      65515        20        29        6    0    0 00:00:48            1        2 circuit<span class="mk">1</span></span>
+<span class="cmt"># the ping in the second terminal ends after 230 s</span>
+<span class="out">--- 10.40.16.10 ping statistics ---</span>
+<span class="out hl">1128 packets transmitted, 328 received, 70.922% packet loss, time 229928ms<span class="mk">2</span></span>
+<span class="out">rtt min/avg/max/mdev = 0.088/0.147/2.518/0.132 ms</span>
+<span class="cmd">$ vtysh -c 'show bgp neighbors 172.16.255.3' | grep -E "Last reset|BGP state|Hold time"</span>
+<span class="out">  BGP state = Connect</span>
+<span class="out hl">  Hold time is 180 seconds, keepalive interval is 60 seconds<span class="mk">3</span></span>
+<span class="out hl">  Last reset 00:01:02,  Notification sent (Hold Timer Expired)<span class="mk">4</span></span>
+<span class="cmd">$ vtysh -c 'show ip bgp' | grep -A2 10.40.16.0</span>
+<span class="out hl"> *&gt;  10.40.16.0/24    169.254.21.2             0             0 65515 i<span class="mk">5</span></span>
+<span class="out">Displayed 2 routes and 2 total paths</span>
+<span class="cmd">$ traceroute -n -q 1 10.40.16.10</span>
+<span class="out">traceroute to 10.40.16.10 (10.40.16.10), 30 hops max, 60 byte packets</span>
+<span class="out"> 1  10.4.20.254  0.088 ms</span>
+<span class="out hl"> 2  169.254.21.2  0.060 ms<span class="mk">6</span></span>
+<span class="out"> 3  10.40.16.10  0.034 ms</span>
+<span class="cmd">$ tracepath -n 10.40.16.10</span>
+<span class="out"> 1?: [LOCALHOST]                      pmtu 1500</span>
+<span class="out"> 1:  10.4.20.254                                           0.079ms </span>
+<span class="out"> 1:  10.4.20.254                                           0.008ms </span>
+<span class="out hl"> 2:  10.4.20.254                                           0.007ms pmtu 1450<span class="mk">7</span></span>
+<span class="out"> 2:  169.254.21.2                                          0.050ms </span>
+<span class="out"> 3:  10.40.16.10                                           0.169ms reached</span>
+<span class="out">     Resume: pmtu 1450 hops 3 back 3 </span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>30 seconds into the outage</td><td>The circuit session still shows a prefix received, so it is still Established. Traffic is being sent into a dead circuit, and BGP does not know.</td></tr>
+<tr><td><span class="mk">2</span></td><td>The ping's account</td><td>Pings every 0.2 seconds for 230 seconds: 1,128 sent, 328 answered, so 800 lost, a gap of 800 × 0.2 = 160 seconds.</td></tr>
+<tr><td><span class="mk">3</span></td><td>The timers</td><td>FRR's defaults: keepalive every 60 seconds, hold time 180, the same as Cisco IOS routers use by default.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Hold Timer Expired</td><td>After 180 seconds without a keepalive, <code>onprem</code> gave up on the session. Because the last keepalive arrived some seconds before the cut, the outage was shorter than 180 seconds: anything from 120 to 180 is possible with these timers.</td></tr>
+<tr><td><span class="mk">5</span></td><td>The backup takes over</td><td>The tunnel's route, which was waiting, is now the only one and therefore best. The switch itself was immediate; the wait was all detection.</td></tr>
+<tr><td><span class="mk">6</span></td><td>Traffic follows</td><td>The second hop is now the tunnel's far end, 169.254.21.2.</td></tr>
+<tr><td><span class="mk">7</span></td><td>The path MTU changed</td><td>The new path carries 1,450-byte packets, not 1,500. Full-size packets that worked over the circuit now depend on path MTU discovery or MSS clamping (P01-T09), so a failover can expose an MTU problem that was hidden while the circuit worked.</td></tr>
+</tbody></table></div>
+<p>Shorter timers detect the failure sooner. With a keepalive every 3 seconds and a hold time of 9, set at both ends of the circuit session:</p>
+<div class="code"><div class="code-head"><span>The same failure with fast timers, then recovery · FRRouting 10.5.1 · captured 2 Dec 2026 in ubuntu:26.04.1 · vtysh output filtered with grep</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ bash fast-timers.sh</span>
+<span class="out">fast timers on</span>
+<span class="cmd">$ vtysh -c 'show bgp neighbors 172.16.255.3' | grep -E "BGP state|Hold time"</span>
+<span class="out">  BGP state = Established, up for 00:00:18</span>
+<span class="out hl">  Hold time is 9 seconds, keepalive interval is 3 seconds<span class="mk">1</span></span>
+<span class="cmd">$ ping -i 0.05 -w 25 -q 10.40.16.10        # in a second terminal, started first</span>
+<span class="cmd">$ bash cut-circuit.sh</span>
+<span class="out">circuit cut</span>
+<span class="cmt"># the ping in the second terminal ends after 25 s</span>
+<span class="out hl">446 packets transmitted, 323 received, 27.5785% packet loss, time 24968ms<span class="mk">2</span></span>
+<span class="out">rtt min/avg/max/mdev = 0.070/0.127/0.714/0.040 ms</span>
+<span class="cmd">$ vtysh -c 'show bgp neighbors 172.16.255.3' | grep "Last reset"</span>
+<span class="out hl">  Last reset 00:00:13,  Notification sent (Hold Timer Expired)<span class="mk">3</span></span>
+<span class="cmd">$ bash restore-circuit.sh</span>
+<span class="out">circuit restored</span>
+<span class="cmt"># 25 seconds after the restore</span>
+<span class="cmd">$ vtysh -c 'show bgp summary' | grep -E "Neighbor|169.254|172.16"</span>
+<span class="out">Neighbor        V         AS   MsgRcvd   MsgSent   TblVer  InQ OutQ  Up/Down State/PfxRcd   PfxSnt Desc</span>
+<span class="out">169.254.21.2    4      65515        43        44       26    0    0 00:14:09            1        2 vpn</span>
+<span class="out hl">172.16.255.3    4      65515       111       148       26    0    0 00:00:18            1        2 circuit<span class="mk">4</span></span>
+<span class="cmd">$ vtysh -c 'show ip bgp' | grep -A2 10.40.16.0</span>
+<span class="out hl"> *&gt;  10.40.16.0/24    172.16.255.3             0    200      0 65515 i<span class="mk">5</span></span>
+<span class="out"> *                    169.254.21.2             0             0 65515 i</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>9 and 3</td><td>The two ends agree the lower of their hold times; both were set to 9 here.</td></tr>
+<tr><td><span class="mk">2</span></td><td>The ping's account</td><td>Pings every 0.05 seconds: 446 sent, 323 answered, so 123 lost, a gap of about 6.15 seconds, against 160 with the defaults.</td></tr>
+<tr><td><span class="mk">3</span></td><td>The same cause</td><td>Hold Timer Expired again, after 9 seconds rather than 180.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Restored</td><td>After the circuit came back, the session re-established on its own; 18 seconds later it has one prefix again.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Failback</td><td>With local preference 200 back on offer, the circuit is best again and traffic has moved back automatically. Automatic failback is usually what is wanted, but a circuit that keeps failing and recovering will drag traffic back and forth each time.</td></tr>
+</tbody></table></div>
+<p>Very short hold times have a cost: a busy router that delays a few keepalives drops a healthy session. The standard answer is <dfn class="term">BFD</dfn> (Bidirectional Forwarding Detection), a separate, very light protocol in which the two routers exchange small packets many times a second and tell BGP the moment they stop, giving failure detection in well under a second without touching BGP's timers. Production circuits normally run BFD where both ends support it. This lab does not show it: BFD in this sandbox's containers did not reliably bring the BGP session down, so the measurements above use short BGP timers instead, which demonstrate the same principle.</p>
+<p>Detection is only the first part of a failover. The far end must also switch, which it does when it detects the failure itself or receives the withdrawal; traffic already inside the failed path is lost; and stateful devices on the new path, such as firewalls that saw the connection's start on the old path, may drop connections they do not recognise, so applications must reconnect. A failover measured with a ping, as here, is the best case.</p>
+
+<h3 id="c-overlap">Overlapping address ranges</h3>
+<p>Routing works only if every destination address means one place. When two networks that need to talk use the same range, a route to that range can point to only one of them. Merging organisations, partner connections and cloud networks all built from the same default range, such as 10.0.0.0/16, make this common. In the lab, RVW has acquired a company whose network includes 10.40.16.0/25, the lower half of the Azure range, and its router joins <code>onprem</code> by BGP:</p>
+<div class="code"><div class="code-head"><span>An acquired network that reuses part of the Azure range · FRRouting 10.5.1, iproute2 6.19.0 · captured 2 Dec 2026 in ubuntu:26.04.1 · show ip bgp from its column headings</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ bash add-acquired.sh</span>
+<span class="out">acquired up</span>
+<span class="cmd">$ vtysh -c 'show ip bgp' | sed -n '/Network/,$p'</span>
+<span class="out">     Network          Next Hop            Metric LocPrf Weight Path</span>
+<span class="out"> *&gt;  10.4.20.0/24     0.0.0.0                  0         32768 i</span>
+<span class="out hl"> *&gt;  10.40.16.0/24    172.16.255.3             0    200      0 65515 i<span class="mk">1</span></span>
+<span class="out"> *                    169.254.21.2             0             0 65515 i</span>
+<span class="out hl"> *&gt;  10.40.16.0/25    172.16.254.3             0             0 65020 i<span class="mk">2</span></span>
+<span class="out">Displayed 3 routes and 4 total paths</span>
+<span class="cmd">$ ip route get 10.40.16.10</span>
+<span class="out hl">10.40.16.10 via 172.16.254.3 dev eth3 src 172.16.254.2 uid 0 <span class="mk">3</span></span>
+<span class="out">    cache </span>
+<span class="cmd">$ ip route get 10.40.16.200</span>
+<span class="out hl">10.40.16.200 via 172.16.255.3 dev eth1 src 172.16.255.2 uid 0 <span class="mk">4</span></span>
+<span class="out">    cache </span>
+<span class="cmd">$ traceroute -n -q 1 10.40.16.10</span>
+<span class="out">traceroute to 10.40.16.10 (10.40.16.10), 30 hops max, 60 byte packets</span>
+<span class="out"> 1  10.4.20.254  0.091 ms</span>
+<span class="out hl"> 2  10.40.16.10  0.028 ms<span class="mk">5</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Azure's /24</td><td>Unchanged: best via the circuit.</td></tr>
+<tr><td><span class="mk">2</span></td><td>The acquired /25</td><td>A different prefix, so it is not compared with the /24: both are best, each for its own range.</td></tr>
+<tr><td><span class="mk">3</span></td><td>10.40.16.10</td><td>Routers use the longest matching prefix (P01-T07). The /25 is more specific than the /24, so traffic for the Azure VM's address now goes to the acquired company.</td></tr>
+<tr><td><span class="mk">4</span></td><td>10.40.16.200</td><td>Outside the /25, so it still goes to Azure. Half the VNet still works, which makes the fault confusing.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Two hops</td><td>The depot PC's traffic to "the Azure VM" ends at the acquired company's server after two hops, and gets an answer. Nothing reports an error.</td></tr>
+</tbody></table></div>
+<p>The overlap gave no error, no warning and no failed ping: traffic for half of one network silently went somewhere else. Platforms refuse it where they can see it: Azure will not peer two VNets whose address spaces overlap, and a VPN gateway's connection to a site whose range overlaps the VNet cannot route. The cure is to renumber one of the networks. Where that cannot happen quickly, NAT can present one side under a different range: Azure VPN Gateway supports NAT rules for this case, on the VpnGw2AZ size and above; Basic and VpnGw1AZ do not support them. NAT breaks anything that carries addresses inside its data and makes logs harder to follow, so it is a bridge to renumbering, not a substitute. The prevention is an address plan that covers every site and every cloud network (P01-T06).</p>
+
+<h3 id="c-hub">Hub and spoke: one connection shared by many networks</h3>
+<p>Organisations rarely have one VNet. Separate networks for production, testing and each major system are normal, and giving each its own gateway and circuit connection multiplies cost and configuration. The usual design is <dfn class="term">hub and spoke</dfn>: one <dfn class="term">hub</dfn> VNet holds the shared services, including the VPN or ExpressRoute gateway, a firewall and often DNS (the Domain Name System, P01-T11), and each workload's VNet, a <dfn class="term">spoke</dfn>, is joined to the hub by VNet peering. The hub's peering is set to "allow gateway transit" and each spoke's to "use remote gateways", so the spokes reach the site through the hub's gateway, and the gateway announces the spokes' ranges to the site by BGP.</p>
+<figure class="diagram" id="dg-hub">
+<svg viewBox="0 0 900 260" role="img" aria-labelledby="dgh-t dgh-d"><title id="dgh-t">Hub and spoke: spokes reach the site through the hub's gateway</title><desc id="dgh-d">On the left, RVW's sites connect by ExpressRoute and a backup VPN to the hub VNet 10.40.0.0/22, which holds the gateways and a firewall. Three spoke VNets, 10.40.16.0/22 meter data, 10.40.20.0/23 billing and 10.40.128.0/22 test, peer with the hub using allow gateway transit on the hub side and use remote gateways on the spoke side. Spokes do not reach each other directly through the hub: peering is not transitive, so spoke-to-spoke traffic needs routes through the hub's firewall. No range may overlap any other or any site.</desc>
+<rect class="svg-box" x="20" y="90" width="170" height="80" rx="10"/><text class="svg-tb" x="34" y="116">RVW sites</text><text class="svg-tm" x="34" y="140">10.4.0.0/16</text><text class="svg-tm" x="34" y="158">BGP AS 65010</text>
+<rect class="svg-acc" x="270" y="60" width="240" height="140" rx="10"/><text class="svg-tb" x="286" y="86">hub VNet 10.40.0.0/22</text><text class="svg-t" x="286" y="112">ExpressRoute gateway</text><text class="svg-t" x="286" y="134">VPN gateway (backup)</text><text class="svg-t" x="286" y="156">firewall</text><text class="svg-tm" x="286" y="180">peering: allow gateway transit</text>
+<rect class="svg-box" x="620" y="20" width="260" height="60" rx="10"/><text class="svg-tb" x="636" y="46">spoke: meter data</text><text class="svg-tm" x="636" y="66">10.40.16.0/22 · use remote gateways</text>
+<rect class="svg-box" x="620" y="100" width="260" height="60" rx="10"/><text class="svg-tb" x="636" y="126">spoke: billing</text><text class="svg-tm" x="636" y="146">10.40.20.0/23 · use remote gateways</text>
+<rect class="svg-box" x="620" y="180" width="260" height="60" rx="10"/><text class="svg-tb" x="636" y="206">spoke: test</text><text class="svg-tm" x="636" y="226">10.40.128.0/22 · use remote gateways</text>
+<path class="svg-line" d="M190 120 H270"/><path class="svg-line" d="M190 140 H270"/><text class="svg-tm" x="200" y="112">circuit</text><text class="svg-tm" x="200" y="160">VPN</text>
+<path class="svg-line" d="M510 100 L620 50"/><path class="svg-line" d="M510 130 H620"/><path class="svg-line" d="M510 160 L620 210"/>
+</svg>
+<figcaption>One gateway, one circuit, many networks. Notice that every range in the picture is distinct: the design depends on the address plan.</figcaption>
+</figure>
+<p>Three properties of peering shape the design. Peering is not transitive: two spokes peered with the same hub cannot reach each other through it unless routes send their traffic to something in the hub that forwards it, usually the firewall. Overlapping address spaces cannot be peered at all, so a spoke built from the same range as another network can never join. And the site sees every spoke through one connection, so the hub's gateway and circuit must be sized for all of them together. Azure Virtual WAN is Microsoft's managed version of the same pattern, with hubs that Microsoft runs and transit between spokes built in; the principles are identical. AWS builds the same shape with a Transit Gateway, and Google Cloud with a hub VPC (virtual private cloud).</p>
+
+<h4 id="c-artefacts">Artefacts table</h4>
+<div class="tw"><table><thead><tr><th>Artefact</th><th>What it shows</th><th>Where to find it</th></tr></thead><tbody>
+<tr><td>BGP summary</td><td>Each neighbor, its state, and how many prefixes it sent</td><td><code>show bgp summary</code> on the site router; the gateway's BGP peer status in Azure</td></tr>
+<tr><td>BGP table</td><td>Every path heard for each prefix, which is best, and why</td><td><code>show ip bgp</code>; the gateway's learned routes in Azure</td></tr>
+<tr><td>Effective routes</td><td>The routes a VM's network interface actually uses</td><td>Azure portal or <code>az network nic show-effective-route-table</code></td></tr>
+<tr><td>Circuit route table</td><td>What each of the circuit's two connections has learned</td><td>The ExpressRoute circuit's private peering in Azure</td></tr>
+<tr><td>Tunnel status and IKE logs</td><td>Whether the VPN is connected, and why negotiation failed</td><td>The VPN connection's status and the gateway's diagnostic logs</td></tr>
+<tr><td>Path MTU</td><td>The largest packet the current path carries</td><td><code>tracepath</code>, <code>ping -M do -s</code> (P01-T09)</td></tr>
+</tbody></table></div>
+
+<h3 id="key-terms">Key terms</h3>
+<dl class="defs">
+<dt>Site-to-site VPN</dt><dd>An encrypted tunnel across the internet between a site's device and a cloud gateway, usually IPsec.</dd>
+<dt>Private circuit</dt><dd>A dedicated connection into the cloud provider's network: ExpressRoute, Direct Connect, Cloud Interconnect.</dd>
+<dt>Peering location</dt><dd>A building where the cloud provider's network meets connectivity providers'.</dd>
+<dt>BGP</dt><dd>The routing protocol between autonomous systems; routers announce prefixes to neighbors and choose a best path for each.</dd>
+<dt>ASN</dt><dd>The number identifying an autonomous system; 64512 to 65534 are private.</dd>
+<dt>Local preference</dt><dd>A value set inside one network; the highest wins and decides which way that network sends traffic.</dd>
+<dt>Hold time</dt><dd>How long a BGP router waits without hearing from a neighbor before declaring the session down.</dd>
+<dt>BFD</dt><dd>A light protocol that detects a failed path in under a second and tells BGP.</dd>
+<dt>Asymmetric routing</dt><dd>Traffic leaving by one path and returning by another.</dd>
+<dt>Hub and spoke</dt><dd>One VNet holding the shared gateway and firewall, peered with each workload's VNet.</dd>
+</dl>
+
+<h3 id="build-up">From a requirement to a working connection: the steps</h3>
+<ol class="chain">
+<li><span class="c-name">Plan addresses</span><span class="c-desc">One plan for every site and cloud network, with no overlaps.</span></li>
+<li><span class="c-name">Size it</span><span class="c-desc">Bandwidth, delay, resilience, lead time and cost decide VPN, circuit or both.</span></li>
+<li><span class="c-name">Build the paths</span><span class="c-desc">Circuit through a provider, or tunnel to a gateway, into a hub.</span></li>
+<li><span class="c-name">Run BGP</span><span class="c-desc">Announce agreed prefixes, filter both ways, set preferences at both ends.</span></li>
+<li><span class="c-name">Prove failover</span><span class="c-desc">Cut each path and measure how long traffic stops and how it returns.</span></li>
+</ol>
+
+<h3 id="compare">Connection options compared</h3>
+<div class="tw"><table><thead><tr><th></th><th>Internet only</th><th>Site-to-site VPN</th><th>Private circuit</th><th>Circuit with VPN backup</th></tr></thead><tbody>
+<tr><td>Private addressing</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Bandwidth</td><td>Varies</td><td>Up to the gateway SKU; varies with the internet</td><td>Fixed, 50 Mbps to 10 Gbps (more with Direct)</td><td>Circuit's; the VPN's during failure</td></tr>
+<tr><td>Delay and jitter (variation in delay)</td><td>Varies</td><td>Varies</td><td>Consistent</td><td>Consistent, worse during failure</td></tr>
+<tr><td>Encryption</td><td>In each application</td><td>Yes, IPsec</td><td>No, unless added</td><td>Mixed</td></tr>
+<tr><td>Lead time</td><td>None</td><td>Hours to days</td><td>Weeks to months</td><td>As the circuit</td></tr>
+<tr><td>Typical Azure cost a month</td><td>Data out only</td><td>£117 to £2,238 gateway, plus data out</td><td>Circuit, gateway, data, plus the provider</td><td>Both</td></tr>
+<tr><td>Main weakness</td><td>No private network</td><td>Internet's variability</td><td>Single building, cost, lead time</td><td>Complexity; asymmetry if preferences are wrong</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 02 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 02</div><h2 id="why">Why it matters to an architect</h2><p class="tagline">The connection to the cloud is often the one component every workload shares</p></div>
+<p>Once an organisation runs systems in a cloud that still need its own sites (users in offices, control systems at treatment works, a data centre that has not been migrated), every one of those systems depends on the hybrid connection. It is a shared component with a long lead time, a monthly cost that runs for years and a failure mode that affects everything at once. Choosing between a VPN and a private circuit, deciding whether to pay for a backup path, and setting the routing so that failover happens in seconds rather than minutes are architecture decisions, and they are expensive to change after systems depend on them: a circuit can take months to order, and renumbering a network that overlaps another can take longer.</p>
+<p>The decision is also easy to get wrong in both directions. A VPN chosen to save money may be fine for months and then fail an audit, or a payroll run, when the internet path is congested. A circuit chosen for its predictability may sit at 5% utilisation with an unused backup that has never been tested. An architect who can state the bandwidth, resilience and cost requirement, map it to the options with their real prices and limits, and specify how routing will prefer and fail over between them, turns a procurement argument into a design with numbers behind it.</p>
+</section>
+
+<!-- 03 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 03</div><h2 id="experts">How experts think about it</h2><p class="tagline">The questions they ask before choosing a connection</p></div>
+<ol>
+<li><strong>What traffic, how much, and how steady?</strong> Peak and average bandwidth, monthly volume in each direction, and whether delay must be consistent (voice, control systems, database replication) or merely low on average.</li>
+<li><strong>What happens to the business if it stops, and for how long is tolerable?</strong> That sets whether a backup path is needed and how fast failover must be.</li>
+<li><strong>What do the two paths have in common?</strong> The same building, the same provider, the same duct in the street: anything shared fails together.</li>
+<li><strong>Which way will traffic go, in both directions, in every state?</strong> Normal, circuit failed, VPN failed: the routes and preferences at each end must give the same answer.</li>
+<li><strong>Do the address ranges collide with anything, now or after the next acquisition?</strong></li>
+<li><strong>What does it cost over the contract, including the parts not on the cloud bill?</strong> The provider's circuit, the site's routers and their support, and the data charges.</li>
+</ol>
+<p>The beginner asks "VPN or ExpressRoute?" and compares the gateway prices. The expert starts from the requirement and the failure modes, treats the choice as a combination (a circuit, a second circuit, a VPN as backup, or a VPN alone), and judges each by what it does when something breaks. The expert also distrusts headline figures: a gateway's throughput is a benchmark for all tunnels together, a circuit's 99.95% service level agreement (SLA) covers Microsoft's part only, and a backup path that has never carried production traffic is a hope rather than a backup.</p>
+<div class="callout frame" id="expert-frame"><div class="clabel">Expert frame</div>
+<p>Think of deliveries between a depot and a warehouse. The public roads (the internet) are free to use and go everywhere, but journey times vary with traffic; a VPN is an armoured van on those roads, so nobody can see the goods, but it is stuck in the same traffic. A private circuit is a dedicated private road between the two: predictable, fast, expensive to build, and slow to get planning permission for. BGP is the dispatcher's board listing which routes are open, and local preference is the standing instruction "use the private road when it is open". The hold timer is how long the dispatcher waits for a driver's check-in call before assuming the road is closed.</p>
+<p class="limit">Where the analogy breaks: a closed road is obvious to every driver, but a failed circuit often looks open from both ends, and traffic keeps being sent into it until the check-ins stop arriving.</p>
+</div>
+</section>
+
+<!-- 04 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 04</div><h2 id="examples">Worked examples</h2><p class="tagline">Choosing a connection for a stated requirement, designing the routing between two paths, and joining an acquired company</p></div>
+<h3 id="ex-choose">Choosing RVW's connection to Azure</h3>
+<p>RVW is moving its customer billing and asset systems to Azure UK South. The requirement, agreed with the operations director: up to 300 Mbps at peak between the head office data centre and Azure; about 5,000 GB a month leaving Azure towards the office (reports, replication and user traffic), with less going the other way; the connection must survive the failure of any single component with no more than a minute's interruption; consistent delay matters for the database replication; and the budget for Azure-side connectivity is about £700 a month, with the provider's charges in a separate telecoms budget. Four options, priced from the tables in Section 01 (UK South and Zone 1, December 2026, 730 hours a month):</p>
+<div class="tw"><table><thead><tr><th>Option</th><th>What is built</th><th>Azure cost a month</th><th>Meets the requirement?</th></tr></thead><tbody>
+<tr><td>A. VPN only</td><td>VpnGw2AZ gateway (£300.61); 4,900 GB of internet data out after the first 100 GB free, at about £0.067 a GB (£327.93)</td><td>about £628.54</td><td>Bandwidth yes; consistent delay no; no protection from the office's internet line failing unless the office has two</td></tr>
+<tr><td>B. Circuit, VPN backup</td><td>500 Mbps Standard metered circuit (£221.13); 5,000 GB at £0.0191 (£95.50); ErGw1AZ (£200.97); VpnGw1AZ as backup (£116.87)</td><td>£634.47, plus the provider</td><td>Yes, if the VPN uses a different building entry and provider from the circuit</td></tr>
+<tr><td>C. Local circuit</td><td>1 Gbps Local, data included (£915.02); ErGw1AZ (£200.97); VpnGw1AZ backup (£116.87)</td><td>£1,232.86, plus the provider</td><td>Yes, but over budget at this volume</td></tr>
+<tr><td>D. Larger metered circuit</td><td>1 Gbps Standard metered (£332.46); data (£95.50); ErGw1AZ (£200.97); no backup</td><td>£628.93, plus the provider</td><td>No: a single circuit in one peering location fails the resilience requirement</td></tr>
+</tbody></table></div>
+<p>The working behind the choice:</p>
+<ol>
+<li><strong>Bandwidth.</strong> 300 Mbps peak fits a 500 Mbps circuit with headroom for growth, or a VpnGw1AZ gateway's 650 Mbps benchmark in normal conditions. During a circuit failure, the VPN must carry the load: VpnGw1AZ's figure is a total for all tunnels in good conditions, so the backup will carry 300 Mbps only if the office's internet line can, and that should be tested, not assumed.</li>
+<li><strong>Consistency.</strong> Replication needs predictable delay, which a VPN cannot promise because it crosses the internet. That rules out A as the primary path.</li>
+<li><strong>Resilience.</strong> One circuit has two connections to two MSEEs, but both end in the same peering location and usually come from the same provider. Option B's VPN, over the office's internet line, gives a second path through different infrastructure. It meets "any single component" only if the internet line enters the building by a different route from the circuit and comes from a different provider, which must be checked with both.</li>
+<li><strong>Failover time.</strong> One minute rules out default BGP timers, which Section 01 measured at 160 seconds. BFD on the circuit, or shorter BGP timers where it is not available, are part of the design.</li>
+<li><strong>Cost.</strong> B costs £634.47 a month on the Azure bill, within budget, plus the provider's charge. Option C's Local plan pays for itself only when the data out exceeds about 30,500 GB a month (the £582.56 difference between the 1 Gbps Local and metered circuits, divided by £0.0191), six times RVW's volume. Unlimited plans compare the same way: at 1 Gbps, unlimited costs £4,013.87 a month more than metered, which buys about 210,000 GB, two-thirds of what a 1 Gbps circuit can carry if it runs flat out all month.</li>
+</ol>
+<p>The recommendation is B, recorded with its assumptions: the provider's charge and lead time come from quotes; the VPN backup's capacity is tested at acceptance; and the volume is reviewed after six months, because a doubling of data out would change the comparison with Local. The 99.95% SLA that Microsoft offers for both ExpressRoute and VPN gateways allows about 21.9 minutes of downtime a month on each, and covers only the Azure side; the provider's SLA covers the circuit, and nobody's SLA covers the office's internet line.</p>
+
+<h3 id="ex-bgp">Designing the routing between the circuit and the VPN</h3>
+<p>Option B gives two paths between the same two networks, and BGP runs over both. The design has to answer three questions for each direction: which path is used normally, what happens when the circuit fails, and what happens when it comes back.</p>
+<ol>
+<li><strong>Azure to the office.</strong> Azure's gateways prefer ExpressRoute routes over VPN routes for the same prefix, so nothing is needed to prefer the circuit. If the office announces a more specific range over the VPN than over the circuit, though, the longer prefix wins regardless of preference, so both paths must announce identical prefixes.</li>
+<li><strong>The office to Azure.</strong> The office router hears the VNet ranges over both sessions. It must prefer the circuit, or traffic leaves by the VPN and returns by the circuit: asymmetric, and dropped by any stateful firewall at the office that sees only one direction. Setting local preference 200 on routes learned over the circuit, as the lab does, is the standard way.</li>
+<li><strong>Making the VPN obviously second.</strong> Some designs also make the office's VPN announcements less attractive by prepending its ASN, so the AS path is longer. Azure's own ExpressRoute preference makes this unnecessary for Azure, but it protects against mistakes and documents the intent.</li>
+<li><strong>Detection.</strong> BFD on the circuit's sessions where the provider and router support it; otherwise shorter timers on the circuit sessions, tested against the router's load. The VPN's own session can keep the defaults: it is the path that is used when the circuit has gone.</li>
+<li><strong>Failback.</strong> When the circuit recovers, the routes with local preference 200 return and traffic moves back. If the circuit is unstable, damping the failback, for example by delaying the session's return until it has been stable for some minutes, avoids traffic swinging between paths. Agree which behaviour is wanted with operations.</li>
+<li><strong>Filters.</strong> The office announces only its own summarised ranges and accepts only the VNet ranges, and never announces a default route unless forced tunnelling of internet traffic through the office is intended.</li>
+</ol>
+<p>The acceptance test is the lab's, done for real in a maintenance window: cut the circuit by shutting the router's interface or asking the provider, measure the interruption with a continuous ping and a real application transaction, confirm traffic returns by the same path it leaves, then restore and measure the failback. Do it again every year, and after every change to either path.</p>
+
+<h3 id="ex-acquired">Joining an acquired company with an overlapping range</h3>
+<p>RVW acquires a small water services company with 40 staff, one office and one server room. Its network uses 10.40.16.0/24 for servers, the same range as RVW's production spoke in Azure, because both took a common default. The business wants the new staff on RVW's systems within a month.</p>
+<ol>
+<li><strong>Find the overlap before connecting anything.</strong> Compare the acquired network's ranges with RVW's address plan. Here the conflict is exact: 10.40.16.0/24 on both sides. Connecting it as the lab did would send traffic for part of Azure to the acquired company, silently.</li>
+<li><strong>Decide which side moves.</strong> Renumbering RVW's production spoke would disrupt every RVW system. The acquired company's server room has a dozen servers; renumbering it is the smaller job, but it takes weeks of testing.</li>
+<li><strong>Bridge the gap with NAT.</strong> For the first month, the acquired office connects by its own site-to-site VPN to RVW's hub. NAT rules need the VpnGw2AZ size or above, so RVW resizes its VpnGw1AZ gateway for the bridge, and a NAT rule on it presents its 10.40.16.0/24 to RVW as an unused range, say 10.4.96.0/24. RVW's systems reach the acquired servers at the translated addresses. Applications that embed addresses, such as some file-sharing and directory protocols, are tested first.</li>
+<li><strong>Renumber, then remove the NAT.</strong> Give the acquired company a range from RVW's plan (10.4.96.0/24 is the natural choice, so translated names already point at the final addresses), move the servers, update DNS, and remove the NAT rule.</li>
+<li><strong>Fix the cause.</strong> Add every network to the address plan, and require that new cloud networks take ranges from it, never a tool's default.</li>
+</ol>
+<p>The cost of the bridge is modest, a VPN connection and £183.74 a month more for the larger gateway while it lasts (£300.61 against £116.87), but the cost of skipping step 1 would have been an outage that looked like a fault in Azure and was found, if at all, by someone running <code>ip route get</code>.</p>
+</section>
+
+<!-- 05 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">From a bandwidth, resilience and cost requirement to a connection design</p></div>
+<p>The inputs are the traffic (peak and average bandwidth, monthly volume each way, sensitivity to delay), the tolerable interruption, the sites and their existing lines, the address plan, the budget for both the cloud bill and the providers, and the date by which it must work. The decisions:</p>
+<ol>
+<li><strong>Whether a private connection is needed at all.</strong> If every system is reached at public endpoints with encryption and strong identity (P05), the internet may be enough. Private connectivity is needed when private addresses must be reachable, or when policy requires traffic to stay off the internet.</li>
+<li><strong>VPN or circuit as the primary path.</strong> A VPN when bandwidth is modest, delay can vary, lead time is short or budget is tight; a circuit when bandwidth is high, delay must be consistent, or volumes make metered data cheaper than internet data out. Lead time often decides it: a VPN can be working this week, a circuit may take three months.</li>
+<li><strong>How resilient.</strong> One VPN gateway in an AZ SKU already runs as two instances, and active-active mode, with two tunnels from the site, protects against one instance failing. A circuit alone is not resilient to its peering location failing. A VPN backup to a circuit is the usual economical answer; two circuits in two peering locations, from different providers, is the answer when the VPN's capacity or variability is not acceptable even for a few hours.</li>
+<li><strong>The SKU and plan.</strong> The smallest VPN SKU whose throughput, with margin, covers the peak, remembering that Basic cannot run BGP. For circuits, metered unless volume is high enough to make unlimited or Local cheaper; the arithmetic is the difference in monthly charges divided by the per-gigabyte rate.</li>
+<li><strong>The routing design.</strong> Identical prefixes on both paths, local preference at the site for the circuit, filters both ways, BFD or short timers on the primary, and a decision about failback.</li>
+<li><strong>The topology.</strong> Hub and spoke (or Virtual WAN) so that one gateway serves every VNet; spokes from the address plan.</li>
+</ol>
+<p>Worked: a depot needs 20 Mbps to Azure for business systems and can tolerate an hour's outage. The answer is a VPN from the depot's internet line to the hub's existing gateway: another site-to-site tunnel, within the ten included, costs nothing extra, and data out at the depot's volumes costs a few pounds a month. A circuit for this depot, even at 50 Mbps for £41.94 a month on the Azure side, would need its own provider circuit and weeks of lead time for no requirement it meets. At the other extreme, a data centre replicating 40 TB a month needs a circuit; at that volume a 1 Gbps Local circuit, at £915.02 a month with data included, costs less than the same circuit metered (£332.46 plus about £764 of data), provided a peering location near the region is usable.</p>
+<p>AWS offers the same choices with different prices. A Site-to-Site VPN connection costs US$0.05 an hour (about US$36.50 a month) and has two tunnels, each up to 1.25 Gbps, or up to 5 Gbps with the Large Bandwidth Tunnels option introduced in November 2025; Direct Connect dedicated ports cost US$0.30 an hour for 1 Gbps and US$2.25 an hour for 10 Gbps outside Japan, with hosted connections, shared through a partner, from US$0.03 an hour at 50 Mbps. Data into AWS is free on both, and data out is charged at Direct Connect's lower rates on a circuit. AWS announced flat-rate Direct Connect pricing in September 2026; check the current pricing page before comparing.</p>
+</section>
+
+<!-- 06 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 06</div><h2 id="fails">How it fails</h2><p class="tagline">What you see, what is happening, how to confirm and fix it</p></div>
+<div class="fcard" id="f-asym"><div class="fcard-head"><span class="fname">Some connections fail through the office firewall; others work</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>After a VPN was added as a backup to a circuit, some users' sessions to Azure applications stall or reset, and the office firewall's logs show dropped packets with no matching connection. Pings work.</p></div>
+<div><span class="fl">What is actually happening</span><p>Asymmetric routing. Azure prefers the circuit for traffic to the office, but the office router has no preference set, or prefers the VPN for some prefixes, so requests leave by one path and replies return by the other. A stateful firewall that sees only half of a TCP conversation drops it.</p></div>
+<div><span class="fl">How to confirm</span><p>On the office router, <code>show ip bgp</code> for a VNet prefix: if the best path is via the VPN while the circuit is up, outbound traffic uses the VPN. Compare with the gateway's learned routes and the VM's effective routes for the return path.</p></div>
+<div><span class="fl">Fix</span><p>Set a higher local preference on routes learned over the circuit at the office, and make both paths announce identical prefixes.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Write the expected path for each direction into the design, and test both directions in every state at acceptance (<a href="#ex-bgp">Section 04</a>).</p></div>
+</div></div>
+
+<div class="fcard" id="f-slowfail"><div class="fcard-head"><span class="fname">The backup works, but only after three minutes</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>A circuit failure stops all traffic to Azure for two to three minutes before the VPN takes over. Applications time out, sessions are lost and the incident looks like a total outage, even though the backup worked as designed.</p></div>
+<div><span class="fl">What is actually happening</span><p>The circuit failed somewhere in the provider's network, so the router's interface stayed up, and BGP noticed only when its 180-second hold time expired. Section 01's lab measured 160 seconds.</p></div>
+<div><span class="fl">How to confirm</span><p>The router's log shows the session reset with "Hold Timer Expired", and <code>show bgp neighbors</code> shows hold time 180, keepalive 60, and no BFD.</p></div>
+<div><span class="fl">Fix</span><p>Enable BFD on the circuit's BGP sessions where the provider and router support it, or reduce the hold time on those sessions to seconds.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>State the tolerable interruption as a requirement, and measure failover at acceptance with a continuous ping, as the lab does.</p></div>
+</div></div>
+
+<div class="fcard" id="f-prefix"><div class="fcard-head"><span class="fname">The circuit drops after a routing change at the office</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Minutes after a network change at the data centre, every route over ExpressRoute disappears. The circuit's status is fine, but the BGP sessions on both connections are down, and come back down each time they are restarted.</p></div>
+<div><span class="fl">What is actually happening</span><p>The change leaked the data centre's internal routes into BGP towards Azure, and the number of prefixes exceeded the private peering limit: 4,000 on a Standard circuit, 10,000 with Premium. Microsoft drops the session when the limit is exceeded, on both connections at once.</p></div>
+<div><span class="fl">How to confirm</span><p>Count the prefixes the office router is sending (<code>show bgp neighbors … advertised-routes</code>); the circuit's route table in Azure is empty, and the router's log shows the session closed by the neighbor.</p></div>
+<div><span class="fl">Fix</span><p>Remove the leaked routes and announce summaries, then restart the sessions.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>An outbound filter that allows only the agreed summary prefixes, and a maximum-prefix limit on the router's side that alerts before Microsoft's limit is reached.</p></div>
+</div></div>
+
+<div class="fcard" id="f-shared"><div class="fcard-head"><span class="fname">The circuit and its backup fail together</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Nothing, until roadworks outside the office cut a duct, and the circuit and the internet line that carries the VPN backup both fail at the same moment. The design said there were two paths.</p></div>
+<div><span class="fl">What is actually happening</span><p>Both services were ordered from different suppliers, but both suppliers rented capacity on the same physical cables into the building. The paths were separate on paper and shared underground. The same can happen with two circuits from one provider, or two circuits into one peering location.</p></div>
+<div><span class="fl">How to confirm</span><p>Ask each provider for the route of its service from the building to its network (route diversity information), and compare the building entry points, ducts and exchanges.</p></div>
+<div><span class="fl">Fix</span><p>Order one of the services with a guaranteed diverse route, or from a provider with physically separate infrastructure, and with a separate building entry.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Make physical diversity a stated requirement in the order, with the route documented, and recheck it when either service is changed.</p></div>
+</div></div>
+
+<div class="fcard" id="f-overlap"><div class="fcard-head"><span class="fname">Half of a VNet becomes unreachable from one site</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Users at the head office can reach some Azure VMs but not others in the same subnet. Those they cannot reach answer pings, but applications on them do not respond as expected. Nothing has changed in Azure.</p></div>
+<div><span class="fl">What is actually happening</span><p>A new network, from an acquisition or a partner, was connected to the office router and announces a more specific prefix inside the VNet's range. Longest-prefix matching sends traffic for those addresses to the new network, where other machines answer.</p></div>
+<div><span class="fl">How to confirm</span><p><code>ip route get</code> or <code>show ip route</code> for an affected address on the office router gives a next hop that is not the circuit; <code>traceroute</code> ends in too few hops (<a href="#c-overlap">Section 01</a>).</p></div>
+<div><span class="fl">Fix</span><p>Filter the overlapping prefix from the new network at once, then bridge with NAT and renumber (<a href="#ex-acquired">Section 04</a>).</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Accept from every BGP neighbor only the prefixes agreed for it, and check every new network against the address plan before connecting it.</p></div>
+</div></div>
+</section>
+
+<!-- 07 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 07</div><h2 id="antipatterns">Anti-patterns</h2><p class="tagline">Habits that make hybrid connections fragile or expensive</p></div>
+<div class="ap"><div class="ap-label">The untested backup</div><div class="ap-title">"We have a VPN as backup, so we are resilient."</div>
+<p class="ap-row"><b>Assumption:</b> a backup that is configured will work when needed.</p>
+<p class="ap-row"><b>Damage:</b> the VPN's pre-shared key expired, its gateway was resized, the office firewall was replaced, or its routes were never preferred correctly; on the day the circuit fails, the backup does not carry traffic, or carries only part of it. The organisation discovers it during an outage.</p>
+<p class="ap-fix"><b>Fix:</b> test failover at acceptance and at least yearly, measuring interruption and capacity; monitor the backup's BGP session and alert when it is down, even while the circuit works.</p></div>
+
+<div class="ap"><div class="ap-label">The default range</div><div class="ap-title">"Use the address range the template suggests."</div>
+<p class="ap-row"><b>Assumption:</b> a cloud network is isolated, so its addresses do not matter.</p>
+<p class="ap-row"><b>Damage:</b> every team's VNet ends up as 10.0.0.0/16 or similar, and the first time two of them, or one and a site, need to connect, they cannot: peering refuses overlapping spaces and routing cannot tell them apart. Renumbering a live network costs weeks.</p>
+<p class="ap-fix"><b>Fix:</b> one address plan for every site and cloud network, enforced by policy (for example, Azure Policy restricting VNet address spaces) and consulted before every new network (P01-T06).</p></div>
+
+<div class="ap"><div class="ap-label">Announcing everything</div><div class="ap-title">"Send all our routes to Azure; let BGP sort it out."</div>
+<p class="ap-row"><b>Assumption:</b> more routes are harmless and give Azure the full picture.</p>
+<p class="ap-row"><b>Damage:</b> internal routes push the circuit past its prefix limit and drop the session; a default route pulls all the VNet's internet traffic through the office; a broad summary attracts traffic for ranges the office cannot reach. Each turns a routine change at the office into an Azure outage.</p>
+<p class="ap-fix"><b>Fix:</b> agree a short list of summary prefixes for each direction, enforce it with filters on the office router, and set a maximum-prefix alert.</p></div>
+</section>
+
+<!-- 08 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 08</div><h2 id="assess">How to assess and investigate</h2><p class="tagline">Reviewing a hybrid design, then the evidence for a connection that is misbehaving</p></div>
+<h3 id="as-design">Assessing a hybrid connectivity design</h3>
+<ol class="diag">
+<li><p class="dq">Is there a stated requirement?</p>The design document's bandwidth, volume, delay and interruption figures.<p class="dread"><b>Judge:</b> numbers agreed with the business, not adjectives such as "resilient" and "fast".</p></li>
+<li><p class="dq">What do the paths share?</p>Provider route diversity documents, peering locations, building entries.<p class="dread"><b>Judge:</b> no single building, duct, provider or device whose failure stops both paths, or that risk accepted in writing.</p></li>
+<li><p class="dq">Is routing symmetric in every state?</p>BGP configuration at both ends, Azure's learned routes.<p class="dread"><b>Judge:</b> identical prefixes on both paths; the circuit preferred at both ends; behaviour written down for each failure.</p></li>
+<li><p class="dq">How long does failover take?</p>BFD and timer settings; the last failover test.<p class="dread"><b>Judge:</b> measured interruption within the requirement, tested within the last year.</p></li>
+<li><p class="dq">What is announced and accepted?</p>Prefix lists and route maps on the site router.<p class="dread"><b>Judge:</b> explicit filters both ways; prefix counts well under 4,000 (or 10,000 with Premium); no unintended default route.</p></li>
+<li><p class="dq">Do any ranges overlap?</p>The address plan against every connected network.<p class="dread"><b>Judge:</b> none, or documented NAT with a renumbering date.</p></li>
+<li><p class="dq">Is the MTU handled on the VPN?</p>Device configuration.<p class="dread"><b>Judge:</b> MSS clamped to 1,350 and a full-size test at acceptance (P01-T09).</p></li>
+</ol>
+
+<h3 id="as-run">Evidence for each question</h3>
+<div class="tw"><table><thead><tr><th>Question</th><th>Site router (FRR, Cisco and similar)</th><th>Azure</th><th>AWS</th></tr></thead><tbody>
+<tr><td>Are the sessions up?</td><td><code>show bgp summary</code></td><td>VPN connection status; gateway BGP peer status; circuit provider status</td><td>VPN tunnel state; Direct Connect virtual interface BGP status</td></tr>
+<tr><td>Which routes were learned?</td><td><code>show ip bgp</code></td><td>Gateway learned routes; circuit route table</td><td>Route tables with propagated routes</td></tr>
+<tr><td>What did we announce?</td><td><code>show bgp neighbors … advertised-routes</code></td><td>Gateway advertised routes</td><td>Virtual interface received routes</td></tr>
+<tr><td>Which path does a packet take?</td><td><code>ip route get</code>, <code>traceroute</code></td><td>VM effective routes; Network Watcher next hop</td><td>Reachability Analyzer</td></tr>
+<tr><td>Why did a session drop?</td><td>Router log: hold timer, notification received</td><td>Gateway diagnostic logs (IKE, routing)</td><td>VPN tunnel logs</td></tr>
+<tr><td>How fast is failover?</td><td>A continuous ping and a real transaction during a test</td><td>Connection Monitor (P01-T08)</td><td>CloudWatch tunnel metrics</td></tr>
+</tbody></table></div>
+<p>The investigation of a hybrid problem usually runs from the outside in. Is each session established? Did each side learn what it should, and only that? Which path is best for the failing destination, from each end? Then, as in P01-T09, test the path a packet actually takes from the machine that is failing. Most hybrid faults are visible in the first two questions: a session that is down, or a route that should not be there.</p>
+<p>Record a baseline when the connection is healthy: the prefix counts each way, the best path for each VNet range, the path MTU over each path and the failover time. Most of these questions are then answered by comparison with the baseline rather than from first principles, and an unexpected change in a prefix count is an early warning of a leak.</p>
+</section>
+
+<!-- 09 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 09</div><h2 id="security-cost">Security, cost and compliance</h2><p class="tagline">What each option exposes, what it costs over a contract, and what regulators expect</p></div>
+<p><strong>Security.</strong> A private circuit keeps traffic off the internet, but ExpressRoute does not encrypt it: the provider's network carries it as it is. Where the data or the policy needs encryption in transit, run IPsec over the circuit, use MACsec (link-layer encryption, available on ExpressRoute Direct ports) or rely on encryption in each application (P01-T13). A VPN encrypts by design, but its strength depends on the parameters both ends accept; use the strongest Azure supports and the device can run, and prefer certificates or long, rotated pre-shared keys. Every hybrid connection also extends the organisation's network, and its attack surface, into the cloud and back: filter at the hub's firewall so that a compromised machine at a site cannot reach every VNet, and treat a partner's connection as untrusted. BGP filters are a security control too, because an accepted route redirects traffic.</p>
+<p><strong>Cost.</strong> The Azure bill shows gateways and data; the provider's circuit, the site routers and their support contracts do not appear there and are often larger. Compare options over the contract term, typically three years: Option B in Section 04 is £634.47 a month on Azure, £22,840.92 over three years, before the provider. Gateways are charged by the hour whether or not traffic flows, so a gateway built for a test should be deleted, not left idle. Metered against unlimited or Local is a volume calculation, worth repeating when volumes change.</p>
+<p><strong>Compliance.</strong> The National Cyber Security Centre's (NCSC's) Cyber Assessment Framework (CAF), which RVW reports against as an operator of an essential service under the Network and Information Systems (NIS) Regulations, expects resilient networks and systems; a documented, tested failover with physically diverse paths is evidence for it. Traffic between RVW's sites and UK South stays in the UK on a circuit to a UK peering location, which helps where data residency matters, though the SLA, contract and Microsoft's own processing terms decide what is promised. Records of who changed routing and when belong in the change log. This is information, not legal advice.</p>
+</section>
+
+<!-- 10 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 10</div><h2 id="project">Hands-on project</h2><p class="tagline">Build two paths between a depot and a cloud network, fail one, and measure what happens</p></div>
+<div class="project"><span class="tag">Project · 75 minutes · £0</span>
+<h3 id="proj">A circuit, a backup and an acquisition</h3>
+<p class="pmeta">Needs: Docker Desktop (or Docker Engine on Linux) at the current release, a terminal and about 500 MB of disk. Runs locally, so nothing is billed. The commands are for Bash; on Windows, run them in a WSL (Windows Subsystem for Linux) terminal. The lab image is built from <code>ubuntu:26.04</code> with <code>apt-get upgrade</code> (syllabus S6). Before each failure, write down what you expect to happen and how long you expect the interruption to be.</p>
+<ol class="psteps">
+<li><strong>Build the lab image.</strong> In an empty folder, save the Dockerfile below and run <code>docker build -t p10lab .</code>.</li>
+<li><strong>Start the lab.</strong> Save <code>up.sh</code>, the two FRR configuration files and the scripts after them in the same folder, then run <code>bash up.sh</code> and wait 20 seconds for BGP to settle. It builds <a href="#dg-lab">Section 01's lab</a>: four networks, four containers, the VXLAN tunnel and the BGP routers. The two <code>-o</code> options on each network stop Docker blocking and rewriting traffic routed between its networks, as in P01-T07.</li>
+<li><strong>Read BGP.</strong> Run <code>docker exec onprem vtysh -c 'show bgp summary'</code> and <code>docker exec onprem vtysh -c 'show ip bgp'</code>, then the same on <code>azgw</code>. For each router, note which path is best for the other side's network and why. Run <code>docker exec depot-pc traceroute -n -q 1 10.40.16.10</code> to see the path taken, and <code>docker exec azgw ip route get 10.4.20.15</code> to check that replies come back the same way.</li>
+<li><strong>Look inside the tunnel.</strong> <code>docker exec onprem ip link show vpn0</code> gives the tunnel's MTU. In a second terminal, run <code>docker exec onprem tcpdump -n -v -c 2 -i eth2 udp port 4789</code>, then <code>docker exec onprem ping -c 1 169.254.21.2</code>. Work out the overhead from the two lengths, and note what you can read that an IPsec tunnel would hide.</li>
+<li><strong>Fail the circuit with default timers.</strong> In the second terminal, start <code>docker exec depot-pc ping -i 0.2 -w 230 -q 10.40.16.10</code>. Two seconds later run <code>bash cut-circuit.sh</code>, and after 30 seconds <code>docker exec onprem vtysh -c 'show bgp summary'</code>. When the ping finishes, calculate the outage from the packets lost, then read <code>show ip bgp</code> and run <code>docker exec depot-pc tracepath -n 10.40.16.10</code>. Expect between 120 and 180 seconds.</li>
+<li><strong>Restore, shorten the timers and fail it again.</strong> <code>bash restore-circuit.sh</code>, wait 15 seconds and confirm the circuit is best again. Then <code>bash fast-timers.sh</code>, wait 15 seconds, start <code>docker exec depot-pc ping -i 0.05 -w 25 -q 10.40.16.10</code>, cut the circuit two seconds later and calculate the outage again. Expect between 6 and 9 seconds. Restore the circuit and watch traffic fail back.</li>
+<li><strong>Connect the acquired company.</strong> <code>bash add-acquired.sh</code>, wait 15 seconds, then on <code>onprem</code> run <code>vtysh -c 'show ip bgp'</code>, <code>ip route get 10.40.16.10</code> and <code>ip route get 10.40.16.200</code>, and from the depot PC <code>traceroute -n -q 1 10.40.16.10</code>. Then stop the overlap at the border: on <code>onprem</code>, create a prefix list that denies 10.40.16.0/24 and anything inside it from the acquired neighbor and permits the rest, apply it inbound to 172.16.254.3, and confirm the depot PC reaches Azure again.</li>
+<li><strong>Tear down.</strong> <code>bash down.sh</code>, then <code>docker image rm p10lab</code>, then <code>docker network ls</code> to confirm only <code>bridge</code>, <code>host</code> and <code>none</code> remain.</li>
+</ol>
+<div class="code"><div class="code-head"><span>Dockerfile · the lab image · RUN line tested 2 Dec 2026</span><span class="lang">dockerfile</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">FROM ubuntu:26.04</span>
+<span class="cmd">ENV DEBIAN_FRONTEND=noninteractive</span>
+<span class="cmd">RUN apt-get update &amp;&amp; apt-get upgrade -y &amp;&amp; \</span>
+<span class="cmd">    apt-get install -y --no-install-recommends frr nftables iproute2 iputils-ping iputils-tracepath \</span>
+<span class="cmd">      tcpdump traceroute procps &amp;&amp; \</span>
+<span class="cmd">    rm -rf /var/lib/apt/lists/*</span></code></pre></div>
+<div class="code"><div class="code-head"><span>up.sh · builds the lab · tested 2 Dec 2026 on Docker Engine 29.9.3</span><span class="lang">bash</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">#!/usr/bin/env bash</span>
+<span class="cmd"># P01-T10 lab: a depot network joined to an Azure-style network by a private circuit and a tunnel over the "internet"</span>
+<span class="cmd">set -e</span>
+<span class="cmd">opts="-o com.docker.network.bridge.gateway_mode_ipv4=nat-unprotected -o com.docker.network.bridge.enable_ip_masquerade=false"</span>
+<span class="cmd">docker network create $opts --subnet 10.4.20.0/24 depot &gt;/dev/null</span>
+<span class="cmd">docker network create $opts --subnet 10.40.16.0/24 azure &gt;/dev/null</span>
+<span class="cmd">docker network create $opts --subnet 172.16.255.0/29 circuit &gt;/dev/null      # private circuit, like ExpressRoute</span>
+<span class="cmd">docker network create $opts --subnet 198.51.100.0/24 internet &gt;/dev/null     # public path, for the VPN</span>
+<span class="cmd">run() { docker run -d --name $1 --hostname $1 --network $2 --ip $3 --cap-add NET_ADMIN --cap-add NET_RAW ${@:4} p10lab sleep infinity &gt;/dev/null; }</span>
+<span class="cmd">run depot-pc depot 10.4.20.15</span>
+<span class="cmd">run vm azure 10.40.16.10</span>
+<span class="cmd">run onprem depot 10.4.20.254 --sysctl net.ipv4.ip_forward=1 --cap-add SYS_ADMIN</span>
+<span class="cmd">run azgw azure 10.40.16.254 --sysctl net.ipv4.ip_forward=1 --cap-add SYS_ADMIN</span>
+<span class="cmd">docker network connect --ip 172.16.255.2 circuit onprem      # eth1</span>
+<span class="cmd">docker network connect --ip 172.16.255.3 circuit azgw        # eth1</span>
+<span class="cmd">docker network connect --ip 198.51.100.10 internet onprem    # eth2</span>
+<span class="cmd">docker network connect --ip 198.51.100.20 internet azgw      # eth2</span>
+<span class="cmd"># the tunnel: VXLAN over the internet network, standing in for IPsec (no encryption here)</span>
+<span class="cmd">docker exec onprem sh -c 'ip link add vpn0 type vxlan id 100 local 198.51.100.10 remote 198.51.100.20 dstport 4789 dev eth2 &amp;&amp; ip addr add 169.254.21.1/30 dev vpn0 &amp;&amp; ip link set vpn0 up'</span>
+<span class="cmd">docker exec azgw sh -c 'ip link add vpn0 type vxlan id 100 local 198.51.100.20 remote 198.51.100.10 dstport 4789 dev eth2 &amp;&amp; ip addr add 169.254.21.2/30 dev vpn0 &amp;&amp; ip link set vpn0 up'</span>
+<span class="cmd"># hosts send everything to their router; routers learn the rest by BGP</span>
+<span class="cmd">for h in depot-pc:10.4.20.254 vm:10.40.16.254; do docker exec ${h%%:*} sh -c "ip route del default; ip route add default via ${h##*:}"; done</span>
+<span class="cmd">for r in onprem azgw; do docker exec $r ip route del default; done</span>
+<span class="cmd">docker cp frr-onprem.conf onprem:/etc/frr/frr.conf; docker cp frr-azgw.conf azgw:/etc/frr/frr.conf</span>
+<span class="cmd">for r in onprem azgw; do</span>
+<span class="cmd">  docker exec $r sh -c 'for d in mgmtd zebra staticd bfdd bgpd; do /usr/lib/frr/$d -d -A 127.0.0.1 &gt;/dev/null 2&gt;&amp;1; done; sleep 1; vtysh -b &gt;/dev/null 2&gt;&amp;1'</span>
+<span class="cmd">done</span>
+<span class="cmd">echo lab up</span></code></pre></div>
+<div class="code"><div class="code-head"><span>frr-onprem.conf and frr-azgw.conf · the two routers' BGP configuration · tested 2 Dec 2026</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt"># ---- frr-onprem.conf</span>
+<span class="cmd">frr defaults traditional</span>
+<span class="cmd">hostname onprem</span>
+<span class="cmd">!</span>
+<span class="cmd">router bgp 65010</span>
+<span class="cmd"> bgp router-id 10.4.20.254</span>
+<span class="cmd"> no bgp ebgp-requires-policy</span>
+<span class="cmd"> neighbor 172.16.255.3 remote-as 65515</span>
+<span class="cmd"> neighbor 172.16.255.3 description circuit</span>
+<span class="cmd"> neighbor 169.254.21.2 remote-as 65515</span>
+<span class="cmd"> neighbor 169.254.21.2 description vpn</span>
+<span class="cmd"> address-family ipv4 unicast</span>
+<span class="cmd">  network 10.4.20.0/24</span>
+<span class="cmd">  neighbor 172.16.255.3 route-map prefer-circuit in</span>
+<span class="cmd"> exit-address-family</span>
+<span class="cmd">!</span>
+<span class="cmd">route-map prefer-circuit permit 10</span>
+<span class="cmd"> set local-preference 200</span>
+<span class="cmd">!</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- frr-azgw.conf</span>
+<span class="cmd">frr defaults traditional</span>
+<span class="cmd">hostname azgw</span>
+<span class="cmd">!</span>
+<span class="cmd">router bgp 65515</span>
+<span class="cmd"> bgp router-id 10.40.16.254</span>
+<span class="cmd"> no bgp ebgp-requires-policy</span>
+<span class="cmd"> neighbor 172.16.255.2 remote-as 65010</span>
+<span class="cmd"> neighbor 172.16.255.2 description circuit</span>
+<span class="cmd"> neighbor 169.254.21.1 remote-as 65010</span>
+<span class="cmd"> neighbor 169.254.21.1 description vpn</span>
+<span class="cmd"> address-family ipv4 unicast</span>
+<span class="cmd">  network 10.40.16.0/24</span>
+<span class="cmd">  neighbor 172.16.255.2 route-map prefer-circuit in</span>
+<span class="cmd"> exit-address-family</span>
+<span class="cmd">!</span>
+<span class="cmd">route-map prefer-circuit permit 10</span>
+<span class="cmd"> set local-preference 200</span>
+<span class="cmd">!</span></code></pre></div>
+<div class="code"><div class="code-head"><span>down.sh, cut-circuit.sh, restore-circuit.sh, fast-timers.sh, add-acquired.sh and frr-acquired.conf · tested 2 Dec 2026</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt"># ---- down.sh</span>
+<span class="cmd">#!/usr/bin/env bash</span>
+<span class="cmd"># down.sh - remove the lab</span>
+<span class="cmd">docker rm -f depot-pc vm onprem azgw acquired &gt;/dev/null 2&gt;&amp;1</span>
+<span class="cmd">docker network rm depot azure circuit internet acq &gt;/dev/null 2&gt;&amp;1</span>
+<span class="cmd">echo removed</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- cut-circuit.sh</span>
+<span class="cmd">#!/usr/bin/env bash</span>
+<span class="cmd"># cut-circuit.sh - the provider's circuit fails but both ends' links stay up: azgw drops everything on it</span>
+<span class="cmd">docker exec azgw sh -c 'nft add table inet cut</span>
+<span class="cmd">nft add chain inet cut in "{ type filter hook input priority 0; }"</span>
+<span class="cmd">nft add chain inet cut out "{ type filter hook output priority 0; }"</span>
+<span class="cmd">nft add chain inet cut transit "{ type filter hook forward priority 0; }"</span>
+<span class="cmd">nft add rule inet cut in iifname eth1 drop</span>
+<span class="cmd">nft add rule inet cut out oifname eth1 drop</span>
+<span class="cmd">nft add rule inet cut transit iifname eth1 drop</span>
+<span class="cmd">nft add rule inet cut transit oifname eth1 drop'</span>
+<span class="cmd">echo circuit cut</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- restore-circuit.sh</span>
+<span class="cmd">#!/usr/bin/env bash</span>
+<span class="cmd"># restore-circuit.sh - the circuit works again</span>
+<span class="cmd">docker exec azgw nft delete table inet cut</span>
+<span class="cmd">echo circuit restored</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- fast-timers.sh</span>
+<span class="cmd">#!/usr/bin/env bash</span>
+<span class="cmd"># fast-timers.sh - keepalive every 3 s, hold time 9 s, on the circuit session at both ends</span>
+<span class="cmd">docker exec onprem vtysh -c 'conf t' -c 'router bgp 65010' -c 'neighbor 172.16.255.3 timers 3 9'</span>
+<span class="cmd">docker exec azgw vtysh -c 'conf t' -c 'router bgp 65515' -c 'neighbor 172.16.255.2 timers 3 9'</span>
+<span class="cmd">docker exec onprem vtysh -c 'clear bgp 172.16.255.3'</span>
+<span class="cmd">echo fast timers on</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- add-acquired.sh</span>
+<span class="cmd">#!/usr/bin/env bash</span>
+<span class="cmd"># add-acquired.sh - connect a newly acquired company whose network reuses part of 10.40.16.0/24</span>
+<span class="cmd">set -e</span>
+<span class="cmd">opts="-o com.docker.network.bridge.gateway_mode_ipv4=nat-unprotected -o com.docker.network.bridge.enable_ip_masquerade=false"</span>
+<span class="cmd">docker network create $opts --subnet 172.16.254.0/29 acq &gt;/dev/null</span>
+<span class="cmd">docker run -d --name acquired --hostname acquired --network acq --ip 172.16.254.3 --cap-add NET_ADMIN --cap-add NET_RAW --cap-add SYS_ADMIN --sysctl net.ipv4.ip_forward=1 p10lab sleep infinity &gt;/dev/null</span>
+<span class="cmd">docker network connect --ip 172.16.254.2 acq onprem                    # onprem eth3</span>
+<span class="cmd">docker exec acquired sh -c 'ip route del default; ip addr add 10.40.16.10/32 dev lo'   # its own server uses 10.40.16.10 too</span>
+<span class="cmd">docker cp frr-acquired.conf acquired:/etc/frr/frr.conf</span>
+<span class="cmd">docker exec acquired sh -c 'for d in mgmtd zebra staticd bfdd bgpd; do /usr/lib/frr/$d -d -A 127.0.0.1 &gt;/dev/null 2&gt;&amp;1; done; sleep 1; vtysh -b &gt;/dev/null 2&gt;&amp;1'</span>
+<span class="cmd">docker exec onprem vtysh -c 'conf t' -c 'router bgp 65010' -c 'neighbor 172.16.254.3 remote-as 65020' -c 'neighbor 172.16.254.3 description acquired'</span>
+<span class="cmd">echo acquired up</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- frr-acquired.conf</span>
+<span class="cmd">frr defaults traditional</span>
+<span class="cmd">hostname acquired</span>
+<span class="cmd">!</span>
+<span class="cmd">ip route 10.40.16.0/25 blackhole</span>
+<span class="cmd">!</span>
+<span class="cmd">router bgp 65020</span>
+<span class="cmd"> bgp router-id 172.16.254.3</span>
+<span class="cmd"> no bgp ebgp-requires-policy</span>
+<span class="cmd"> neighbor 172.16.254.2 remote-as 65010</span>
+<span class="cmd"> address-family ipv4 unicast</span>
+<span class="cmd">  network 10.40.16.0/25</span>
+<span class="cmd"> exit-address-family</span>
+<span class="cmd">!</span></code></pre></div>
+<p class="pmeta">In <code>up.sh</code>, the routers get the <code>SYS_ADMIN</code> capability because FRR's daemons need it, and <code>ip_forward=1</code> lets them forward. The VXLAN line builds the tunnel between the routers' "internet" addresses, using the 169.254.21.0/30 link-local range for the tunnel's own addresses, as Azure's VPN gateways commonly do for BGP over a tunnel. Each host's default route is replaced with one to its router, and the routers' defaults are removed, so the only routes between the two sides are those BGP learns. In the FRR files, <code>network</code> announces each side's range, and the route map <code>prefer-circuit</code> sets local preference 200 on routes received over the circuit. <code>cut-circuit.sh</code> drops everything on <code>azgw</code>'s circuit interface without taking it down, like a failure in a provider's network. In step 7, the FRR commands are <code>ip prefix-list from-acq seq 5 deny 10.40.16.0/24 le 32</code>, <code>ip prefix-list from-acq seq 10 permit 0.0.0.0/0 le 32</code> and, under <code>router bgp 65010</code> and <code>address-family ipv4 unicast</code>, <code>neighbor 172.16.254.3 prefix-list from-acq in</code>.</p>
+<div class="deliv"><b>Deliverable:</b> a one-page connection record for the lab: the best path in each direction and why; the tunnel's overhead and MTU; the two measured outages, with the timers that produced them and an explanation of why each was shorter than the hold time; the failback behaviour; and the overlap's effect, with the filter that stopped it. Add two sentences on what BFD would change, and one on what the lab's tunnel does not do that a real VPN would.</div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 11</div><h2 id="scenarios">Real-world scenarios</h2><p class="tagline">Composite cases, each with a lesson of its own</p></div>
+<div class="scen-card"><div class="sh"><span class="sector">Utilities</span><span class="st">The circuit that was never more than a third full</span></div><div class="sb"><p><b>Situation:</b> a water company's meter-data platform in Azure received each night's readings from its on-premises head-end, the system that collects readings from the meters, over a 500 Mbps ExpressRoute circuit. Every morning at about 07:00, the control room's dashboards, which used the same circuit, slowed and some refreshes failed for a quarter of an hour.</p><p><b>First reading:</b> a fault on the provider's side, because the circuit's utilisation graph never showed more than 31%.</p><p><b>Real cause:</b> the graph plotted hourly averages. At 07:00 the head-end uploaded the night's 54 GB in one burst, which would need 720 Mbps to finish in its planned ten minutes. The circuit's primary connection, which carried all its traffic, was limited to 500 Mbps, so the upload queued, the dashboards' traffic queued behind it, and packets were dropped while the queue was full.</p><p><b>The numbers:</b> 54 GB × 8 ÷ 3,600 s is only 120 Mbps averaged over the hour, plus about 35 Mbps of steady traffic: 31% of 500 Mbps. At the circuit's full rate the upload took 864 s, about 14 minutes. Spreading the upload across the night removed the morning slowdown without a larger circuit.</p><p class="lesson"><b>Lesson:</b> a utilisation graph is an average over its interval, so a burst that fills a circuit for minutes vanishes from an hourly point; read circuit metrics at one-minute resolution, and schedule bulk transfers so they cannot crowd out interactive traffic on a shared circuit.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Retail</span><span class="st">The faster circuit that changed nothing</span></div><div class="sb"><p><b>Situation:</b> a retailer's nightly stock replication, 900 GB from head office to Azure, ran over a 1 Gbps ExpressRoute circuit and had started to overrun its two-hour window.</p><p><b>First reading:</b> the circuit was too small, so it was upgraded to 10 Gbps metered, at £2,260.09 a month more (£2,592.55 against £332.46).</p><p><b>Real cause:</b> the replication still took just over two hours. The circuit reached Azure through an ErGw1AZ ExpressRoute gateway, which Microsoft rates at about 1,000 Mbps; the gateway, not the circuit, was the limit. A bigger circuit cannot carry more than the gateway behind it.</p><p><b>The numbers:</b> 900 GB × 8 ÷ 0.95 Gbps ≈ 2.1 hours on either circuit. Moving to an ErGw2AZ gateway (about 2,000 Mbps, £150.82 a month more than ErGw1AZ) brought it to about 1.05 hours.</p><p class="lesson"><b>Lesson:</b> every hop on a hybrid path has its own limit, the circuit, the gateway and the VM, and the lowest wins; find which one is full before paying to raise another.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Public sector</span><span class="st">The recovery region the circuit could not reach</span></div><div class="sb"><p><b>Situation:</b> a council chose an ExpressRoute Local 1 Gbps circuit at its London peering location for its Azure systems in UK South, saving £3,431.31 a month against a Standard unlimited circuit (£915.02 against £4,346.33). A year later, its disaster-recovery plan placed replicas in UK West.</p><p><b>First reading:</b> the recovery design was complete, because the replicas were in place and the circuit was healthy.</p><p><b>Real cause:</b> a Local circuit reaches only the one or two Azure regions in or near the metro of its peering location, and it receives no routes for other regions. The first recovery test found UK West reachable only over the council's VPN backup, a VpnGw1AZ gateway at about 650 Mbps.</p><p><b>The numbers:</b> restoring 3 TB over 650 Mbps takes about 10.3 hours at full rate, against a recovery time objective (RTO), the longest outage the recovery plan allows, of 4 hours. The council added a second circuit for UK West rather than giving up the Local saving for everyday traffic.</p><p class="lesson"><b>Lesson:</b> a circuit's reach is part of its specification: check that every region the design will use, including the recovery region, is on the circuit's list before choosing a Local plan.</p></div></div>
+</section>
+
+<!-- 12 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 12</div><h2 id="misconceptions">Common misconceptions</h2><p class="tagline">Plausible, and wrong</p></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>ExpressRoute is private, so it is encrypted.</div><div class="reality"><span class="fl">Reality</span>Private means it does not cross the internet. The provider carries traffic unencrypted unless IPsec, MACsec or application encryption is added.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>An ExpressRoute circuit has two connections, so it is fully resilient.</div><div class="reality"><span class="fl">Reality</span>Both connections end in the same peering location and often share a provider. Microsoft recommends two circuits in two peering locations for maximum resilience.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>The secondary connection doubles the circuit's bandwidth.</div><div class="reality"><span class="fl">Reality</span>It is for failover. Microsoft's guidance is not to rely on it for sustained traffic beyond the circuit's bandwidth.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>BGP fails over instantly.</div><div class="reality"><span class="fl">Reality</span>Only when it notices. With default timers and an interface that stays up, the lab measured 160 seconds; BFD or short timers bring it to seconds or less.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A 99.95% SLA on the gateway means the connection is up 99.95% of the time.</div><div class="reality"><span class="fl">Reality</span>It covers Microsoft's side only. The provider's circuit, the site's router and the internet line each have their own availability, and the end-to-end figure is lower than any of them.</div></div>
+</section>
+
+</div>
+
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T10 Hybrid connectivity</span>
+  <span><a href="sa_curriculum.html#p01-t10">Syllabus entry</a> · <a href="p01-t10-hybrid-connectivity-questions.html">Question bank</a> · <a href="p01-t11-dns.html">Next: P01-T11 DNS</a></span>
+</div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+<script>(function(){
+  /* Script-bound reveals: one mechanism per file. Never add an inline onclick to .toggle-btn. */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.toggle-btn').forEach(function(b){
+      var shown=b.textContent, panel=document.getElementById(b.getAttribute('aria-controls'));
+      if(!panel) return;
+      b.addEventListener('click',function(){
+        var open=b.getAttribute('aria-expanded')==='true';
+        b.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+        b.textContent=open?shown:shown.replace(/^Show/,'Hide');
+      });
+    });
+    document.querySelectorAll('.code .copy').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=b.closest('.code').querySelector('pre').innerText;
+        function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+        else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+      });
+    });
+    window.addEventListener('beforeprint',function(){document.querySelectorAll('.cq-answer[hidden]').forEach(function(p){p.dataset.wasHidden='1';p.hidden=false;});});
+    window.addEventListener('afterprint',function(){document.querySelectorAll('.cq-answer[data-was-hidden]').forEach(function(p){p.hidden=true;delete p.dataset.wasHidden;});});
+  });
+})();
+</script>
+</body>
+</html>

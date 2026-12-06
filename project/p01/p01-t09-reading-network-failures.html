@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T09 Reading network failures — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Topic page · P01-T09 Reading network failures · template v1.3-SA">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T09</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a class="on" href="sa_curriculum.html#p01-t09"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t09-reading-network-failures-questions.html"><span class="n">QB</span><span class="t">Question bank</span></a><a href="p01-t10-hybrid-connectivity.html"><span class="n">→</span><span class="t">P01-T10 Hybrid connectivity</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#concept" data-id="concept" style="--h:198"><span class="no">01</span>The concept</a><a href="#why" data-id="why" style="--h:198"><span class="no">02</span>Why it matters</a><a href="#experts" data-id="experts" style="--h:198"><span class="no">03</span>How experts think</a><a href="#examples" data-id="examples" style="--h:198"><span class="no">04</span>Worked examples</a><a href="#decision" data-id="decision" style="--h:198"><span class="no">05</span>Making the decision</a><a href="#fails" data-id="fails" style="--h:198"><span class="no">06</span>How it fails</a><a href="#antipatterns" data-id="antipatterns" style="--h:198"><span class="no">07</span>Anti-patterns</a><a href="#assess" data-id="assess" style="--h:198"><span class="no">08</span>Assess and investigate</a><a href="#security-cost" data-id="security-cost" style="--h:198"><span class="no">09</span>Security, cost, compliance</a><a href="#project" data-id="project" style="--h:198"><span class="no">10</span>Hands-on project</a><a href="#scenarios" data-id="scenarios" style="--h:198"><span class="no">11</span>Real-world scenarios</a><a href="#misconceptions" data-id="misconceptions" style="--h:198"><span class="no">12</span>Misconceptions</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"concept": {"h": 198, "label": "Section 01", "items": [["The lab", "c-lab"], ["The ladder", "c-ladder"], ["Names", "c-names"], ["Refused", "c-refused"], ["Timed out", "c-timeout"], ["Unreachable", "c-unreach"], ["MTU", "c-mtu"], ["Application", "c-app"], ["Artefacts table", "c-artefacts"], ["Key terms", "key-terms"], ["The steps", "build-up"], ["Compared", "compare"]]}, "why": {"h": 198, "label": "Section 02", "items": []}, "experts": {"h": 198, "label": "Section 03", "items": [["Expert frame", "expert-frame"]]}, "examples": {"h": 198, "label": "Section 04", "items": [["Climbing the ladder", "ex-ladder"], ["Six messages", "ex-messages"], ["VPN MTU", "ex-vpn"]]}, "decision": {"h": 198, "label": "Section 05", "items": []}, "fails": {"h": 198, "label": "Section 06", "items": [["Ping blocked", "f-ping"], ["MTU black hole", "f-mtu"], ["Private endpoint DNS", "f-pedns"], ["Bound to localhost", "f-localhost"], ["Dead name server", "f-slowdns"]]}, "antipatterns": {"h": 198, "label": "Section 07", "items": []}, "assess": {"h": 198, "label": "Section 08", "items": [["Assessing a design", "as-design"], ["Tools per rung", "as-run"]]}, "security-cost": {"h": 198, "label": "Section 09", "items": []}, "project": {"h": 198, "label": "Section 10", "items": []}, "scenarios": {"h": 198, "label": "Section 11", "items": []}, "misconceptions": {"h": 198, "label": "Section 12", "items": []}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T09 · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">Reading network failures</span></h1>
+  <div class="meta"><span class="pill"><span class="tier t-working">Working</span></span><span class="pill">Study time <b>≈ 2 h 45 min</b></span><span class="pill">File <b>p01-t09-reading-network-failures.html</b></span></div>
+  <div class="tags"><span class="tl">Prerequisites</span><a class="chip" href="p01-t07-routing-nat-firewalls-and-segmentation.html">P01-T07</a><a class="chip" href="p01-t08-tcp-udp-ports-latency-and-bandwidth.html">P01-T08</a></div>
+  <div class="tags"><span class="tl">Key concepts</span><span class="chip">The layer-by-layer method</span><span class="chip">Refused against timed out</span><span class="chip">Name-resolution failures</span><span class="chip">ICMP unreachable</span><span class="chip">MTU black holes</span><span class="chip">Gateway 502 and 504</span></div>
+</div>
+<div class="content">
+<!-- 01 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 01</div><h2 id="concept">The concept from first principles</h2><p class="tagline">Every failure message is evidence about one layer; reading it correctly tells you where to look first</p></div>
+
+<h3 id="c-lab">The lab network used on this page</h3>
+<p>Every capture on this page comes from five Docker containers (P01-T04) arranged like a branch site joined to a data centre. A <code>client</code> sits on the site network, 10.20.9.0/24. Two routers, <code>r1</code> and <code>r2</code>, are joined by a link network whose MTU, the largest packet it carries (explained below), is 1,400 bytes instead of the usual 1,500, as a VPN (virtual private network, P01-T10) tunnel's would be. In the data-centre network, 10.60.9.0/24, <code>web</code> runs nginx, a widely used web server and reverse proxy (a server that receives requests and passes them on to another), in front of a small Python application, and <code>dns</code> runs dnsmasq, a small name server, which answers for the lab's private domain, <code>rvw.internal</code>. RVW is Ribble Vale Water, the fictional north-west water company this curriculum designs for.</p>
+<p>The lab is broken on purpose, in the ways real networks break. <code>r2</code> filters traffic to <code>web</code> three different ways on three ports, and <code>web</code> drops every ICMP (Internet Control Message Protocol, P01-T05) message it receives, as many hardened servers do. The lab's ranges are stand-ins, not RVW's address plan from P01-T06. Section 10 builds the same lab.</p>
+<figure class="diagram" id="dg-lab">
+<svg viewBox="0 0 900 270" role="img" aria-labelledby="dgl-t dgl-d"><title id="dgl-t">The lab: a site and a data centre joined by a link with a smaller MTU</title><desc id="dgl-d">On the left, the site network 10.20.9.0/24 holds client at 10.20.9.10 and router r1 at 10.20.9.254. r1 and r2 are joined by the link network 10.99.9.0/29, with an MTU of 1,400 bytes. On the right, the data-centre network 10.60.9.0/24 holds r2 at 10.60.9.254, web at 10.60.9.20 and dns at 10.60.9.53. Notes: r2 drops TCP 8080, resets 8081 and rejects 8082 with ICMP; web runs nginx on port 80 in front of a backend on 8080 and drops all ICMP; dns answers for rvw.internal.</desc>
+<rect class="svg-box" x="20" y="40" width="200" height="90" rx="10"/><text class="svg-tb" x="34" y="66">site 10.20.9.0/24</text><text class="svg-t" x="34" y="92">client .10</text><text class="svg-tm" x="34" y="114">MTU 1,500</text>
+<rect class="svg-acc" x="250" y="40" width="120" height="90" rx="10"/><text class="svg-tb" x="264" y="66">r1</text><text class="svg-tm" x="264" y="90">router</text><text class="svg-tm" x="264" y="110">.254 / 10.99.9.2</text>
+<rect class="svg-alt" x="400" y="40" width="130" height="90" rx="10"/><text class="svg-tb" x="414" y="66">link</text><text class="svg-t" x="414" y="92">MTU 1,400</text><text class="svg-tm" x="414" y="114">like a VPN tunnel</text>
+<rect class="svg-acc" x="560" y="40" width="120" height="90" rx="10"/><text class="svg-tb" x="574" y="66">r2</text><text class="svg-tm" x="574" y="90">router, filters</text><text class="svg-tm" x="574" y="110">10.99.9.3 / .254</text>
+<rect class="svg-box" x="710" y="20" width="170" height="130" rx="10"/><text class="svg-tb" x="724" y="46">dc 10.60.9.0/24</text><text class="svg-t" x="724" y="72">web .20</text><text class="svg-tm" x="724" y="92">nginx :80 → app :8080</text><text class="svg-tm" x="724" y="110">drops all ICMP</text><text class="svg-t" x="724" y="134">dns .53 (rvw.internal)</text>
+<path class="svg-line" d="M220 85 H250"/><path class="svg-line" d="M370 85 H400"/><path class="svg-line" d="M530 85 H560"/><path class="svg-line" d="M680 85 H710"/>
+<rect class="svg-box" x="250" y="170" width="630" height="80" rx="10"/><text class="svg-tb" x="266" y="196">r2's filter for traffic to web</text><text class="svg-t" x="266" y="220">port 8080: drop silently · port 8081: reply with a TCP reset</text><text class="svg-t" x="266" y="240">port 8082: reply with ICMP "administratively prohibited"</text>
+</svg>
+<figcaption>Each host's only way out is its router. Notice that the narrowest part of the path is in the middle, where neither end can see it.</figcaption>
+</figure>
+
+<h3 id="c-ladder">The ladder: five questions in order</h3>
+<p>A request from one program to another succeeds only if five things happen in order, each resting on the one before: the name resolves to an address; packets can reach that address and come back; something accepts a connection on the port; the two ends agree encryption, if any; and the application gives a useful answer. Each rung fails in its own way and produces its own family of messages. The <dfn class="term">layer-by-layer method</dfn> is to identify which rung a message comes from, test that rung directly, and work up or down from there, instead of guessing or restarting things.</p>
+<figure class="diagram" id="dg-ladder">
+<svg viewBox="0 0 900 330" role="img" aria-labelledby="dgd-t dgd-d"><title id="dgd-t">The ladder of a request, with the messages and tests for each rung</title><desc id="dgd-d">Five rungs from bottom to top. Name: messages such as could not resolve host, NXDOMAIN, no such host is known; test with getent hosts or Resolve-DnsName. Reach: no route to host, network unreachable, and some timeouts; test with ping, tracepath or tracert. Port: connection refused, connection timed out; test with nc -vz or Test-NetConnection -Port. Encryption: certificate errors, handshake failures; test with openssl s_client or curl -v (P01-T13). Application: HTTP status codes such as 404, 500, 502, 503, 504; test with curl -v and the server's logs.</desc>
+<rect class="svg-alt" x="20" y="20" width="860" height="52" rx="8"/><text class="svg-tb" x="36" y="44">5 Application</text><text class="svg-t" x="200" y="44">HTTP 4xx and 5xx, including 502 and 504 from proxies</text><text class="svg-tm" x="200" y="62">test: curl -v, the server's own logs</text>
+<rect class="svg-box" x="20" y="82" width="860" height="52" rx="8"/><text class="svg-tb" x="36" y="106">4 Encryption</text><text class="svg-t" x="200" y="106">certificate and handshake errors (P01-T13)</text><text class="svg-tm" x="200" y="124">test: openssl s_client, curl -v</text>
+<rect class="svg-acc" x="20" y="144" width="860" height="52" rx="8"/><text class="svg-tb" x="36" y="168">3 Port</text><text class="svg-t" x="200" y="168">"connection refused", "connection timed out"</text><text class="svg-tm" x="200" y="186">test: nc -vz host port, Test-NetConnection -Port</text>
+<rect class="svg-acc" x="20" y="206" width="860" height="52" rx="8"/><text class="svg-tb" x="36" y="230">2 Reach</text><text class="svg-t" x="200" y="230">"no route to host", "network is unreachable", MTU black holes</text><text class="svg-tm" x="200" y="248">test: ip route get, tracepath, ping (if ICMP is allowed)</text>
+<rect class="svg-box" x="20" y="268" width="860" height="52" rx="8"/><text class="svg-tb" x="36" y="292">1 Name</text><text class="svg-t" x="200" y="292">"could not resolve host", NXDOMAIN, "no such host is known"</text><text class="svg-tm" x="200" y="310">test: getent hosts, dig, Resolve-DnsName</text>
+</svg>
+<figcaption>Each rung depends on all the rungs below it. Notice that a test passing at one rung clears every rung beneath it at the same time.</figcaption>
+</figure>
+<p>Two habits make the method fast. First, read the whole message, including the part after the program's own summary: curl's headline for three quite different failures below is the same "Could not connect to server", and only the detail line says which. Second, notice how long the failure took. Instant failures mean something answered with a refusal; failures after a round number of seconds mean something stayed silent and a timer ran out.</p>
+<p>Each rung that works also clears every rung beneath it, which is what makes the method quick. A refusal proves the name resolved and the route works in both directions, because a reset came back. A gateway's 502 proves the client reached the gateway, so the problem is behind it. An encryption failure, such as an expired certificate, a certificate issued for a different name or a handshake both ends cannot agree, proves the connection opened; P01-T13 reads those messages. So the first question is always the highest rung that is known to work, and the investigation starts one rung above it.</p>
+
+<h3 id="c-names">Rung 1: names that do not resolve</h3>
+<p>Programs ask the operating system's <dfn class="term">resolver</dfn> to turn a name into an address. On Linux the resolver checks the local hosts file (<code>/etc/hosts</code>) and then asks the name servers listed in <code>/etc/resolv.conf</code> using DNS, the Domain Name System covered in P01-T11. Three different answers all end as the same application error:</p>
+<div class="code"><div class="code-head"><span>A name that resolves, one that does not exist, one the server will not answer · dig 9.20.24, curl 8.18.0 · captured 2 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ dig +short web.rvw.internal</span>
+<span class="out hl">10.60.9.20<span class="mk">1</span></span>
+<span class="cmd">$ dig wbe.rvw.internal</span>
+<span class="out hl">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NXDOMAIN, id: 21483<span class="mk">2</span></span>
+<span class="out">;; SERVER: 10.60.9.53#53(10.60.9.53) (UDP)</span>
+<span class="cmd">$ dig www.example.com</span>
+<span class="out hl">;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: REFUSED, id: 65046<span class="mk">3</span></span>
+<span class="out">;; SERVER: 10.60.9.53#53(10.60.9.53) (UDP)</span>
+<span class="cmd">$ curl -sS http://wbe.rvw.internal/</span>
+<span class="out hl">curl: (6) Could not resolve host: wbe.rvw.internal<span class="mk">4</span></span>
+<span class="out">exit code 6</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Success</td><td><code>dig</code>, a DNS query tool, asks the name server directly; <code>+short</code> prints just the answer.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>NXDOMAIN</code></td><td>"Non-existent domain": the server is authoritative for the zone and says this name does not exist. Here the name was mistyped (<code>wbe</code>). The fix is the name, or a missing DNS record.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>REFUSED</code></td><td>The server is reachable but will not answer this question; this one answers only for <code>rvw.internal</code> and has no upstream servers. Real resolvers also return <code>SERVFAIL</code> when they cannot get an answer from further up. Both point at the DNS configuration, not at the name.</td></tr>
+<tr><td><span class="mk">4</span></td><td>What the application sees</td><td>curl's exit code 6, "Could not resolve host". The same message would appear for NXDOMAIN, REFUSED, SERVFAIL or no answer at all: the application cannot tell them apart, which is why <code>dig</code>, which queries a DNS server directly, or <code>getent</code>, which asks the system's resolver exactly as an application does, is the next step.</td></tr>
+</tbody></table></div>
+<p>When the name server cannot be reached at all, the failure is slow instead of fast. Here <code>r1</code> drops all DNS traffic:</p>
+<div class="code"><div class="code-head"><span>The name server unreachable · r1 dropping port 53 · dig 9.20.24, curl 8.18.0 · captured 2 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ dig web.rvw.internal</span>
+<span class="out hl">;; communications error to 10.60.9.53#53: timed out<span class="mk">1</span></span>
+<span class="out">;; communications error to 10.60.9.53#53: timed out</span>
+<span class="out">;; communications error to 10.60.9.53#53: timed out</span>
+<span class="cmd">$ time curl -sS -o /dev/null http://web.rvw.internal/</span>
+<span class="out hl">curl: (6) Could not resolve host: web.rvw.internal<span class="mk">2</span></span>
+<span class="out hl">real	0m10.014s<span class="mk">3</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>No answer</td><td><code>dig</code> tried three times and heard nothing: the server, or the path to it, is the problem, not the name.</td></tr>
+<tr><td><span class="mk">2</span></td><td>The same message</td><td>The application reports "Could not resolve host", exactly as for a mistyped name.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Ten seconds</td><td>The giveaway. The Linux resolver waits 5 seconds per attempt and tries twice by default, so an unreachable name server costs 10 seconds before every failure, and a slow or half-broken one makes every lookup slow. With a second name server configured, each lookup would first wait for the dead one.</td></tr>
+</tbody></table></div>
+<p><code>getent hosts name</code> asks the system's resolver exactly as an application does, hosts file included; <code>dig</code> bypasses the hosts file and asks DNS directly. When the two disagree, a hosts-file entry or a local cache is the cause. On Windows, <code>Resolve-DnsName</code> in PowerShell plays <code>dig</code>'s part, and the equivalent application message is "No such host is known".</p>
+<p>Three details explain many name failures that seem to come and go. Answers are cached, for as long as each record's time to live allows, by resolvers, operating systems and applications, so a corrected record can take minutes or hours to reach everyone, and a negative answer (NXDOMAIN) is cached too. Short names are tried with the <dfn class="term">search domains</dfn> listed in the resolver configuration appended, so <code>web</code> may work on one machine and fail on another with a different list. And many organisations give different answers to the same name depending on who asks, internal addresses inside and public ones outside, so the same name can be right in the office and wrong at home. In every case, the test is to resolve the name from the failing machine.</p>
+
+<h3 id="c-refused">Rung 3: "connection refused" means something answered</h3>
+<p>When a TCP (Transmission Control Protocol) connection request, a SYN (P01-T08), reaches a machine and nothing is listening on that port, the machine's operating system answers at once with a <dfn class="term">reset</dfn>, a segment with the RST flag that says "no". The client reports <dfn class="term">connection refused</dfn>. It is fast, and it is good news of a kind: the name resolved, the route worked in both directions, and a machine answered. A firewall can also send a reset on the server's behalf, and the message is identical:</p>
+<div class="code"><div class="code-head"><span>Refused by the server, and refused by a firewall · curl 8.18.0, tcpdump 4.99.6 · captured 2 Dec 2026 in ubuntu:26.04.1 · tcpdump -v prints each packet on two lines</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ curl -sSv -m 8 -o /dev/null http://10.60.9.20:81/</span>
+<span class="out">*   Trying 10.60.9.20:81...</span>
+<span class="out hl">* connect to 10.60.9.20 port 81 from 10.20.9.10 port 33802 failed: Connection refused<span class="mk">1</span></span>
+<span class="out">* Failed to connect to 10.60.9.20 port 81 after 0 ms: Could not connect to server</span>
+<span class="out">curl: (7) Failed to connect to 10.60.9.20 port 81 after 0 ms: Could not connect to server</span>
+<span class="cmd">$ curl -sSv -m 8 -o /dev/null http://10.60.9.20:8081/</span>
+<span class="out">*   Trying 10.60.9.20:8081...</span>
+<span class="out hl">* connect to 10.60.9.20 port 8081 from 10.20.9.10 port 40536 failed: Connection refused<span class="mk">2</span></span>
+<span class="out">* Failed to connect to 10.60.9.20 port 8081 after 0 ms: Could not connect to server</span>
+<span class="out">curl: (7) Failed to connect to 10.60.9.20 port 8081 after 0 ms: Could not connect to server</span>
+<span class="cmd">$ tcpdump -n -v -i eth0 "tcp port 81 or tcp port 8081"</span>
+<span class="out">04:31:56.242394 IP (tos 0x0, ttl 64, id 27715, offset 0, flags [DF], proto TCP (6), length 60)</span>
+<span class="out">    10.20.9.10.33802 &gt; 10.60.9.20.81: Flags [S], cksum 0x269c (incorrect -&gt; 0x358e), seq 1085819168, win 64240, options [mss 1460,sackOK,TS val 3856792826 ecr 0,nop,wscale 10], length 0</span>
+<span class="out hl">04:31:56.242522 IP (tos 0x0, ttl 62, id 0, offset 0, flags [DF], proto TCP (6), length 40)<span class="mk">3</span></span>
+<span class="out">    10.60.9.20.81 &gt; 10.20.9.10.33802: Flags [R.], cksum 0x7b2e (correct), seq 0, ack 1085819169, win 0, length 0</span>
+<span class="out">04:31:56.325388 IP (tos 0x0, ttl 64, id 59979, offset 0, flags [DF], proto TCP (6), length 60)</span>
+<span class="out">    10.20.9.10.40536 &gt; 10.60.9.20.8081: Flags [S], cksum 0x269c (incorrect -&gt; 0x8c7f), seq 2705183224, win 64240, options [mss 1460,sackOK,TS val 2773205939 ecr 0,nop,wscale 10], length 0</span>
+<span class="out hl">04:31:56.325467 IP (tos 0x0, ttl 63, id 0, offset 0, flags [DF], proto TCP (6), length 40)<span class="mk">4</span></span>
+<span class="out">    10.60.9.20.8081 &gt; 10.20.9.10.40536: Flags [R.], cksum 0x2688 (incorrect -&gt; 0x5842), seq 0, ack 2705183225, win 0, length 0</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Closed port</td><td>Nothing listens on port 81. curl's detail line says "Connection refused" and it took 0 ms; the headline and exit code 7 are the same for every connection failure.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Firewall reset</td><td>Port 8081 is blocked by <code>r2</code>, which answers with a reset pretending to be <code>web</code>. To the application it is indistinguishable.</td></tr>
+<tr><td><span class="mk">3</span></td><td>From the server: ttl 62</td><td>Every router a packet crosses lowers its time to live (TTL, P01-T05) by one. The reset from <code>web</code> started at 64 and crossed <code>r2</code> and <code>r1</code>: 62. (<code>cksum incorrect</code> on the client's own outgoing packets is harmless: the capture sees them before the network card fills in the checksum.)</td></tr>
+<tr><td><span class="mk">4</span></td><td>From the firewall: ttl 63</td><td>The forged reset crossed only <code>r1</code>, so it arrives with 63. A reset whose TTL does not match the server's distance came from something in between.</td></tr>
+</tbody></table></div>
+<p>So "refused" sends you to the destination host first: is the service running, is it listening on this port, and on which address? A service bound to <code>127.0.0.1</code> listens only to its own machine and refuses everyone else. If the service is definitely listening on the right address, look for a firewall that resets.</p>
+<p>Refusals also appear briefly when a service restarts, because there is a moment when nothing is listening, and when a name resolves to both an IPv6 and an IPv4 address (P01-T06) but the service listens on only one of them: the client may try the other first and be refused before falling back. A refusal from a load balancer's address, rather than a server's, usually means the load balancer has no listener or rule for that port. In each case the evidence is the same: something at that address answered "no", and the next step is to find out what is, or is not, listening there.</p>
+
+<h3 id="c-timeout">Rung 3, or lower: "timed out" means nothing answered</h3>
+<p>When the SYN goes unanswered, the client retransmits it on a schedule and eventually gives up, and the application reports <dfn class="term">connection timed out</dfn>. Silence has many causes: a firewall or network security group that drops the packet (in Microsoft's Azure cloud, a network security group, NSG (P01-T07), that denies traffic gives no reply at all), a host that is switched off, a route that leads nowhere, or a reply that cannot find its way back (P01-T07). Here <code>r2</code> silently drops port 8080:</p>
+<div class="code"><div class="code-head"><span>Dropped by a firewall · curl 8.18.0, tcpdump 4.99.6 · captured 2 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ time curl -sSv -m 8 -o /dev/null http://10.60.9.20:8080/</span>
+<span class="out">*   Trying 10.60.9.20:8080...</span>
+<span class="out hl">curl: (28) Connection timed out after 8002 milliseconds<span class="mk">1</span></span>
+<span class="out">real	0m8.008s</span>
+<span class="cmd">$ tcpdump -n -ttttt -i eth0 "tcp port 8080"</span>
+<span class="out hl"> 00:00:00.000000 IP 10.20.9.10.58696 &gt; 10.60.9.20.8080: Flags [S], seq 2075804753, win 64240, options [mss 1460,sackOK,TS val 670869665 ecr 0,nop,wscale 10], length 0<span class="mk">2</span></span>
+<span class="out hl"> 00:00:01.024957 IP 10.20.9.10.58696 &gt; 10.60.9.20.8080: Flags [S], seq 2075804753, win 64240, options [mss 1460,sackOK,TS val 670870690 ecr 0,nop,wscale 10], length 0<span class="mk">3</span></span>
+<span class="out"> 00:00:02.048993 IP 10.20.9.10.58696 &gt; 10.60.9.20.8080: Flags [S], seq 2075804753, win 64240, options [mss 1460,sackOK,TS val 670871714 ecr 0,nop,wscale 10], length 0</span>
+<span class="out"> 00:00:03.072952 IP 10.20.9.10.58696 &gt; 10.60.9.20.8080: Flags [S], seq 2075804753, win 64240, options [mss 1460,sackOK,TS val 670872738 ecr 0,nop,wscale 10], length 0</span>
+<span class="out"> 00:00:04.096924 IP 10.20.9.10.58696 &gt; 10.60.9.20.8080: Flags [S], seq 2075804753, win 64240, options [mss 1460,sackOK,TS val 670873762 ecr 0,nop,wscale 10], length 0</span>
+<span class="out"> 00:00:05.120964 IP 10.20.9.10.58696 &gt; 10.60.9.20.8080: Flags [S], seq 2075804753, win 64240, options [mss 1460,sackOK,TS val 670874786 ecr 0,nop,wscale 10], length 0</span>
+<span class="out hl"> 00:00:07.137004 IP 10.20.9.10.58696 &gt; 10.60.9.20.8080: Flags [S], seq 2075804753, win 64240, options [mss 1460,sackOK,TS val 670876802 ecr 0,nop,wscale 10], length 0<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>The application's view</td><td>Exit code 28 after exactly the 8 seconds allowed by <code>-m 8</code>. The time is the client's own limit, not anything the network said.</td></tr>
+<tr><td><span class="mk">2</span></td><td>The first SYN</td><td>No answer of any kind comes back.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Retransmissions</td><td>Current Linux retries a SYN after 1 second, four more times at 1-second intervals, then doubles the wait: 2, 4, 8 seconds and so on. Older kernels doubled from the start (1, 2, 4…).</td></tr>
+<tr><td><span class="mk">4</span></td><td>The first doubling</td><td>At 7 seconds, 2 seconds after the previous one. With the default settings, Linux keeps trying for over two minutes before the connection fails on its own (135 seconds when measured in this lab), which is why every client should set its own connection timeout.</td></tr>
+</tbody></table></div>
+<p>A timeout tells you that the request vanished somewhere, not where. The next step is to test the rung below (can anything at that address be reached?) and the same rung on a different port (does port 80 on the same host work?). If other ports answer and the service is listening, a filter between them is dropping this port.</p>
+<p>Silence has more causes than refusal, so splitting it matters more. A capture on the server side answers the first question: if the SYN arrives and the server answers, the reply is being lost on its way back, the asymmetric or missing return path of P01-T07. If the SYN never arrives, the request is being dropped on the way: an NSG or firewall rule, a route that sends it elsewhere, or a load balancer with no healthy backend to send it to. Azure's own diagnostics can then say which NSG rule or route applies (Section 08). The one thing a timeout never proves is that the server is slow: if the connection was never established, the server never saw the request.</p>
+
+<h3 id="c-unreach">Rung 2: "no route to host" means a router answered</h3>
+<p>Routers report trouble with ICMP <dfn class="term">destination unreachable</dfn> messages. A router with no route for the destination sends "network unreachable"; one that cannot find the destination host on its final network sends "host unreachable"; and a firewall configured to reject rather than drop can send "administratively prohibited". Linux turns all of these into an immediate failure, which applications usually print as "No route to host":</p>
+<div class="code"><div class="code-head"><span>Rejected with ICMP, and a host that does not exist · curl 8.18.0, tcpdump 4.99.6 · captured 2 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ curl -sSv -m 8 -o /dev/null http://10.60.9.20:8082/</span>
+<span class="out">*   Trying 10.60.9.20:8082...</span>
+<span class="out hl">* connect to 10.60.9.20 port 8082 from 10.20.9.10 port 50478 failed: No route to host<span class="mk">1</span></span>
+<span class="out">* Failed to connect to 10.60.9.20 port 8082 after 0 ms: Could not connect to server</span>
+<span class="out">curl: (7) Failed to connect to 10.60.9.20 port 8082 after 0 ms: Could not connect to server</span>
+<span class="cmd">$ curl -sSv -m 8 -o /dev/null http://10.60.9.99/</span>
+<span class="out">*   Trying 10.60.9.99:80...</span>
+<span class="out">* connect to 10.60.9.99 port 80 from 10.20.9.10 port 60560 failed: No route to host</span>
+<span class="out hl">* Failed to connect to 10.60.9.99 port 80 after 3055 ms: Could not connect to server<span class="mk">2</span></span>
+<span class="out">curl: (7) Failed to connect to 10.60.9.99 port 80 after 3055 ms: Could not connect to server</span>
+<span class="cmd">$ tcpdump -n -i eth0 "tcp port 8082 or icmp"</span>
+<span class="out">04:32:16.844602 IP 10.20.9.10.50478 &gt; 10.60.9.20.8082: Flags [S], seq 3342552589, win 64240, options [mss 1460,sackOK,TS val 1975093236 ecr 0,nop,wscale 10], length 0</span>
+<span class="out hl">04:32:16.844757 IP 10.99.9.3 &gt; 10.20.9.10: ICMP host 10.60.9.20 unreachable - admin prohibited filter, length 68<span class="mk">3</span></span>
+<span class="out hl">04:32:19.983150 IP 10.99.9.3 &gt; 10.20.9.10: ICMP host 10.60.9.99 unreachable, length 68<span class="mk">4</span></span>
+<span class="out">04:32:19.983182 IP 10.99.9.3 &gt; 10.20.9.10: ICMP host 10.60.9.99 unreachable, length 68</span>
+<span class="out">04:32:19.983184 IP 10.99.9.3 &gt; 10.20.9.10: ICMP host 10.60.9.99 unreachable, length 68</span>
+<span class="out">04:32:23.055106 IP 10.99.9.3 &gt; 10.20.9.10: ICMP host 10.60.9.99 unreachable, length 68</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Rejected by policy</td><td>Port 8082 to a host that exists and is reachable. The message says "No route to host", which is misleading: a firewall refused it.</td></tr>
+<tr><td><span class="mk">2</span></td><td>A host that is not there</td><td>10.60.9.99 does not exist. After about 3 seconds, the time <code>r2</code> spends asking the network for that address and hearing nothing, <code>r2</code> gives up and reports host unreachable.</td></tr>
+<tr><td><span class="mk">3</span></td><td>"admin prohibited filter"</td><td>The ICMP message itself names the cause, and its source, 10.99.9.3, names the router that sent it. tcpdump shows what the application hides.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Plain "host unreachable"</td><td>From the same router, for the missing host, once for each attempt the client made.</td></tr>
+</tbody></table></div>
+<p>A related message comes from the client's own machine rather than a router: "Network is unreachable" appears instantly when the client's route table has no route for the destination at all, often because a default route is missing after a network change or a VPN disconnects. <code>ip route get</code> with the destination address (P01-T07) settles it in one command. Whichever router sent an unreachable message, its address in the ICMP source is the place to start, because that device made the decision.</p>
+
+<h3 id="c-mtu">Rung 2, hidden: MTU problems</h3>
+<p>Every network link has a <dfn class="term">maximum transmission unit</dfn> (MTU), the largest IP packet it can carry: 1,500 bytes on Ethernet and in an Azure virtual network by default. Tunnels carry each packet inside another, adding headers, so the packets they can carry inside are smaller: around 1,400 bytes is typical for an IPsec VPN, IPsec being the encryption most site-to-site VPNs use. The smallest MTU along a path is the <dfn class="term">path MTU</dfn>. Most TCP traffic is sent with the "don't fragment" (DF) flag set, so when a packet is too big for the next link, the router drops it and sends back an ICMP "fragmentation needed" message giving the smaller size. The sender then sends smaller packets. This is <dfn class="term">path MTU discovery</dfn>, and it works only if that ICMP message gets through.</p>
+<p>When it does not, the result is a <dfn class="term">black hole</dfn> with an unmistakable signature: connecting works, small requests work, and anything that needs a full-size packet hangs. In the lab, <code>web</code> drops all ICMP:</p>
+<div class="code"><div class="code-head"><span>A path MTU black hole · curl 8.18.0, tcpdump 4.99.6, iputils 20250605 · captured 2 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ curl -sS -m 8 -o /dev/null -w "%{http_code} %{size_download}\n" http://10.60.9.20/small</span>
+<span class="out hl">200 100<span class="mk">1</span></span>
+<span class="cmd">$ curl -sS -m 8 -o /dev/null -w "%{http_code} %{size_download}\n" http://10.60.9.20/big</span>
+<span class="out hl">curl: (28) Operation timed out after 8002 milliseconds with 0 bytes received<span class="mk">2</span></span>
+<span class="out">000 0</span>
+<span class="cmt"># on web, during the /big request</span>
+<span class="cmd">$ tcpdump -n -i eth0 "icmp"</span>
+<span class="out hl">04:32:53.258304 IP 10.60.9.254 &gt; 10.60.9.20: ICMP 10.20.9.10 unreachable - need to frag (mtu 1400), length 556<span class="mk">3</span></span>
+<span class="out">04:32:53.258343 IP 10.60.9.254 &gt; 10.60.9.20: ICMP 10.20.9.10 unreachable - need to frag (mtu 1400), length 556</span>
+<span class="out">04:32:53.258394 IP 10.60.9.254 &gt; 10.60.9.20: ICMP 10.20.9.10 unreachable - need to frag (mtu 1400), length 556</span>
+<span class="out">04:32:53.267046 IP 10.60.9.254 &gt; 10.60.9.20: ICMP 10.20.9.10 unreachable - need to frag (mtu 1400), length 556</span>
+<span class="out">04:32:53.475064 IP 10.60.9.254 &gt; 10.60.9.20: ICMP 10.20.9.10 unreachable - need to frag (mtu 1400), length 556</span>
+<span class="out">04:32:53.903086 IP 10.60.9.254 &gt; 10.60.9.20: ICMP 10.20.9.10 unreachable - need to frag (mtu 1400), length 556</span>
+<span class="out">04:32:54.735058 IP 10.60.9.254 &gt; 10.60.9.20: ICMP 10.20.9.10 unreachable - need to frag (mtu 1400), length 556</span>
+<span class="out">04:32:56.399074 IP 10.60.9.254 &gt; 10.60.9.20: ICMP 10.20.9.10 unreachable - need to frag (mtu 1400), length 556</span>
+<span class="out">04:32:59.791071 IP 10.60.9.254 &gt; 10.60.9.20: ICMP 10.20.9.10 unreachable - need to frag (mtu 1400), length 556</span>
+<span class="cmt"># on client</span>
+<span class="cmd">$ ping -c 1 -M do -s 1472 10.60.9.53</span>
+<span class="out">PING 10.60.9.53 (10.60.9.53) 1472(1500) bytes of data.</span>
+<span class="out hl">From 10.20.9.254 icmp_seq=1 Frag needed and DF set (mtu = 1400)<span class="mk">4</span></span>
+<span class="cmd">$ tracepath -n 10.60.9.53</span>
+<span class="out"> 1?: [LOCALHOST]                      pmtu 1500</span>
+<span class="out"> 1:  10.20.9.254                                           0.113ms </span>
+<span class="out"> 1:  10.20.9.254                                           0.008ms </span>
+<span class="out"> 2:  10.20.9.254                                           0.008ms pmtu 1400</span>
+<span class="out"> 2:  10.99.9.3                                             0.021ms </span>
+<span class="out"> 3:  10.60.9.53                                            0.081ms reached</span>
+<span class="out hl">     Resume: pmtu 1400 hops 3 back 3 <span class="mk">5</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Small works</td><td>A 100-byte answer fits in a small packet. The handshake, the route and the port are all fine.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Large hangs</td><td>The 200,000-byte answer needs full-size packets. "0 bytes received" after a successful connection is the classic sign: not one full-size packet arrived.</td></tr>
+<tr><td><span class="mk">3</span></td><td>The message that is ignored</td><td><code>r2</code> tells <code>web</code> nine times that the next link's MTU is 1,400. tcpdump sees each one arrive, but <code>web</code>'s firewall drops them before TCP can act, so <code>web</code> keeps resending 1,500-byte packets, with growing gaps, until the client gives up.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Finding the MTU</td><td><code>ping -M do</code> sets DF; <code>-s 1472</code> asks for 1,472 bytes of data, which with 28 bytes of IP and ICMP headers makes a 1,500-byte packet. The client, which does accept ICMP, is told the link carries only 1,400.</td></tr>
+<tr><td><span class="mk">5</span></td><td><code>tracepath</code></td><td>Probes the path hop by hop and reports the path MTU and the hop where it shrinks.</td></tr>
+</tbody></table></div>
+<p>Tunnels are the usual cause of a smaller MTU, because each packet travelling through one gains the tunnel's own headers. An IPsec VPN adds roughly 50 to 70 bytes, depending on its settings, so a 1,500-byte packet no longer fits in a 1,500-byte link. Some internet connections, such as many that use PPPoE (a way broadband providers carry customer traffic), have a 1,492-byte MTU for the same reason. IPv6 makes discovery more important still: IPv6 routers never fragment packets, so the equivalent ICMPv6 "packet too big" message must always get through. Because the narrow link is usually in the middle of the path, neither the client nor the server can see it, and both believe they are doing everything right.</p>
+<p>There are three fixes. Allow ICMP "fragmentation needed" (type 3, code 4) everywhere it can arrive, which is the correct fix and costs nothing in security. Have the routers at the narrow link rewrite the <dfn class="term">maximum segment size</dfn> (MSS, P01-T08) offered in each TCP handshake, so that both ends send small enough packets from the start: <dfn class="term">MSS clamping</dfn>. Or lower the MTU on the hosts. Microsoft recommends, for VPN devices connecting to Azure, clamping the MSS to 1,350 bytes and setting the tunnel interface's MTU to 1,400. In the lab, one rule on each router does it:</p>
+<div class="code"><div class="code-head"><span>The fix: clamping the MSS on both routers · nftables 1.1.6 · captured 2 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ nft list table inet clamp</span>
+<span class="out">table inet clamp {</span>
+<span class="out">	chain forward {</span>
+<span class="out">		type filter hook forward priority mangle; policy accept;</span>
+<span class="out hl">		tcp flags syn tcp option maxseg size set rt mtu<span class="mk">1</span></span>
+<span class="out">	}</span>
+<span class="out">}</span>
+<span class="cmd">$ curl -sS -m 8 -o /dev/null -w "%{http_code} %{size_download}\n" http://10.60.9.20/big</span>
+<span class="out hl">200 200000<span class="mk">2</span></span>
+<span class="cmd">$ tcpdump -n -i eth0 "tcp[tcpflags] &amp; tcp-syn != 0"</span>
+<span class="out">04:33:08.213420 IP 10.20.9.10.54144 &gt; 10.60.9.20.80: Flags [S], seq 1518209390, win 64240, options [mss 1460,sackOK,TS val 4226055286 ecr 0,nop,wscale 10], length 0</span>
+<span class="out hl">04:33:08.213500 IP 10.60.9.20.80 &gt; 10.20.9.10.54144: Flags [S.], seq 721099056, ack 1518209391, win 65160, options [mss 1360,sackOK,TS val 4106843762 ecr 4226055286,nop,wscale 10], length 0<span class="mk">3</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>The clamp</td><td>For every TCP SYN passing through, set the MSS option to what the outgoing route's MTU allows (<code>rt mtu</code>): 1,400 − 40 = 1,360 on the link.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Fixed</td><td>All 200,000 bytes arrive, with <code>web</code>'s firewall still dropping ICMP.</td></tr>
+<tr><td><span class="mk">3</span></td><td>The evidence</td><td>The client offered <code>mss 1460</code>; the SYN-ACK that reached it offers 1,360, rewritten by the routers. Neither end ever sends a packet that needs the ICMP message.</td></tr>
+</tbody></table></div>
+<p>MSS clamping fixes TCP only. UDP traffic over the same path, including QUIC (P01-T08) and many VPN tunnels themselves, still depends on the ICMP getting through or on the application keeping its packets small.</p>
+
+<h3 id="c-app">Rung 5: when the network is fine and the application is not</h3>
+<p>Many failures that reach an architect as "the network is down" are HTTP status codes (P01-T12) returned perfectly well over a working network. The 5xx codes from a proxy, load balancer or gateway are the ones most often misread, because they describe the gateway's attempt to reach something behind it:</p>
+<div class="code"><div class="code-head"><span>The network is fine; the application is not · curl 8.18.0, nginx 1.28.3 · captured 2 Dec 2026 in ubuntu:26.04.1</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ curl -s -o /dev/null -w "%{http_code} in %{time_total}s\n" http://10.60.9.20/slow</span>
+<span class="out hl">504 in 3.003938s<span class="mk">1</span></span>
+<span class="cmt"># backend stopped</span>
+<span class="cmd">$ curl -s -o /dev/null -w "%{http_code} in %{time_total}s\n" http://10.60.9.20/small</span>
+<span class="out hl">502 in 0.000709s<span class="mk">2</span></span>
+<span class="cmt"># on web</span>
+<span class="cmd">$ tail -2 /var/log/nginx/error.log</span>
+<span class="out hl">2026/12/02 04:33:16 [error] 29#29: *7 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 10.20.9.10, server: , request: "GET /slow HTTP/1.1", upstream: "http://127.0.0.1:8080/slow", host: "10.60.9.20"<span class="mk">3</span></span>
+<span class="out hl">2026/12/02 04:33:17 [error] 29#29: *9 connect() failed (111: Connection refused) while connecting to upstream, client: 10.20.9.10, server: , request: "GET /small HTTP/1.1", upstream: "http://127.0.0.1:8080/small", host: "10.60.9.20"<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>504 Gateway Timeout</td><td>nginx reached the application, which took longer than nginx's 3-second <code>proxy_read_timeout</code>. The client's connection was fine throughout.</td></tr>
+<tr><td><span class="mk">2</span></td><td>502 Bad Gateway</td><td>The application was stopped. nginx answered in under a millisecond with 502: it could not get a valid response from behind it.</td></tr>
+<tr><td><span class="mk">3</span></td><td>The gateway's own log</td><td>The detail: the upstream timed out while nginx waited for the response header. The rung-5 symptom was caused by slowness behind the gateway.</td></tr>
+<tr><td><span class="mk">4</span></td><td>"(111: Connection refused)"</td><td>The 502's cause, in nginx's words: a rung-3 failure between nginx and the application. The ladder applies again, one hop further in.</td></tr>
+</tbody></table></div>
+<p>Azure Application Gateway, Azure's layer 7 load balancer (P01-T05), behaves the same way: Microsoft documents that when every server in a backend pool is unhealthy it returns 502 Bad Gateway, and lists blocked health probes, an empty pool and backend DNS failures among the causes. A 5xx from a gateway moves the investigation to the gateway's backend health and logs, not to the client's network.</p>
+<p>The other common codes place themselves just as clearly. 503 Service Unavailable usually means a service is overloaded or deliberately refusing work, or, for some gateways, that no backend is healthy (Azure Application Gateway answers 502 in that case, as above). 401 and 403 are refusals of identity or permission, a matter for the security design (P05), not the network. 404 means the request reached a server that has nothing at that path, often because a proxy or gateway rule sends the request to the wrong backend. Every one of these proves that the network carried the request and the answer.</p>
+
+<h4 id="c-artefacts">Artefacts table</h4>
+<div class="tw"><table><thead><tr><th>Tool (Linux / Windows)</th><th>What it tells you</th><th>It is read in</th></tr></thead><tbody>
+<tr><td><code>getent hosts</code>, <code>dig</code> / <code>Resolve-DnsName</code></td><td>Whether a name resolves, and which answer the server gave</td><td>Rung 1</td></tr>
+<tr><td><code>ip route get</code>, <code>tracepath</code> / <code>tracert</code></td><td>The route a packet takes and the path MTU</td><td>Rung 2; MTU</td></tr>
+<tr><td><code>ping -M do -s</code> / <code>ping -f -l</code></td><td>Whether a packet of a given size passes without fragmenting</td><td>MTU</td></tr>
+<tr><td><code>nc -vz host port</code> / <code>Test-NetConnection -Port</code></td><td>Whether a TCP connection opens, is refused or times out</td><td>Rung 3</td></tr>
+<tr><td><code>ss -tln</code> on the server</td><td>What is listening, on which address and port</td><td>Rung 3; Section 04</td></tr>
+<tr><td><code>curl -v</code></td><td>Every stage of one request, with the detailed error</td><td>Every rung</td></tr>
+<tr><td><code>tcpdump</code></td><td>What actually crossed the wire: resets, ICMP errors, retransmissions</td><td>Rungs 2 and 3; MTU</td></tr>
+<tr><td>Gateway and server logs</td><td>Why a proxy returned 502 or 504</td><td>Rung 5</td></tr>
+</tbody></table></div>
+
+<h3 id="key-terms">Key terms</h3>
+<dl class="defs">
+<dt>Layer-by-layer method</dt><dd>Place the failure on a rung (name, reach, port, encryption, application), test that rung directly, then move up or down.</dd>
+<dt>NXDOMAIN</dt><dd>The DNS answer "this name does not exist".</dd>
+<dt>Connection refused</dt><dd>A TCP reset came back: a host or firewall answered "no", instantly.</dd>
+<dt>Connection timed out</dt><dd>Nothing came back before the client's timer ran out.</dd>
+<dt>No route to host</dt><dd>A router sent an ICMP unreachable message, or a firewall rejected with ICMP.</dd>
+<dt>MTU</dt><dd>The largest packet a link carries; the smallest along a path is the path MTU.</dd>
+<dt>Path MTU discovery</dt><dd>Finding the path MTU from ICMP "fragmentation needed" messages.</dd>
+<dt>MTU black hole</dt><dd>Those messages are blocked: small traffic works, full-size packets vanish.</dd>
+<dt>MSS clamping</dt><dd>A router rewriting the MSS in TCP handshakes so packets fit the path.</dd>
+<dt>502 and 504</dt><dd>A gateway could not get a valid response, or any response in time, from behind it.</dd>
+</dl>
+
+<h3 id="build-up">From one message to a cause: the steps</h3>
+<ol class="chain">
+<li><span class="c-name">Read it all</span><span class="c-desc">The detailed error, not the headline, and how long it took.</span></li>
+<li><span class="c-name">Place it</span><span class="c-desc">Name, reach, port, encryption or application.</span></li>
+<li><span class="c-name">Test that rung</span><span class="c-desc">With the tool for that rung, from the same machine.</span></li>
+<li><span class="c-name">Split the problem</span><span class="c-desc">Another port, another host, a capture on the far side.</span></li>
+<li><span class="c-name">Name the device</span><span class="c-desc">The host, router, firewall or gateway that caused it, and the setting.</span></li>
+</ol>
+
+<h3 id="compare">Failure messages compared</h3>
+<div class="tw"><table><thead><tr><th>Message (Linux; Windows)</th><th>How fast</th><th>What happened on the wire</th><th>Investigate first</th></tr></thead><tbody>
+<tr><td>Could not resolve host; No such host is known</td><td>Instant, or 10 s if no server answers</td><td>NXDOMAIN, REFUSED, SERVFAIL, or silence from the name server</td><td>Rung 1: the name, then the DNS server and the path to it</td></tr>
+<tr><td>Connection refused; actively refused it (10061)</td><td>Instant</td><td>A TCP reset from the host, or from a firewall</td><td>Rung 3: the service, its port and listening address</td></tr>
+<tr><td>Connection timed out; did not properly respond (10060)</td><td>The client's timer</td><td>Nothing came back</td><td>Rungs 2 and 3: filters that drop, the route, the return path</td></tr>
+<tr><td>No route to host; Network is unreachable</td><td>Instant, or about 3 s</td><td>ICMP unreachable from a router or firewall</td><td>Rung 2: the router named in the ICMP source</td></tr>
+<tr><td>Connects, then hangs with 0 bytes on large transfers</td><td>The client's timer</td><td>Full-size packets dropped; ICMP "fragmentation needed" blocked</td><td>MTU: tracepath, ping -M do, ICMP filtering</td></tr>
+<tr><td>HTTP 502 or 504</td><td>Instant, or the gateway's timeout</td><td>A full, valid HTTP answer from a gateway</td><td>Rung 5: the gateway's backend health and logs</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 02 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 02</div><h2 id="why">Why it matters to an architect</h2><p class="tagline">The first ten minutes of an incident decide whether it takes an hour or a week</p></div>
+<p>When an integration fails in production, the first message usually lands with whoever designed it. An architect who can read "connection refused" as "a machine answered, and nothing was listening" sends the investigation to the right team at once; one who reads it as "the network is down" starts a bridge call with firewall, network and application teams, each of whom correctly says their part is fine. The difference between refused, timed out, unreachable, unresolvable and a gateway's 502 is the difference between five different owners, and the message usually says which, if it is read to the end.</p>
+<p>The same knowledge shapes designs. Whether firewalls inside the estate drop or reject decides whether a mistake fails in a millisecond or hangs for two minutes. Whether ICMP is blocked decides whether a new VPN works for small requests only. Whether clients set their own connection and read timeouts decides whether one failing dependency stalls a whole service. Designing for diagnosable failure, and writing the runbook that climbs the ladder, is part of the architecture, not an operations afterthought.</p>
+</section>
+
+<!-- 03 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 03</div><h2 id="experts">How experts think about it</h2><p class="tagline">The questions they ask before touching anything</p></div>
+<ol>
+<li><strong>What exactly did it say, and how long did it take?</strong> The detailed error and the time to failure narrow the rung before any test is run.</li>
+<li><strong>Which rung does that belong to?</strong> Name, reach, port, encryption or application.</li>
+<li><strong>What has already been proved?</strong> A refusal proves the name and the route; a 502 proves everything up to the gateway.</li>
+<li><strong>What is the smallest test of that rung, from the same place?</strong> The test must run from the failing machine, not from an administrator's laptop.</li>
+<li><strong>Does it work for something else?</strong> Another port, another host, a smaller request: one comparison often splits the problem in two.</li>
+<li><strong>What changed?</strong> Rules, routes, certificates, DNS records, a new tunnel or a patched server.</li>
+</ol>
+<p>The beginner sees a failure and reaches for ping, restarts the service or asks the network team. The expert treats the message as evidence: an instant refusal and a two-minute hang are different facts, and "No route to host" from a firewall's rejection is a different fact again. Experts also distrust any single test in isolation. A failed ping proves little when ICMP is commonly blocked, and a successful one proves nothing about the port, the size of packets or the application.</p>
+<div class="callout frame" id="expert-frame"><div class="clabel">Expert frame</div>
+<p>Placing a phone call can fail in different ways. "Number not recognised" is a directory problem (the name). "The number you have dialled cannot be connected" is the network saying it cannot get there (the route). An engaged tone or a recorded "no one is available" means you reached the right building and nobody is taking calls (refused). Endless ringing means the call went somewhere and nobody, or nothing, is answering (timeout). And a call that connects, then goes silent whenever you read out something long, has a fault that only long messages trigger (MTU). Each sends you to a different person.</p>
+<p class="limit">Where the analogy breaks: telephone networks almost always tell you which failure happened. IP networks often stay silent by design, so the absence of a message, and how long it took, is evidence too.</p>
+</div>
+</section>
+
+<!-- 04 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 04</div><h2 id="examples">Worked examples</h2><p class="tagline">One failure climbed rung by rung, six messages placed on the ladder, and a VPN that only carries small packets</p></div>
+<h3 id="ex-ladder">Climbing the ladder for one timeout</h3>
+<p>A depot application reports that calls to <code>web.rvw.internal</code> on port 8080 time out. The lab reproduces it, and the walk below is the one to follow for any similar report, run from the failing machine. <code>nc</code> (netcat) tries to open a TCP connection to one port and reports whether it succeeded, was refused or timed out:</p>
+<div class="code"><div class="code-head"><span>Climbing the ladder for one failure · getent (glibc 2.43), ping, nc (netcat-openbsd 1.234), ss · captured 2 Dec 2026 in ubuntu:26.04.1 · ping shows its summary only</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ curl -sS -m 5 -o /dev/null http://web.rvw.internal:8080/</span>
+<span class="out hl">curl: (28) Connection timed out after 5003 milliseconds<span class="mk">1</span></span>
+<span class="cmd">$ getent hosts web.rvw.internal</span>
+<span class="out hl">10.60.9.20      web.rvw.internal<span class="mk">2</span></span>
+<span class="cmd">$ ping -c 2 -W 1 10.60.9.20</span>
+<span class="out hl">2 packets transmitted, 0 received, 100% packet loss, time 1014ms<span class="mk">3</span></span>
+<span class="cmd">$ nc -vz -w 3 10.60.9.20 80</span>
+<span class="out hl">Connection to 10.60.9.20 80 port [tcp/http] succeeded!<span class="mk">4</span></span>
+<span class="cmd">$ nc -vz -w 3 10.60.9.20 8080</span>
+<span class="out hl">nc: connect to 10.60.9.20 port 8080 (tcp) timed out: Operation now in progress<span class="mk">5</span></span>
+<span class="cmt"># on web</span>
+<span class="cmd">$ ss -tln "( sport = 8080 )"</span>
+<span class="out">State  Recv-Q Send-Q Local Address:Port Peer Address:Port</span>
+<span class="out hl">LISTEN 0      5            0.0.0.0:8080      0.0.0.0:*   <span class="mk">6</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Step</th><th>What it establishes</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>The report</td><td>A timeout after the 5 seconds allowed: nothing answered. That points at rungs 2 and 3, but proves nothing yet about the name.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Rung 1</td><td>The name resolves through the system's resolver to the expected address. Names are cleared.</td></tr>
+<tr><td><span class="mk">3</span></td><td>A misleading test</td><td>Ping fails completely. Taken alone, this would suggest the host is down or unreachable. But <code>web</code> drops ICMP, as many servers do, so ping cannot settle rung 2 here.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Rung 3, another port</td><td>Port 80 on the same address connects. That proves the route works in both directions and the host is up: rung 2 is cleared, and the failed ping was a red herring.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Rung 3, the failing port</td><td>Port 8080 times out, so only this port is affected, and silently.</td></tr>
+<tr><td><span class="mk">6</span></td><td>On the server</td><td>Something is listening on 8080 on all addresses. The service is fine, so a device between the two is dropping this port: the request goes to whoever owns the filters on the path, with the evidence attached.</td></tr>
+</tbody></table></div>
+<p>Six commands, under a minute, and the fault is placed on one device's rule for one port, with proof that names, routes, the host and the service are not the problem. In Azure the same walk uses the same commands on the virtual machines (VMs), plus Network Watcher, Azure's network diagnostics service (Section 08), to ask which NSG rule or route applies.</p>
+
+<h3 id="ex-messages">Placing six messages on the ladder</h3>
+<p>An overnight batch at RVW calls several systems, and the morning log holds six errors from different libraries. Their wording varies by language and version; these are typical forms. The task is to say which rung each belongs to and which check comes first:</p>
+<div class="code"><div class="code-head"><span>Six errors from one night's batch · illustrative; wording varies by library and version</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code><span class="out">java.net.UnknownHostException: billing-api.rvw.internal</span><span class="mk">1</span>
+<span class="out">psql: error: connection to server at "10.40.17.200", port 5432 failed: Connection refused</span><span class="mk">2</span>
+<span class="out">requests.exceptions.ConnectTimeout: ... (connect timeout=10)</span><span class="mk">3</span>
+<span class="out">requests.exceptions.ReadTimeout: ... (read timeout=30)</span><span class="mk">4</span>
+<span class="out">No connection could be made because the target machine actively refused it. (10061)</span><span class="mk">5</span>
+<span class="out">HTTP 502 Bad Gateway from the partner's API gateway</span><span class="mk">6</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Rung</th><th>First check</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>1, name</td><td>Java's name-resolution failure. <code>getent hosts billing-api.rvw.internal</code> from the batch server, then <code>dig</code> to see whether DNS says NXDOMAIN or does not answer. A record removed in a recent change is a common cause.</td></tr>
+<tr><td><span class="mk">2</span></td><td>3, port</td><td>The PostgreSQL client reached the host and was refused. On the database server: is PostgreSQL running, and is it listening on 10.40.17.200 or only on <code>localhost</code>?</td></tr>
+<tr><td><span class="mk">3</span></td><td>2 or 3</td><td>Python's <code>ConnectTimeout</code>: the connection never opened within 10 seconds. Something dropped the SYN or the reply; test another port on the same host, then the filters and routes.</td></tr>
+<tr><td><span class="mk">4</span></td><td>5, application</td><td><code>ReadTimeout</code> is different: the connection opened and the request was sent, but no answer came within 30 seconds. The network has been proved; the service is slow or stuck. Its logs and the request's duration are the next step.</td></tr>
+<tr><td><span class="mk">5</span></td><td>3, port</td><td>Windows' wording for connection refused, error 10061. The same check as line 2, on the Windows host.</td></tr>
+<tr><td><span class="mk">6</span></td><td>5, at the partner</td><td>The partner's gateway answered; its backend did not. The network to the partner works. Raise it with the partner, quoting the time and any request identifier in the response.</td></tr>
+</tbody></table></div>
+<p>Two of the six (4 and 6) are not network problems at all, and only one (3) needs anyone to look at firewalls or routes. The distinction between a connect timeout and a read timeout is the most valuable one in the list: many libraries offer both, and setting them separately turns an ambiguous "timeout" into a placed failure.</p>
+
+<h3 id="ex-vpn">A VPN that carries only small packets</h3>
+<p>RVW connects a meter-reading supplier through a new site-to-site VPN (P01-T10). API (application programming interface) calls work; uploads of reading files hang after a few seconds and fail with a timeout. Downloads of small status files work. The investigation:</p>
+<ol>
+<li><strong>Place it.</strong> Connections open and small exchanges succeed, so rungs 1 to 3 work. Failure that depends on size is the MTU signature.</li>
+<li><strong>Measure the path MTU.</strong> From an RVW server, <code>ping -M do -s 1372</code> to the supplier's server passes and <code>-s 1373</code> fails: 1,372 + 28 = 1,400 bytes fit and 1,401 do not. The tunnel's MTU is 1,400.</li>
+<li><strong>Find why discovery fails.</strong> The supplier's firewall drops all ICMP, so the "fragmentation needed" messages never reach its servers; their 1,500-byte packets vanish in the tunnel.</li>
+<li><strong>Fix both ways.</strong> On RVW's VPN device, clamp the MSS on the tunnel to 1,350 bytes, as Microsoft recommends for VPN devices connecting to Azure; that is 10 bytes below the 1,360 the tunnel strictly allows, leaving room for any further encapsulation. Ask the supplier to allow ICMP type 3 code 4 inbound, which also protects UDP traffic that clamping cannot help.</li>
+<li><strong>Prove it.</strong> Repeat the upload, and capture the handshake to confirm the SYN-ACK offers <code>mss 1350</code>.</li>
+</ol>
+<p>The design lesson for the next connection: put MSS clamping and an ICMP "fragmentation needed" allowance into the VPN's build checklist, and include a full-size test (a large upload, or <code>ping -M do -s 1472</code> expecting a clear "fragmentation needed" answer) in its acceptance tests, not just a small API call.</p>
+</section>
+
+<!-- 05 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">Designing so that failures are fast, clear and placed</p></div>
+<p>The inputs are the flows the design needs, the devices on each path, the clients' libraries and their settings, and who will operate the system. The decisions:</p>
+<ol>
+<li><strong>Drop or reject, by zone.</strong> At the internet edge, drop: silence gives scanners nothing. Inside the estate, prefer rejecting with a reset or ICMP where the platform allows it, so that a mistake fails instantly with a clear message instead of a two-minute hang. Azure NSGs always drop; record that, so operators expect timeouts rather than refusals.</li>
+<li><strong>Allow the ICMP that the network needs.</strong> Permit "fragmentation needed" everywhere, and echo (ping) inside the estate unless there is a reason not to, so the basic tools work.</li>
+<li><strong>Handle MTU on every tunnel.</strong> Clamp the MSS at tunnel devices, record each tunnel's MTU, and test with full-size packets at acceptance.</li>
+<li><strong>Set timeouts deliberately.</strong> Every client sets a short connect timeout (a few seconds is usually right inside one region) and a read timeout matched to the operation; gateways' timeouts exceed their backends' expected response times; retries are limited and spaced.</li>
+<li><strong>Make names robust.</strong> Name servers that are highly available and reachable from every subnet that uses them, and an owner for every private zone.</li>
+<li><strong>Give operators the ladder.</strong> A runbook with the five rungs, the commands for each on the platforms in use, and where the logs of each gateway and firewall are.</li>
+</ol>
+<p>Worked: a service calls three dependencies in sequence, each through a library that by default waits for Linux's own connection timeout. If one dependency's NSG starts dropping traffic, every request waits about 135 seconds for that call, as measured in Section 10's lab, the service's worker threads all end up waiting, and the service stops answering anyone, including for requests that do not need the broken dependency. With a 3-second connect timeout and one retry, the same fault costs at most about 6 seconds per request and produces a clear "connect timed out" error naming the dependency. That is a one-line setting per client, and it belongs in the design's standards.</p>
+<p>Timeouts also have to fit together across layers. If a browser waits 30 seconds, the gateway in front of a service waits 60 and the service waits 90 for its database, then every failure deep in the system is reported by whichever layer gives up first, with the least useful message, while the layers below carry on working on a request nobody is waiting for. The rule is that each layer waits a little less than the one calling it, so the layer closest to the fault reports it, with the most specific message. Health checks complete the picture: a gateway that probes its backends and stops sending them traffic when they fail turns a stream of slow timeouts into an immediate, explicit error, a 502 or 503 depending on the product, that names the problem.</p>
+</section>
+
+<!-- 06 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 06</div><h2 id="fails">How it fails</h2><p class="tagline">What you see, what is happening, how to confirm and fix it</p></div>
+<div class="fcard" id="f-ping"><div class="fcard-head"><span class="fname">A server is declared down because ping fails</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>An application cannot reach a server; someone pings it, gets no reply, and an incident is raised for a failed server or network. The server's owners say it is running.</p></div>
+<div><span class="fl">What is actually happening</span><p>The server, an NSG or a firewall drops ICMP echo, so ping never works there, whatever the server's state. The real fault, if there is one, is elsewhere on the ladder.</p></div>
+<div><span class="fl">How to confirm</span><p>Test rung 3 directly: <code>nc -vz</code> or <code>Test-NetConnection -Port</code> to a port the server is known to serve. If any port connects, the host is up and reachable (<a href="#ex-ladder">Section 04</a>).</p></div>
+<div><span class="fl">Fix</span><p>Continue the investigation at the rung the original message points to; record in the runbook which hosts do not answer ping.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Allow echo from management and monitoring subnets inside the estate, and teach the ladder so that ping is one test among several, never the verdict.</p></div>
+</div></div>
+
+<div class="fcard" id="f-mtu"><div class="fcard-head"><span class="fname">Small requests work; large uploads hang</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Over a VPN or other tunnel, logins and API calls work, but file transfers, large pages or database queries returning many rows stall and time out. Some users are affected and others are not, depending on what they do.</p></div>
+<div><span class="fl">What is actually happening</span><p>The tunnel's MTU is smaller than the 1,500 bytes the hosts use, and ICMP "fragmentation needed" messages are blocked somewhere, so full-size packets disappear while small ones pass: an MTU black hole.</p></div>
+<div><span class="fl">How to confirm</span><p><code>ping -M do -s 1472</code> (Windows: <code>ping -f -l 1472</code>) across the tunnel fails or reports "fragmentation needed", while smaller sizes pass; <code>tracepath</code> shows the path MTU; a capture on the sender shows full-size segments retransmitted.</p></div>
+<div><span class="fl">Fix</span><p>Clamp the TCP MSS at the tunnel devices (Microsoft recommends 1,350 bytes for VPNs to Azure), and allow ICMP type 3 code 4 through every firewall and host.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Make MSS clamping and a full-size test part of every tunnel's build and acceptance (<a href="#ex-vpn">Section 04</a>).</p></div>
+</div></div>
+
+<div class="fcard" id="f-pedns"><div class="fcard-head"><span class="fname">A private endpoint is reached at its public address</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>A storage account or database was given an Azure private endpoint, a private address inside the virtual network, and its public access was switched off. From some networks, often on-premises, connections now time out or are rejected by the service; from VMs in the virtual network they work.</p></div>
+<div><span class="fl">What is actually happening</span><p>A rung-1 problem that looks like a rung-3 one. The service's name resolves to its private address only through Azure's private DNS zone for that service. Networks whose DNS servers do not use that zone still get the public address, which no longer accepts their traffic.</p></div>
+<div><span class="fl">How to confirm</span><p>Resolve the name from the failing machine with <code>dig</code> or <code>Resolve-DnsName</code>: a public address there, and a private address from a VM in the virtual network, is the proof.</p></div>
+<div><span class="fl">Fix</span><p>Make the failing networks' DNS resolve the private zone: link the zone to the virtual networks that need it, and forward queries for it from on-premises DNS to a resolver in Azure.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Design DNS for private endpoints before creating them, and test name resolution from every network that will use the service, not only from Azure.</p></div>
+</div></div>
+
+<div class="fcard" id="f-localhost"><div class="fcard-head"><span class="fname">Refused from everywhere except the server itself</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>After a configuration change or upgrade, every client gets "connection refused", but the service's owner logs on to the server, tests it locally and finds it working.</p></div>
+<div><span class="fl">What is actually happening</span><p>The service is listening only on the loopback address, <code>127.0.0.1</code>, which accepts connections from the same machine and refuses everyone else. Many products default to this for safety, and a new configuration file can quietly restore the default.</p></div>
+<div><span class="fl">How to confirm</span><p><code>ss -tln</code> (Windows: <code>Get-NetTCPConnection -State Listen</code>) shows the port bound to <code>127.0.0.1:port</code> rather than <code>0.0.0.0:port</code> or the server's own address.</p></div>
+<div><span class="fl">Fix</span><p>Set the service's listen or bind address to the server's interface address, then restart it.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Test every change from a client on another machine, never only from the server, and include the listening address in the service's configuration checks.</p></div>
+</div></div>
+
+<div class="fcard" id="f-slowdns"><div class="fcard-head"><span class="fname">Every new connection is five seconds slow</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Some servers take an extra 5 seconds, or a multiple of 5, to make outbound calls; once a connection is open it is fast. Nothing fails outright.</p></div>
+<div><span class="fl">What is actually happening</span><p>The first name server in the resolver's list is unreachable or has been retired. Each lookup waits 5 seconds for it before asking the second, which answers at once. Applications that cache names hide it; those that look up every time suffer on every call.</p></div>
+<div><span class="fl">How to confirm</span><p>Time a lookup: <code>time getent hosts name</code> takes about 5 seconds; <code>dig @first-server name</code> times out while <code>dig @second-server name</code> answers.</p></div>
+<div><span class="fl">Fix</span><p>Remove or replace the dead server in the DHCP options (the settings a network hands each machine when it joins), virtual network DNS settings or <code>/etc/resolv.conf</code>, and restart services that cached the old configuration.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Treat name servers as critical dependencies: monitor them from every subnet, and change resolver lists before retiring a server, not after.</p></div>
+</div></div>
+</section>
+
+<!-- 07 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 07</div><h2 id="antipatterns">Anti-patterns</h2><p class="tagline">Habits that make failures slower to find or worse when they happen</p></div>
+<div class="ap"><div class="ap-label">Blocking all ICMP</div><div class="ap-title">"ICMP is a security risk, so drop all of it everywhere."</div>
+<p class="ap-row"><b>Assumption:</b> ICMP is only ping, and ping helps attackers map the network.</p>
+<p class="ap-row"><b>Damage:</b> path MTU discovery stops working, so every tunnel or link with a smaller MTU becomes a black hole for full-size packets; ping and traceroute stop working for operators; and "no route to host" turns into slow, uninformative timeouts.</p>
+<p class="ap-fix"><b>Fix:</b> always allow "fragmentation needed" (type 3, code 4) and the other unreachable messages; allow echo inside the estate and from monitoring; drop unsolicited echo at the internet edge if policy requires.</p></div>
+
+<div class="ap"><div class="ap-label">Retrying until it works</div><div class="ap-title">"If a call times out, retry it three times."</div>
+<p class="ap-row"><b>Assumption:</b> failures are brief and retries are free.</p>
+<p class="ap-row"><b>Damage:</b> when each of three layers (a user's browser, the service, its client library) retries three times, one failing dependency receives up to 3 × 3 × 3 = 27 attempts per user action, and a user waits 27 timeouts. Retrying a refusal or an NXDOMAIN, which will not change in a second, only delays the error.</p>
+<p class="ap-fix"><b>Fix:</b> retry only failures that can be temporary (timeouts, 502, 503, 504), at one layer, a small number of times with growing gaps; fail fast on refusals and NXDOMAIN, and report the original error.</p></div>
+
+<div class="ap"><div class="ap-label">Testing from somewhere else</div><div class="ap-title">"It works from my laptop, so the service is fine."</div>
+<p class="ap-row"><b>Assumption:</b> one working path proves all paths.</p>
+<p class="ap-row"><b>Damage:</b> the laptop uses different DNS servers, a different route, different firewall rules and often a different MTU from the failing server. The test proves only that the laptop can connect, and the real fault waits for the next escalation.</p>
+<p class="ap-fix"><b>Fix:</b> run every test from the failing machine, or from a machine in the same subnet with the same DNS and routes; in Azure, run Network Watcher's tests from the failing VM.</p></div>
+</section>
+
+<!-- 08 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 08</div><h2 id="assess">How to assess and investigate</h2><p class="tagline">Checking a design for diagnosable failure, then the tools for each rung on each platform</p></div>
+<h3 id="as-design">Assessing a design for diagnosable failure</h3>
+<ol class="diag">
+<li><p class="dq">Does every client set connect and read timeouts?</p>Client library configuration for each dependency.<p class="dread"><b>Judge:</b> explicit, short connect timeouts; read timeouts matched to each operation; none left at operating-system defaults.</p></li>
+<li><p class="dq">Do gateways' timeouts fit their backends?</p>Application Gateway, API Management, nginx or load balancer settings.<p class="dread"><b>Judge:</b> each gateway waits longer than its backend's expected response time, and less than its own caller does.</p></li>
+<li><p class="dq">Which devices drop and which reject?</p>NSG, firewall and host firewall policies.<p class="dread"><b>Judge:</b> the behaviour is recorded per zone, so operators know whether to expect refusals or timeouts.</p></li>
+<li><p class="dq">Is the ICMP that the network needs allowed?</p>Firewall and NSG rules, host firewall baselines.<p class="dread"><b>Judge:</b> "fragmentation needed" allowed everywhere; echo allowed from monitoring and management.</p></li>
+<li><p class="dq">Is every tunnel's MTU handled?</p>VPN and tunnel device configuration, acceptance tests.<p class="dread"><b>Judge:</b> MSS clamping configured; a full-size test in acceptance.</p></li>
+<li><p class="dq">Can every network resolve every name it needs?</p>DNS design, private DNS zones, forwarders.<p class="dread"><b>Judge:</b> resolution tested from each network, including on-premises, for private endpoints and internal zones.</p></li>
+</ol>
+
+<h3 id="as-run">Tools for each rung</h3>
+<div class="tw"><table><thead><tr><th>Rung</th><th>Linux</th><th>Windows (PowerShell)</th><th>Azure</th></tr></thead><tbody>
+<tr><td>1 Name</td><td><code>getent hosts</code>, <code>dig</code></td><td><code>Resolve-DnsName</code></td><td>Private DNS zone links; connection troubleshoot reports DNS failures</td></tr>
+<tr><td>2 Reach</td><td><code>ip route get</code>, <code>tracepath</code>, <code>ping -M do -s</code></td><td><code>tracert</code>, <code>pathping</code>, <code>ping -f -l</code></td><td>Next hop, effective routes</td></tr>
+<tr><td>3 Port</td><td><code>nc -vz</code>, <code>ss -tln</code>, <code>tcpdump</code></td><td><code>Test-NetConnection -Port</code>, <code>Get-NetTCPConnection</code></td><td>IP flow verify, NSG diagnostics, effective security rules, packet capture</td></tr>
+<tr><td>4 Encryption</td><td><code>openssl s_client</code>, <code>curl -v</code></td><td><code>curl.exe -v</code></td><td>Gateway certificate and backend settings (P01-T13)</td></tr>
+<tr><td>5 Application</td><td><code>curl -v</code>, service logs</td><td><code>Invoke-WebRequest</code>, service logs</td><td>Application Gateway backend health and access logs</td></tr>
+</tbody></table></div>
+<p>Azure Network Watcher's <dfn class="term">connection troubleshoot</dfn> runs several rungs at once from a VM to a destination address and port. Microsoft lists what it detects: firewall rules inside the VM's operating system blocking traffic, DNS resolution failures, misconfigured or missing routes, NSG rules blocking traffic, and failure to open a socket on the source port. It needs the Network Watcher agent extension on the source VM, not on the destination. It does not replace reading the message: it answers "could this VM connect right now?", while the original error says what the application experienced and when.</p>
+<p>Whatever the platform, the investigation is the same walk: start from the exact message and its timing, test the rung it points to from the failing machine, compare with something that works, and capture on the far side when the evidence is unclear. A capture on both sides of a device answers almost every remaining question, because it shows what entered and what left.</p>
+<p>Write the findings down as you go: each command, its output and the time. An incident record that says "refused at 09:14 from app-01 to 10.40.17.200:5432; PostgreSQL listening on 127.0.0.1 only" can be handed to the right owner, checked by someone else and used to improve the runbook. One that says "database connectivity issue, investigating" cannot. The same record, kept for each incident, shows over time which rungs fail most often in an estate, which is where design attention should go.</p>
+</section>
+
+<!-- 09 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 09</div><h2 id="security-cost">Security, cost and compliance</h2><p class="tagline">What diagnosable failure means for exposure, money and duties</p></div>
+<p><strong>Security.</strong> Every failure behaviour tells an outsider something. A reset says "a host is here, nothing on this port"; an ICMP rejection names the router that sent it; silence says nothing. So drop at the internet edge, and use the more helpful behaviours inside, where the people reading the messages are your own. Allowing ICMP "fragmentation needed" exposes nothing useful and is required for the network to work. Error pages and messages shown to users should not reveal internal names, addresses or software versions: nginx, for example, prints its version on its default error pages unless <code>server_tokens off</code> is set. Logging refused and dropped connections at firewalls is how scanning and misconfiguration are both noticed.</p>
+<p><strong>Cost.</strong> The tools on this page are free, and so are most of Azure's on-demand diagnostics; continuous monitoring, flow logs and packet capture storage are charged by volume (P01-T08 covers Connection Monitor). The larger cost is time: an outage placed on the wrong rung pulls the wrong teams into a call for hours. A connect timeout of seconds instead of minutes also limits how far one failure spreads through a system, which is cheaper than any amount of capacity added to ride it out.</p>
+<p><strong>Compliance.</strong> The National Cyber Security Centre's (NCSC's) Cyber Assessment Framework (CAF), which RVW reports against as an operator of an essential service, has an objective on minimising the impact of incidents, which expects response plans that are tested; a runbook built on the ladder, exercised against a lab like Section 10's, is evidence for it. Firewall, gateway and DNS query logs that record client addresses are personal data under UK GDPR (P01-T06) and need retention rules. This is information, not legal advice.</p>
+</section>
+
+<!-- 10 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 10</div><h2 id="project">Hands-on project</h2><p class="tagline">Break a network six ways, read each message, and place it on the ladder</p></div>
+<div class="project"><span class="tag">Project · 75 minutes · £0</span>
+<h3 id="proj">Six failures, one ladder</h3>
+<p class="pmeta">Needs: Docker Desktop (or Docker Engine on Linux) at the current release, a terminal and about 400 MB of disk. Runs locally, so nothing is billed. The commands are for Bash; on Windows, run them in a WSL (Windows Subsystem for Linux) terminal. The lab image is built from <code>ubuntu:26.04</code> with <code>apt-get upgrade</code> (syllabus S6). Section 01's captures show commands as run inside each container; here each is prefixed with <code>docker exec</code> and the container's name. Before each test, write down the message you expect and how long it will take.</p>
+<ol class="psteps">
+<li><strong>Build the lab image.</strong> In an empty folder, save the Dockerfile below and run <code>docker build -t p09lab .</code>.</li>
+<li><strong>Start the lab.</strong> Save <code>up.sh</code> and the five files after it in the same folder, then run <code>bash up.sh</code>. It builds <a href="#dg-lab">Section 01's lab</a>: three networks, the link created with an MTU of 1,400, five containers, routes through the two routers, the name server, nginx with its backend, <code>web</code>'s ICMP filter and <code>r2</code>'s three port rules. The two <code>-o</code> options on each network stop Docker blocking and rewriting traffic routed between its networks, as in P01-T07.</li>
+<li><strong>Prove the working path.</strong> <code>docker exec client curl -s -o /dev/null -w "%{http_code}\n" http://web.rvw.internal/small</code> should print 200. Note which rungs that one success proves.</li>
+<li><strong>Names.</strong> Run <code>docker exec client dig web.rvw.internal</code>, then the same for <code>wbe.rvw.internal</code> and <code>www.example.com</code>, and note each <code>status</code>. Run <code>docker exec client curl -sS http://wbe.rvw.internal/</code>. Then block DNS at <code>r1</code> with <code>docker exec r1 nft add table inet dnsblock</code>, <code>docker exec r1 nft add chain inet dnsblock forward '{ type filter hook forward priority 0; }'</code> and <code>docker exec r1 nft add rule inet dnsblock forward udp dport 53 drop</code>, and time a lookup: <code>docker exec client bash -c 'time curl -sS -o /dev/null http://web.rvw.internal/'</code>. Remove the block with <code>docker exec r1 nft delete table inet dnsblock</code>.</li>
+<li><strong>Refused, twice.</strong> In a second terminal, start <code>docker exec client tcpdump -n -v -i eth0 "tcp port 81 or tcp port 8081"</code>. Run <code>docker exec client curl -sSv -m 8 -o /dev/null http://10.60.9.20:81/</code> and the same for port 8081. Compare the messages, then the <code>ttl</code> of the two resets, and decide which came from <code>web</code> and which from <code>r2</code>.</li>
+<li><strong>Timed out.</strong> With <code>docker exec client tcpdump -n -ttttt -i eth0 "tcp port 8080"</code> in the second terminal, run <code>docker exec client bash -c 'time curl -sSv -m 8 -o /dev/null http://10.60.9.20:8080/'</code>. Write down the time of each SYN. Then run <code>docker exec web ss -tln</code> and explain why the service is not the problem.</li>
+<li><strong>Unreachable.</strong> With <code>docker exec client tcpdump -n -i eth0 "tcp port 8082 or icmp"</code> running, try port 8082 on 10.60.9.20, then port 80 on 10.60.9.99. Note the detail line, the time taken, and the ICMP message and its source for each.</li>
+<li><strong>The black hole and its fix.</strong> Fetch <code>http://10.60.9.20/small</code> and <code>http://10.60.9.20/big</code> with <code>docker exec client curl -sS -m 8 -o /dev/null -w "%{http_code} %{size_download}\n"</code>, with <code>docker exec web tcpdump -n -i eth0 icmp</code> running. Run <code>docker exec client ping -c 1 -M do -s 1472 10.60.9.53</code>, then <code>-s 1372</code>, and <code>docker exec client tracepath -n 10.60.9.53</code>. Then clamp the MSS on both routers, for each of <code>r1</code> and <code>r2</code>: <code>docker exec r1 nft add table inet clamp</code>, <code>docker exec r1 nft add chain inet clamp forward '{ type filter hook forward priority mangle; }'</code> and <code>docker exec r1 nft add rule inet clamp forward tcp flags syn tcp option maxseg size set rt mtu</code>. Fetch <code>/big</code> again.</li>
+<li><strong>Gateway errors.</strong> <code>docker exec client curl -s -o /dev/null -w "%{http_code} in %{time_total}s\n" http://10.60.9.20/slow</code>. Stop the backend with <code>docker exec web pkill -f backend.py</code> and fetch <code>/small</code> the same way. Read <code>docker exec web tail -2 /var/log/nginx/error.log</code> and place each cause on the ladder.</li>
+<li><strong>Tear down.</strong> <code>bash down.sh</code>, then <code>docker image rm p09lab</code>, then <code>docker network ls</code> to confirm only <code>bridge</code>, <code>host</code> and <code>none</code> remain.</li>
+</ol>
+<div class="code"><div class="code-head"><span>Dockerfile · the lab image · RUN line tested 2 Dec 2026</span><span class="lang">dockerfile</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">FROM ubuntu:26.04</span>
+<span class="cmd">ENV DEBIAN_FRONTEND=noninteractive</span>
+<span class="cmd">RUN apt-get update &amp;&amp; apt-get upgrade -y &amp;&amp; \</span>
+<span class="cmd">    apt-get install -y --no-install-recommends iproute2 nftables tcpdump curl python3 iputils-ping \</span>
+<span class="cmd">      iputils-tracepath dnsmasq-base bind9-dnsutils nginx netcat-openbsd procps &amp;&amp; \</span>
+<span class="cmd">    rm -rf /var/lib/apt/lists/*</span></code></pre></div>
+<div class="code"><div class="code-head"><span>up.sh · builds the lab · tested 2 Dec 2026 on Docker Engine 29.9.3</span><span class="lang">bash</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">#!/usr/bin/env bash</span>
+<span class="cmd"># P01-T09 lab: a site and a data centre joined by two routers over a link with a smaller MTU</span>
+<span class="cmd">set -e</span>
+<span class="cmd">opts="-o com.docker.network.bridge.gateway_mode_ipv4=nat-unprotected -o com.docker.network.bridge.enable_ip_masquerade=false"</span>
+<span class="cmd">docker network create $opts --subnet 10.20.9.0/24 site &gt;/dev/null</span>
+<span class="cmd">docker network create $opts --subnet 10.99.9.0/29 -o com.docker.network.driver.mtu=1400 link &gt;/dev/null</span>
+<span class="cmd">docker network create $opts --subnet 10.60.9.0/24 dc &gt;/dev/null</span>
+<span class="cmd">run() { docker run -d --name $1 --hostname $1 --network $2 --ip $3 --cap-add NET_ADMIN ${@:4} p09lab sleep infinity &gt;/dev/null; }</span>
+<span class="cmd">run client site 10.20.9.10</span>
+<span class="cmd">run r1 site 10.20.9.254 --sysctl net.ipv4.ip_forward=1</span>
+<span class="cmd">run r2 dc 10.60.9.254 --sysctl net.ipv4.ip_forward=1</span>
+<span class="cmd">run web dc 10.60.9.20</span>
+<span class="cmd">run dns dc 10.60.9.53</span>
+<span class="cmd">docker network connect --ip 10.99.9.2 link r1          # becomes eth1, MTU 1400</span>
+<span class="cmd">docker network connect --ip 10.99.9.3 link r2</span>
+<span class="cmd"># routes: each host's only way out is its router</span>
+<span class="cmd">docker exec client sh -c 'ip route del default; ip route add default via 10.20.9.254'</span>
+<span class="cmd">docker exec r1 sh -c 'ip route del default; ip route add 10.60.9.0/24 via 10.99.9.3'</span>
+<span class="cmd">docker exec r2 sh -c 'ip route del default; ip route add 10.20.9.0/24 via 10.99.9.2'</span>
+<span class="cmd">for h in web dns; do docker exec $h sh -c 'ip route del default; ip route add default via 10.60.9.254'; done</span>
+<span class="cmd"># name server for rvw.internal; the client uses it</span>
+<span class="cmd">docker cp rvw-dns.conf dns:/etc/rvw-dns.conf</span>
+<span class="cmd">docker exec -d dns dnsmasq --no-daemon --conf-file=/etc/rvw-dns.conf</span>
+<span class="cmd">docker exec client sh -c 'echo "nameserver 10.60.9.53" &gt; /etc/resolv.conf'</span>
+<span class="cmd"># web: nginx on port 80 in front of a Python backend on 8080</span>
+<span class="cmd">docker cp backend.py web:/backend.py; docker cp nginx-rvw.conf web:/etc/nginx/sites-enabled/default</span>
+<span class="cmd">docker exec -d web sh -c 'exec python3 /backend.py &gt;/tmp/backend.log 2&gt;&amp;1'</span>
+<span class="cmd">docker exec web nginx</span>
+<span class="cmd"># web drops all incoming ICMP, as many hardened hosts do</span>
+<span class="cmd">docker exec web nft add table inet host</span>
+<span class="cmd">docker exec web nft add chain inet host input '{ type filter hook input priority 0; }'</span>
+<span class="cmd">docker exec web nft add rule inet host input meta l4proto icmp drop</span>
+<span class="cmd"># r2 filters traffic to web: drop 8080, reset 8081, ICMP-reject 8082</span>
+<span class="cmd">docker cp r2-filter.nft r2:/etc/r2-filter.nft; docker exec r2 nft -f /etc/r2-filter.nft</span>
+<span class="cmd">echo lab up</span></code></pre></div>
+<div class="code"><div class="code-head"><span>down.sh, rvw-dns.conf, r2-filter.nft, backend.py and nginx-rvw.conf · tested 2 Dec 2026</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmt"># ---- down.sh</span>
+<span class="cmd">#!/usr/bin/env bash</span>
+<span class="cmd"># down.sh - remove the lab</span>
+<span class="cmd">docker rm -f client r1 r2 web dns &gt;/dev/null 2&gt;&amp;1</span>
+<span class="cmd">docker network rm site link dc &gt;/dev/null 2&gt;&amp;1</span>
+<span class="cmd">echo removed</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- rvw-dns.conf</span>
+<span class="cmd"># dnsmasq: answers for rvw.internal only, no upstream servers</span>
+<span class="cmd">no-resolv</span>
+<span class="cmd">local=/rvw.internal/</span>
+<span class="cmd">host-record=web.rvw.internal,10.60.9.20</span>
+<span class="cmd">host-record=dns.rvw.internal,10.60.9.53</span>
+<span class="cmd">log-queries</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- r2-filter.nft</span>
+<span class="cmd">table inet r2 {</span>
+<span class="cmd">  chain forward {</span>
+<span class="cmd">    type filter hook forward priority filter; policy accept;</span>
+<span class="cmd">    ip daddr 10.60.9.20 tcp dport 8080 drop</span>
+<span class="cmd">    ip daddr 10.60.9.20 tcp dport 8081 reject with tcp reset</span>
+<span class="cmd">    ip daddr 10.60.9.20 tcp dport 8082 reject with icmp admin-prohibited</span>
+<span class="cmd">  }</span>
+<span class="cmd">}</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- backend.py</span>
+<span class="cmd"># backend.py - the application behind nginx: /small, /big and /slow</span>
+<span class="cmd">import time</span>
+<span class="cmd">from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler</span>
+<span class="cmd"></span>
+<span class="cmd">class Handler(BaseHTTPRequestHandler):</span>
+<span class="cmd">    def do_GET(self):</span>
+<span class="cmd">        if self.path == "/slow":</span>
+<span class="cmd">            time.sleep(10)                                    # longer than nginx will wait</span>
+<span class="cmd">        body = b"x" * (200_000 if self.path == "/big" else 100)</span>
+<span class="cmd">        self.send_response(200)</span>
+<span class="cmd">        self.send_header("Content-Length", str(len(body)))</span>
+<span class="cmd">        self.end_headers()</span>
+<span class="cmd">        self.wfile.write(body)</span>
+<span class="cmd"></span>
+<span class="cmd">ThreadingHTTPServer(("0.0.0.0", 8080), Handler).serve_forever()</span>
+<span class="cmd"></span>
+<span class="cmt"># ---- nginx-rvw.conf</span>
+<span class="cmd">server {</span>
+<span class="cmd">    listen 80;</span>
+<span class="cmd">    location / {</span>
+<span class="cmd">        proxy_pass http://127.0.0.1:8080;</span>
+<span class="cmd">        proxy_connect_timeout 3s;</span>
+<span class="cmd">        proxy_read_timeout 3s;</span>
+<span class="cmd">    }</span>
+<span class="cmd">}</span></code></pre></div>
+<p class="pmeta">In <code>up.sh</code>, each <code>ip route</code> line removes Docker's default route and points the host at its router, so that all traffic between the networks crosses <code>r1</code> and <code>r2</code>; <code>--sysctl net.ipv4.ip_forward=1</code> lets the routers forward. <code>-o com.docker.network.driver.mtu=1400</code> gives the link its smaller MTU. Docker reserves the first address of each network for its own gateway, which is why the routers use 10.99.9.2 and .3. In <code>r2-filter.nft</code>, <code>drop</code>, <code>reject with tcp reset</code> and <code>reject with icmp admin-prohibited</code> are the three behaviours a firewall can choose for traffic it denies. <code>rvw-dns.conf</code> makes dnsmasq answer only for <code>rvw.internal</code> (<code>local=</code>), with no upstream servers (<code>no-resolv</code>). In <code>nginx-rvw.conf</code>, <code>proxy_read_timeout 3s</code> is what turns the 10-second <code>/slow</code> answer into a 504.</p>
+<div class="deliv"><b>Deliverable:</b> a table with one row per test in steps 4 to 9: the exact detailed message, the time to failure, what tcpdump or the log showed, the rung, and the device you would contact. Add two sentences: how you told the two refusals apart, and why the clamp fixed <code>/big</code> although <code>web</code> still drops ICMP.</div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 11</div><h2 id="scenarios">Real-world scenarios</h2><p class="tagline">Composite cases, each with a lesson of its own</p></div>
+<div class="scen-card"><div class="sh"><span class="sector">Utilities</span><span class="st">The firewall swap that turned refusals into hangs</span></div><div class="sb">
+<p><b>Situation:</b> a water company replaced the firewall between its office network and its operational technology network over a weekend. On Monday, the historian that collects readings from treatment works began missing data for minutes at a time, and its collector service eventually stopped altogether.</p>
+<p><b>First reading:</b> the new firewall was overloaded.</p>
+<p><b>Real cause:</b> one rarely used flow, from the collector to an old reporting server, had never been allowed. The old firewall had rejected it with a reset, so each attempt failed instantly and the collector moved on. The new one dropped it silently. The collector had no connection timeout of its own, so each attempt waited for the operating system to give up, and its small pool of worker threads filled with waiting connections.</p>
+<p><b>The numbers:</b> each blocked attempt held a worker for about two minutes instead of under a millisecond; with eight workers and an attempt every 15 seconds, the pool was full within 2 minutes, and readings queued behind it. A 3-second connect timeout on the collector, and an explicit decision about the flow, ended it.</p>
+<p class="lesson"><b>Lesson:</b> drop and reject are different failure behaviours, and changing one for the other changes how clients fail. Record which a firewall does, and never rely on the operating system's timeout.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Health</span><span class="st">The gateway errors that were a slow query</span></div><div class="sb">
+<p><b>Situation:</b> a hospital trust's clinicians began getting "502 Bad Gateway" from an internal results portal, mostly on Monday mornings, behind an Azure Application Gateway (v1).</p>
+<p><b>First reading:</b> a network fault between the gateway and the portal's servers; the network team spent two days checking NSGs and routes and found nothing wrong.</p>
+<p><b>Real cause:</b> the portal's "all results this week" page ran a query whose time had grown with the data. On Mondays it took about 25 seconds, longer than the gateway's request timeout of 20 seconds, the default for its backend settings; a v1 gateway that hears nothing back in that time answers 502. The portal's own logs showed each request completing successfully after the gateway had already gone.</p>
+<p><b>The numbers:</b> about 300 failed page loads a week, all on the same page; every other page was under 2 seconds. Indexing the query brought it under 3 seconds.</p>
+<p class="lesson"><b>Lesson:</b> a 5xx from a gateway is a rung-5 message. Before checking the network, compare the gateway's timeout with how long the backend took for the failing requests.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Public sector</span><span class="st">Works in the office, not from home</span></div><div class="sb">
+<p><b>Situation:</b> after a change to a council's remote-access VPN, staff working from home could reach email and public websites, but every internal system failed with "server not found". In the office everything worked.</p>
+<p><b>First reading:</b> the VPN was not routing to the data centre, and a network change was rolled back without effect.</p>
+<p><b>Real cause:</b> the new VPN profile no longer gave connected laptops the council's internal DNS servers, so internal names were sent to the home broadband's DNS, which had never heard of them. Routing was fine throughout: the internal systems answered by address.</p>
+<p><b>The numbers:</b> about 1,200 remote staff affected for a morning; the service desk logged over 400 calls, many treated as password or application faults. Restoring the DNS setting in the profile fixed it on reconnection.</p>
+<p class="lesson"><b>Lesson:</b> "server not found" is a rung-1 message. One <code>Resolve-DnsName</code> from an affected laptop, compared with the office, would have placed it in minutes.</p></div></div>
+</section>
+
+<!-- 12 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 12</div><h2 id="misconceptions">Common misconceptions</h2><p class="tagline">Plausible, and wrong</p></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>"Connection refused" means a firewall blocked it.</div><div class="reality"><span class="fl">Reality</span>Usually nothing is listening on that port and address. Most firewalls drop, which gives a timeout; a refusal proves the host was reached.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A connection to an address that does not answer fails within a few seconds.</div><div class="reality"><span class="fl">Reality</span>With Linux's defaults the client keeps resending its SYN for over two minutes, 135 seconds in this page's lab, before giving up. Every client needs its own connection timeout.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A timeout means the server is slow.</div><div class="reality"><span class="fl">Reality</span>A connect timeout means nothing answered at all; only a read timeout, after the connection opened, means the server was slow.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>"No route to host" means a routing problem.</div><div class="reality"><span class="fl">Reality</span>It can mean a firewall rejecting with ICMP, or a host that does not exist on its own network. The ICMP message's type and source say which.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A 502 or 504 means the network is broken.</div><div class="reality"><span class="fl">Reality</span>A gateway answered over a working network. The problem is behind the gateway: its backend's health, speed or configuration.</div></div>
+</section>
+
+</div>
+
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T09 Reading network failures</span>
+  <span><a href="sa_curriculum.html#p01-t09">Syllabus entry</a> · <a href="p01-t09-reading-network-failures-questions.html">Question bank</a> · <a href="p01-t10-hybrid-connectivity.html">Next: P01-T10 Hybrid connectivity</a></span>
+</div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+<script>(function(){
+  /* Script-bound reveals: one mechanism per file. Never add an inline onclick to .toggle-btn. */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.toggle-btn').forEach(function(b){
+      var shown=b.textContent, panel=document.getElementById(b.getAttribute('aria-controls'));
+      if(!panel) return;
+      b.addEventListener('click',function(){
+        var open=b.getAttribute('aria-expanded')==='true';
+        b.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+        b.textContent=open?shown:shown.replace(/^Show/,'Hide');
+      });
+    });
+    document.querySelectorAll('.code .copy').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=b.closest('.code').querySelector('pre').innerText;
+        function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+        else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+      });
+    });
+    window.addEventListener('beforeprint',function(){document.querySelectorAll('.cq-answer[hidden]').forEach(function(p){p.dataset.wasHidden='1';p.hidden=false;});});
+    window.addEventListener('afterprint',function(){document.querySelectorAll('.cq-answer[data-was-hidden]').forEach(function(p){p.hidden=true;delete p.dataset.wasHidden;});});
+  });
+})();
+</script>
+</body>
+</html>

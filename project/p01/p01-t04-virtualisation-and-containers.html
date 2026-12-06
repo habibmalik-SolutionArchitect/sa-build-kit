@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T04 Virtualisation and containers — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Topic page · P01-T04 Virtualisation and containers · template v1.3-SA">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T04</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a class="on" href="sa_curriculum.html#p01-t04"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t04-virtualisation-and-containers-questions.html"><span class="n">QB</span><span class="t">Question bank</span></a><a href="p01-t05-layers-and-protocols.html"><span class="n">→</span><span class="t">P01-T05 Layers and protocols</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#concept" data-id="concept" style="--h:198"><span class="no">01</span>The concept</a><a href="#why" data-id="why" style="--h:198"><span class="no">02</span>Why it matters</a><a href="#experts" data-id="experts" style="--h:198"><span class="no">03</span>How experts think</a><a href="#examples" data-id="examples" style="--h:198"><span class="no">04</span>Worked examples</a><a href="#decision" data-id="decision" style="--h:198"><span class="no">05</span>Making the decision</a><a href="#fails" data-id="fails" style="--h:198"><span class="no">06</span>How it fails</a><a href="#antipatterns" data-id="antipatterns" style="--h:198"><span class="no">07</span>Anti-patterns</a><a href="#assess" data-id="assess" style="--h:198"><span class="no">08</span>Assess and investigate</a><a href="#security-cost" data-id="security-cost" style="--h:198"><span class="no">09</span>Security, cost, compliance</a><a href="#project" data-id="project" style="--h:198"><span class="no">10</span>Hands-on project</a><a href="#scenarios" data-id="scenarios" style="--h:198"><span class="no">11</span>Real-world scenarios</a><a href="#misconceptions" data-id="misconceptions" style="--h:198"><span class="no">12</span>Misconceptions</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"concept": {"h": 198, "label": "Section 01", "items": [["Sharing a computer", "c-sharing"], ["Hypervisors and VMs", "c-hypervisor"], ["Containers", "c-container"], ["Images and layers", "c-images"], ["Runtimes", "c-runtimes"], ["Trade-offs", "c-tradeoffs"], ["Sandboxes and microVMs", "c-between"], ["Hosting", "c-hosting"], ["Artefacts table", "c-artefacts"], ["Key terms", "key-terms"], ["The layers", "build-up"], ["Compared", "compare"]]}, "why": {"h": 198, "label": "Section 02", "items": []}, "experts": {"h": 198, "label": "Section 03", "items": [["Expert frame", "expert-frame"]]}, "examples": {"h": 198, "label": "Section 04", "items": [["Three workloads", "ex-decision"], ["Containerising a service", "ex-image"], ["On Windows Server", "ex-windows"]]}, "decision": {"h": 198, "label": "Section 05", "items": []}, "fails": {"h": 198, "label": "Section 06", "items": [["Lost data", "f-data"], ["No limits", "f-limits"], ["Wrong processor", "f-arch"], ["Windows version", "f-winver"], ["Host takeover", "f-socket"]]}, "antipatterns": {"h": 198, "label": "Section 07", "items": []}, "assess": {"h": 198, "label": "Section 08", "items": [["Assessing a design", "as-design"], ["Checking a host", "as-run"]]}, "security-cost": {"h": 198, "label": "Section 09", "items": []}, "project": {"h": 198, "label": "Section 10", "items": []}, "scenarios": {"h": 198, "label": "Section 11", "items": []}, "misconceptions": {"h": 198, "label": "Section 12", "items": []}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T04 · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">Virtualisation and containers</span></h1>
+  <div class="meta"><span class="pill"><span class="tier t-working">Working</span></span><span class="pill">Study time <b>≈ 2 h 45 min</b></span><span class="pill">File <b>p01-t04-virtualisation-and-containers.html</b></span></div>
+  <div class="tags"><span class="tl">Prerequisites</span><a class="chip" href="p01-t01-what-a-computer-does.html">P01-T01</a><a class="chip" href="p01-t03-operating-systems-processes-and-services.html">P01-T03</a></div>
+  <div class="tags"><span class="tl">Key concepts</span><span class="chip">Hypervisor</span><span class="chip">Virtual machine</span><span class="chip">Namespace</span><span class="chip">Control group</span><span class="chip">Image</span><span class="chip">Isolation</span><span class="chip">Density</span></div>
+</div>
+<div class="content">
+
+<!-- 01 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 01</div><h2 id="concept">The concept from first principles</h2><p class="tagline">Two ways to share one computer, and what each one costs</p></div>
+
+<h3 id="c-sharing">Two ways to share a computer</h3>
+<p>A modern server has far more processor and memory than most single programs need. P01-T01 showed that a busy API might keep four vCPUs (virtual CPUs) busy at its peak and almost none at night; P01-T03 showed that the operating system (OS) already shares one machine between many processes. The question this page answers is how to share one physical server between <em>different workloads</em>, often belonging to different teams or customers, so that each behaves as if it had the machine to itself and none can harm the others.</p>
+<p>There are two answers, and they draw the dividing line in different places. <dfn class="term">Virtualisation</dfn> divides the <em>hardware</em>: each workload gets a simulated computer with its own kernel, the core of the OS that controls the hardware (P01-T03). <dfn class="term">Containerisation</dfn> divides the <em>operating system</em>: workloads share one kernel, and the kernel gives each a separate view of the system. Everything on this page follows from that one difference: what is shared, and therefore what a fault or an attacker in one workload can reach.</p>
+<p>Ribble Vale Water (RVW), the fictional north-west water company this curriculum designs for, runs both. Its meter-reading ingest service, the small Python program from P01-T03 that receives readings from customers' smart meters, is a good container candidate. Its field-work scheduling system, a Windows Server application with an installed reporting agent, lives in a virtual machine (VM). Choosing between the two for each new workload is the outcome of this topic.</p>
+
+<h3 id="c-hypervisor">Hypervisors and virtual machines</h3>
+<p>A <dfn class="term">virtual machine</dfn> (VM) is a complete simulated computer: virtual processors, memory, disks and network cards, on which an ordinary OS boots and runs as if on real hardware. That OS is the <dfn class="term">guest</dfn>; the physical machine is the <dfn class="term">host</dfn>. The software that creates VMs and shares the host between them is the <dfn class="term">hypervisor</dfn>. Modern processors help it directly: Intel VT-x and AMD-V, known together as <dfn class="term">hardware-assisted virtualisation</dfn>, let guest code run at full speed on the real processor, and trap to the hypervisor only when the guest tries something that would affect other guests, such as touching a device.</p>
+<p>Hypervisors come in two types. A <dfn class="term">type 1</dfn> or bare-metal hypervisor runs directly on the hardware: Microsoft Hyper-V, VMware ESXi and KVM (Kernel-based Virtual Machine, built into Linux) are the common ones. A <dfn class="term">type 2</dfn> or hosted hypervisor runs as an application on a desktop OS, such as Oracle VirtualBox or VMware Workstation, and suits developers' laptops rather than production. Every public cloud runs type 1: Microsoft states that the Azure hypervisor is based on Windows Hyper-V, and the Nitro Hypervisor, part of AWS's Nitro System under Amazon EC2 (Elastic Compute Cloud), is built on KVM.</p>
+<p>The guest kernel is the point. Because each VM boots its own kernel, a VM can run a different OS from its host, or from its neighbours: a Windows Server 2016 guest beside an Ubuntu 26.04 guest on the same hypervisor. A flaw in one guest's kernel stays inside that guest. To reach another guest, an attacker must break the hypervisor itself, which is small, heavily tested and the thing every cloud provider guards hardest. The price is weight: every VM carries a whole OS that must boot, be patched and hold memory, whether or not the workload inside it needs it.</p>
+<p>A real capture makes this concrete. The machine this page's labs ran on is itself a VM: a small one, started by Firecracker, AWS's minimal hypervisor, on top of KVM. The kernel's own log records how it started:</p>
+<div class="code"><div class="code-head"><span>The lab machine's kernel log, selected lines · build lab, captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ dmesg | grep -E 'Hypervisor detected|Run /process_api'</span>
+<span class="out hl">[    0.000000] Hypervisor detected: KVM<span class="mk">1</span></span>
+<span class="out hl">[    0.204166] Run /process_api as init process<span class="mk">2</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>Hypervisor detected: KVM</code></td><td>The guest kernel noticed, at its first instant, that it is running under a hypervisor. <code>dmesg</code> prints the kernel's log; the number in brackets is seconds since the kernel started.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>Run … as init process</code></td><td>0.204 seconds after starting, the kernel handed over to its first user-space program. A cut-down VM with no firmware to run and no hardware to probe boots its kernel in about a fifth of a second. A general-purpose VM does far more first, as <a href="#c-tradeoffs">the trade-offs</a> below show.</td></tr>
+</tbody></table></div>
+
+<figure class="diagram" id="dg-stack">
+<svg viewBox="0 0 900 330" role="img" aria-labelledby="dgs-t dgs-d"><title id="dgs-t">Virtual machines and containers on one host, compared layer by layer</title><desc id="dgs-d">On the left, a host runs a hypervisor; above it three virtual machines each carry their own guest kernel, OS libraries and one application. On the right, a host runs one kernel with a container runtime; above it three containers each carry only their application and its libraries, and all share the host kernel. A dashed line marks the isolation boundary: the hypervisor on the left, the shared kernel on the right.</desc>
+<text class="svg-tb" x="20" y="24">Virtual machines</text><text class="svg-tb" x="470" y="24">Containers</text>
+<rect class="svg-box" x="20" y="270" width="420" height="44" rx="10"/><text class="svg-t" x="36" y="297">Hardware: processors, memory, disks, network</text>
+<rect class="svg-acc" x="20" y="218" width="420" height="44" rx="10"/><text class="svg-tb" x="36" y="245">Hypervisor (Hyper-V, ESXi, KVM)</text>
+<g><rect class="svg-alt" x="20" y="166" width="132" height="44" rx="8"/><text class="svg-t" x="30" y="193">Guest kernel</text>
+<rect class="svg-box" x="20" y="114" width="132" height="44" rx="8"/><text class="svg-t" x="30" y="141">OS and libraries</text>
+<rect class="svg-box" x="20" y="62" width="132" height="44" rx="8"/><text class="svg-t" x="30" y="89">App A</text></g>
+<g><rect class="svg-alt" x="164" y="166" width="132" height="44" rx="8"/><text class="svg-t" x="174" y="193">Guest kernel</text>
+<rect class="svg-box" x="164" y="114" width="132" height="44" rx="8"/><text class="svg-t" x="174" y="141">OS and libraries</text>
+<rect class="svg-box" x="164" y="62" width="132" height="44" rx="8"/><text class="svg-t" x="174" y="89">App B</text></g>
+<g><rect class="svg-alt" x="308" y="166" width="132" height="44" rx="8"/><text class="svg-t" x="318" y="193">Guest kernel</text>
+<rect class="svg-box" x="308" y="114" width="132" height="44" rx="8"/><text class="svg-t" x="318" y="141">OS and libraries</text>
+<rect class="svg-box" x="308" y="62" width="132" height="44" rx="8"/><text class="svg-t" x="318" y="89">App C</text></g>
+<path class="svg-line" d="M14 214 H446" stroke-dasharray="6 4"/>
+<rect class="svg-box" x="470" y="270" width="420" height="44" rx="10"/><text class="svg-t" x="486" y="297">Hardware (or a VM: containers often run inside one)</text>
+<rect class="svg-alt" x="470" y="218" width="420" height="44" rx="10"/><text class="svg-tb" x="486" y="245">One shared kernel</text>
+<rect class="svg-acc" x="470" y="166" width="420" height="44" rx="10"/><text class="svg-t" x="486" y="193">Container runtime: namespaces, cgroups, image layers</text>
+<g><rect class="svg-box" x="470" y="114" width="132" height="44" rx="8"/><text class="svg-t" x="480" y="141">Libraries</text>
+<rect class="svg-box" x="470" y="62" width="132" height="44" rx="8"/><text class="svg-t" x="480" y="89">App A</text></g>
+<g><rect class="svg-box" x="614" y="114" width="132" height="44" rx="8"/><text class="svg-t" x="624" y="141">Libraries</text>
+<rect class="svg-box" x="614" y="62" width="132" height="44" rx="8"/><text class="svg-t" x="624" y="89">App B</text></g>
+<g><rect class="svg-box" x="758" y="114" width="132" height="44" rx="8"/><text class="svg-t" x="768" y="141">Libraries</text>
+<rect class="svg-box" x="758" y="62" width="132" height="44" rx="8"/><text class="svg-t" x="768" y="89">App C</text></g>
+<path class="svg-line" d="M464 214 H896" stroke-dasharray="6 4"/>
+<text class="svg-tm" x="20" y="48">dashed line: what an attacker must break to reach a neighbour</text>
+</svg>
+<figcaption>Notice where the dashed line falls. Between VMs, it is the hypervisor; between containers, it is the shared kernel, a far larger piece of code that every container can call directly.</figcaption>
+</figure>
+
+<h3 id="c-container">Containers: isolated processes on a shared kernel</h3>
+<p>A <dfn class="term">container</dfn> is not a small VM. It is an ordinary process, or a group of processes, that the kernel has been told to show a restricted view of the system and to hold within set limits. Nothing is simulated and nothing boots: the program runs directly on the host's kernel, as fast as any other process. Two kernel features do the work.</p>
+<p><dfn class="term">Namespaces</dfn> give a process its own view of one part of the system. A <em>PID namespace</em> gives it its own process numbering, so its first process is PID 1 (process ID, P01-T03) and it cannot see the host's processes. A <em>mount namespace</em> gives it its own file system tree. A <em>network namespace</em> gives it its own network interfaces and ports. A <em>UTS namespace</em> (from the Unix Time-Sharing system) gives it its own host name, and a <em>user namespace</em>, when used, maps its users to different users on the host. <dfn class="term">Control groups</dfn> (cgroups) limit and account for what a group of processes may consume: memory, processor time, the number of processes. Linux now has one cgroup design, version 2: systemd, the service manager from P01-T03, removed support for the older version 1 in release 258, so Ubuntu 26.04 (systemd 259) runs version 2 only.</p>
+<p>The first capture proves the shared kernel. <code>uname -r</code> prints the running kernel's version; the build lab is a Ubuntu 24.04 machine with its own custom kernel, and the two containers claim to be other systems entirely:</p>
+<div class="code"><div class="code-head"><span>One kernel, three distributions · Docker 29.9.3 on the build lab · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ uname -r</span>
+<span class="out hl">6.18.44-fc-v1045<span class="mk">1</span></span>
+<span class="cmd">$ grep PRETTY_NAME /etc/os-release</span>
+<span class="out">PRETTY_NAME="Ubuntu 24.04.5 LTS"</span>
+<span class="cmd">$ docker run --rm ubuntu:26.04 bash -c "uname -r; grep PRETTY_NAME /etc/os-release"</span>
+<span class="out hl">6.18.44-fc-v1045<span class="mk">2</span></span>
+<span class="out">PRETTY_NAME="Ubuntu 26.04.1 LTS"</span>
+<span class="cmd">$ docker run --rm python:3.15-slim bash -c "uname -r; grep PRETTY_NAME /etc/os-release"</span>
+<span class="out">6.18.44-fc-v1045</span>
+<span class="out hl">PRETTY_NAME="Debian GNU/Linux 13 (trixie)"<span class="mk">3</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Output</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Host kernel</td><td>The kernel actually running the machine: version 6.18, built for this lab.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Same kernel inside Ubuntu 26.04</td><td>The container's files say Ubuntu 26.04.1, which ships with Linux 7.0, yet the running kernel is the host's 6.18. The container brought Ubuntu's commands and libraries, not its kernel. <code>docker run --rm</code> starts a container from an image and removes it when it exits.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Same kernel inside Debian</td><td>The official Python image is built on Debian 13, another Linux distribution. A third "operating system", the same kernel again.</td></tr>
+</tbody></table></div>
+<p>The second capture shows namespaces at work. One <code>sleep</code> process is started in a container, then looked at from inside and from the host:</p>
+<div class="code"><div class="code-head"><span>A container's process from both sides · p04lab is ubuntu:26.04 updated with apt-get upgrade, plus the procps package that provides ps · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ docker run -d --name meter p04lab sleep 3600</span>
+<span class="out">e2591dec5398</span>
+<span class="cmd">$ docker exec meter ps -o pid,ppid,user,cmd</span>
+<span class="out">    PID    PPID USER     CMD</span>
+<span class="out hl">      1       0 root     sleep 3600<span class="mk">1</span></span>
+<span class="out">      7       0 root     ps -o pid,ppid,user,cmd</span>
+<span class="cmd">$ ps -o pid,ppid,user,cmd -C sleep</span>
+<span class="out">  PID  PPID USER     CMD</span>
+<span class="out hl"> 1456  1430 root     sleep 3600<span class="mk">2</span></span>
+<span class="cmd">$ docker exec meter hostname; hostname</span>
+<span class="out">e2591dec5398</span>
+<span class="out">vm</span>
+<span class="cmd">$ lsns -p 1456 -t user -t mnt -t uts -t pid -t net -o NS,TYPE,PID,COMMAND</span>
+<span class="out">        NS TYPE    PID COMMAND</span>
+<span class="out hl">4026531837 user      2 kthreadd<span class="mk">3</span></span>
+<span class="out">4026532265 mnt    1456 sleep 3600</span>
+<span class="out">4026532266 uts    1456 sleep 3600</span>
+<span class="out">4026532268 pid    1456 sleep 3600</span>
+<span class="out hl">4026532269 net    1456 sleep 3600<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Output</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>PID 1 inside</td><td>Inside its PID namespace, <code>sleep</code> is process 1 and the only other process is the <code>ps</code> just run. <code>docker exec</code> runs a further command inside a running container.</td></tr>
+<tr><td><span class="mk">2</span></td><td>PID 1456 on the host</td><td>The host sees the same process as an ordinary process, 1456, whose parent (1430) is <code>containerd-shim-runc-v2</code>, the helper that watches each container. Nothing is hidden from the host; the container is hidden from itself.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Shared user namespace</td><td><code>lsns</code> lists the namespaces a process belongs to, with the lowest PID in each. The user namespace's lowest process is 2, a host kernel thread, so it is the host's own user namespace: the container shares the host's users, and its <code>root</code> is the host's root. Docker does not use a separate user namespace unless configured to.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Its own mount, UTS, PID and network</td><td>Four of the namespaces created for this container (Docker also gives it its own IPC namespace, which this command did not ask for), which is why its host name (<code>e2591dec5398</code>, the container's ID) differs from the host's (<code>vm</code>).</td></tr>
+</tbody></table></div>
+<p>The third capture shows control groups. The container is started with limits of 256 MiB of memory, half a processor and 100 processes:</p>
+<div class="code"><div class="code-head"><span>Limits on a container, and what the container can see · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ docker run -d --name capped --memory 256m --cpus 0.5 --pids-limit 100 p04lab sleep 3600</span>
+<span class="out">fa97f36262a6</span>
+<span class="cmd">$ docker inspect -f '{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}} {{.HostConfig.PidsLimit}}' capped</span>
+<span class="out hl">268435456 500000000 100<span class="mk">1</span></span>
+<span class="cmd">$ docker exec capped free -m</span>
+<span class="out">               total        used        free      shared  buff/cache   available</span>
+<span class="out hl">Mem:            8023         492        7043          13         715        7531<span class="mk">2</span></span>
+<span class="out">Swap:              0           0           0</span>
+<span class="cmd">$ docker stats --no-stream --format "table {{.Name}}\t{{.MemUsage}}\t{{.CPUPerc}}\t{{.PIDs}}" capped</span>
+<span class="out">NAME      MEM USAGE / LIMIT   CPU %     PIDS</span>
+<span class="out hl">capped    1.801MiB / 256MiB   0.00%     1<span class="mk">3</span></span>
+<span class="cmd">$ docker exec capped bash -c 'for i in $(seq 200); do sleep 60 &amp; done' 2&gt;&amp;1 | head -2</span>
+<span class="out hl">bash: fork: retry: Resource temporarily unavailable<span class="mk">4</span></span>
+<span class="out">bash: fork: retry: Resource temporarily unavailable</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Output</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>The limits as stored</td><td>256 MiB is 268,435,456 bytes; half a processor is stored as 500,000,000 billionths of a processor; 100 processes. <code>docker inspect</code> prints a container's configuration.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>free</code> shows the host</td><td>Inside the container, <code>free</code> reports the host's 8,023 MiB, not the 256 MiB limit. Many tools, and many language runtimes sizing their memory pools, read these host-wide figures and get the wrong answer. The limit is real; the view of it is not.</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>docker stats</code></td><td>The container runtime's own figures, which do read the cgroup: 1.8 MiB used of 256 MiB, one process.</td></tr>
+<tr><td><span class="mk">4</span></td><td>The process limit holds</td><td>Trying to start 200 background processes fails once the container reaches 100: <code>fork</code>, the system call that creates a process, is refused. A runaway program is stopped at its own boundary instead of exhausting the host.</td></tr>
+</tbody></table></div>
+
+<h3 id="c-images">Images, layers and registries</h3>
+<p>A container starts from an <dfn class="term">image</dfn>: a read-only bundle of the files a program needs, its libraries, the language runtime and the program itself, plus settings such as which command to run and as which user. An image is built from a <dfn class="term">Dockerfile</dfn>, a short text file of build steps. Each step that changes files adds a <dfn class="term">layer</dfn>, a compressed set of file changes, stacked on the layers below. When a container starts, the runtime stacks the image's layers and adds one thin writable layer on top; everything the container writes goes there and is lost when the container is removed, unless it is written to a <dfn class="term">volume</dfn>, storage that lives outside the container.</p>
+<p>What an image leaves out matters as much as what it holds. A <dfn class="term">base image</dfn> is the image a Dockerfile starts from; a slim one such as <code>python:3.15-slim</code> carries a cut-down Debian, while a full one carries compilers and tools the service never uses. Every library in an image is code that may later turn out to have a security flaw, and every flaw stays until the image is rebuilt, so smaller images mean fewer flaws to track and less to download onto each host.</p>
+<p>Images are stored and shared through a <dfn class="term">registry</dfn>: Docker Hub, Azure Container Registry, Amazon ECR (Elastic Container Registry). An image is named by repository and <dfn class="term">tag</dfn>, such as <code>python:3.15-slim</code>, and identified exactly by its <dfn class="term">digest</dfn>, a SHA-256 hash of its contents (P01-T02). A tag can be moved to a new image at any time; a digest cannot. The format is an open standard from the OCI (Open Container Initiative), so an image built with Docker runs unchanged on any of the container platforms met later on this page. P06-T07 covers building and publishing images in depth; this page needs only enough to see what an image does and does not contain.</p>
+<p>Here is the image for RVW's meter-reading ingest service, built from the Dockerfile in <a href="#ex-image">Section 04</a>:</p>
+<div class="code"><div class="code-head"><span>The layers of meter-ingest:1.0 · Docker 29.9.3 · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ docker history --format "{{.Size}}\t{{.CreatedBy}}" meter-ingest:1.0</span>
+<span class="out">0B        CMD ["python" "ingest.py"]</span>
+<span class="out">0B        EXPOSE [8080/tcp]</span>
+<span class="out">0B        USER meteringest</span>
+<span class="out">0B        ENV LISTEN_HOST=0.0.0.0 STATE_DIRECTORY=/data</span>
+<span class="out hl">12.3kB    COPY ingest.py . # buildkit<span class="mk">1</span></span>
+<span class="out">8.19kB    WORKDIR /app</span>
+<span class="out">45.1kB    RUN /bin/sh -c useradd --system --uid 999 --…</span>
+<span class="out hl">0B        CMD ["python3"]<span class="mk">2</span></span>
+<span class="out">16.4kB    RUN /bin/sh -c set -eux;  for src in idle3 p…</span>
+<span class="out">45.1MB    RUN /bin/sh -c set -eux;   savedAptMark="$(a…</span>
+<span class="out">0B        ENV PYTHON_SHA256=8b5536d280142ecf6cdfe15d12…</span>
+<span class="out">0B        ENV PYTHON_VERSION=3.15.2</span>
+<span class="out">4.93MB    RUN /bin/sh -c set -eux;  apt-get update;  a…</span>
+<span class="out">0B        ENV LANG=C.UTF-8</span>
+<span class="out">0B        ENV PATH=/usr/local/bin:/usr/local/sbin:/usr…</span>
+<span class="out hl">87.7MB    # debian.sh --arch 'amd64' out/ 'trixie' '@1…<span class="mk">3</span></span>
+<span class="cmd">$ docker image inspect -f '{{len .RootFS.Layers}}' python:3.15-slim meter-ingest:1.0</span>
+<span class="out hl">4<span class="mk">4</span></span>
+<span class="out">7</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Output</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>RVW's own layers</td><td>Read from the top: the newest steps first. RVW's Dockerfile added three small layers, 12.3 kB for the program itself. Steps that only change settings (<code>CMD</code>, <code>USER</code>, <code>ENV</code>) add no files, so show 0B. Docker shortens long lines with <code>…</code>.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Where the base image ends</td><td>Everything below this line came from <code>python:3.15-slim</code>, built by the Docker Official Images team.</td></tr>
+<tr><td><span class="mk">3</span></td><td>The Debian base layer</td><td>87.7 MB of Debian 13's files: commands and libraries, and no kernel. With Python's 45.1 MB and the 4.93 MB of system packages on top, the image is about 138 MB, almost all inherited.</td></tr>
+<tr><td><span class="mk">4</span></td><td>Shared layers</td><td>The base image has 4 file layers; RVW's has 7, the same 4 plus 3. Ten services built on the same base store and download its 4 layers once.</td></tr>
+</tbody></table></div>
+
+<h3 id="c-runtimes">Runtimes: Docker, containerd and runc</h3>
+<p>"Docker" names several things. The <dfn class="term">Docker Engine</dfn> is the background service and command-line tool that builds images and runs containers on Linux. Underneath it, <dfn class="term">containerd</dfn> manages images and container lifecycles, and <dfn class="term">runc</dfn> does the last step: it asks the kernel for the namespaces and cgroups and starts the process. Kubernetes, which schedules containers across many hosts and is covered in P06-T08, uses containerd directly without Docker. Any of them runs the same OCI images.</p>
+<p><dfn class="term">Docker Desktop</dfn>, the version for Windows and macOS used in this curriculum's set-up, cannot run Linux containers on a Windows or Mac kernel. It starts a small Linux VM and runs the Docker Engine inside it, so every container on a laptop is a process inside a VM. Docker Desktop also carries licence terms: it is free for personal use, education, non-commercial open source and small businesses (fewer than 250 employees and less than US$10 million annual revenue); larger organisations and government entities need a paid subscription. The Docker Engine on Linux is open source and free.</p>
+<p>Windows has containers of its own, for Windows programs, in two isolation modes. <dfn class="term">Process isolation</dfn> works as on Linux: containers share the host's Windows kernel, so the container image's Windows version must match the host's. <dfn class="term">Hyper-V isolation</dfn> runs each container inside its own small VM with its own kernel, which gives a stronger boundary and allows an older Windows image to run on a newer host. Windows Server defaults to process isolation. A Windows Server Standard licence allows two Hyper-V-isolated containers per host; Datacenter allows unlimited.</p>
+
+<h3 id="c-tradeoffs">Isolation, start-up, density and operations</h3>
+<p>The two models trade against each other on four measures.</p>
+<p><strong>Isolation.</strong> Between VMs, the boundary is the hypervisor and the processor's virtualisation hardware. Between containers, it is the shared kernel, which exposes hundreds of system calls to every container. A kernel flaw, or a flaw in the runtime that sets the container up, can let a process escape to the host: in November 2025 three high-severity runc flaws, published as CVE-2025-31133, CVE-2025-52565 and CVE-2025-52881 (CVE numbers are the public catalogue of security flaws), allowed full container breakouts through crafted mount configurations, fixed in runc 1.2.8, 1.3.3 and 1.4.0-rc.3. The UK's NCSC (National Cyber Security Centre) states that the kernel-enforced separation a container runtime typically uses is not usually considered enough to form a strong security boundary. Containers are excellent at keeping <em>cooperating</em> workloads out of each other's way; they are not, on their own, a wall between workloads that distrust each other.</p>
+<p><strong>Start-up.</strong> A container starts a process; a VM boots an OS. On the build lab, a container from a local image started, ran <code>true</code> and was removed in about 0.2 seconds:</p>
+<div class="code"><div class="code-head"><span>Five container start-ups, timed by Bash · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ TIMEFORMAT='%R s'</span>
+<span class="cmd">$ for i in 1 2 3 4 5; do time docker run --rm p04lab true; done</span>
+<span class="out hl">0.228 s<span class="mk">1</span></span>
+<span class="out">0.188 s</span>
+<span class="out">0.200 s</span>
+<span class="out">0.204 s</span>
+<span class="out">0.217 s</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Output</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Wall-clock seconds</td><td>Bash's built-in <code>time</code>, with <code>TIMEFORMAT='%R s'</code> printing only real elapsed time. Mean 0.207 s for create, start, run, stop and remove. Pulling an image that is not yet local adds the download time, often seconds to minutes.</td></tr>
+</tbody></table></div>
+<p>The microVM's kernel above reached user space in 0.204 s: a VM <em>can</em> be that quick, when it is built for it. A general-purpose cloud VM is not: the provider must find a host, attach network disks and run firmware before the guest OS begins its own full boot, so from request to a usable VM typically takes from about half a minute to a few minutes (illustrative; measure your own provider). That difference decides how fast a system can add capacity under sudden load.</p>
+<p><strong>Density.</strong> Twenty idle containers, each one <code>sleep</code> process, were started on the 8 GiB lab machine:</p>
+<div class="code"><div class="code-head"><span>Memory before and after starting 20 containers · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ free -m | grep Mem</span>
+<span class="out hl">Mem:            8023         456        7527          13         255        7566<span class="mk">1</span></span>
+<span class="cmd">$ for i in $(seq -w 1 20); do docker run -d --name d$i p04lab sleep 3600 &gt;/dev/null; done</span>
+<span class="cmd">$ free -m | grep Mem</span>
+<span class="out hl">Mem:            8023         610        7313          13         318        7413<span class="mk">2</span></span>
+<span class="cmd">$ docker stats --no-stream --format "{{.Name}} {{.MemUsage}}" | head -3</span>
+<span class="out hl">d20 1.891MiB / 7.836GiB<span class="mk">3</span></span>
+<span class="out">d19 1.898MiB / 7.836GiB</span>
+<span class="out">d18 1.664MiB / 7.836GiB</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Output</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Before</td><td>456 MiB used, 7,566 MiB available (the columns are those of <code>free</code> in P01-T01).</td></tr>
+<tr><td><span class="mk">2</span></td><td>After 20 containers</td><td>Used rose by 154 MiB: about 7.7 MiB per container, most of it the per-container helper process, not the workload.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Per container</td><td>Each workload holds under 2 MiB. With no memory limit set, each container's limit shows as the whole host, 7.836 GiB.</td></tr>
+</tbody></table></div>
+<p>A VM cannot get near that: each one holds its own kernel and OS in memory before the workload starts. A minimal Linux VM needs a few hundred MiB; a Windows Server VM needs more. A host that fits a dozen small VMs can fit hundreds of small containers, and that, more than start-up speed, is why containers cut hosting bills.</p>
+
+<p><strong>Operations.</strong> The two models also divide the maintenance work differently. A VM's guest OS belongs to whoever runs the VM: it must be patched in place, usually monthly, and each VM drifts a little from its neighbours as changes accumulate. A container is not patched in place. Its libraries are fixed when the image is built, so a security fix means rebuilding the image and replacing every container started from it, which takes seconds and leaves every replica identical. The kernel underneath belongs to the host's owner, who on a managed platform is the cloud provider. The work does not disappear; it moves from patching running servers to rebuilding images on a schedule.</p>
+<h3 id="c-between">Between the two: sandboxes and microVMs</h3>
+<p>The gap has been closing from both sides, because cloud providers need the density of containers with the isolation of VMs to run strangers' code side by side. A <dfn class="term">microVM</dfn> is a VM stripped to the minimum: no firmware, a handful of devices, a small kernel. Firecracker, which AWS built for Lambda (its service for running short functions) and Fargate (its serverless containers, below), is the best-known: AWS documents start-up to user space in as little as 125 ms and under 5 MiB of memory overhead per microVM. The lab capture above, 0.204 s from kernel start to user space, came from one.</p>
+<p><dfn class="term">Sandboxed containers</dfn> keep the container workflow and add a VM boundary underneath. Kata Containers runs each pod (Kubernetes' unit of one or more containers) inside its own lightweight VM with its own kernel; Azure Kubernetes Service (AKS) offers this as Pod Sandboxing, and Windows offers it as Hyper-V isolation. The image and the commands stay the same; the boundary moves from the shared kernel to a hypervisor. The cost is some memory per pod and some storage performance, so it is used where the workload calls for it, not everywhere.</p>
+
+<figure class="diagram" id="dg-spectrum">
+<svg viewBox="0 0 900 250" role="img" aria-labelledby="dgsp-t dgsp-d"><title id="dgsp-t">The isolation spectrum from processes to dedicated hosts</title><desc id="dgsp-d">Five options from left to right, each with stronger isolation and more overhead: processes on one OS sharing everything; containers sharing the kernel; sandboxed containers and microVMs with a small hypervisor boundary per workload; full VMs with their own OS sharing a host; and dedicated hosts sharing nothing with other customers. An arrow underneath shows isolation and overhead both rising to the right, while density and start-up speed fall.</desc>
+<rect class="svg-box" x="10" y="30" width="164" height="120" rx="10"/><text class="svg-tb" x="22" y="56">Processes</text><text class="svg-tm" x="22" y="80">share OS, users,</text><text class="svg-tm" x="22" y="98">files, kernel</text><text class="svg-tm" x="22" y="130">P01-T03</text>
+<rect class="svg-acc" x="188" y="30" width="164" height="120" rx="10"/><text class="svg-tb" x="200" y="56">Containers</text><text class="svg-tm" x="200" y="80">own view, own limits;</text><text class="svg-tm" x="200" y="98">share the kernel</text><text class="svg-tm" x="200" y="130">~0.2 s, ~8 MiB</text>
+<rect class="svg-acc" x="366" y="30" width="164" height="120" rx="10"/><text class="svg-tb" x="378" y="56">MicroVM / sandbox</text><text class="svg-tm" x="378" y="80">own small kernel;</text><text class="svg-tm" x="378" y="98">tiny hypervisor</text><text class="svg-tm" x="378" y="130">~0.1–0.2 s boot</text>
+<rect class="svg-alt" x="544" y="30" width="164" height="120" rx="10"/><text class="svg-tb" x="556" y="56">Virtual machines</text><text class="svg-tm" x="556" y="80">own OS; share the</text><text class="svg-tm" x="556" y="98">host via hypervisor</text><text class="svg-tm" x="556" y="130">~30 s+, 100s of MiB</text>
+<rect class="svg-alt" x="722" y="30" width="168" height="120" rx="10"/><text class="svg-tb" x="734" y="56">Dedicated host</text><text class="svg-tm" x="734" y="80">no other customer</text><text class="svg-tm" x="734" y="98">on the hardware</text><text class="svg-tm" x="734" y="130">whole server billed</text>
+<path class="svg-line" d="M20 190 H880"/><path class="svg-line" d="M872 184 L880 190 L872 196"/>
+<text class="svg-t" x="20" y="216">more isolation, more overhead per workload →</text>
+<text class="svg-tm" x="20" y="238">← more density and faster start; safe only when the neighbours trust each other</text>
+</svg>
+<figcaption>Each step right adds a boundary and costs density. Figures are this page's captures and AWS's published Firecracker numbers; the VM figure is illustrative.</figcaption>
+</figure>
+
+<h3 id="c-hosting">How the choice appears in hosting</h3>
+<p>On a cloud platform, the architect rarely runs a hypervisor or container runtime directly. The choice appears as which <em>service</em> hosts the workload, and every service sits somewhere on the spectrum above. A <dfn class="term">VM service</dfn> (Azure Virtual Machines, Amazon EC2) gives you the whole guest OS to manage. A <dfn class="term">managed Kubernetes</dfn> service (AKS, Amazon EKS, Elastic Kubernetes Service) runs your containers on VMs you size and pay for, with the orchestration managed. A <dfn class="term">serverless container</dfn> service (Azure Container Apps, Azure Container Instances, AWS Fargate) runs your image with no VMs visible at all, billed by the second for what the containers use, and can scale to zero when idle. Under all of them are VMs: containers in the cloud almost always run inside VMs, so a container platform adds a second, finer layer of sharing on top of the provider's hypervisor.</p>
+<p>The pricing models differ as much as the technology. A VM is billed for every hour it exists, busy or idle (P01-T01). Azure Container Apps' consumption plan bills each running <dfn class="term">replica</dfn>, one running copy of the container, by the second for the vCPU and memory it is given, with a monthly free grant of 180,000 vCPU-seconds, 360,000 GiB-seconds and 2 million requests; an app scaled to zero costs nothing for compute. Which is cheaper depends on how much of the time the workload is busy, which <a href="#decision">Section 05</a> turns into a number. P04-T02 and P04-T09 compare the hosting services in full; this page supplies the technology underneath them.</p>
+
+<h4 id="c-artefacts">Artefacts table</h4>
+<div class="tw"><table><thead><tr><th>Artefact or command</th><th>What it tells you</th><th>It is read in</th></tr></thead><tbody>
+<tr><td><code>Dockerfile</code></td><td>How an image is built: base image, user, files, start command</td><td><a href="#c-images">Images</a>; <a href="#ex-image">Section 04</a></td></tr>
+<tr><td><code>docker history</code>, <code>docker image inspect</code></td><td>An image's layers, sizes and base</td><td><a href="#c-images">Images</a></td></tr>
+<tr><td><code>docker inspect</code> (container)</td><td>User, limits, privileged mode, mounts</td><td><a href="#as-run">Section 08</a></td></tr>
+<tr><td><code>docker stats</code></td><td>Live memory, processor and process counts against limits</td><td><a href="#c-container">Containers</a>; <a href="#f-limits">Section 06</a></td></tr>
+<tr><td><code>lsns</code>, <code>/proc/&lt;pid&gt;/ns</code> (Linux host)</td><td>Which namespaces a process has, and which it shares</td><td><a href="#c-container">Containers</a></td></tr>
+<tr><td>Hosting decision record</td><td>The workload, its trust level and the host type chosen, with reasons</td><td><a href="#ex-decision">Section 04</a></td></tr>
+</tbody></table></div>
+
+<h3 id="key-terms">Key terms</h3>
+<dl class="defs">
+<dt>Hypervisor</dt><dd>Software that creates VMs and shares a host's hardware between them; type 1 runs on the hardware, type 2 on a desktop OS.</dd>
+<dt>Virtual machine</dt><dd>A simulated computer running its own guest OS and kernel.</dd>
+<dt>Container</dt><dd>A process, or group of processes, given its own view of the system by namespaces and held to limits by cgroups, on a shared kernel.</dd>
+<dt>Namespace</dt><dd>A kernel feature giving a process its own view of one resource: processes, files, network, host name, users.</dd>
+<dt>Control group (cgroup)</dt><dd>A kernel feature that limits and accounts for the memory, processor time and processes a group uses.</dd>
+<dt>Image</dt><dd>A read-only, layered bundle of a program's files and settings, from which containers start.</dd>
+<dt>Digest</dt><dd>The SHA-256 hash that identifies one exact image; unlike a tag, it cannot be moved.</dd>
+<dt>microVM</dt><dd>A minimal VM that boots in a fraction of a second, used to give container-like workloads a hypervisor boundary.</dd>
+<dt>Density</dt><dd>How many workloads one host can hold; far higher for containers, which carry no OS of their own.</dd>
+</dl>
+
+<h3 id="build-up">From workload to host: the layers</h3>
+<ol class="chain">
+<li><span class="c-name">The workload</span><span class="c-desc">What it runs on (Linux or Windows, which version), how busy it is across the day, how fast it must scale.</span></li>
+<li><span class="c-name">Its trust</span><span class="c-desc">Whose code it is and what it handles; whether its neighbours could be hostile.</span></li>
+<li><span class="c-name">The boundary</span><span class="c-desc">The isolation that trust requires: shared kernel, hypervisor per workload, or a dedicated host.</span></li>
+<li><span class="c-name">The packaging</span><span class="c-desc">An image built from a Dockerfile, or a VM image with an installed OS.</span></li>
+<li><span class="c-name">The service</span><span class="c-desc">Where that package runs: VM, managed Kubernetes or serverless containers, priced by hour or by second.</span></li>
+</ol>
+
+<h3 id="compare">Virtual machines and containers compared</h3>
+<div class="tw"><table><thead><tr><th>Property</th><th>Virtual machine</th><th>Container</th></tr></thead><tbody>
+<tr><td>What is shared</td><td>Hardware, through the hypervisor</td><td>The host kernel</td></tr>
+<tr><td>Kernel</td><td>Its own; any OS the hypervisor supports</td><td>The host's; same OS family (and on Windows process isolation, the same version)</td></tr>
+<tr><td>Isolation</td><td>Strong: escape needs a hypervisor flaw</td><td>Moderate: escape needs a kernel or runtime flaw; not a strong boundary on its own (NCSC)</td></tr>
+<tr><td>Start-up</td><td>Tens of seconds to minutes in the cloud; microVMs about 0.1–0.2 s</td><td>About 0.2 s from a local image</td></tr>
+<tr><td>Memory overhead</td><td>A whole OS: hundreds of MiB upwards</td><td>A few MiB per container</td></tr>
+<tr><td>Who patches the OS</td><td>You, inside every VM</td><td>The host's owner patches the kernel; you rebuild images for their libraries</td></tr>
+<tr><td>Best for</td><td>Legacy and Windows applications, untrusted neighbours, anything needing its own kernel</td><td>Your own Linux services, many small services, fast scaling</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 02 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 02</div><h2 id="why">Why it matters to an architect</h2><p class="tagline">The host decides the boundary, the bill and who patches what</p></div>
+<p>Every design ends by placing each component somewhere to run, and that placement fixes three things at once. It fixes the <strong>security boundary</strong>: whether a flaw in one component can reach its neighbours. It fixes the <strong>cost model</strong>: paying for VMs by the hour whether busy or not, or for containers by the second when they run. And it fixes the <strong>operating duty</strong>: whose job it is to patch an OS, rebuild an image or replace a host. These are architecture decisions because they are made before deployment and are expensive to reverse: moving a workload from VMs to containers, or back, means repackaging, retesting and often re-licensing it.</p>
+<p>The choice is rarely all one or the other. In the cloud, containers almost always run inside VMs, so an architect choosing containers is choosing a second layer of sharing on top of the provider's hypervisor, and must still size, secure and pay for the VMs underneath, or choose a service that hides them. Knowing both layers lets the architect say exactly which boundary protects each workload, and which team is responsible for each part of the stack.</p>
+</section>
+
+<!-- 03 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 03</div><h2 id="experts">How experts think about it</h2><p class="tagline">The questions they ask before choosing a host</p></div>
+<ol>
+<li><strong>Whose code is this, and who are its neighbours?</strong> Trust decides the boundary before anything else does.</li>
+<li><strong>What does it need from the OS?</strong> A particular kernel, Windows, drivers, an installed agent, a desktop: any of these points to a VM.</li>
+<li><strong>How does its load move?</strong> Steady all day, or busy for hours and idle for the rest? Spiky load favours fast start and per-second billing.</li>
+<li><strong>Where does its state live?</strong> A container should keep nothing it needs in its own file system.</li>
+<li><strong>Who patches what, and how?</strong> Rebuilding an image weekly is a different operating model from patching servers monthly.</li>
+<li><strong>What does the licence count?</strong> Hosts, cores, VMs or users: the same workload can cost very differently on each.</li>
+</ol>
+<p>The beginner asks "VM or container?" as a matter of fashion or familiarity. The expert asks what boundary the workload needs and what the workload needs from the OS, and finds that the answer usually follows. Most organisations end up with both: containers for their own services, VMs for packaged and legacy software, and a hypervisor boundary wherever strangers' code runs.</p>
+<div class="callout frame" id="expert-frame"><div class="clabel">Expert frame</div>
+<p>VMs are detached houses on one estate: each has its own walls, its own wiring and its own front door, and a fire in one rarely spreads. Containers are flats in one block: each has its own lockable front door and its own meter, but they share one structure, one set of foundations and one plumbing system, so they are cheaper to build and many more fit on the plot. A sandboxed container is a flat with fire-rated walls of its own. You choose by who the neighbours are and what each household needs to change about the building.</p>
+<p class="limit"><b>Where the analogy breaks:</b> the shared structure of a container host is software, so one undiscovered flaw in it can open every front door in the block at once, not one wall at a time. And unlike a flat, a container can be demolished and rebuilt identically in a fraction of a second, which is how it should be maintained.</p>
+</div>
+</section>
+
+<!-- 04 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 04</div><h2 id="examples">Worked examples</h2><p class="tagline">A hosting decision record, a hardened container and a Windows comparison</p></div>
+<h3 id="ex-decision">Placing three RVW workloads</h3>
+<p>RVW's platform team receives three requests in one week. The decision record below places each and states why, so that a reviewer can challenge the reasoning rather than the conclusion.</p>
+<div class="code"><div class="code-head"><span>Hosting decision record · RVW, three workloads · illustrative values</span><span class="lang">markdown</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd"># Hosting decisions, week 48</span>
+<span class="out">1. meter-ingest (RVW's own Python service, Linux, stateless)</span>
+<span class="out">   Trust: RVW code, reviewed; neighbours: other RVW services<span class="mk">1</span></span>
+<span class="out">   Load:  busy 06:00–22:00, near zero overnight</span>
+<span class="out hl">   Host:  container, Azure Container Apps; data in Azure Storage<span class="mk">2</span></span>
+<span class="out">2. Field-work scheduler (vendor package, Windows Server 2016)</span>
+<span class="out">   Needs: installed reporting agent, vendor supports VMs only<span class="mk">3</span></span>
+<span class="out hl">   Host:  VM, Windows Server; 2016 support ends 12 Jan 2027: upgrade or buy ESUs<span class="mk">4</span></span>
+<span class="out">3. Data-cleansing scripts supplied by a contractor</span>
+<span class="out">   Trust: third-party code run against customer addresses<span class="mk">5</span></span>
+<span class="out hl">   Host:  container with a hypervisor boundary (sandboxed pod)<span class="mk">6</span></span>
+<span class="out">          on its own node pool; no network route to other systems</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Part</th><th>Why it is there</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Trust stated first</td><td>The service is RVW's own and its neighbours are too, so a shared kernel is an acceptable boundary.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Container, state outside</td><td>Linux, stateless and spiky: start-up speed and per-second billing both help. Readings go to storage outside the container, so replacing a container loses nothing.</td></tr>
+<tr><td><span class="mk">3</span></td><td>OS needs</td><td>An installed agent and a vendor that supports only VMs. Containerising it would make RVW its own unsupported vendor.</td></tr>
+<tr><td><span class="mk">4</span></td><td>VM, with a date</td><td>A VM is right today; the record also notes the OS support date, 12 January 2027 for Windows Server 2016, after which security fixes need paid Extended Security Updates (ESUs), because a VM's OS is RVW's to keep current.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Untrusted code, sensitive data</td><td>Code RVW did not write, run against personal data. A shared kernel is not enough (NCSC).</td></tr>
+<tr><td><span class="mk">6</span></td><td>Hypervisor boundary, container workflow</td><td>A sandboxed container keeps the contractor's familiar packaging but gives it its own kernel; its own <dfn class="term">node pool</dfn> (a group of identical VMs that a Kubernetes cluster runs containers on) and no network route limit what an escape could reach.</td></tr>
+</tbody></table></div>
+
+<h3 id="ex-image">Containerising the ingest service</h3>
+<p>The ingest service from P01-T03 needs only two changes to run in a container: it must listen on all of the container's network addresses rather than only the local one, and it must write to a folder that will be a volume. Both are passed in as <dfn class="term">environment variables</dfn>, named settings a process inherits when it starts. This is the Dockerfile:</p>
+<div class="code"><div class="code-head"><span>Dockerfile for meter-ingest:1.0 · built with Docker 29.9.3 · tested 1 Dec 2026</span><span class="lang">dockerfile</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">FROM python:3.15-slim</span><span class="mk">1</span>
+<span class="cmd">RUN useradd --system --uid 999 --no-create-home meteringest &amp;&amp; mkdir /data &amp;&amp; chown meteringest /data</span><span class="mk">2</span>
+<span class="cmd">WORKDIR /app</span>
+<span class="cmd">COPY ingest.py .</span>
+<span class="cmd">ENV LISTEN_HOST=0.0.0.0 STATE_DIRECTORY=/data</span><span class="mk">3</span>
+<span class="cmd">USER meteringest</span><span class="mk">4</span>
+<span class="cmd">EXPOSE 8080</span>
+<span class="cmd">CMD ["python", "ingest.py"]</span><span class="mk">5</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Why it is there</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>FROM</code></td><td>The base image: Debian 13 with Python 3.15, the official slim variant, which leaves out compilers and documentation. <code>WORKDIR</code> sets the folder later steps run in, <code>COPY</code> adds the program file, and <code>EXPOSE</code> records the port the program listens on.</td></tr>
+<tr><td><span class="mk">2</span></td><td>A service account</td><td>The least-privilege rule from P01-T03 applies inside the image: a system account with no home folder, owning only <code>/data</code>.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Settings as environment</td><td><code>0.0.0.0</code> means every address the container has; the program reads both values at start.</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>USER</code></td><td>Everything after this, including the running service, is UID 999, not root.</td></tr>
+<tr><td><span class="mk">5</span></td><td>Exec form <code>CMD</code></td><td>The JSON list form starts Python directly as PID 1, so <code>docker stop</code>'s SIGTERM reaches the program (P01-T03). The plain-text form would start a shell first, which does not pass the signal on.</td></tr>
+</tbody></table></div>
+<p>Built and run with the runtime's restrictions turned on, the service behaves as it did under systemd:</p>
+<div class="code"><div class="code-head"><span>Running meter-ingest:1.0 hardened · Docker 29.9.3 · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ docker run -d --name ingest -p 8080:8080 -v meterdata:/data --read-only --cap-drop ALL --security-opt no-new-privileges --memory 256m --pids-limit 100 meter-ingest:1.0</span><span class="mk">1</span>
+<span class="out">8f226aaf8032</span>
+<span class="cmd">$ curl -s -o /dev/null -w "%{http_code}\n" -d "MTR-000417,2026-12-01T09:00Z,18734" http://localhost:8080/</span>
+<span class="out">202</span>
+<span class="cmd">$ docker exec ingest touch /app/x</span>
+<span class="out hl">touch: cannot touch '/app/x': Read-only file system<span class="mk">2</span></span>
+<span class="cmd">$ docker stop ingest; docker inspect -f "{{.State.ExitCode}}" ingest</span>
+<span class="out">ingest</span>
+<span class="out hl">0<span class="mk">3</span></span>
+<span class="cmd">$ docker logs ingest</span>
+<span class="out">meter-ingest started as uid 999, writing to /data/readings.log</span>
+<span class="out">request: "POST / HTTP/1.1" 202 -</span>
+<span class="out">received signal 15; finishing in-flight requests</span>
+<span class="out">meter-ingest stopped cleanly</span>
+<span class="cmd">$ docker rm ingest; docker run --rm -v meterdata:/data ubuntu:26.04 cat /data/readings.log</span>
+<span class="out">ingest</span>
+<span class="out hl">MTR-000417,2026-12-01T09:00Z,18734<span class="mk">4</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Part</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>The run options</td><td><code>-p 8080:8080</code> publishes the container's port 8080 on the host's. <code>-v meterdata:/data</code> mounts a named volume. <code>--read-only</code> makes the image's files unwritable. <code>--cap-drop ALL</code> removes every root capability (P01-T03). <code>no-new-privileges</code> is the runtime's version of systemd's <code>NoNewPrivileges</code>. Memory and process limits as in Section 01.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Read-only</td><td>An attacker who got into the service could not change its program or plant a file outside <code>/data</code>.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Clean stop</td><td>Exit code 0 and the "stopped cleanly" line: SIGTERM reached Python as PID 1, and the program waited for any requests in progress before exiting 0, well inside Docker's 10-second stop timeout.</td></tr>
+<tr><td><span class="mk">4</span></td><td>State outlives the container</td><td>The container was removed, and a different container, from a different image, read the reading back from the volume. The service can be replaced at will; the data stays.</td></tr>
+</tbody></table></div>
+
+<h3 id="ex-windows">The same choice on Windows Server</h3>
+<p>Windows containers follow the same model with two differences that matter to an architect: the image must match the host's Windows version unless Hyper-V isolation is used, and Windows images are far larger than Linux ones. The commands below show the choice of isolation; they are illustrative and were not executed, because the build lab has no Windows host.</p>
+<div class="code"><div class="code-head"><span>Windows container isolation · Windows Server 2025 host · illustrative, not executed</span><span class="lang">powershell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">PS&gt; docker run -d --isolation=process mcr.microsoft.com/windows/servercore:ltsc2025 ping -t localhost</span><span class="mk">1</span>
+<span class="cmd">PS&gt; docker run -d --isolation=hyperv  mcr.microsoft.com/windows/servercore:ltsc2022 ping -t localhost</span><span class="mk">2</span>
+<span class="cmd">PS&gt; docker inspect -f '{{.HostConfig.Isolation}}' $(docker ps -q)</span><span class="mk">3</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Process isolation</td><td>The default on Windows Server. The image tag <code>ltsc2025</code>, for the Long-Term Servicing Channel 2025 release, matches the host's version, as process isolation requires; the container's processes appear in the host's process list. <code>PS&gt;</code> marks a PowerShell prompt.</td></tr>
+<tr><td><span class="mk">2</span></td><td>Hyper-V isolation</td><td>An older <code>ltsc2022</code> image runs on the 2025 host because it gets its own kernel in a small VM. Its processes are not visible to the host as ordinary processes.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Checking the mode</td><td>Prints <code>process</code> or <code>hyperv</code> for each running container: the first thing to check when a review needs to know the boundary.</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 05 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">From a stated workload to a VM or a container, with the reason written down</p></div>
+<p>The inputs are the workload's OS and dependencies, whose code it is and what data it handles, its neighbours, its load pattern across the day, where its state lives and how its licences are counted. Each step below either decides the question or narrows it.</p>
+<ol>
+<li><strong>Does it need its own kernel or OS?</strong> A Windows application on a Linux platform, a specific kernel version or module, an installed agent or driver, a vendor that supports only VMs: choose a VM. Otherwise continue.</li>
+<li><strong>Can its neighbours be trusted?</strong> If it runs code you did not write, handles data its neighbours must not see, or shares a host with another organisation's code, it needs a hypervisor boundary: a VM, or a sandboxed container or microVM if you want the container workflow. If all neighbours are your own reviewed services, a shared kernel is acceptable.</li>
+<li><strong>Can it lose its file system at any moment?</strong> A container should be replaceable. If the program writes state to its own disk and cannot be changed to use a volume, a database or object storage, it is not ready for a container.</li>
+<li><strong>How does its load move?</strong> Steady load favours a VM or a container platform on VMs, billed by the hour. Load that is idle for long periods favours per-second billing and scaling to zero.</li>
+<li><strong>Price both.</strong> Include the licences: per-host and per-core licences, Windows container rules, and Docker Desktop subscriptions for developers in large organisations.</li>
+<li><strong>Write it down.</strong> Record the trust level, the OS needs and the load pattern beside the decision, as in <a href="#ex-decision">Section 04</a>.</li>
+</ol>
+<p><em>Worked:</em> RVW's tariff-lookup API needs about 1 vCPU and 2 GiB, and is busy only in office hours. On Azure Container Apps' consumption plan, 1 vCPU and 2 GiB cost US$0.000034 per vCPU-second plus US$0.000004 per GiB-second while active: (0.000034 + 2 × 0.000004) × 3,600 = US$0.1512 an hour, about £0.1163 at £1 = US$1.30. The smallest D-series v5 VM that holds it, a <code>Standard_D2s_v5</code> (2 vCPUs, 8 GiB) running Linux, costs £0.0846 an hour in UK South. The container is cheaper whenever it is active less than 0.0846 ÷ 0.1163 = 72.7% of the time, before the free grant. Two replicas of 0.5 vCPU and 1 GiB each, busy 10 hours a day on 22 working days, use 1,584,000 replica-seconds: 792,000 vCPU-seconds and 1,584,000 GiB-seconds, which after the free grant cost US$20.81 and US$4.90, plus US$0.40 for the one million of its 3 million monthly requests beyond the free two million: US$26.10, about £20.08 a month. Two always-on <code>D2s_v5</code> VMs for resilience cost 2 × 0.0846 × 730 = £123.52 a month. Run the same two replicas around the clock, all billed at the active rate, and the container cost rises to at most about £79.40: still cheaper here because each replica is smaller than the smallest suitable VM, but the gap narrows as load becomes steady. Prices: Azure Retail Prices API, UK South, 1 December 2026; container prices are published in US dollars to six decimal places and converted; illustrative, excluding VAT (value added tax); check at time of use.</p>
+<p>A hosting decision is not permanent, and the record should say what would change it. A workload placed in a VM because its vendor supports nothing else should be revisited when the vendor's support changes; a container platform chosen for spiky load should be re-priced if the load becomes steady, because the break-even above moves with the active fraction. The trust level changes too: a service that starts as RVW's own code becomes riskier when it begins running plug-ins or scripts supplied by others. Each of those events is a trigger to run the steps again, and the review in <a href="#as-design">Section 08</a> checks that the record names them.</p>
+<figure class="diagram" id="dg-decision">
+<svg viewBox="0 0 900 290" role="img" aria-labelledby="dgd-t dgd-d"><title id="dgd-t">Deciding between a VM and a container</title><desc id="dgd-d">A decision flow. First question: does the workload need its own kernel or OS? Yes leads to a VM. No leads to the second question: are its neighbours trusted? No leads to a hypervisor boundary, either a VM or a sandboxed container. Yes leads to the third question: can it lose its file system? No leads to fixing the state first or using a VM. Yes leads to a container, then a final step choosing per-second or per-hour billing by load pattern.</desc>
+<rect class="svg-acc" x="20" y="20" width="230" height="60" rx="10"/><text class="svg-t" x="34" y="46">Needs its own kernel</text><text class="svg-t" x="34" y="66">or OS?</text>
+<rect class="svg-acc" x="20" y="120" width="230" height="60" rx="10"/><text class="svg-t" x="34" y="146">Neighbours trusted?</text><text class="svg-tm" x="34" y="166">whose code, what data</text>
+<rect class="svg-acc" x="20" y="220" width="230" height="60" rx="10"/><text class="svg-t" x="34" y="246">Can it lose its own</text><text class="svg-t" x="34" y="266">file system?</text>
+<path class="svg-line" d="M135 80 V118"/><text class="svg-tm" x="142" y="104">no</text>
+<path class="svg-line" d="M135 180 V218"/><text class="svg-tm" x="142" y="204">yes</text>
+<rect class="svg-alt" x="330" y="20" width="200" height="60" rx="10"/><text class="svg-tb" x="344" y="56">Virtual machine</text>
+<path class="svg-line" d="M250 50 H328"/><text class="svg-tm" x="272" y="42">yes</text>
+<rect class="svg-alt" x="330" y="120" width="250" height="60" rx="10"/><text class="svg-tb" x="344" y="146">Hypervisor boundary</text><text class="svg-tm" x="344" y="166">VM or sandboxed container</text>
+<path class="svg-line" d="M250 150 H328"/><text class="svg-tm" x="272" y="142">no</text>
+<rect class="svg-box" x="330" y="220" width="250" height="60" rx="10"/><text class="svg-tb" x="344" y="246">Container</text><text class="svg-tm" x="344" y="266">state in a volume or service</text>
+<path class="svg-line" d="M250 250 H328"/><text class="svg-tm" x="272" y="242">yes</text>
+<rect class="svg-box" x="640" y="220" width="250" height="60" rx="10"/><text class="svg-t" x="654" y="246">Idle often → per-second</text><text class="svg-t" x="654" y="266">Steady → per-hour hosts</text>
+<path class="svg-line" d="M580 250 H638"/>
+<rect class="svg-box" x="640" y="120" width="250" height="60" rx="10"/><text class="svg-t" x="654" y="146">If no: move state out</text><text class="svg-t" x="654" y="166">first, or use a VM</text>
+<path class="svg-line" d="M200 280 V286 H612 V150 H638" stroke-dasharray="5 4"/><text class="svg-tm" x="596" y="210">no</text>
+</svg>
+<figcaption>The order matters: OS needs and trust are checked before cost, because no saving justifies the wrong boundary.</figcaption>
+</figure>
+</section>
+
+<!-- 06 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 06</div><h2 id="fails">How it fails</h2><p class="tagline">What you see, what is happening, how to confirm and fix it</p></div>
+<div class="fcard" id="f-data"><div class="fcard-head"><span class="fname">Data vanishes after a redeployment</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>After a routine release, a day of uploaded files or readings is missing. The service worked throughout and logged no errors. It happens again at the next release.</p></div>
+<div><span class="fl">What is actually happening</span><p>The program wrote to a folder inside the container, which lives in the container's thin writable layer. A release replaces the container with a new one from the new image, and the old layer, with everything written to it, is deleted.</p></div>
+<div><span class="fl">How to confirm</span><p><code>docker inspect -f '{{.Mounts}}' &lt;container&gt;</code> shows no volume for the folder the program writes to. <code>docker diff &lt;container&gt;</code>, which lists files changed in the writable layer, shows the data files there.</p></div>
+<div><span class="fl">Fix</span><p>Recover what you can from the old container if it has not been removed. Move the folder to a volume, or better, write to a database or object storage.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Run every container with <code>--read-only</code> in testing: any write outside a declared volume then fails at once instead of disappearing later.</p></div>
+</div></div>
+
+<div class="fcard" id="f-limits"><div class="fcard-head"><span class="fname">One container slows every other on the host</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Several unrelated services on one container host slow down or restart together, at irregular times. Each team's own metrics show nothing wrong with their service.</p></div>
+<div><span class="fl">What is actually happening</span><p>One container has no memory or processor limit. When its load or a leak grows, it takes memory and processor time from all its neighbours, and the host's out-of-memory killer (P01-T01) may end someone else's process. The noisy container may also size itself wrongly, because tools inside it see the host's totals, as <code>free</code> did in Section 01.</p></div>
+<div><span class="fl">How to confirm</span><p><code>docker stats --no-stream</code> shows a container whose limit equals the whole host (7.836 GiB in Section 01's capture) and whose usage climbs at the slow times. The kernel log records out-of-memory kills of other containers' processes.</p></div>
+<div><span class="fl">Fix</span><p>Set memory, processor and process limits on every container from measured needs (P01-T01's sizing method). Configure language runtimes to size themselves from the container limit.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Make limits mandatory: refuse any deployment without them. Every managed container platform requires a size per replica; use the same discipline on self-managed hosts.</p></div>
+</div></div>
+
+<div class="fcard" id="f-arch"><div class="fcard-head"><span class="fname">"exec format error" on the first production start</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>An image that works on a developer's laptop fails at once in the test environment, with <code>exec format error</code> in the container's log and an exit code that is not 0.</p></div>
+<div><span class="fl">What is actually happening</span><p>A container shares the host's kernel <em>and processor</em>. The image was built on an Arm-based laptop and holds Arm program code; the servers use Intel or AMD (x86-64) processors, which cannot run it. A VM image would fail the same way, but with containers the mismatch is easy to miss because the same tag name is used everywhere.</p></div>
+<div><span class="fl">How to confirm</span><p><code>docker image inspect -f '{{.Os}}/{{.Architecture}}' &lt;image&gt;</code> prints, for example, <code>linux/arm64</code> where the host expects <code>linux/amd64</code>.</p></div>
+<div><span class="fl">Fix</span><p>Rebuild for the target platform, or for both: <code>docker buildx build --platform linux/amd64,linux/arm64</code> produces one tag covering each.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Build release images in the build pipeline, for the platforms named in the design, never on developers' machines.</p></div>
+</div></div>
+
+<div class="fcard" id="f-winver"><div class="fcard-head"><span class="fname">Windows containers will not start after a host upgrade</span><span class="badge b-loud">Loud</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Every Windows container on a newly built or upgraded Windows Server host fails to start, with an error saying the container's OS version does not match the host's.</p></div>
+<div><span class="fl">What is actually happening</span><p>Under process isolation, a Windows container shares the host's kernel, so its image must be built for the same Windows version. The images were built for Windows Server 2022; the new host runs 2025.</p></div>
+<div><span class="fl">How to confirm</span><p>Compare the image's tag or <code>docker image inspect -f '{{.OsVersion}}'</code> with the host's version from <code>[System.Environment]::OSVersion</code> in PowerShell.</p></div>
+<div><span class="fl">Fix</span><p>Rebuild on a base image that matches the host, or run the old images with <code>--isolation=hyperv</code>, which gives each its own kernel, within the licence's limit on Hyper-V-isolated containers.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Treat the Windows host version as part of each image's specification, and plan host upgrades together with image rebuilds.</p></div>
+</div></div>
+
+<div class="fcard" id="f-socket"><div class="fcard-head"><span class="fname">A compromised container takes over its host</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Nothing at first. Later, unknown containers appear on the host, or host files change, traced back to a web application container that was compromised weeks earlier.</p></div>
+<div><span class="fl">What is actually happening</span><p>The container was started with <code>--privileged</code>, which turns off most of the runtime's protections, or with the Docker socket (<code>/var/run/docker.sock</code>, the control channel of the Docker Engine) mounted inside it, usually for a monitoring tool. Either one gives code in the container control of the host: whoever can talk to the socket can start a container that mounts the host's whole disk as root.</p></div>
+<div><span class="fl">How to confirm</span><p><code>docker inspect</code> shows <code>Privileged: true</code> or a mount of <code>/var/run/docker.sock</code>, as for the <code>legacy</code> container in <a href="#as-run">Section 08</a>.</p></div>
+<div><span class="fl">Fix</span><p>Rebuild the host from a known-good image; assume everything on it was read. Remove the privileged flag and socket mount; give monitoring tools read-only access through their own agent.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>Forbid privileged containers and socket mounts by policy at deployment, and check for them in every review.</p></div>
+</div></div>
+</section>
+
+<!-- 07 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 07</div><h2 id="antipatterns">Anti-patterns</h2><p class="tagline">Habits from one model carried into the other</p></div>
+<div class="ap"><div class="ap-label">The container as a server</div><div class="ap-title">"I'll just exec in and fix it."</div>
+<p class="ap-row"><b>Assumption:</b> a running container can be maintained like a VM: log in, patch, edit a file.</p>
+<p class="ap-row"><b>Damage:</b> a hotfix is applied by hand to the three running replicas of a service. Load rises that evening and the platform adds two more replicas from the unchanged image: 2 of 5 replicas, 40% of requests, now run the faulty code, and the next release silently removes the fix from the other three as well.</p>
+<p class="ap-fix"><b>Fix:</b> change the Dockerfile or the program, build a new image and replace every container. The image is the only thing that should be changed.</p></div>
+
+<div class="ap"><div class="ap-label">Floating tags</div><div class="ap-title">"Deploy <code>meter-ingest:latest</code>."</div>
+<p class="ap-row"><b>Assumption:</b> a tag names one fixed image.</p>
+<p class="ap-row"><b>Damage:</b> <code>latest</code> is moved by every build. Two hosts that pulled it a week apart run different code under the same name; when a fault appears, nobody can say which version is where, and "rolling back to <code>latest</code>" deploys the fault again.</p>
+<p class="ap-fix"><b>Fix:</b> deploy an explicit version tag, and record the digest in the release; P06-T07 covers digest pinning.</p></div>
+
+<div class="ap"><div class="ap-label">A VM per small service</div><div class="ap-title">"Give each service its own VM; it's safer."</div>
+<p class="ap-row"><b>Assumption:</b> one service per VM costs a little more but keeps things simple.</p>
+<p class="ap-row"><b>Damage:</b> twelve small internal services, each peaking at 0.25 vCPU and 150 MiB, on twelve <code>Standard_D2s_v5</code> VMs cost 12 × £0.0846 × 730 = £741.10 a month. As containers on three <code>Standard_D4s_v5</code> hosts they cost 3 × £0.1693 × 730 = £370.77, saving £370.33 a month, £4,443.95 a year, with the peak at 25% of 12 vCPUs and 37.5% of 8 if one host is lost. The twelve VMs also mean 144 operating-system patch cycles a year instead of 36. Illustrative prices, Azure Retail Prices API, UK South, 1 December 2026.</p>
+<p class="ap-fix"><b>Fix:</b> share hosts between services that trust each other; keep separate VMs, or a hypervisor boundary, for those that do not.</p></div>
+</section>
+
+<!-- 08 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 08</div><h2 id="assess">How to assess and investigate</h2><p class="tagline">Reviewing a hosting design, then checking a running container host</p></div>
+<h3 id="as-design">Assessing hosting in a design</h3>
+<ol class="diag">
+<li><p class="dq">Is each workload's trust level stated?</p>The hosting section or decision record.<p class="dread"><b>Judge:</b> whose code, what data, which neighbours. Untrusted code on a shared kernel beside sensitive data fails.</p></li>
+<li><p class="dq">Are OS needs explicit?</p>The component list.<p class="dread"><b>Judge:</b> OS, version, agents and vendor support named for each component; a VM justified by a need, not by habit.</p></li>
+<li><p class="dq">Where does each container's state live?</p>The data flow and storage sections.<p class="dread"><b>Judge:</b> every write goes to a named volume or service; nothing important stays in a container.</p></li>
+<li><p class="dq">Are limits and identities set?</p>The deployment configuration.<p class="dread"><b>Judge:</b> memory, processor and process limits on every container; non-root users; no privileged containers or socket mounts.</p></li>
+<li><p class="dq">Who patches what?</p>The operating model.<p class="dread"><b>Judge:</b> host OS and runtime patching owned by a named team; images rebuilt on a schedule and on every base-image security fix; VM guests patched by their owners.</p></li>
+<li><p class="dq">Does the record say what would change the decision?</p>The hosting decision record.<p class="dread"><b>Judge:</b> named triggers, such as the vendor's support changing, load becoming steady, or the service starting to run others' code.</p></li>
+</ol>
+<h3 id="as-run">Checking a running container host</h3>
+<p>One command answers most review questions about a running container. Here it is run against the hardened ingest container and a second container, <code>legacy</code>, set up the way many older deployments were:</p>
+<div class="code"><div class="code-head"><span>Comparing two containers' settings · Docker 29.9.3 · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ docker inspect -f '{{.Name}} user={{.Config.User}} priv={{.HostConfig.Privileged}} ro={{.HostConfig.ReadonlyRootfs}} mem={{.HostConfig.Memory}} pids={{.HostConfig.PidsLimit}} capdrop={{.HostConfig.CapDrop}} mounts={{range .Mounts}}{{.Source}}:{{.Destination}} {{end}}' ingest legacy</span>
+<span class="out hl">/ingest user=meteringest priv=false ro=true mem=268435456 pids=100 capdrop=[ALL] mounts=/var/lib/docker/volumes/meterdata/_data:/data<span class="mk">1</span></span>
+<span class="out hl">/legacy user= priv=true ro=false mem=0 pids=&lt;nil&gt; capdrop=[] mounts=/var/run/docker.sock:/var/run/docker.sock<span class="mk">2</span></span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Reading</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>ingest</code></td><td>Passes every check: a named non-root user, not privileged, read-only, 256 MiB and 100-process limits, all capabilities dropped, and one mount, its data volume.</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>legacy</code></td><td>Fails every check. An empty user means root; <code>priv=true</code>; writable; <code>mem=0</code> and <code>pids=&lt;nil&gt;</code> mean no limits; nothing dropped; and the Docker socket mounted. Anyone who compromises it controls the host.</td></tr>
+</tbody></table></div>
+<ol class="diag">
+<li><p class="dq">Which containers run privileged or as root?</p>The command above, for every container (<code>docker ps -q</code> lists their IDs).<p class="dread"><b>Read:</b> <code>priv=true</code>, an empty user, or the socket in <code>mounts</code> are findings.</p></li>
+<li><p class="dq">Which have no limits?</p><code>docker stats --no-stream</code>.<p class="dread"><b>Read:</b> a limit equal to the host's whole memory means none was set.</p></li>
+<li><p class="dq">How old are the images?</p><code>docker image inspect -f '{{.Created}}' &lt;image&gt;</code>.<p class="dread"><b>Read:</b> an image not rebuilt for months carries every library fix released since.</p></li>
+<li><p class="dq">Is the host's kernel and runtime current?</p><code>docker version</code> and <code>uname -r</code> on the host.<p class="dread"><b>Read:</b> compare with the current releases in the register; a runtime older than a known escape fix is urgent.</p></li>
+</ol>
+<p>On Azure, the same questions apply to a managed platform's configuration: Azure Container Apps and AKS show each container's image, limits and user in their settings, and AKS node pools show whether Pod Sandboxing is in use. On Windows, add <code>{{.HostConfig.Isolation}}</code> to the format string.</p>
+</section>
+
+<!-- 09 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 09</div><h2 id="security-cost">Security, cost and compliance</h2><p class="tagline">What the choice of host decides about risk, money and duties</p></div>
+<p><strong>Security.</strong> Choose the boundary from the trust level: the NCSC's position that kernel-enforced separation is not usually a strong security boundary means untrusted or other organisations' code needs a hypervisor between it and your data. Inside a shared kernel, defence in depth does the work: non-root users, dropped capabilities, read-only file systems, limits, and a current host kernel and runtime, because escapes like the November 2025 runc flaws are fixed only by updating. Control of the container runtime is control of the host. This capture shows why:</p>
+<div class="code"><div class="code-head"><span>What the right to run containers gives · captured 1 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ docker run --rm -v /:/host ubuntu:26.04 bash -c "id; wc -l /host/etc/shadow"</span>
+<span class="out">uid=0(root) gid=0(root) groups=0(root)</span>
+<span class="out hl">57 /host/etc/shadow<span class="mk">1</span></span>
+<span class="cmd">$ docker run --rm --user 999 -v /:/host ubuntu:26.04 bash -c "id; wc -l /host/etc/shadow"</span>
+<span class="out">id: cannot find name for user ID 999</span>
+<span class="out">uid=999(999) gid=0(root) groups=0(root)</span>
+<span class="out hl">wc: /host/etc/shadow: Permission denied<span class="mk">2</span></span>
+<span class="cmd">$ docker run --rm --privileged ubuntu:26.04 bash -c "ls /dev | wc -l"; docker run --rm ubuntu:26.04 bash -c "ls /dev | wc -l"</span>
+<span class="out hl">111<span class="mk">3</span></span>
+<span class="out">14</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Output</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Root reads the host's password file</td><td>Mounting the host's root folder into a default container, which runs as root, gives full read access to <code>/etc/shadow</code>, the host's password hashes (P01-T03). Anyone allowed to run <code>docker</code> commands, including any member of the <code>docker</code> group, can do this: membership is equivalent to root.</td></tr>
+<tr><td><span class="mk">2</span></td><td>A non-root user cannot</td><td>The same mount as UID 999 is refused by ordinary file permissions. Non-root containers limit the damage of a mistake.</td></tr>
+<tr><td><span class="mk">3</span></td><td>Privileged sees the host's devices</td><td>111 device files instead of 14: a privileged container can reach the host's disks and other hardware directly.</td></tr>
+</tbody></table></div>
+<p>Two further controls narrow what a container's root can do. <dfn class="term">Rootless mode</dfn> runs the whole Docker Engine as an ordinary user, so even a full escape lands as that user rather than as root; a separate <dfn class="term">user namespace</dfn> per container maps the container's root to an unprivileged user on the host. Both cost some compatibility, for example with binding low ports, and neither replaces a hypervisor boundary for untrusted code, but both turn a whole-host compromise into a smaller one.</p>
+<p><strong>Cost.</strong> A VM is billed every hour it exists; per-second container platforms bill only while replicas run, and higher density means fewer hosts. The break-even from <a href="#decision">Section 05</a>, 72.7% active time for a 1 vCPU and 2 GiB workload against the smallest suitable VM, is a starting figure, not a rule. Licences can outweigh compute. Windows Server Standard permits two Hyper-V-isolated containers per host, Datacenter unlimited. VMware vSphere Foundation, Broadcom's bundle of the ESXi hypervisor and its management tools, is licensed by subscription per physical core, with a minimum of 16 cores per processor, so a hypervisor choice on premises is also a licensing choice. Docker Desktop needs a paid subscription for each developer in an organisation of 250 or more employees or with US$10 million or more in revenue; RVW, as a regional water company, is above both thresholds.</p>
+<p><strong>Compliance.</strong> UK GDPR Article 32 requires security of processing appropriate to the risk, and separation between workloads is part of that: personal data in a container beside untrusted code on a shared kernel is a weaker control than a design reviewer should accept. The NCSC's cloud security principles include separation between customers (principle 3); ask a provider which boundary separates your containers from other customers', not only whether they are "isolated". Container images are copied to registries, caches and every host that runs them, so they must never contain secrets or personal data; build them from code and configuration only, and pass secrets in at run time. Images, registries and their replicas count as data locations for residency purposes. This is information, not legal advice.</p>
+</section>
+
+<!-- 10 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 10</div><h2 id="project">Hands-on project</h2><p class="tagline">See the shared kernel, the namespaces and the limits, then package the ingest service</p></div>
+<div class="project"><span class="tag">Project · 75 minutes · £0</span>
+<h3 id="proj">Containerise the meter-reading ingest service</h3>
+<p class="pmeta">Needs: the laptop and Docker Desktop (or Docker Engine on Linux) from your set-up, at the current release; a terminal. Runs locally, so nothing is billed. The commands are for Bash: on Windows, run them in a WSL (Windows Subsystem for Linux) terminal, where Docker Desktop's commands also work; PowerShell alternatives are given where a step differs. The two images are official images at their current stable tags (syllabus S6); no packages are installed, so no <code>apt-get upgrade</code> is needed.</p>
+<ol class="psteps">
+<li><strong>Get current images, and find where containers really run.</strong> Run <code>docker pull ubuntu:26.04</code> and <code>docker pull python:3.15-slim</code>. Then run <code>docker info --format '{{.KernelVersion}} | {{.OperatingSystem}}'</code> and <code>docker run --rm ubuntu:26.04 uname -r</code>. Observe: both print the same kernel version. On Docker Desktop the operating system is shown as Docker Desktop, because your containers run inside its Linux VM; on a Windows or Mac laptop that kernel is not your laptop's at all.</li>
+<li><strong>Look at a container from both sides.</strong> Run <code>docker run -d --name meter ubuntu:26.04 sleep 3600</code>, then <code>docker exec meter bash -c 'ls -d /proc/[0-9]*'</code>. Each numbered folder under <code>/proc</code> is a process the container can see: expect only <code>/proc/1</code>, the <code>sleep</code>, and one for the command itself. Then run <code>docker top meter -o pid,user,cmd</code>, which shows the same <code>sleep</code> with its PID as the VM or host sees it, a much larger number.</li>
+<li><strong>Hit a limit.</strong> Run <code>docker run --rm --pids-limit 50 ubuntu:26.04 bash -c 'for i in $(seq 100); do sleep 5 &amp; done; wait'</code>. Observe: <code>bash: fork: retry: Resource temporarily unavailable</code> when the container reaches 50 processes, and the command ends after about 5 seconds. The host was never at risk.</li>
+<li><strong>Package the service.</strong> Make an empty folder. In it, save the Dockerfile from <a href="#ex-image">Section 04</a> as <code>Dockerfile</code>, and the program below as <code>ingest.py</code>. Then run <code>docker build -t meter-ingest:1.0 .</code> (the final dot means "this folder") and <code>docker history meter-ingest:1.0</code>. Observe: your three small layers on top of the Python image's.</li>
+<li><strong>Run it hardened.</strong> Run the <code>docker run -d --name ingest …</code> command from Section 04 exactly, wait two seconds, then send a reading with the <code>curl</code> command from the same capture (in PowerShell 7 on Windows, type <code>curl.exe</code> so that Windows' own curl is used). Expect <code>202</code>. Try <code>docker exec ingest touch /app/x</code> and expect <code>Read-only file system</code>.</li>
+<li><strong>Stop it and keep the data.</strong> Run <code>docker stop ingest</code>, then <code>docker inspect -f '{{.State.ExitCode}}' ingest</code> (expect <code>0</code>) and <code>docker logs ingest</code> (expect the "stopped cleanly" line). Remove it with <code>docker rm ingest</code> and read the reading back through a fresh container: <code>docker run --rm -v meterdata:/data ubuntu:26.04 cat /data/readings.log</code>.</li>
+<li><strong>Time a start.</strong> In Bash: <code>TIMEFORMAT='%R s'; for i in 1 2 3 4 5; do time docker run --rm ubuntu:26.04 true; done</code>. In PowerShell: <code>1..5 | ForEach-Object { (Measure-Command { docker run --rm ubuntu:26.04 true }).TotalSeconds }</code>. Note the times; Docker Desktop adds a little for its VM.</li>
+<li><strong>Measure density.</strong> In Bash: <code>for i in $(seq -w 1 20); do docker run -d --name dens$i ubuntu:26.04 sleep 3600 &gt;/dev/null; done</code>, then <code>docker stats --no-stream --format "{{.Name}} {{.MemUsage}}"</code>. In PowerShell, the loop is <code>1..20 | ForEach-Object { docker run -d --name ("dens{0:D2}" -f $_) ubuntu:26.04 sleep 3600 }</code>. Note the memory each container uses.</li>
+<li><strong>Tear down.</strong> In Bash: <code>docker rm -f meter $(docker ps -aq --filter name=dens)</code>; in PowerShell: <code>docker rm -f meter (docker ps -aq --filter name=dens)</code>. Then <code>docker volume rm meterdata</code> and <code>docker image rm meter-ingest:1.0 python:3.15-slim ubuntu:26.04</code>. Check with <code>docker ps -a</code>, <code>docker volume ls</code> and <code>docker images</code> that nothing from the project remains.</li>
+</ol>
+<div class="code"><div class="code-head"><span>ingest.py · P01-T03's service with a configurable listening address · tested 1 Dec 2026</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">#!/usr/bin/env python3</span>
+<span class="cmd">"""RVW meter-reading ingest: accepts readings over HTTP, appends to a file."""</span>
+<span class="cmd">import http.server, os, signal, sys, threading</span>
+
+<span class="cmd">DATA = os.path.join(os.environ.get("STATE_DIRECTORY", "/var/lib/meter-ingest"), "readings.log")</span>
+
+<span class="cmd">class H(http.server.BaseHTTPRequestHandler):</span>
+<span class="cmd">    def do_POST(self):</span>
+<span class="cmd">        body = self.rfile.read(int(self.headers.get("Content-Length", 0)))</span>
+<span class="cmd">        with open(DATA, "ab") as f:</span>
+<span class="cmd">            f.write(body + b"\n")</span>
+<span class="cmd">        self.send_response(202); self.end_headers()</span>
+<span class="cmd">    def log_message(self, fmt, *args):</span>
+<span class="cmd">        print("request:", fmt % args, flush=True)</span>
+
+<span class="cmd">srv = http.server.ThreadingHTTPServer((os.environ.get("LISTEN_HOST", "127.0.0.1"), 8080), H)</span><span class="mk">1</span>
+<span class="cmd">srv.daemon_threads = False</span>
+
+<span class="cmd">def stop(signum, frame):</span>
+<span class="cmd">    print(f"received signal {signum}; finishing in-flight requests", flush=True)</span>
+<span class="cmd">    threading.Thread(target=srv.shutdown).start()</span>
+
+<span class="cmd">signal.signal(signal.SIGTERM, stop)</span>
+<span class="cmd">print(f"meter-ingest started as uid {os.getuid()}, writing to {DATA}", flush=True)</span>
+<span class="cmd">srv.serve_forever()</span>
+<span class="cmd">srv.server_close()</span>
+<span class="cmd">print("meter-ingest stopped cleanly", flush=True)</span>
+<span class="cmd">sys.exit(0)</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Why it changed</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td>Listening address from the environment</td><td>P01-T03's version listened only on <code>127.0.0.1</code>, the machine's own internal address. Inside a container that address is the container's own, so published ports could not reach it; the Dockerfile sets <code>LISTEN_HOST=0.0.0.0</code>. Everything else, including the two lines that let requests in progress finish on <code>SIGTERM</code>, is unchanged.</td></tr>
+</tbody></table></div>
+<p class="pmeta">If step 5's <code>curl</code> prints <code>000</code>, the service had not finished starting; wait a second and send it again. If port 8080 is already in use on your machine, change the first number in <code>-p 8080:8080</code>, for example to <code>-p 8081:8080</code>, and send to port 8081.</p>
+<div class="deliv"><b>Deliverable:</b> a journal note with the kernel version from step 1 and what it tells you about where your containers run, the two process views from step 2, your five start times, the memory per container from step 8, and two sentences on which of RVW's three workloads in <a href="#ex-decision">Section 04</a> your laptop's set-up could host safely, and why.</div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 11</div><h2 id="scenarios">Real-world scenarios</h2><p class="tagline">Composite cases, each with a lesson of its own</p></div>
+<div class="scen-card"><div class="sh"><span class="sector">Public sector</span><span class="st">The case-management system that would not containerise</span></div><div class="sb">
+<p><b>Situation:</b> a council's migration programme set a rule that every application moving to the cloud would run in containers. Its housing case-management system was a Windows application with an installed document-scanning driver and a vendor that supported it only on Windows Server VMs.</p>
+<p><b>First reading:</b> a packaging problem; the contractors kept trying different base images.</p>
+<p><b>Real cause:</b> the application needed a device driver, which loads into the kernel, and a container cannot bring its own kernel code. No base image could fix that, and success would have left the council running an unsupported configuration.</p>
+<p><b>The numbers:</b> two contractors spent 60 working days at £650 a day: 2 × 650 × 60 = £78,000, before the system moved to a VM in two weeks.</p>
+<p class="lesson"><b>Lesson:</b> check what the workload needs from the OS before choosing the host. A blanket "containers only" rule is a fashion, not an architecture principle.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Health</span><span class="st">The supplier's containers beside the patient-record API</span></div><div class="sb">
+<p><b>Situation:</b> a hospital trust's AKS cluster ran its own patient-record API and, on the same node pool, analytics containers supplied and updated by an outside company.</p>
+<p><b>First reading:</b> acceptable, because the supplier's containers ran as non-root with dropped capabilities.</p>
+<p><b>Real cause:</b> the disclosure of the November 2025 runc escapes prompted a risk review, which found that the supplier's code shared a kernel with containers holding patient data. Hardening reduces the odds of an escape; it does not change who the neighbours are.</p>
+<p><b>The numbers:</b> the supplier's 20 pods moved to their own node pool with Pod Sandboxing. Azure documents a fixed overhead of 600 MiB of node memory per sandboxed pod for the generally available runtime class (32 MiB for a newer version in preview): for 20 pods, 12,000 MiB, about 11.7 GiB of extra node memory, against a boundary the NCSC would accept.</p>
+<p class="lesson"><b>Lesson:</b> decide the boundary from trust, not from how well each container is configured. Code you do not control belongs behind a hypervisor.</p></div></div>
+
+<div class="scen-card"><div class="sh"><span class="sector">Utilities</span><span class="st">The telemetry API that slept through the night</span></div><div class="sb">
+<p><b>Situation:</b> a water company's telemetry API on Azure Container Apps was set to scale to zero to save money. Every night, the first batch of readings from its field gateways after a quiet hour failed and was resent minutes later.</p>
+<p><b>First reading:</b> a network fault on the gateways' mobile connections.</p>
+<p><b>Real cause:</b> with no replica running, the first request had to wait for a replica to be scheduled, its image pulled and the program started: several seconds, longer than the gateways' 5-second request timeout.</p>
+<p><b>The numbers:</b> one idle replica of 0.5 vCPU and 1 GiB, billed at Container Apps' idle rate, costs about US$15.77 a month, £12.13, to remove the delay (illustrative, 1 December 2026).</p>
+<p class="lesson"><b>Lesson:</b> scale-to-zero trades cost for start-up delay. Check the callers' timeouts, and price the minimum replica before turning it off.</p></div></div>
+</section>
+
+<!-- 12 -->
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 12</div><h2 id="misconceptions">Common misconceptions</h2><p class="tagline">Plausible, and wrong</p></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A container is a lightweight VM.</div><div class="reality"><span class="fl">Reality</span>It is an ordinary process with its own view of the system and its own limits, running directly on the host's kernel. Nothing is simulated and nothing boots.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>An Ubuntu image runs Ubuntu's kernel.</div><div class="reality"><span class="fl">Reality</span>An image holds files and libraries only. The <code>ubuntu:26.04</code> container in Section 01 ran on the host's 6.18 kernel, not Ubuntu 26.04's 7.0.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Containers keep hostile code safely apart.</div><div class="reality"><span class="fl">Reality</span>The NCSC does not usually regard kernel-enforced separation as a strong security boundary, and runtime escapes are found regularly. Untrusted code needs a hypervisor boundary.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>VMs always take minutes to start.</div><div class="reality"><span class="fl">Reality</span>General-purpose cloud VMs usually do, but microVMs such as Firecracker reach user space in around 0.1–0.2 seconds; this page's own lab machine did in 0.204 s.</div></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Containers mean Docker.</div><div class="reality"><span class="fl">Reality</span>Images follow the open OCI standard and run under containerd, Kubernetes, Azure Container Apps and AWS Fargate with no Docker involved. Docker is one tool for building and running them.</div></div>
+</section>
+
+</div>
+
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T04 Virtualisation and containers</span>
+  <span><a href="sa_curriculum.html#p01-t04">Syllabus entry</a> · <a href="p01-t04-virtualisation-and-containers-questions.html">Question bank</a> · <a href="p01-t05-layers-and-protocols.html">Next: P01-T05 Layers and protocols</a></span>
+</div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+<script>(function(){
+  /* Script-bound reveals: one mechanism per file. Never add an inline onclick to .toggle-btn. */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.toggle-btn').forEach(function(b){
+      var shown=b.textContent, panel=document.getElementById(b.getAttribute('aria-controls'));
+      if(!panel) return;
+      b.addEventListener('click',function(){
+        var open=b.getAttribute('aria-expanded')==='true';
+        b.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+        b.textContent=open?shown:shown.replace(/^Show/,'Hide');
+      });
+    });
+    document.querySelectorAll('.code .copy').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=b.closest('.code').querySelector('pre').innerText;
+        function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+        else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+      });
+    });
+    window.addEventListener('beforeprint',function(){document.querySelectorAll('.cq-answer[hidden]').forEach(function(p){p.dataset.wasHidden='1';p.hidden=false;});});
+    window.addEventListener('afterprint',function(){document.querySelectorAll('.cq-answer[data-was-hidden]').forEach(function(p){p.hidden=true;delete p.dataset.wasHidden;});});
+  });
+})();
+</script>
+</body>
+</html>
