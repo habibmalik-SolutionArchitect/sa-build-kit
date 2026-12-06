@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P10-T11 Messaging fundamentals — Topic template</title>
+<meta name="description" content="Solution Architecture · Topic page template v1.3-SA (syllabus S4 and S15) · sample: P10-T11">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+</style>
+
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P10-T11</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="sa_curriculum.html#phase-p10-integration-architecture"><span class="n">P10</span><span class="t">Phase overview</span></a><a class="on" href="sa_curriculum.html#p10-t11"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p10-t11-messaging-fundamentals-questions.html"><span class="n">QB</span><span class="t">Question bank</span></a><a href="p10-t12-event-streaming.html"><span class="n">→</span><span class="t">P10-T12 Event streaming</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#concept" data-id="concept" style="--h:172"><span class="no">01</span>The concept</a><a href="#why" data-id="why" style="--h:172"><span class="no">02</span>Why it matters</a><a href="#experts" data-id="experts" style="--h:172"><span class="no">03</span>How experts think</a><a href="#examples" data-id="examples" style="--h:172"><span class="no">04</span>Worked examples</a><a href="#decision" data-id="decision" style="--h:172"><span class="no">05</span>Making the decision</a><a href="#fails" data-id="fails" style="--h:172"><span class="no">06</span>How it fails</a><a href="#antipatterns" data-id="antipatterns" style="--h:172"><span class="no">07</span>Anti-patterns</a><a href="#assess" data-id="assess" style="--h:172"><span class="no">08</span>Assess and investigate</a><a href="#security-cost" data-id="security-cost" style="--h:172"><span class="no">09</span>Security, cost, compliance</a><a href="#project" data-id="project" style="--h:172"><span class="no">10</span>Hands-on project</a><a href="#scenarios" data-id="scenarios" style="--h:172"><span class="no">11</span>Real-world scenarios</a><a href="#misconceptions" data-id="misconceptions" style="--h:172"><span class="no">12</span>Misconceptions</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"concept": {"h": 172, "label": "Section 01", "items": [["Queues and topics", "c-queues"], ["Artefacts table", "c-artefacts"], ["Real artefact", "c-artefact"], ["Key terms", "key-terms"], ["The layers", "build-up"], ["Compared", "compare"]]}, "why": {"h": 172, "label": "Section 02", "items": []}, "experts": {"h": 172, "label": "Section 03", "items": [["Expert frame", "expert-frame"]]}, "examples": {"h": 172, "label": "Section 04", "items": [["Decision record", "ex-adr"]]}, "decision": {"h": 172, "label": "Section 05", "items": []}, "fails": {"h": 172, "label": "Section 06", "items": [["Unwatched DLQ", "f-dlq"]]}, "antipatterns": {"h": 172, "label": "Section 07", "items": []}, "assess": {"h": 172, "label": "Section 08", "items": []}, "security-cost": {"h": 172, "label": "Section 09", "items": []}, "project": {"h": 172, "label": "Section 10", "items": []}, "scenarios": {"h": 172, "label": "Section 11", "items": []}, "misconceptions": {"h": 172, "label": "Section 12", "items": []}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">P10-T11 · Phase 10 — Integration Architecture</div>
+  <h1><span class="grad">Messaging fundamentals</span></h1>
+  <div class="meta"><span class="pill"><span class="tier t-full">Full</span></span><span class="pill">Study time <b>≈ 2 h 30 min</b></span><span class="pill">File <b>p10-t11-messaging-fundamentals.html</b></span></div>
+  <div class="tags"><span class="tl">Prerequisites</span><a class="chip" href="p08-t03-distributed-systems-fundamentals.html">P08-T03</a><a class="chip" href="p08-t04-communication-patterns.html">P08-T04</a><a class="chip" href="p10-t02-enterprise-integration-patterns.html">P10-T02</a></div>
+  <div class="tags"><span class="tl">Key concepts</span><span class="chip">Queue</span><span class="chip">Topic</span><span class="chip">At-least-once</span><span class="chip">Dead-letter queue</span><span class="chip">Idempotent receiver</span><span class="chip">Ordering</span></div>
+</div>
+<div class="content">
+
+<div class="tmpl-note"><b>Template v1.3-SA.</b> The reference design for every topic page in the Solution Architecture curriculum (syllabus S4 and S15), adopted from the Platform Engineering template v1.2. Each section opens with a dashed note giving its build rule; the content under it is a short illustrative sample on P10-T11, not the finished topic. <b>Header:</b> no subtitle, no summary line and no outcomes list; the outcomes live in the syllabus entry. The top bar and footer link to the syllabus entry, the topic's question bank and the next topic. <b>Order:</b> the concept, with its diagrams beside the text, comes first; why it matters and how experts think come after it (S4). <b>End:</b> the page ends with Section 12, Common misconceptions. There is no interview, self-check, connections or summary section and no build footer: self-testing is the question bank (S8), and each page's build is recorded in the build log (S16). <b>First use:</b> every term, acronym, product, service, command, setting and identifier is explained in the sentence where it first appears in reading order, including in tables, diagrams, callouts and headings; "explained below" or a topic ID alone is not an explanation (S1). <b>Scope:</b> a point goes on the page only if interviews ask it, the job needs it, or a later topic depends on it, and every point that passes is explained in full (S5). No section has a minimum count. A Working page usually lands at 4,000–6,000 words of prose and an Awareness page at 1,500–2,500: a check, not a target. <b>Running example:</b> Ribble Vale Water (RVW). <b>Sectors:</b> permitted sectors only (S15). Delete the notes in a real page; notes and copy buttons are hidden in print.</div>
+
+<!-- 01 -->
+<section class="sec" style="--h:172"><div class="sec-head"><div class="num">Section 01</div><h2 id="concept">The concept from first principles</h2><p class="tagline">The mechanism, built up from nothing</p></div>
+<div class="tmpl-note"><b>Rule (S4 §2, S5).</b> Start with the mechanism itself, not a paragraph about the page. Teach only points that pass the scope test, and explain each fully: cut scope, never explanation. Order sub-sections so nothing is used before it is explained. Define each new term in the sentence where it first appears with <code>&lt;dfn class="term"&gt;</code>, one new idea per sentence where you can. Put each diagram beside the paragraph it illustrates, one per mechanism; there is no separate diagrams section. Where the page uses commands <em>or design artefacts</em> (decision records, API specifications, schemas, configuration, policies), list them in a table with the worked example where each is read. Where the page explains a real artefact or a tool's output, put a real one beside the explanation with numbered <code>.mk</code> markers. Finish with the definition block as a recap, the chain where the idea is layered, and a comparison table where options are chosen between.</div>
+<h3 id="c-queues">Queues and topics</h3>
+<p>A <dfn class="term">message</dfn> is a self-contained piece of data one program sends for another to act on, such as "work order 4471 has been raised". A <dfn class="term">message broker</dfn> is a service that accepts messages from senders, stores them safely, and hands them to receivers, so that sender and receiver never need to be running at the same moment. Azure Service Bus, Microsoft's managed broker, is the running example on this page.</p>
+<p>A <dfn class="term">queue</dfn> holds messages for one logical receiver: each message is taken by exactly one of the receiver's copies. A <dfn class="term">topic</dfn> copies each message into several <dfn class="term">subscriptions</dfn>, one per interested receiver, so every receiver gets its own copy. A receiver that takes messages is a <dfn class="term">consumer</dfn>.</p>
+<figure class="diagram" id="dg-flow">
+<svg viewBox="0 0 860 260" role="img" aria-labelledby="dgf-t dgf-d"><title id="dgf-t">A message's path through a queue, with retries and a dead-letter queue</title><desc id="dgf-d">The field system sends a message to a queue. A consumer locks it and processes it. On success the consumer completes it and it is deleted. On failure the lock expires and the message is delivered again. After the maximum number of deliveries the broker moves it to the dead-letter queue.</desc>
+<rect class="svg-box" x="10" y="90" width="150" height="70" rx="12"/><text class="svg-tb" x="28" y="120">Field system</text><text class="svg-tm" x="28" y="142">sender</text>
+<path class="svg-line" d="M160 125 H230"/><path class="svg-line" d="M222 119 L230 125 L222 131"/>
+<rect class="svg-acc" x="236" y="80" width="200" height="90" rx="12"/><text class="svg-tb" x="254" y="110">Queue: work-orders</text><text class="svg-tm" x="254" y="132">stored until completed</text><text class="svg-tm" x="254" y="150">or dead-lettered</text>
+<path class="svg-line" d="M436 125 H506"/><path class="svg-line" d="M498 119 L506 125 L498 131"/>
+<rect class="svg-box" x="512" y="80" width="170" height="90" rx="12"/><text class="svg-tb" x="530" y="110">Consumer</text><text class="svg-tm" x="530" y="132">locks, processes,</text><text class="svg-tm" x="530" y="150">completes</text>
+<path class="svg-line" d="M597 170 C 597 225, 340 225, 340 172" stroke-dasharray="5 4"/><path class="svg-line" d="M334 180 L340 171 L346 180"/>
+<text class="svg-tm" x="370" y="240">failure: lock expires, delivered again</text>
+<path class="svg-line" d="M336 80 V 40 H 700"/><path class="svg-line" d="M692 34 L700 40 L692 46"/>
+<rect class="svg-alt" x="706" y="14" width="144" height="56" rx="12"/><text class="svg-tb" x="720" y="38">Dead-letter</text><text class="svg-tm" x="720" y="56">after N deliveries</text>
+</svg>
+<figcaption>Inline diagram beside its paragraph, using the theme's <code>svg-*</code> classes. Every label obeys the first-use rule; the caption says what to notice: a failure means delivery again, so a consumer can see the same message twice.</figcaption>
+</figure>
+
+<h4 id="c-artefacts">Artefacts table</h4>
+<div class="tw"><table><thead><tr><th>Artefact</th><th>What it records</th><th>It is read in</th></tr></thead><tbody>
+<tr><td>Queue definition (Bicep)</td><td>The settings that decide delivery, retries and duplicates</td><td><a href="#c-artefact">Below</a></td></tr>
+<tr><td>Architecture decision record</td><td>Why a queue, not a direct call, was chosen</td><td><a href="#ex-adr">Section 04</a></td></tr>
+</tbody></table></div>
+
+<h4 id="c-artefact">A real artefact beside its explanation</h4>
+<p><dfn class="term">Bicep</dfn> is Azure's language for describing resources as code (P06-T04). The block below is a real queue definition; each marker is read in the table under it.</p>
+<div class="code"><div class="code-head"><span>Service Bus queue definition · Bicep · illustrative values</span><span class="lang">bicep</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">resource queue 'Microsoft.ServiceBus/namespaces/queues@2021-11-01' = {</span>
+<span class="out">  parent: sbNamespace</span>
+<span class="out">  name: 'work-orders'</span>
+<span class="out">  properties: {</span>
+<span class="out hl">    lockDuration: 'PT1M'<span class="mk">1</span></span>
+<span class="out hl">    maxDeliveryCount: 10<span class="mk">2</span></span>
+<span class="out hl">    requiresDuplicateDetection: true<span class="mk">3</span></span>
+<span class="out">    duplicateDetectionHistoryTimeWindow: 'PT10M'</span>
+<span class="out hl">    deadLetteringOnMessageExpiration: true<span class="mk">4</span></span>
+<span class="out">  }</span>
+<span class="cmd">}</span></code></pre></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Setting</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="mk">1</span></td><td><code>lockDuration</code></td><td>How long a consumer holds a message before it is offered again; one minute here</td></tr>
+<tr><td><span class="mk">2</span></td><td><code>maxDeliveryCount</code></td><td>Deliveries before the broker gives up and dead-letters the message</td></tr>
+<tr><td><span class="mk">3</span></td><td><code>requiresDuplicateDetection</code></td><td>Drops a resent message with the same ID within the window; it does not stop a consumer processing one message twice</td></tr>
+<tr><td><span class="mk">4</span></td><td><code>deadLetteringOnMessageExpiration</code></td><td>Moves expired messages to the dead-letter queue instead of deleting them</td></tr>
+</tbody></table></div>
+
+<div class="callout pro"><div class="clabel">Pro tip</div><p>State the delivery guarantee in every integration design in words: "at-least-once; consumers are idempotent on <code>workOrderId</code>". A reviewer can then check it against the code.</p></div>
+<div class="callout warn"><div class="clabel">Warning</div><p>A dead-letter queue with no alert is a place where data goes to be lost quietly. Every dead-letter queue needs an owner, an alert and a replay procedure.</p></div>
+<div class="callout scen"><div class="clabel">Scenario · Ribble Vale Water</div><p>Ribble Vale Water is the fictional north-west water company this curriculum designs for. Introduce it in a sentence the first time a page names it, then show the moment where the idea decides the outcome.</p></div>
+
+<h3 id="key-terms">Key terms</h3>
+<dl class="defs">
+<dt>Queue</dt><dd>Holds messages for one logical receiver; each message is taken by one consumer.</dd>
+<dt>Topic</dt><dd>Copies each message into one subscription per interested receiver.</dd>
+<dt>At-least-once delivery</dt><dd>Every message is delivered, possibly more than once.</dd>
+<dt>Dead-letter queue</dt><dd>Where a broker moves messages it cannot deliver successfully.</dd>
+</dl>
+<h3 id="build-up">From send to done: the layers</h3>
+<ol class="chain">
+<li><span class="c-name">Sender</span><span class="c-desc">Creates a message with a business identifier.</span></li>
+<li><span class="c-name">Broker</span><span class="c-desc">Adds durable storage, so sender and receiver are decoupled in time.</span></li>
+<li><span class="c-name">Delivery</span><span class="c-desc">Adds locks and retries, which is why duplicates happen.</span></li>
+<li><span class="c-name">Consumer</span><span class="c-desc">Adds idempotency, so duplicates do no harm.</span></li>
+</ol>
+<h3 id="compare">Delivery guarantees compared</h3>
+<div class="tw"><table><thead><tr><th>Guarantee</th><th>Can lose messages?</th><th>Can duplicate?</th><th>When to choose it</th></tr></thead><tbody>
+<tr><td>At-most-once</td><td>Yes</td><td>No</td><td>Telemetry where a lost reading does not matter</td></tr>
+<tr><td>At-least-once</td><td>No</td><td>Yes</td><td>Business events; pair with idempotent consumers</td></tr>
+<tr><td>Effectively once</td><td>No</td><td>Not in effect</td><td>At-least-once plus idempotency: the practical target</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- 02 -->
+<section class="sec" style="--h:172"><div class="sec-head"><div class="num">Section 02</div><h2 id="why">Why it matters to an architect</h2><p class="tagline">The design decisions and failures this topic decides</p></div>
+<div class="tmpl-note"><b>Rule (S4 §3).</b> One or two short paragraphs, after the concept, using the terms it taught. Name an architecture decision and a real failure, not a generality.</div>
+<p>Every integration design states, explicitly or by accident, what happens when a message is delivered twice or not at all. Leave it unstated and the answer is decided by whoever writes the consumer, and the first anyone hears of it is a customer billed twice.</p>
+</section>
+
+<!-- 03 -->
+<section class="sec" style="--h:172"><div class="sec-head"><div class="num">Section 03</div><h2 id="experts">How experts think about it</h2><p class="tagline">The questions they ask before drawing a single arrow</p></div>
+<div class="tmpl-note"><b>Rule (S4 §4).</b> The questions an experienced architect always asks, the beginner's mistake they avoid, and one <b>Expert frame</b> callout: an analogy that recaps the mechanism already taught, with its limit stated.</div>
+<ol>
+<li><strong>What happens on the second delivery?</strong></li>
+<li><strong>Who is told when a message cannot be processed?</strong></li>
+<li><strong>Does order matter, and for which key?</strong></li>
+</ol>
+<div class="callout frame" id="expert-frame"><div class="clabel">Expert frame</div>
+<p>A queue is a sorting office with recorded delivery: the letter waits until someone signs for it, and if nobody signs, it is delivered again.</p>
+<p class="limit"><b>Where the analogy breaks:</b> a postman does not redeliver a letter you already acted on but forgot to sign for. A broker does, which is why consumers must be idempotent.</p>
+</div>
+</section>
+
+<!-- 04 -->
+<section class="sec" style="--h:172"><div class="sec-head"><div class="num">Section 04</div><h2 id="examples">Worked examples</h2><p class="tagline">Real artefacts, real content, every part read</p></div>
+<div class="tmpl-note"><b>Rule (S4 §5, S14).</b> Worked examples are real artefacts with real content: design fragments, decision records, API specifications, schemas, configuration, code and output. Each block has a header with what it is and its language, and a copy button. Products, settings and APIs must exist in the stated version. Output and artefacts are real, or the header says <code>illustrative</code>. Explain every part the first time it appears, or defer it by topic ID. Mark commands or declarations <code>.cmd</code>, comments <code>.cmt</code>, output or body <code>.out</code>, the line to look at <code>.hl</code>.</div>
+<h3 id="ex-adr">A decision record for the work-order flow</h3>
+<div class="code"><div class="code-head"><span>ADR-014 · RVW work-order handover · illustrative</span><span class="lang">markdown</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd"># ADR-014: Hand work orders to the field system through a queue</span>
+<span class="out">Status: Accepted</span>
+<span class="out">Context: The field system is unavailable for 2 hours each night.</span>
+<span class="out hl">Decision: Service Bus queue, at-least-once, consumer idempotent on workOrderId.</span>
+<span class="out">Consequences: duplicates possible; DLQ alert owned by Integration Ops.</span></code></pre></div>
+<ul><li><code>Context</code> states the fact that rules out a direct call.</li><li>The highlighted line states the guarantee and how duplicates are made harmless.</li></ul>
+</section>
+
+<!-- 05 -->
+<section class="sec" style="--h:172"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">How to choose, with the numbers that drive it</p></div>
+<div class="tmpl-note"><b>Rule (S4 §6).</b> Omitted for Awareness topics. A short decision procedure, its inputs, and a worked calculation.</div>
+<ol><li><strong>Can the receiver be down when the sender sends?</strong> If yes, use a broker.</li><li><strong>How many receivers need each message?</strong> One: queue. Several: topic.</li><li><strong>Set the lock duration</strong> above the 99th-percentile processing time.</li></ol>
+<p><em>Worked:</em> processing takes 20 s at the 99th percentile; a 60 s lock leaves three times the headroom.</p>
+</section>
+
+<!-- 06 -->
+<section class="sec" style="--h:172"><div class="sec-head"><div class="num">Section 06</div><h2 id="fails">How it fails</h2><p class="tagline">What you see, what is happening, how to confirm and fix it</p></div>
+<div class="tmpl-note"><b>Rule (S4 §7).</b> One card per distinct way the topic fails in real systems or projects, design failures included; no minimum. Each card has a visibility badge (<b>Silent</b>, <b>Gradual</b>, <b>Intermittent</b> or <b>Loud</b>) and five cells.</div>
+<div class="fcard" id="f-dlq"><div class="fcard-head"><span class="fname">The dead-letter queue nobody watches</span><span class="badge b-silent">Silent</span></div><div class="fgrid">
+<div><span class="fl">What you see</span><p>Weeks later, customers report jobs that were never scheduled.</p></div>
+<div><span class="fl">What is actually happening</span><p>Messages failed ten times and moved to the dead-letter queue, which has no alert.</p></div>
+<div><span class="fl">How to confirm</span><p>The queue's dead-letter message count in Azure Monitor is above zero and rising.</p></div>
+<div><span class="fl">Fix</span><p>Fix the cause, then replay the dead-lettered messages.</p></div>
+<div class="wide"><span class="fl">Prevention</span><p>An alert on every dead-letter count, an owner, and a tested replay procedure in the runbook.</p></div>
+</div></div>
+</section>
+
+<!-- 07 -->
+<section class="sec" style="--h:172"><div class="sec-head"><div class="num">Section 07</div><h2 id="antipatterns">Anti-patterns</h2><p class="tagline">Designs that look reasonable and cost money, data or trust</p></div>
+<div class="tmpl-note"><b>Rule (S4 §8).</b> Only designs and habits people actually adopt; no minimum. Each: a label, the assumption, the damage with its arithmetic, and the fix. Prices are illustrative, dated and marked "check at time of use".</div>
+<div class="ap"><div class="ap-label">Assumption that duplicates work</div><div class="ap-title">"Duplicate detection means we can't process twice."</div>
+<p class="ap-row"><b>Assumption:</b> the broker's duplicate detection makes processing exactly-once.</p>
+<p class="ap-row"><b>Damage:</b> it only drops resent messages; a consumer that crashes after acting but before completing processes again. At 0.1% of 40,000 work orders a month, that is 40 duplicate visits at an illustrative £85 each: £3,400 a month.</p>
+<p class="ap-fix"><b>Fix:</b> make the consumer idempotent on a business key.</p></div>
+</section>
+
+<!-- 08 -->
+<section class="sec" style="--h:172"><div class="sec-head"><div class="num">Section 08</div><h2 id="assess">How to assess and investigate</h2><p class="tagline">Reviewing a design, or diagnosing a running system, one question per step</p></div>
+<div class="tmpl-note"><b>Rule (S4 §9).</b> Omitted for Awareness topics. A numbered procedure for the topic's most common real task: <b>assessing a design</b> (the questions a design authority asks, the evidence that answers each, and how to judge it) or <b>investigating a running system</b> (the exact commands or queries and how to read their output). Many pages need both. Anything used here must already have been explained.</div>
+<ol class="diag">
+<li><p class="dq">Is the delivery guarantee stated?</p>The integration design and its ADR<p class="dread"><b>Judge:</b> "reliable" is not a guarantee. Look for at-most-once or at-least-once in words.</p></li>
+<li><p class="dq">Is every consumer idempotent, and on what key?</p>The consumer design, or its code<p class="dread"><b>Judge:</b> a named business key and a stored record of processed keys.</p></li>
+<li><p class="dq">Is anything dead-lettered right now?</p>Azure Monitor: dead-letter message count per queue<p class="dread"><b>Read:</b> any non-zero count needs an owner and an explanation.</p></li>
+</ol>
+</section>
+
+<!-- 09 -->
+<section class="sec" style="--h:172"><div class="sec-head"><div class="num">Section 09</div><h2 id="security-cost">Security, cost and compliance</h2><p class="tagline">What the topic decides about risk, money and duties</p></div>
+<div class="tmpl-note"><b>Rule (S4 §10).</b> Omitted for Awareness topics. All three, briefly, specific to this topic. Costs in pounds, dated and illustrative. Compliance names the duty (UK GDPR, sector regulation) and what the design must do about it.</div>
+<p><strong>Security.</strong> Grant senders send-only and consumers receive-only rights through managed identities. <strong>Cost.</strong> The tier, not the message count, usually dominates at RVW's volumes. <strong>Compliance.</strong> Messages carrying personal data inherit retention duties, dead-letter queues included.</p>
+</section>
+
+<!-- 10 -->
+<section class="sec" style="--h:172"><div class="sec-head"><div class="num">Section 10</div><h2 id="project">Hands-on project</h2><p class="tagline">See the mechanism for yourself</p></div>
+<div class="tmpl-note"><b>Rule (S4 §11).</b> 30–90 minutes. Numbered steps, what to observe, a deliverable that proves it was done, and teardown with a final check where anything costs money. The tag states time and cost in pounds. Smaller than, and separate from, the phase labs. Tools at the latest stable release (S6): the latest Ubuntu LTS image, updated with <code>apt-get update &amp;&amp; apt-get upgrade -y</code> before anything is installed, and the latest stable tag of any other image; versions recorded in the register.</div>
+<div class="project"><span class="tag">Project · 60 minutes · under £1</span>
+<h3 id="proj">Make a duplicate, then make it harmless</h3>
+<p class="pmeta">Needs: the lab Azure subscription and a Service Bus namespace on the Basic tier.</p>
+<ol class="psteps"><li>Send ten messages; make the consumer crash after acting but before completing.</li><li>Count the duplicate actions, then add an idempotency check and repeat.</li><li>Delete the namespace and confirm nothing remains.</li></ol>
+<div class="deliv"><b>Deliverable:</b> a note with both counts and the idempotency key you chose.</div>
+</div>
+</section>
+
+<!-- 11 -->
+<section class="sec" style="--h:172"><div class="sec-head"><div class="num">Section 11</div><h2 id="scenarios">Real-world scenarios</h2><p class="tagline">Composite cases, each with a lesson of its own</p></div>
+<div class="tmpl-note"><b>Rule (S4 §12, S15).</b> No minimum: each scenario carries a lesson no failure card or anti-pattern already teaches. Permitted sectors only, weighted towards public sector, health and utilities. Each: situation, misleading first reading, real cause, the numbers, the lesson. Composites; never a real organisation.</div>
+<div class="scen-card"><div class="sh"><span class="sector">Health</span><span class="st">Appointment letters sent in the wrong order</span></div><div class="sb">
+<p><b>Situation:</b> a trust's booking system sent "appointment moved" before "appointment booked".</p>
+<p><b>First reading:</b> a bug in the letter templates.</p>
+<p><b>Real cause:</b> two consumers took related messages in parallel; order was never preserved per appointment.</p>
+<p><b>The numbers:</b> 1 in 300 changes arrived out of order at peak.</p>
+<p class="lesson"><b>Lesson:</b> where order matters, state the ordering key and use sessions or a single consumer per key.</p></div></div>
+</section>
+
+<!-- 12 -->
+<section class="sec" style="--h:172"><div class="sec-head"><div class="num">Section 12</div><h2 id="misconceptions">Common misconceptions</h2><p class="tagline">Plausible, and wrong</p></div>
+<div class="tmpl-note"><b>Rule (S4 §13).</b> Only beliefs people actually hold, none repeating another item's lesson. The belief and why it is wrong, side by side. This is the last section of the page.</div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A queue guarantees messages are processed in order.</div><div class="reality"><span class="fl">Reality</span>Only with one consumer, or sessions keyed on what must stay in order; retries and parallel consumers reorder.</div></div>
+</section>
+
+</div>
+
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P10-T11 Messaging fundamentals</span>
+  <span><a href="sa_curriculum.html#p10-t11">Syllabus entry</a> · <a href="p10-t11-messaging-fundamentals-questions.html">Question bank</a> · <a href="p10-t12-event-streaming.html">Next: P10-T12 Event streaming</a></span>
+</div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+<script>(function(){
+  /* Script-bound reveals: one mechanism per file. Never add an inline onclick to .toggle-btn. */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.toggle-btn').forEach(function(b){
+      var shown=b.textContent, panel=document.getElementById(b.getAttribute('aria-controls'));
+      if(!panel) return;
+      b.addEventListener('click',function(){
+        var open=b.getAttribute('aria-expanded')==='true';
+        b.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+        b.textContent=open?shown:shown.replace(/^Show/,'Hide');
+      });
+    });
+    document.querySelectorAll('.code .copy').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=b.closest('.code').querySelector('pre').innerText;
+        function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+        else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+      });
+    });
+    window.addEventListener('beforeprint',function(){document.querySelectorAll('.cq-answer[hidden]').forEach(function(p){p.dataset.wasHidden='1';p.hidden=false;});});
+    window.addEventListener('afterprint',function(){document.querySelectorAll('.cq-answer[data-was-hidden]').forEach(function(p){p.hidden=true;delete p.dataset.wasHidden;});});
+  });
+})();
+</script>
+</body>
+</html>

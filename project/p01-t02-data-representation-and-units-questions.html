@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P01-T02 Question bank — Data representation and units</title>
+<meta name="description" content="Solution Architecture · Question bank · P01-T02 Data representation and units">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01-T02 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p01-t02-data-representation-and-units.html"><span class="n">←</span><span class="t">P01-T02 topic page</span></a><a href="sa_curriculum.html#p01-t02"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p01-t03-operating-systems-processes-and-services.html"><span class="n">→</span><span class="t">P01-T03</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P01-T02 · Question bank · Phase 01 — Computing, Networks and the Web</div>
+  <h1><span class="grad">Data representation and units</span></h1>
+  <div class="meta"><span class="pill"><b>67</b> questions</span><span class="pill">Recall <b>31</b></span><span class="pill">Applied <b>28</b></span><span class="pill">Judgement <b>8</b></span><span class="pill">File <b>p01-t02-data-representation-and-units-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:198">
+<div class="panel" id="startview">
+<p>Answer without looking anything up. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p01-t02-data-representation-and-units.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P01-T02 question bank</span>
+  <span><a href="p01-t02-data-representation-and-units.html">Topic page</a> · <a href="p01-t03-operating-systems-processes-and-services.html">Next: P01-T03</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Applied", "anchor": "c-bits", "label": "Bits, bytes and how many values fit", "stem": "How many distinct values can a 12-bit field hold?", "options": ["2,048", "4,096", "1,024", "8,192"], "answer": 1, "explanation": "n bits give 2ⁿ values: 2¹² = 4,096. Each extra bit doubles the count, so 11 bits give 2,048 and 13 give 8,192."}, {"id": "Q02", "layer": "Recall", "anchor": "c-bits", "label": "Bits, bytes and how many values fit", "stem": "What is the largest value a signed 32-bit integer can hold?", "options": ["4,294,967,295", "2,147,483,648", "2,147,483,647", "65,535"], "answer": 2, "explanation": "A signed integer gives half its 2³² patterns to negative values, so its range is −2,147,483,648 to 2,147,483,647. 4,294,967,295 is the unsigned maximum."}, {"id": "Q03", "layer": "Recall", "anchor": "c-bits", "label": "Bits, bytes and how many values fit", "stem": "When does Unix time held in a signed 32-bit integer run out?", "options": ["31 December 2099", "1 January 2000", "19 January 2038", "7 February 2106"], "answer": 2, "explanation": "Seconds since 1 January 1970 reach 2,147,483,647 at 03:14:07 UTC on 19 January 2038. The 2106 date is when an unsigned 32-bit count would run out."}, {"id": "Q04", "layer": "Recall", "anchor": "c-bits", "label": "Bits, bytes and how many values fit", "stem": "In a language that lets integers wrap around, what does adding 1 to the largest value of a fixed width give?", "options": ["A value of the next larger width", "An error that stops the program", "The same largest value, unchanged", "The smallest value of that width"], "answer": 3, "explanation": "Wrapping works like a mileometer rolling over: one past the maximum becomes the minimum. Most databases refuse the write instead."}, {"id": "Q05", "layer": "Recall", "anchor": "c-hex", "label": "Binary and hexadecimal", "stem": "Why are raw bytes shown in hexadecimal rather than decimal?", "options": ["Each hex digit is four bits, so a byte is two digits", "Hexadecimal hides the data from anyone without a key", "Computers store numbers in base 16 internally", "Hexadecimal takes less memory to store than decimal does"], "answer": 0, "explanation": "Hex maps cleanly onto bits: four bits per digit, two digits per byte. Decimal does not line up with byte boundaries, and hex hides nothing."}, {"id": "Q06", "layer": "Applied", "anchor": "c-hex", "label": "Binary and hexadecimal", "stem": "What is decimal 200 in hexadecimal?", "options": ["C8", "8C", "D0", "B8"], "answer": 0, "explanation": "200 = 128 + 64 + 8 = 11001000 in binary. Split into 1100 (C) and 1000 (8): C8."}, {"id": "Q07", "layer": "Applied", "anchor": "c-hex", "label": "Binary and hexadecimal", "stem": "What decimal value is the byte 01011010?", "options": ["45", "90", "180", "106"], "answer": 1, "explanation": "Add the place values where the bit is 1: 64 + 16 + 8 + 2 = 90."}, {"id": "Q08", "layer": "Applied", "anchor": "c-hex", "label": "Binary and hexadecimal", "stem": "A SHA-256 fingerprint is 256 bits. How many hex digits does it take to write?", "options": ["256", "64", "32", "128"], "answer": 1, "explanation": "Each hex digit is four bits: 256 ÷ 4 = 64 digits, which is why file and certificate fingerprints look like 64-character strings."}, {"id": "Q09", "layer": "Recall", "anchor": "c-units", "label": "Decimal and binary units", "stem": "How many bytes are in one GiB?", "options": ["1,000,000,000", "1,073,741,824", "1,024,000,000", "1,048,576"], "answer": 1, "explanation": "A GiB is 2³⁰ = 1,024³ bytes. A GB is 10⁹ bytes; 1,048,576 is a MiB."}, {"id": "Q10", "layer": "Recall", "anchor": "c-units", "label": "Decimal and binary units", "stem": "Which of these uses decimal units?", "options": ["A disk maker stating a drive's capacity", "Windows File Explorer showing a file size", "A memory module sold as \"16 GB\"", "Azure stating a VM size's memory"], "answer": 0, "explanation": "Disk and SSD makers use 10¹² for a TB. Memory is binary in practice, Explorer calculates in binary but writes GB, and Azure states memory in GiB."}, {"id": "Q11", "layer": "Applied", "anchor": "c-units", "label": "Decimal and binary units", "stem": "A new drive is sold as 2 TB. About what size will Windows File Explorer show?", "options": ["1.95 TB", "2.00 TB", "1.82 TB", "1.86 TB"], "answer": 2, "explanation": "2 × 10¹² bytes ÷ 2⁴⁰ = 1.82 TiB, which Explorer labels \"TB\". Nothing is missing."}, {"id": "Q12", "layer": "Recall", "anchor": "c-units", "label": "Decimal and binary units", "stem": "Which df option shows file-system sizes in decimal units?", "options": ["-H", "-h", "-T", "-k"], "answer": 0, "explanation": "-h uses powers of 1,024 and -H powers of 1,000. Both print a bare G, so you must know which you asked for."}, {"id": "Q13", "layer": "Applied", "anchor": "ex-providers", "label": "The same quantities on Azure and AWS", "stem": "Azure states a disk's throughput as 250 MBps; AWS states a volume's throughput as 250 MiB/s. Which is faster, and by how many bytes per second?", "options": ["Azure's, by 18,435,456", "They are the same rate", "AWS's, by 12,144,000", "Azure's, by 12,144,000"], "answer": 2, "explanation": "Microsoft defines MBps as 10⁶ bytes per second; a MiB is 1,048,576 bytes. 250 MiB/s is 262,144,000 bytes a second against 250,000,000: 12,144,000 more, 4.9%. 18,435,456 uses the 7.4% giga gap. Compare providers in bytes."}, {"id": "Q14", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "How many Mbps are in 1 Gbps?", "options": ["1,000", "125", "8,000", "1,024"], "answer": 0, "explanation": "Network rates are always decimal: 1 Gbps is exactly 10⁹ bits per second, 1,000 Mbps. Binary prefixes are for memory and storage."}, {"id": "Q15", "layer": "Applied", "anchor": "c-rates", "label": "Bits per second and bytes per second", "stem": "At most, how many megabytes per second can a 10 Gbps link carry?", "options": ["1,024 MB/s", "1,192 MB/s", "10,000 MB/s", "1,250 MB/s"], "answer": 3, "explanation": "Divide bits by eight: 10 × 10⁹ ÷ 8 = 1.25 × 10⁹ bytes a second, 1,250 MB/s, before protocol headers and sharing take their share."}, {"id": "Q16", "layer": "Recall", "anchor": "c-rates", "label": "Bits per second and bytes per second", "stem": "On Ethernet with full-sized packets, roughly what share of the line's time carries your data?", "options": ["About 80%", "About 99%", "About 50%", "About 95%"], "answer": 3, "explanation": "Each full packet carries 1,460 bytes of data in 1,538 bytes of line time: 94.9%. Sharing and distance take more, which is why plans use 70–80%."}, {"id": "Q17", "layer": "Applied", "anchor": "c-rates", "label": "Bits per second and bytes per second", "stem": "How long does 30 GiB take over a 50 Mbps link if you can use 80% of it?", "options": ["About 13 minutes", "About 86 minutes", "About 80 minutes", "About 107 minutes"], "answer": 3, "explanation": "30 × 2³⁰ × 8 = 257.7 × 10⁹ bits ÷ 40 × 10⁶ bits/s = 6,442 s, about 107 minutes. 80 forgets the binary prefix and the 80%; 86 forgets the 80%; 13 forgets the factor of eight."}, {"id": "Q18", "layer": "Applied", "anchor": "c-rates", "label": "Bits per second and bytes per second", "stem": "curl reports speed_download=3000000 for a transfer. What is that in Mbps?", "options": ["22.9 Mbps", "2.86 Mbps", "3 Mbps", "24 Mbps"], "answer": 3, "explanation": "curl reports bytes per second. 3,000,000 × 8 = 24,000,000 bits per second, 24 Mbps."}, {"id": "Q19", "layer": "Applied", "anchor": "c-rates", "label": "Bits per second and bytes per second", "stem": "A VM is rated for 25,000 Mbps of network bandwidth and 400 MBps to its disks. Roughly how many times faster can data arrive than the VM can write it?", "options": ["About 0.13", "About 62.5", "About 7.8", "About 1.0"], "answer": 2, "explanation": "25,000 Mbps ÷ 8 = 3,125 MB/s; 3,125 ÷ 400 = 7.8. 62.5 forgets to convert bits to bytes; 0.13 divides the wrong way round; 1.0 divides by eight twice."}, {"id": "Q20", "layer": "Recall", "anchor": "c-text", "label": "Text encoding: from characters to bytes", "stem": "In Unicode, what is a code point?", "options": ["The number assigned to a character, such as U+00A3 for £", "The position of a character within a file, counted in bytes", "The byte sequence that UTF-8 writes for a character", "The code page that a legacy system uses for its text"], "answer": 0, "explanation": "Unicode is a numbered list; the number is the code point. An encoding such as UTF-8 then decides the bytes."}, {"id": "Q21", "layer": "Recall", "anchor": "c-text", "label": "Text encoding: from characters to bytes", "stem": "Which of these characters takes four bytes in UTF-8?", "options": ["€ (the euro sign)", "😀 (an emoji)", "£ (the pound sign)", "ŵ (w with circumflex)"], "answer": 1, "explanation": "£ and ŵ take two bytes, € takes three, and characters beyond U+FFFF such as emoji take four (F0 9F 98 80)."}, {"id": "Q22", "layer": "Recall", "anchor": "c-text", "label": "Text encoding: from characters to bytes", "stem": "Which of these characters does Windows-1252 not contain?", "options": ["£", "é", "ŵ", "€"], "answer": 2, "explanation": "Windows-1252 has £ (A3), é (E9) and € (80), but no ŵ or ŷ, so Welsh text cannot be held in it without loss."}, {"id": "Q23", "layer": "Recall", "anchor": "c-text", "label": "Text encoding: from characters to bytes", "stem": "What encoding does the JSON standard, RFC 8259, require for JSON exchanged between systems?", "options": ["UTF-16", "UTF-8", "Whichever the sender declares", "ASCII"], "answer": 1, "explanation": "RFC 8259 requires UTF-8 for JSON exchanged between systems that are not part of a closed ecosystem."}, {"id": "Q24", "layer": "Recall", "anchor": "c-text", "label": "Text encoding: from characters to bytes", "stem": "Why does a JavaScript program report the length of \"😀\" as 2?", "options": ["The string includes an invisible byte order mark", "It counts UTF-16 units, and an emoji takes two", "The emoji is stored as two UTF-8 bytes", "JavaScript counts every character as two bytes"], "answer": 1, "explanation": "JavaScript, like Windows, Java and .NET, uses UTF-16 inside programs. Characters beyond U+FFFF take two 16-bit units."}, {"id": "Q25", "layer": "Applied", "anchor": "c-text", "label": "Text encoding: from characters to bytes", "stem": "How many bytes does \"Zoë\" take in UTF-8?", "options": ["5", "4", "3", "6"], "answer": 1, "explanation": "Z and o are one byte each, as in ASCII; ë is two bytes. Three characters, four bytes."}, {"id": "Q26", "layer": "Recall", "anchor": "c-text", "label": "Text encoding: from characters to bytes", "stem": "By default, what does the 50 in an Oracle VARCHAR2(50) column count?", "options": ["UTF-16 units", "Words", "Bytes", "Characters"], "answer": 2, "explanation": "Oracle uses byte semantics unless the column says CHAR. PostgreSQL varchar counts characters; SQL Server nvarchar counts UTF-16 units."}, {"id": "Q27", "layer": "Recall", "anchor": "c-text", "label": "Text encoding: from characters to bytes", "stem": "What are the bytes of a byte order mark (BOM) at the start of a UTF-8 file?", "options": ["00 00 FE FF", "EF BB BF", "FE FF", "FF FE"], "answer": 1, "explanation": "U+FEFF in UTF-8 is EF BB BF. FF FE and FE FF are UTF-16 BOMs that also show byte order; 00 00 FE FF is the BOM of UTF-32, a four-byte encoding."}, {"id": "Q28", "layer": "Recall", "anchor": "c-text", "label": "Text encoding: from characters to bytes", "stem": "What do the Unicode Standard and RFC 8259 say about a BOM at the start of UTF-8 text?", "options": ["Neither says anything, so it is left to each tool to decide", "Both recommend one, so that readers can reliably detect UTF-8", "Unicode requires one; JSON texts must always start with one", "Unicode: not recommended; networked JSON must not have one"], "answer": 3, "explanation": "A BOM in UTF-8 is neither required nor recommended, and RFC 8259 forbids adding one to networked JSON. Excel's \"CSV UTF-8\" option adds one anyway."}, {"id": "Q29", "layer": "Applied", "anchor": "c-text", "label": "Text encoding: from characters to bytes", "stem": "A byte dump of a file shows \"a3 35\" where the text reads £5. What does that tell you?", "options": ["The file has been Base64-encoded", "It is a single-byte code page, such as Windows-1252", "It is valid UTF-8 with a byte order mark", "It is UTF-16, which stores each character in two bytes"], "answer": 1, "explanation": "In UTF-8, £ is two bytes, c2 a3. A lone a3 is £ in Windows-1252 or Latin-1."}, {"id": "Q30", "layer": "Applied", "anchor": "as-file", "label": "Investigating a file that will not load", "stem": "iconv -f UTF-8 -t UTF-8 file > /dev/null prints \"illegal input sequence at position 0\". What does it mean?", "options": ["The file is valid UTF-8 but has a byte order mark", "The file is not valid UTF-8 from its first byte", "The file is empty", "iconv cannot convert a file to its own encoding"], "answer": 1, "explanation": "Converting UTF-8 to UTF-8 is a validity test. The position is the byte offset of the first problem; look there with od."}, {"id": "Q31", "layer": "Applied", "anchor": "f-mojibake", "label": "Names and symbols arrive garbled", "stem": "Customer records show \"SiÃ¢n\" where the source says \"Siân\", and the stored bytes are unchanged. Can the name be recovered?", "options": ["Yes: decode the same bytes as UTF-8", "No: the â was replaced and is gone", "Only by asking the customer for it", "Only from a backup taken before the fault"], "answer": 0, "explanation": "This is mojibake: the bytes c3 a2 are intact and were decoded as Windows-1252. Decoding them correctly restores the name, provided nothing re-saved the garbled text."}, {"id": "Q32", "layer": "Applied", "anchor": "f-mojibake", "label": "Names and symbols arrive garbled", "stem": "A dump shows \"c3 82 c2 a3\" where a £ sign should be. What has happened?", "options": ["£ misread as Windows-1252, then saved as UTF-8", "The text has been Base64-encoded by the sender", "The file holds two £ signs, one after the other", "The file holds correct UTF-8 for one £ sign"], "answer": 0, "explanation": "Correct UTF-8 £ is c2 a3. Read as Windows-1252 it became Â£, and saving that as UTF-8 gives c3 82 c2 a3: double encoding."}, {"id": "Q33", "layer": "Recall", "anchor": "c-lines", "label": "Line endings", "stem": "Which line ending does Windows use?", "options": ["LFCR, the bytes 0A 0D", "CR, the byte 0D", "LF, the byte 0A", "CRLF, the bytes 0D 0A"], "answer": 3, "explanation": "Windows ends lines with carriage return then line feed. Linux, macOS and most internet systems use LF alone."}, {"id": "Q34", "layer": "Recall", "anchor": "c-lines", "label": "Line endings", "stem": "Which of these uses CRLF line endings whatever platform it runs on?", "options": ["HTTP header lines", "JSON documents", "macOS text files", "Linux shell scripts"], "answer": 0, "explanation": "HTTP fixes CRLF for its header lines, and RFC 4180 describes CSV with CRLF. Shell scripts on Linux must use LF."}, {"id": "Q35", "layer": "Applied", "anchor": "c-lines", "label": "Line endings", "stem": "cat -A shows every line of a file ending in ^M$. What does it mean?", "options": ["Lines end with an invisible byte order mark", "Lines end with a Base64 padding character", "Lines end with LF alone: Unix line endings", "Lines end with CR then LF: Windows endings"], "answer": 3, "explanation": "cat -A shows a CR as ^M and the end of each line as $. ^M$ is CRLF."}, {"id": "Q36", "layer": "Recall", "anchor": "c-lines", "label": "Line endings", "stem": "Which of these can change a file's line endings without anyone editing it?", "options": ["Checking its fingerprint with sha256sum", "Opening it read-only with cat", "Copying the file with binary-mode SFTP", "Git converting line endings on checkout"], "answer": 3, "explanation": "Git can convert line endings on checkout, as can editors on save and FTP in text mode. Binary-mode transfer and reading tools leave bytes alone."}, {"id": "Q37", "layer": "Applied", "anchor": "c-base64", "label": "Binary data inside text: Base64", "stem": "A 300,000-byte file is Base64-encoded with no line breaks. How long is the result?", "options": ["375,000 characters", "400,000 characters", "600,000 characters", "300,000 characters"], "answer": 1, "explanation": "Base64 turns every 3 bytes into 4 characters: 300,000 ÷ 3 × 4 = 400,000, a third larger. Hex would double it to 600,000."}, {"id": "Q38", "layer": "Recall", "anchor": "c-base64", "label": "Binary data inside text: Base64", "stem": "What makes base64url different from standard Base64?", "options": ["It swaps + and / for - and _, safe in web addresses", "It packs 4 bytes into 3 characters, so it is smaller", "It encrypts the data with a key carried in the address", "It uses only digits, so the output is all numeric"], "answer": 0, "explanation": "base64url swaps the two characters that have meaning in web addresses. Security tokens (P10-T07) use it."}, {"id": "Q39", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "A web request uses HTTP Basic authentication over an unencrypted connection. What protects the password?", "options": ["Nothing: Base64 can be reversed by anyone", "The byte order mark that hides the header", "The server's hash of the password in transit", "Base64 encryption, which needs a key to reverse"], "answer": 0, "explanation": "Basic authentication carries user and password in Base64, an encoding anyone can reverse. Only an encrypted connection (P01-T13) protects it."}, {"id": "Q40", "layer": "Judgement", "anchor": "experts", "label": "How experts think about it", "stem": "Which test data is most likely to expose encoding faults in a new interface?", "options": ["Records containing only digits and punctuation", "Records with every field filled to its maximum length in A–Z", "Ten thousand records copied from the live English system", "Names and notes containing £, é, ŵ, ŷ and an emoji"], "answer": 3, "explanation": "Plain ASCII data passes through almost any wrong encoding unchanged. Characters of two, three and four bytes, and ones missing from Windows-1252, force faults into the open."}, {"id": "Q41", "layer": "Recall", "anchor": "ex-spec", "label": "The interface specification that governs it", "stem": "Why does RVW's interface specification state amounts as whole pence with no symbol?", "options": ["RFC 4180 forbids currency symbols in CSV files", "It avoids £ encoding faults and decimal-separator differences", "Oracle cannot store a £ sign in any character set", "Whole numbers transfer faster over SFTP than text with symbols"], "answer": 1, "explanation": "An integer such as 8500 carries no character that can be mis-encoded and no separator that varies between countries."}, {"id": "Q42", "layer": "Applied", "anchor": "ex-file", "label": "Reading a received file byte by byte", "stem": "A received CSV starts with the bytes ef bb bf 57 6f. The old importer shows the first column as \"ï»¿Wo…\". What is in the file?", "options": ["Three bytes corrupted by a failed file transfer", "A UTF-8 BOM, read as three Windows-1252 characters", "A UTF-16 file whose first bytes show its byte order", "A Base64 header added by the sending system"], "answer": 1, "explanation": "EF BB BF is the UTF-8 BOM. Decoded as Windows-1252 it is ï»¿, which the importer glued to the first column name."}, {"id": "Q43", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "30 TiB must move over a link you may use at 400 Mbps for 10 hours a night. Allowing 95% for protocol headers, about how many nights will it take?", "options": ["About 17", "About 154", "About 2.4", "About 19"], "answer": 3, "explanation": "30 × 2⁴⁰ = 33.0 TB. Each night moves 400 × 10⁶ × 0.95 × 36,000 ÷ 8 = 1.71 TB. 33.0 ÷ 1.71 = 19.3 nights. 17 ignores the binary prefix; 2.4 forgets the factor of eight."}, {"id": "Q44", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A network migration would take 64 nights; the window is four weeks. The data is scanned drawings and photos. What is the best plan?", "options": ["Send it in more parallel streams so the same link goes faster", "Run the transfer around the clock, ignoring the agreed share of the link", "Ship the bulk on offline devices, then send changes over the network", "Compress everything first, then send it over the network"], "answer": 2, "explanation": "Images are already compressed, and more streams cannot exceed the usable rate. Shipping devices moves the bulk; the network carries only the changes."}, {"id": "Q45", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "Data measures 100 TiB. Planning devices at no more than 85% full, how many Data Box 120 devices (120 TB usable each) do you need?", "options": ["One", "Three", "Two", "One, at 83% full"], "answer": 2, "explanation": "100 TiB = 110.0 TB. One device would be 92% full, above the 85% planning limit, so two are needed."}, {"id": "Q46", "layer": "Judgement", "anchor": "f-length", "label": "Some records rejected as too long", "stem": "A load rejects some names with ORA-12899 (actual: 51, maximum: 50). The source allows 50 characters, and every rejected name has an accent. What is the right fix?", "options": ["Define the column as VARCHAR2(50 CHAR)", "Switch the load to Windows-1252", "Strip the accents from names before loading", "Truncate each name to 50 bytes before loading"], "answer": 0, "explanation": "The column counts bytes and UTF-8 accents take two. Counting characters fixes it without altering data; stripping or converting would corrupt names."}, {"id": "Q47", "layer": "Applied", "anchor": "f-crlf", "label": "A script that works on Windows fails on Linux", "stem": "A deployment step reports \"bash: ./deploy.sh: cannot execute: required file not found\", yet the file exists. What is the likely cause?", "options": ["It was saved in UTF-16, so Bash cannot read it", "It is too large for Bash to load into memory", "It is missing the permission that lets it be run", "CRLF endings: line one names /bin/bash plus a CR"], "answer": 3, "explanation": "Bash 5.2, as in Ubuntu 24.04, gives this message when the program named on the first line does not exist; with CRLF that name ends in a CR. Bash 5.3, as in Ubuntu 26.04, says \"/bin/bash^M: bad interpreter\" instead, which names the cause. file and cat -A confirm it."}, {"id": "Q48", "layer": "Recall", "anchor": "f-crlf", "label": "A script that works on Windows fails on Linux", "stem": "Which line in a repository's .gitattributes file stops Git giving shell scripts Windows line endings on checkout?", "options": ["*.sh text eol=crlf", "*.sh binary", "*.sh text eol=lf", "*.sh -text"], "answer": 2, "explanation": "eol=lf makes Git write LF for matching files on every checkout, whatever the platform. eol=crlf would cause the fault; binary and -text stop conversion but do not repair a script already saved with CRLF."}, {"id": "Q49", "layer": "Applied", "anchor": "f-textmode", "label": "Files that arrive corrupt from a working transfer", "stem": "Zip files from a partner arrive slightly larger and \"damaged\"; text files from the same nightly job are fine. What is the likely cause?", "options": ["The partner's disk is failing and corrupting larger files", "The receiving system decodes the zips as Windows-1252", "Text-mode transfer rewrites each 0A byte as 0D 0A", "Base64 encoding is being added in transit"], "answer": 2, "explanation": "Text mode converts line endings, harmless in text and destructive in binary files. The size grows by one byte per 0A. Set binary mode and compare fingerprints."}, {"id": "Q50", "layer": "Applied", "anchor": "f-bom", "label": "The column that is there but cannot be found", "stem": "An import fails with \"column 'WorkOrderId' not found\" though the header plainly starts with WorkOrderId. What should you check first?", "options": ["Whether the file is larger than the size limit", "Whether the file uses LF instead of CRLF", "Whether the file now starts with a UTF-8 BOM", "Whether the column name is misspelt in the header"], "answer": 2, "explanation": "An unexpected BOM becomes part of the first header name. od shows ef bb bf at the start; reading with utf-8-sig or stripping it fixes it."}, {"id": "Q51", "layer": "Applied", "anchor": "f-overflow", "label": "Inserts stop after months of normal running", "stem": "A table with a signed 32-bit identity column, starting at 1, gains 10 million rows a day. About how long until inserts fail?", "options": ["About 429 days", "About 21 days", "About 6.5 days", "About 215 days"], "answer": 3, "explanation": "2,147,483,647 ÷ 10,000,000 = 214.7 days. 429 would be the unsigned range, which the identity column does not use."}, {"id": "Q52", "layer": "Judgement", "anchor": "f-overflow", "label": "Inserts stop after months of normal running", "stem": "A pilot telemetry table for 50 sensors uses an INT identifier. A rollout to 3,500 sensors is planned. What should the design do now?", "options": ["Keep INT, because the pilot table would last over 20 years", "Switch to a 16-bit identifier to save space on disk", "Keep INT, and plan to archive old rows when it fills", "Make it 64-bit before rollout and alert at half range"], "answer": 3, "explanation": "At 3,500 sensors the same INT lasts about 106 days. Widening a large live table later is a planned outage, so change it while the table is small."}, {"id": "Q53", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "A plan says \"40 GB at 100 Meg is under seven minutes\". The backup tool, like Windows File Explorer, counts in binary but writes \"GB\". Which errors does the plan make?", "options": ["Only the binary prefix: 40 GiB is 7.4% larger than 40 GB", "Mbps read as MB/s, plus the binary prefix and usable rate", "Only protocol overhead, since packet headers take about 5%", "None: 40,000 MB ÷ 100 MB/s really is 400 seconds"], "answer": 1, "explanation": "Megabits are not megabytes (×8), the tool's \"GB\" was GiB (×1.074), and only about 80% of the line is usable. The real time is about 72 minutes."}, {"id": "Q54", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "An interface specification says only \"CSV file\". What most needs adding?", "options": ["Encoding and BOM rule, line endings, how lengths count", "The name and version of the tool that writes the file", "A sample of the file saved in Excel's own format", "The operating system that the sending server runs"], "answer": 0, "explanation": "These are the agreements that bytes do not carry. Without them each team assumes its own, and names are corrupted silently."}, {"id": "Q55", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "Photos of up to 200,000 bytes are Base64-encoded into JSON messages for a queue whose limit is 256 KB. What happens to the largest photos?", "options": ["They fit, with about 56,000 bytes to spare in each message", "The queue splits each of them into two messages automatically", "Rejected: they become 266,668 characters before the JSON", "They fit, because the queue limit is really 256 KiB"], "answer": 2, "explanation": "Base64 adds a third: 4 × ⌈200,000 ÷ 3⌉ = 266,668, over 256 KB whether that means 256,000 or 262,144 bytes. Check sizes after encoding."}, {"id": "Q56", "layer": "Recall", "anchor": "as-file", "label": "Investigating a file that will not load", "stem": "A file seems to have changed in transit. What is the quickest first check?", "options": ["Compare the byte count and fingerprint at both ends", "Open it in a text editor and look for odd characters", "Re-send it and see if the error repeats", "Check the transfer job's success status"], "answer": 0, "explanation": "Different byte counts or fingerprints prove the bytes changed; wc -c and sha256sum give both. A success status only says the job ran."}, {"id": "Q57", "layer": "Recall", "anchor": "as-file", "label": "Investigating a file that will not load", "stem": "On Windows, which PowerShell command shows a file's bytes in hex?", "options": ["Format-Hex", "Get-Content", "ConvertTo-Json", "Out-String"], "answer": 0, "explanation": "Format-Hex -Path file gives the same byte view as od on Linux."}, {"id": "Q58", "layer": "Judgement", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Where must a web application check a requested path for \"../\"?", "options": ["Only in the browser, before the request is sent", "Before decoding, on the raw input", "After decoding the input to one standard form", "Nowhere, since %2e%2e%2f is not \"../\""], "answer": 2, "explanation": "%2e%2e%2f decodes to ../. Checking before decoding lets it through; software must decode to one form first, then check."}, {"id": "Q59", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Why is a Cyrillic \"а\" (U+0430) a security concern in a domain name?", "options": ["It makes the name invalid, so the site fails to load", "It looks like Latin \"a\", so a fake name passes as real", "It forces the whole domain name to be sent in Base64", "It cannot be encoded in UTF-8, so the name breaks"], "answer": 1, "explanation": "Unicode has look-alike characters from different scripts. A name built from them looks genuine to a person but is a different name."}, {"id": "Q60", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Internet data transfer costs US$0.087 per GB after the first 100 GB free each month. At £1 = US$1.30, what does 1,600 GB in a month cost?", "options": ["About £131", "About £100", "About £139", "About £107"], "answer": 1, "explanation": "(1,600 − 100) × 0.087 = US$130.50; ÷ 1.30 = £100.38. £107 forgets the free 100 GB; £131 forgets to convert to pounds; £139 forgets both. Illustrative price, as checked 1 December 2026."}, {"id": "Q61", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Under UK GDPR, which principle does a customer name stored as \"SiÃ¢n\" breach?", "options": ["Accuracy, Article 5(1)(d)", "Storage limitation, Article 5(1)(e)", "Security of processing, Article 32", "Lawfulness, Article 6"], "answer": 0, "explanation": "Personal data must be accurate, with reasonable steps to correct it without delay; Article 16 also gives people the right to have it corrected."}, {"id": "Q62", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What does the Welsh Government's bilingual technology toolkit (November 2024) require of character sets?", "options": ["Windows-1252 for every system that holds Welsh-language text", "ASCII transliteration of Welsh names, for compatibility", "The full Welsh character set, ŵ and ŷ included; encoding stated", "UTF-16 for every interface that carries any Welsh text"], "answer": 2, "explanation": "Requirement 3.1 makes the full Welsh character set a must across interface, processing and storage; 3.2 asks for the encoding to be stated explicitly, recommending Unicode."}, {"id": "Q63", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Patient records show \"Gw?n\" where the source said \"Gwŷn\". The interface converted UTF-8 to Windows-1252. How can the name be restored?", "options": ["Only from the source or the patient: ŷ was never stored", "Re-run the conversion using the correct code page", "Decode the stored bytes again, this time as UTF-8", "Replace every ? in the name field with ŷ automatically"], "answer": 0, "explanation": "This is lossy conversion, not mojibake: Windows-1252 has no ŷ, so a substitute was stored. No decoding can bring back what was never kept."}, {"id": "Q64", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A meter sends a 16-bit counter that wraps after 65,535. The previous reading was 65,500 and the current one is 40. How many pulses were counted?", "options": ["65,460", "−65,460", "76", "40"], "answer": 2, "explanation": "Across a wrap, the difference is (40 − 65,500) mod 65,536 = 76. Taking the plain difference, or its size, invents a huge flow."}, {"id": "Q65", "layer": "Applied", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "An upload page accepts files up to 20 MiB, but the gateway behind it enforces 20,000,000 bytes. Which files fail?", "options": ["Files of 20,000,001 to 20,971,520 bytes, refused by the page at once", "Every file over 19,073,486 bytes", "None: both limits are 20 MB", "Files of 20,000,001 to 20,971,520 bytes, after uploading in full"], "answer": 3, "explanation": "The page passes them and the gateway rejects them with status 413 after the upload. Write limits in exact bytes and set every layer from one number."}, {"id": "Q66", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Which statement about Unicode and UTF-8 is correct?", "options": ["They are two different names for the same encoding", "Unicode is a newer version of UTF-8 that adds emoji", "UTF-8 is the character set and Unicode is its byte format", "Unicode numbers characters; UTF-8 is one way to encode them"], "answer": 3, "explanation": "Unicode is the list of code points; UTF-8 and UTF-16 are encodings of it. \"Unicode\" alone does not say how a file is encoded."}, {"id": "Q67", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Which statement about ASCII and UTF-8 is correct?", "options": ["Any UTF-8 text is valid ASCII, but not the other way round", "They are interchangeable for all text", "Any ASCII text is valid UTF-8, but not the other way round", "\"Extended ASCII\" is UTF-8 by another name"], "answer": 2, "explanation": "UTF-8 encodes code points 0–127 exactly as ASCII does, and much more besides. \"Extended ASCII\" is a family of incompatible 8-bit code pages."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p01-t02-data-representation-and-units.html';
+    var KEY='sa-qb-p01-t02';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id];
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>

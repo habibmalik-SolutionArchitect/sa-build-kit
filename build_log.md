@@ -806,3 +806,11 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
 - **Main store:** recorded in `CLAUDE.md` as standing requirement 2. Every project file is written to disk, committed to `project/` in this repository and pushed, then uploaded to the project from disk, never retyped.
 - **Mirrored now:** `sa_curriculum.html` (SHA-256 5311e6ef…), `claude/p02_build_plan.md` (a4571c4c…), `claude/rvw_data_model.md` (8a1e7d1f…), plus `build_log.md` as before. `project/MANIFEST.md` lists every project file and its status.
 - **Not yet mirrored:** `claude/rvw_estate.md`, `volatile_facts.html`, `how_to_study.html`, `topic_template.html` and `p01-t02-data-representation-and-units-questions.html`. The project returns them as inline text only, so they wait for the owner to attach them. The P01 topic pages and banks are not in the project and also wait to be attached.
+
+## 2026-12-06 · Project files mirrored to the repository · `project/`
+
+- **All nine project docs are now in the repository**, completing standing requirement 2. Added today from copies the owner pasted or attached: `how_to_study.html`, `topic_template.html`, `volatile_facts.html`, `p01-t02-data-representation-and-units-questions.html` and `claude/rvw_estate.md`.
+- **Checks on each copy:** valid UTF-8; LF line endings; no byte-order mark, non-breaking spaces, zero-width characters or tabs; the same non-ASCII characters as the project copy. The owner also pasted `sa_curriculum.html`: it matched the repository copy byte for byte except for a missing final newline, which shows that pasting keeps the content and can drop only the final newline.
+- **One repair, by rule:** the pasted `rvw_estate.md` had a single space on each of its 11 blank lines and no final newline, where the project copy has empty lines and ends with a newline. The spaces were removed and the newline added; no other byte was changed.
+- **Same bytes in both places:** each file was uploaded back to the project from the repository, and the version hash the project returned was checked against the file's SHA-256.
+- **Still not in the project or the repository:** the P01 topic pages, question banks (except P01-T02's) and the other P01 outputs. They are added when the owner attaches them.
