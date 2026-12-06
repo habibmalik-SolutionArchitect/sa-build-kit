@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guided labs — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Phase 01 · Guided labs">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:880px;margin:0 auto}
+
+/* hero */
+.hero{max-width:880px;margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.hero .sub{font-size:19px;color:var(--muted);max-width:640px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:880px;margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+
+
+
+:root{--page-w:1100px}
+.content,.hero,.foot{max-width:var(--page-w)}
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc)}
+.callout{--ch:198;margin:22px 0;padding:14px 18px 12px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)))}
+.callout .clabel{font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:6px}
+.callout p:last-child{margin-bottom:0}.callout.pro{--ch:172}.callout.warn{--ch:14}.callout.scen{--ch:205}
+.code{margin:18px 0 22px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.reveal[hidden]{display:none}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+[hidden]{display:none!important}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+@media print{.toggle-btn,.code-head .copy{display:none}.reveal[hidden]{display:block!important}}
+
+.meta2{font-size:15.5px;color:var(--muted)}.meta2 b{color:var(--text)}
+ol.labsteps{counter-reset:s;list-style:none;padding:0}ol.labsteps>li{counter-increment:s;position:relative;border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:14px 18px 12px 58px;margin:0 0 14px}
+ol.labsteps>li::before{content:counter(s,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+.st{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+.check{margin-top:10px;padding:10px 14px;border-radius:10px;background:var(--teal-bg);border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);font-size:15px}.check b{color:var(--teal)}
+.notrun{font-size:14.5px;color:var(--muted);border-left:3px solid var(--border-2);padding-left:12px}
+@media (max-width:640px){ol.labsteps>li{padding:40px 14px 12px}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01 Guided labs</span></div>
+  <nav class="docnav" aria-label="Phase 01 outputs"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a href="p01-drills.html"><span class="n">DR</span><span class="t">Drills</span></a><a href="p01-cheat-sheet.html"><span class="n">CS</span><span class="t">Cheat sheet</span></a><a href="p01-reference.html"><span class="n">RF</span><span class="t">Reference</span></a><a class="on" href="p01-labs.html"><span class="n">LB</span><span class="t">Labs</span></a><a href="p01-tickets.html"><span class="n">TK</span><span class="t">Tickets</span></a><a href="p01-critiques.html"><span class="n">CR</span><span class="t">Critique</span></a><a href="p01-interrogations.html"><span class="n">IN</span><span class="t">Interrogations</span></a><a href="p01-whiteboards.html"><span class="n">WB</span><span class="t">Whiteboard</span></a><a href="p01-breakfix.html"><span class="n">BF</span><span class="t">Break-fix</span></a><a href="p01-exit.html"><span class="n">EX</span><span class="t">Exit</span></a><a href="p01-capstone.html"><span class="n">CP</span><span class="t">Capstone</span></a></nav>
+  <button class="iconbtn" id="themebtn" type="button" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Labs"><a href="#setup" style="--h:198"><span class="no">0</span>Image</a><a href="#lab1" style="--h:198"><span class="no">1</span>Two VMs</a><a href="#lab2" style="--h:198"><span class="no">2</span>Subnetting</a><a href="#lab3" style="--h:198"><span class="no">3</span>DNS</a><a href="#lab4" style="--h:198"><span class="no">4</span>Private CA</a><a href="#lab5" style="--h:198"><span class="no">5</span>End to end</a></nav>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">Phase 01 · Guided labs · Computing, Networks and the Web</div>
+  <h1><span class="grad">Phase 01 guided labs</span></h1>
+  <div class="meta"><span class="pill"><b>5</b> labs</span><span class="pill">About 7–9 hours</span><span class="pill">£0 locally · under £1 on Azure</span><span class="pill">File <b>p01-labs.html</b></span></div>
+</div>
+<div class="content">
+<div class="panel"><p>Five guided labs, one for each kind of system Phase 01 teaches: build them by hand, typing every command (syllabus S6, "the manual rep"). They go further than the topic pages' own projects: lab 5 joins the DNS server from lab 3, the certificate authority from lab 4 and a small API into one request path. Do them in order after the topic pages, and before the tickets.</p>
+<div class="tw"><table><thead><tr><th>Lab</th><th>Time</th><th>Cost</th><th>Runs on</th></tr></thead><tbody>
+<tr><td>1. Two VMs under load</td><td>2–3 h</td><td>£0 locally; under £1 on Azure for 3 hours</td><td>A local hypervisor, or an Azure subscription</td></tr>
+<tr><td>2. Subnetting by hand</td><td>60–90 min</td><td>£0</td><td>Paper, then Docker</td></tr>
+<tr><td>3. A DNS server</td><td>60 min</td><td>£0</td><td>Docker</td></tr>
+<tr><td>4. A private CA, broken on purpose</td><td>60 min</td><td>£0</td><td>Docker, reusing lab 3's network</td></tr>
+<tr><td>5. One request, end to end</td><td>60–90 min</td><td>£0</td><td>Docker and a browser, reusing labs 3 and 4</td></tr>
+</tbody></table></div>
+<div class="callout pro"><div class="clabel">Pro tip</div><p>Keep one folder, <code>~/rvw-p01-lab</code>, for labs 2 to 5, and paste every check's output into your practice log. When something fails, write down what you expected before you look at the troubleshooting table.</p></div>
+<div class="callout warn"><div class="clabel">Warning</div><p>Azure prices here are UK South pay-as-you-go from the Azure Retail Prices API (1 Dec 2026), excluding VAT: illustrative, check at time of use. Set the budget alerts from How to Study before lab 1, and run its teardown the same day.</p></div></div>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Lab 0</div><h2 id="setup">The lab image (labs 2–5)</h2><p class="tagline">One image with every tool, built once</p></div>
+<p>Labs 2 to 5 run in containers built from the latest Ubuntu LTS image, brought fully up to date before the tools are installed (syllabus S6). Install Docker Desktop, or Docker Engine on Linux, at the current release (29.10.1 on 1 December 2026). On Windows, run the commands in a WSL (Windows Subsystem for Linux) terminal. Then make the folder and build the image:</p>
+<div class="code"><div class="code-head"><span>Make the lab folder · Bash</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>mkdir -p ~/rvw-p01-lab/{ns1,resolver,pki,edge/html,app,plan} &amp;&amp; cd ~/rvw-p01-lab</code></pre></div>
+<div class="code"><div class="code-head"><span>Dockerfile · the lab image</span><span class="lang">dockerfile</span><button class="copy" type="button">Copy</button></div><pre><code>FROM ubuntu:26.04
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update &amp;&amp; apt-get upgrade -y &amp;&amp; \
+    apt-get install -y bind9 bind9-dnsutils bind9-utils openssl nginx curl tcpdump \
+        iproute2 iputils-ping ipcalc python3 procps sysstat stress-ng fio ca-certificates &amp;&amp; \
+    rm -rf /var/lib/apt/lists/*
+</code></pre></div>
+<div class="code"><div class="code-head"><span>Build it · Bash</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>docker build -t p01lab .</code></pre></div>
+<p><code>FROM</code> names the base image; <code>ENV</code> stops <code>apt-get</code> asking questions; <code>RUN</code> updates every package, then installs: BIND (the DNS server, with <code>dig</code>), OpenSSL, nginx (web server and reverse proxy), curl, tcpdump (packet capture), iproute2 (<code>ip</code>), ping, ipcalc, Python, procps (<code>vmstat</code>, <code>free</code>), sysstat, stress-ng (load generator) and fio (disk tester).</p>
+<div class="check"><b>Check:</b> <code>docker run --rm p01lab bash -c 'named -v; openssl version; nginx -v; fio --version'</code> prints versions. On 6 December 2026: BIND 9.20.24, OpenSSL 3.5.5, nginx 1.28.3, fio 3.41.</div></section>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Lab 1</div><h2 id="lab1">Two VMs under load</h2><p class="tagline">Build a Linux and a Windows Server VM and watch processor, memory and disk respond to load</p>
+<div class="chips"><span class="chip k">Topics</span><span class="chip"><a href="p01-t01-what-a-computer-does.html">P01-T01</a></span><span class="chip"><a href="p01-t03-operating-systems-processes-and-services.html">P01-T03</a></span><span class="chip"><a href="p01-t04-virtualisation-and-containers.html">P01-T04</a></span><span class="chip">£0 local · under £1 on Azure (3 h)</span></div></div>
+<p class="meta2"><b>You need:</b> a machine with 16 GB of memory and 60 GB free for the local route, or an Azure subscription with budget alerts set; about 2–3 hours.</p>
+<ol class="labsteps"><li><p class="st">Choose your route.</p><p><strong>Local:</strong> a hypervisor on your own machine: Hyper-V (Windows Pro or Enterprise), VirtualBox (Windows, Linux, Intel Mac) or UTM (Apple silicon Mac). Download the Ubuntu 26.04.1 LTS server ISO from ubuntu.com and the Windows Server 2025 evaluation ISO (free for 180 days) from Microsoft's Evaluation Center. <strong>Azure:</strong> two <code>Standard_D2s_v5</code> VMs (2 vCPU, 8 GiB) in UK South: Linux £0.0846 an hour, Windows £0.1548 an hour (the Windows price includes its licence). Three hours of both is about £0.25 + £0.46 = £0.71, plus pence for disks and two public IP addresses at £0.0038 an hour each.</p></li><li><p class="st">Create the VMs.</p><p><strong>Local:</strong> give each VM 2 vCPUs, 4 GiB of memory and a 40 GiB disk, and install from the ISO with the defaults. <strong>Azure:</strong> run these in the Azure CLI (Cloud Shell works). The Ubuntu image name changes with releases, so look it up first:</p><div class="code"><div class="code-head"><span>Create two lab VMs · Azure CLI · not executed for this pack</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>az group create -n rg-p01-lab1 -l uksouth
+az vm image list --publisher Canonical --all --query &quot;[?contains(offer,&#x27;26_04&#x27;)].urn&quot; -o tsv | head -3
+az vm create -g rg-p01-lab1 -n vm-lab-linux --size Standard_D2s_v5 \
+  --image &lt;Ubuntu 26.04 URN from the line above&gt; --admin-username rvwlab --generate-ssh-keys
+az vm create -g rg-p01-lab1 -n vm-lab-win --size Standard_D2s_v5 \
+  --image MicrosoftWindowsServer:WindowsServer:2025-datacenter-azure-edition:latest \
+  --admin-username rvwlab
+# restrict remote access to your own address (find it with: curl -s ifconfig.me)
+az network nsg rule update -g rg-p01-lab1 --nsg-name vm-lab-winNSG -n rdp --source-address-prefixes &lt;your IP&gt;/32
+az network nsg rule update -g rg-p01-lab1 --nsg-name vm-lab-linuxNSG -n default-allow-ssh --source-address-prefixes &lt;your IP&gt;/32</code></pre></div><div class="check"><b>Check:</b> The Linux VM answers SSH and the Windows VM answers Remote Desktop. <code>nproc</code> on Linux and <code>(Get-CimInstance Win32_ComputerSystem).NumberOfLogicalProcessors</code> on Windows both say 2. The CLI prompts for the Windows password; never put it in a command or file. Rule names can differ: list them with <code>az network nsg rule list -g rg-p01-lab1 --nsg-name &lt;name&gt; -o table</code>.</div></li><li><p class="st">Linux: take a quiet baseline.</p><p>Install the tools, then watch the idle machine for 10 seconds:</p><div class="code"><div class="code-head"><span>Baseline · Bash on the Linux VM</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>sudo apt-get update &amp;&amp; sudo apt-get upgrade -y &amp;&amp; sudo apt-get install -y sysstat stress-ng fio
+nproc; free -h; vmstat 1 10</code></pre></div><div class="check"><b>Check:</b> <code>us</code> and <code>sy</code> (user and system CPU %) near 0, <code>id</code> near 100, <code>si</code>/<code>so</code> (swap in and out) 0, <code>wa</code> (waiting for disk) near 0. Write the figures down.</div></li><li><p class="st">Linux: load the processors.</p><p>Run two CPU workers (one per vCPU) for 60 seconds while watching:</p><div class="code"><div class="code-head"><span>CPU load · Bash on the Linux VM</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>stress-ng --cpu 2 --timeout 60s --metrics-brief &amp;
+vmstat 1 10; wait</code></pre></div><p>For reference, the same commands in a 2-CPU container on the build host (a container shows the host's memory, not its own limit, as P01-T04 explains):</p><div class="code"><div class="code-head"><span>CPU under load · ubuntu:26.04, stress-ng 0.20.01, procps 4.0.4 · captured 6 Dec 2026 · lines shortened</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>stress-ng --cpu 2 --timeout 8s --metrics-brief &gt;/tmp/s.log 2&gt;&amp;1 &amp; sleep 3; vmstat 1 3; wait; tail -n 2 /tmp/s.log</code></pre></div><div class="check"><b>Check:</b> <code>us</code> reaches about 100 and <code>r</code> (runnable processes) about 2: one per busy vCPU. On the Azure VM, <code>st</code> (time stolen by the hypervisor) above a few per cent means your vCPUs are waiting for the host.</div></li><li><p class="st">Linux: fill the memory.</p><p>Allocate more than the free memory, in steps, and watch what happens:</p><div class="code"><div class="code-head"><span>Memory pressure · Bash on the Linux VM</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>free -h
+stress-ng --vm 1 --vm-bytes 90% --timeout 60s &amp;
+vmstat 1 15; wait; sudo dmesg | grep -iE &quot;out of memory|oom&quot; | tail -3</code></pre></div><div class="check"><b>Check:</b> <code>free</code> falls, <code>buff/cache</code> shrinks first, then <code>si</code>/<code>so</code> rise if swap exists. With no swap, the kernel's out-of-memory killer ends a process: <code>dmesg</code> names it (P01-T01, P01-T03: exit code 137).</div></li><li><p class="st">Linux: measure the disk.</p><p>Two fio runs: small random reads one at a time (IOPS and latency), then large sequential reads (throughput):</p><div class="code"><div class="code-head"><span>Disk tests · Bash on the Linux VM</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>fio --name=randread --filename=~/fio.dat --size=1G --rw=randread --bs=4k --iodepth=1 --direct=1 --runtime=30 --time_based --ioengine=libaio
+fio --name=seq --filename=~/fio.dat --size=1G --rw=read --bs=1M --iodepth=8 --direct=1 --runtime=30 --time_based --ioengine=libaio
+rm ~/fio.dat</code></pre></div><div class="code"><div class="code-head"><span>The same tests on the build host&#x27;s local SSD · fio 3.41 · captured 6 Dec 2026 · filtered with grep</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>read: IOPS=22.9k, BW=89.6MiB/s (93.9MB/s)(896MiB/10001msec)
+    slat (usec): min=2, max=2118, avg=14.38, stdev= 8.18
+  read: IOPS=2044, BW=2044MiB/s (2144MB/s)(20.0GiB/10004msec)</code></pre></div><div class="check"><b>Check:</b> On Azure, compare your IOPS and MB/s with the disk's and the VM size's published limits (P01-T01): the lower of the two is your ceiling, and a cloud disk shows latencies in milliseconds where a local SSD shows tens of microseconds. Little's law check: at queue depth 1, IOPS ≈ 1 ÷ average <code>lat</code>.</div></li><li><p class="st">Windows: watch the same counters.</p><p>In PowerShell on the Windows VM, sample processor, memory and disk once a second:</p><div class="code"><div class="code-head"><span>Counters · PowerShell 7 or Windows PowerShell · not executed for this pack</span><span class="lang">powershell</span><button class="copy" type="button">Copy</button></div><pre><code>$c = &#x27;\Processor(_Total)\% Processor Time&#x27;,&#x27;\Memory\Available MBytes&#x27;,&#x27;\PhysicalDisk(_Total)\Disk Transfers/sec&#x27;
+Get-Counter -Counter $c -SampleInterval 1 -MaxSamples 10
+# load both vCPUs for about a minute, sampling while it runs
+$jobs = 1..2 | ForEach-Object { Start-Job { $end=(Get-Date).AddSeconds(60); while((Get-Date) -lt $end){} } }
+Get-Counter -Counter $c -SampleInterval 1 -MaxSamples 10
+$jobs | Wait-Job | Remove-Job</code></pre></div><div class="check"><b>Check:</b> Processor time near 100 during the jobs. For disk tests on Windows, Microsoft's DiskSpd tool does what fio does: <code>diskspd -c1G -b4K -r -w0 -o1 -d30 -Sh test.dat</code> (random 4 KiB reads, queue depth 1, 30 s, caching off).</div></li><li><p class="st">Write the comparison.</p><p>A half-page note: idle memory used by each OS, what 100% CPU looked like in each tool, your disk IOPS, MB/s and latency, and which limit you hit. Add one sentence on what you would size differently for RVW's work-order database after seeing these numbers.</p></li></ol>
+<h3 id="lab1-trouble">Troubleshooting</h3><div class="tw"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr></thead><tbody><tr><td>st above a few per cent on Azure</td><td>Another tenant or a burstable size taking CPU</td><td>Note it; it is the vCPU waiting for the host. Do not use B-series sizes for this lab.</td></tr><tr><td>fio reports far fewer IOPS than the disk's rating</td><td>The VM size caps disk throughput below the disk's</td><td>Compare with the size's uncached limits (P01-T01); both limits apply.</td></tr><tr><td>stress-ng --vm ends with no OOM message</td><td>Swap absorbed it, or stress-ng restarted its worker</td><td>Run swapon --show; watch si/so; check dmesg.</td></tr><tr><td>Cannot reach the VM</td><td>The NSG rule allows a different address</td><td>Re-run the rule update with your current address.</td></tr></tbody></table></div>
+<h3 id="lab1-teardown">Teardown</h3><p><strong>Local:</strong> shut down both VMs and delete them in the hypervisor, including their disk files. <strong>Azure:</strong></p><div class="code"><div class="code-head"><span>Teardown · Azure CLI</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>az group delete -n rg-p01-lab1 --yes
+az group exists -n rg-p01-lab1      # prints false when everything is gone</code></pre></div><p>Check the subscription's cost view the next day: nothing from <code>rg-p01-lab1</code> should still be accruing.</p>
+<p class="notrun"><b>Executed for this pack?</b> Partly. The Linux CPU and disk commands were run in a 2-CPU <code>ubuntu:26.04</code> container on the build host (captures above); the VM creation, memory step and all Windows and Azure steps were not executed. In the container the memory limit did not trigger the out-of-memory killer (the build host runs cgroup v1), so no memory capture is shown.</p></section>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Lab 2</div><h2 id="lab2">Subnetting by hand for a hub, three spokes and growth</h2><p class="tagline">Plan RVW's hub and a new spoke on paper, then prove the plan with ipcalc and a checker</p>
+<div class="chips"><span class="chip k">Topics</span><span class="chip"><a href="p01-t06-ip-addressing-subnets-and-address-planning.html">P01-T06</a></span><span class="chip"><a href="p01-t07-routing-nat-firewalls-and-segmentation.html">P01-T07</a></span><span class="chip"><a href="p01-t11-dns.html">P01-T11</a></span><span class="chip">£0</span></div></div>
+<p class="meta2"><b>You need:</b> paper, a pencil, the lab image and about 60–90 minutes.</p>
+<ol class="labsteps"><li><p class="st">Read the requirement.</p><p>RVW's production block in Azure UK South is <code>10.40.0.0/17</code>. Some allocations are fixed by earlier work: the meter-data spoke <code>10.40.16.0/22</code>, the billing spoke <code>10.40.20.0/23</code> and the leakage-analytics spoke <code>10.40.24.0/22</code>. The hub's firewall must keep the address <code>10.40.0.4</code>, which every spoke's default route already names (P01-T07), and its DNS Private Resolver inbound endpoint must keep <code>10.40.3.4</code> (P01-T11). Plan, in a <code>/22</code> hub at <code>10.40.0.0/22</code>:</p><ul><li><code>AzureFirewallSubnet</code> /26; <code>GatewaySubnet</code> for VPN and ExpressRoute together (minimum /27, Microsoft recommends larger); <code>AzureBastionSubnet</code> /26 or larger;</li><li>DNS Private Resolver inbound and outbound endpoints, one subnet each (/28 to /24);</li><li>shared services: 100 VMs at peak today, growing by half.</li></ul><p>And a third spoke for the customer portal at the next free aligned <code>/22</code> after the leakage spoke: an Application Gateway v2 subnet (up to 131 addresses), 200 web instances at peak growing by half, and 40 private endpoints. Azure keeps 5 addresses in every subnet.</p></li><li><p class="st">Work it on paper.</p><p>For each subnet: peak × growth, then the smallest prefix whose usable count covers it, then place it at a multiple of its size. Largest first in the portal spoke. In the hub, the firewall and resolver addresses fix two positions: work out which subnet must start at <code>10.40.0.0</code> and which at <code>10.40.3.0</code>, then fit the rest around them without overlaps. Write down the free space you leave at each level.</p><div class="check"><b>Check:</b> You have one prefix per subnet, every prefix is aligned (its start is a multiple of its size), and you can say how many /22 blocks of the /17 remain free.</div></li><li><p class="st">Write the plan as a register.</p><p>Save your plan as <code>plan/plan.csv</code> with the columns <code>name,prefix,parent,reserved,need</code>: one row per address space (parent empty or the /17), one per subnet with its parent, 5 reserved and its need (leave <code>need</code> empty where the size is a rule, not a count). Save the checker from P01-T06 as <code>plan/plan_check.py</code>:</p><div class="code"><div class="code-head"><span>plan_check.py · address register checker (from P01-T06)</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Check an address plan: alignment, fit, containment and overlaps.&quot;&quot;&quot;
+import csv, ipaddress, itertools, sys
+
+rows = list(csv.DictReader(open(sys.argv[1])))
+nets, problems = {}, 0
+for r in rows:
+    try:
+        nets[r[&quot;name&quot;]] = ipaddress.ip_network(r[&quot;prefix&quot;])
+    except ValueError:
+        fixed = ipaddress.ip_network(r[&quot;prefix&quot;], strict=False)
+        print(f&quot;MISALIGNED {r[&#x27;name&#x27;]}: {r[&#x27;prefix&#x27;]} is not a network address; did you mean {fixed}?&quot;)
+        nets[r[&quot;name&quot;]] = fixed
+        problems += 1
+
+for r in rows:
+    n = nets[r[&quot;name&quot;]]
+    if r[&quot;parent&quot;]:
+        if not n.subnet_of(nets[r[&quot;parent&quot;]]):
+            print(f&quot;OUTSIDE    {r[&#x27;name&#x27;]} {n} is not inside {r[&#x27;parent&#x27;]} {nets[r[&#x27;parent&#x27;]]}&quot;)
+            problems += 1
+    if r[&quot;need&quot;]:
+        usable = n.num_addresses - int(r[&quot;reserved&quot;])
+        status = &quot;ok  &quot; if usable &gt;= int(r[&quot;need&quot;]) else &quot;FULL&quot;
+        if status == &quot;FULL&quot;:
+            problems += 1
+        print(f&quot;{status}       {r[&#x27;name&#x27;]:&lt;14} {str(n):&lt;17} {n.num_addresses:&gt;4} addresses, {usable:&gt;4} usable, need {r[&#x27;need&#x27;]}&quot;)
+
+for a, b in itertools.combinations(rows, 2):
+    if a[&quot;parent&quot;] != b[&quot;parent&quot;]:
+        continue
+    na, nb = nets[a[&quot;name&quot;]], nets[b[&quot;name&quot;]]
+    if na.overlaps(nb):
+        print(f&quot;OVERLAP    {a[&#x27;name&#x27;]} {na} and {b[&#x27;name&#x27;]} {nb}&quot;)
+        problems += 1
+
+print(f&quot;{len(rows)} entries checked, {problems} problem(s)&quot;)
+sys.exit(1 if problems else 0)
+</code></pre></div></li><li><p class="st">Check the edges with ipcalc.</p><p>Confirm the hub and the portal's largest subnet:</p><div class="code"><div class="code-head"><span>ipcalc on two prefixes · ipcalc 0.51 in ubuntu:26.04.1 · captured 6 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>docker run --rm p01lab ipcalc -b 10.40.0.0/22
+Address:   10.40.0.0            
+Netmask:   255.255.252.0 = 22   
+Wildcard:  0.0.3.255            
+=&gt;
+Network:   10.40.0.0/22         
+HostMin:   10.40.0.1            
+HostMax:   10.40.3.254          
+Broadcast: 10.40.3.255          
+Hosts/Net: 1022                  Class A, Private Internet
+
+$ docker run --rm p01lab ipcalc -b 10.40.28.0/23
+Address:   10.40.28.0           
+Netmask:   255.255.254.0 = 23   
+Wildcard:  0.0.1.255            
+=&gt;
+Network:   10.40.28.0/23        
+HostMin:   10.40.28.1           
+HostMax:   10.40.29.254         
+Broadcast: 10.40.29.255         
+Hosts/Net: 510                   Class A, Private Internet
+
+$</code></pre></div><div class="check"><b>Check:</b> Your hand working agrees with HostMin, HostMax and Broadcast.</div></li><li><p class="st">Run the checker on your plan.</p><p><code>docker run --rm -v "$PWD/plan":/w -w /w p01lab python3 plan_check.py plan.csv</code>. Fix anything it reports until it ends <code>0 problem(s)</code> with exit code 0. One plan that passes (yours may differ and still be right):</p><div class="code"><div class="code-head"><span>plan.csv · one passing plan</span><span class="lang">csv</span><button class="copy" type="button">Copy</button></div><pre><code>name,prefix,parent,reserved,need
+uks-prod,10.40.0.0/17,,,
+hub,10.40.0.0/22,uks-prod,,
+meter-data,10.40.16.0/22,uks-prod,,
+billing,10.40.20.0/23,uks-prod,,
+leakage,10.40.24.0/22,uks-prod,,
+portal,10.40.28.0/22,uks-prod,,
+AzureFirewallSubnet,10.40.0.0/26,hub,5,
+GatewaySubnet,10.40.0.64/26,hub,5,
+AzureBastionSubnet,10.40.1.0/26,hub,5,
+hub-shared,10.40.2.0/24,hub,5,150
+dns-inbound,10.40.3.0/28,hub,5,
+dns-outbound,10.40.3.16/28,hub,5,
+portal-web,10.40.28.0/23,portal,5,300
+portal-appgw,10.40.30.0/24,portal,5,131
+portal-pe,10.40.31.0/26,portal,5,40
+</code></pre></div><div class="code"><div class="code-head"><span>The checker on that plan · Python 3.14.4 · captured 6 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>$ docker run --rm -v ~/rvw-p01-lab/plan:/w -w /w p01lab python3 plan_check.py plan.csv
+ok         hub-shared     10.40.2.0/24       256 addresses,  251 usable, need 150
+ok         portal-web     10.40.28.0/23      512 addresses,  507 usable, need 300
+ok         portal-appgw   10.40.30.0/24      256 addresses,  251 usable, need 131
+ok         portal-pe      10.40.31.0/26       64 addresses,   59 usable, need 40
+15 entries checked, 0 problem(s)
+$ echo &#x27;exit code 0&#x27;
+exit code 0
+$</code></pre></div><div class="check"><b>Check:</b> Exit code 0. In the plan shown, the hub places the firewall subnet at 10.40.0.0/26 (first usable address .4), the gateway at 10.40.0.64/26 (larger than the /27 minimum), Bastion at 10.40.1.0/26, shared services at 10.40.2.0/24 (150 needed, 251 usable) and the resolver endpoints at 10.40.3.0/28 and 10.40.3.16/28; 10.40.0.128/25, 10.40.1.64–.255 and 10.40.3.32–.255 stay free. The portal spoke goes largest first: web /23 (300 needed, 507 usable), gateway /24, endpoints /26, leaving 10.40.31.64–.255 free.</div></li><li><p class="st">Break it and read the result.</p><p>Copy the plan to <code>broken.csv</code>, shrink the web subnet to a /24 and move the endpoints to <code>10.40.30.192/26</code>, then run the checker on it:</p><div class="code"><div class="code-head"><span>The checker on the broken copy · captured 6 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>python3 plan_check.py broken.csv
+ok         hub-shared     10.40.2.0/24       256 addresses,  251 usable, need 150
+FULL       portal-web     10.40.28.0/24      256 addresses,  251 usable, need 300
+ok         portal-appgw   10.40.30.0/24      256 addresses,  251 usable, need 131
+ok         portal-pe      10.40.30.192/26     64 addresses,   59 usable, need 40
+OVERLAP    portal-appgw 10.40.30.0/24 and portal-pe 10.40.30.192/26
+15 entries checked, 2 problem(s)
+$
+exit code 1</code></pre></div><div class="check"><b>Check:</b> Two problems: the web subnet is full (251 usable against 300) and the endpoints now overlap the gateway's /24.</div></li><li><p class="st">Measure what is left.</p><div class="code"><div class="code-head"><span>Free space in 10.40.0.0/17 · Python 3.14.4 · captured 6 Dec 2026</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code>import ipaddress as ip, csv
+prod=ip.ip_network(&quot;10.40.0.0/17&quot;)
+used=[ip.ip_network(r[&quot;prefix&quot;]) for r in csv.DictReader(open(&quot;plan.csv&quot;)) if r[&quot;parent&quot;]==&quot;uks-prod&quot;]
+free=list(prod.address_exclude(used[0]))
+for u in used[1:]:
+    free=[x for f in free for x in (f.address_exclude(u) if u.subnet_of(f) else [f])]
+print(&quot;used:&quot;, sum(u.num_addresses for u in used), &quot;of&quot;, prod.num_addresses)
+print(&quot;free /22 blocks:&quot;, sum(f.num_addresses for f in free)//1024)
+print(&quot;largest free block:&quot;, max(free, key=lambda f: f.num_addresses))&#x27;
+used: 4608 of 32768
+free /22 blocks: 27
+largest free block: 10.40.64.0/18</code></pre></div><div class="check"><b>Check:</b> 4,608 of 32,768 addresses used: 27 whole /22s free (plus the unused /23 beside billing), and 10.40.64.0/18 is still one contiguous block. Your growth statement should say this.</div></li></ol>
+<h3 id="lab2-trouble">Troubleshooting</h3><div class="tw"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr></thead><tbody><tr><td>MISALIGNED for a prefix you worked out</td><td>The start is not a multiple of the block size</td><td>Redo the block-size step for that octet (P01-T06 Section 01).</td></tr><tr><td>OVERLAP between two subnets in one spoke</td><td>Two blocks share addresses, often after placing small ones first</td><td>Re-place largest first.</td></tr><tr><td>FULL against a need</td><td>Sized on block size, not usable count</td><td>Subtract Azure's 5 reserved addresses.</td></tr><tr><td>No such file plan.csv</td><td>The folder was not mounted</td><td>Run the command from ~/rvw-p01-lab; check -v "$PWD/plan":/w.</td></tr></tbody></table></div>
+<h3 id="lab2-teardown">Teardown</h3><p>Nothing runs: the containers are removed when each command ends (<code>--rm</code>). Keep <code>plan.csv</code>: it is the start of ticket RVW-102.</p>
+<p class="notrun"><b>Executed for this pack?</b> Yes: every command above ran in Docker 29.9.3 on 6 December 2026 and the outputs shown are the captures.</p></section>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Lab 3</div><h2 id="lab3">A small DNS server</h2><p class="tagline">Run an authoritative server and a resolver, add records, and follow queries and caches with dig</p>
+<div class="chips"><span class="chip k">Topics</span><span class="chip"><a href="p01-t11-dns.html">P01-T11</a></span><span class="chip"><a href="p01-t09-reading-network-failures.html">P01-T09</a></span><span class="chip"><a href="p01-t05-layers-and-protocols.html">P01-T05</a></span><span class="chip">£0</span></div></div>
+<p class="meta2"><b>You need:</b> the lab image and about 60 minutes.</p>
+<ol class="labsteps"><li><p class="st">Write the authoritative server's configuration.</p><p>Save these two files in <code>ns1/</code>. The zone file holds RVW's lab zone: the apex address, mail, SPF and DMARC policies, a CAA record and a 60-second record for the portal.</p><div class="code"><div class="code-head"><span>ns1/named.conf · BIND configuration</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code>// ns1: authoritative only for RVW&#x27;s lab zone
+include &quot;/etc/bind/rndc.key&quot;;
+controls { inet 127.0.0.1 port 953 allow { 127.0.0.1; } keys { &quot;rndc-key&quot;; }; };
+options {
+    directory &quot;/var/cache/bind&quot;;
+    recursion no;                  // answers only for its own zone
+    allow-query { any; };
+    listen-on { any; };
+    listen-on-v6 { none; };
+    dnssec-validation no;
+};
+zone &quot;ribblevalewater.example&quot; {
+    type primary;
+    file &quot;/etc/bind/lab/db.rvw&quot;;
+};
+</code></pre></div><div class="code"><div class="code-head"><span>ns1/db.rvw · zone file</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code>$TTL 300
+@       IN SOA  ns1.ribblevalewater.example. hostmaster.ribblevalewater.example. (
+                2026120603 ; serial: date plus a two-digit change number
+                3600       ; refresh
+                300        ; retry
+                2419200    ; expire
+                300 )      ; negative-caching time
+        IN NS   ns1
+        IN A    10.40.16.20
+        IN MX   10 mail
+        IN TXT  &quot;v=spf1 mx -all&quot;
+        IN CAA  0 issue &quot;digicert.com&quot;
+ns1     IN A    10.40.16.11
+mail    IN A    10.40.16.25
+www     IN CNAME ribblevalewater.example.
+portal  60 IN A 10.40.16.20
+_dmarc  IN TXT  &quot;v=DMARC1; p=reject&quot;
+</code></pre></div><p><code>$TTL</code> sets the default time to live; the SOA (start of authority) record's serial must rise with every change; <code>IN NS</code> names the zone's name server; <code>ns1</code> without a final dot means <code>ns1.ribblevalewater.example.</code>.</p></li><li><p class="st">Write the resolver's configuration.</p><p>The resolver answers lab clients recursively. With no internet root in the lab, a <code>static-stub</code> zone tells it where RVW's zone lives.</p><div class="code"><div class="code-head"><span>resolver/named.conf · BIND configuration</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code>// resolver: recursive service for the lab network
+include &quot;/etc/bind/rndc.key&quot;;
+controls { inet 127.0.0.1 port 953 allow { 127.0.0.1; } keys { &quot;rndc-key&quot;; }; };
+options {
+    directory &quot;/var/cache/bind&quot;;
+    recursion yes;
+    allow-recursion { 10.40.16.0/24; 127.0.0.1; };
+    listen-on { any; };
+    listen-on-v6 { none; };
+    dnssec-validation no;          // the lab zone is not signed
+};
+// The lab has no internet root, so the resolver is told where RVW&#x27;s zone is
+zone &quot;ribblevalewater.example&quot; {
+    type static-stub;
+    server-addresses { 10.40.16.11; };
+};
+</code></pre></div></li><li><p class="st">Create the network and start the servers.</p><p>One Docker network stands in for RVW's meter-data spoke; the client uses the resolver as its DNS server.</p><div class="code"><div class="code-head"><span>Bring up ns1, the resolver and a client · Bash</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>docker network create --subnet 10.40.16.0/24 rvwlab
+docker run -d --name ns1 --hostname ns1 --network rvwlab --ip 10.40.16.11 -v &quot;$PWD/ns1&quot;:/etc/bind/lab:ro p01lab sleep infinity
+docker run -d --name resolver --hostname resolver --network rvwlab --ip 10.40.16.10 -v &quot;$PWD/resolver&quot;:/etc/bind/lab:ro p01lab sleep infinity
+docker run -d --name client --hostname client --network rvwlab --ip 10.40.16.100 --dns 10.40.16.10 -v &quot;$PWD/pki&quot;:/pki p01lab sleep infinity
+docker exec ns1 named-checkconf /etc/bind/lab/named.conf
+docker exec ns1 named-checkzone ribblevalewater.example /etc/bind/lab/db.rvw
+docker exec ns1 named -u bind -c /etc/bind/lab/named.conf
+docker exec resolver named -u bind -c /etc/bind/lab/named.conf</code></pre></div><div class="check"><b>Check:</b> <code>named-checkzone</code> prints <code>loaded serial 2026120601</code> and <code>OK</code>. If it reports an error, fix the zone file before starting <code>named</code>.</div></li><li><p class="st">Ask the authoritative server directly.</p><p><code>+norecurse</code> asks without requesting recursion, as a resolver would:</p><div class="code"><div class="code-head"><span>dig against ns1 · BIND 9.20.24 · captured 6 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>$ docker exec client dig @10.40.16.11 portal.ribblevalewater.example +norecurse
+
+; &lt;&lt;&gt;&gt; DiG 9.20.24-1ubuntu0.5-Ubuntu &lt;&lt;&gt;&gt; @10.40.16.11 portal.ribblevalewater.example +norecurse
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; -&gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 12106
+;; flags: qr aa; QUERY: 1, ANSWER: 1, AUTHORITY: 1, ADDITIONAL: 2
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 30d6911e8cf5f5ae010000006b14e0c1bca4c150a005ad38 (good)
+;; QUESTION SECTION:
+;portal.ribblevalewater.example.	IN	A
+
+;; ANSWER SECTION:
+portal.ribblevalewater.example.	60 IN	A	10.40.16.20
+
+;; AUTHORITY SECTION:
+ribblevalewater.example. 300	IN	NS	ns1.ribblevalewater.example.
+
+;; ADDITIONAL SECTION:
+ns1.ribblevalewater.example. 300 IN	A	10.40.16.11
+
+;; Query time: 0 msec
+;; SERVER: 10.40.16.11#53(10.40.16.11) (UDP)
+;; WHEN: Sun Dec 06 04:12:49 UTC 2026
+;; MSG SIZE  rcvd: 137</code></pre></div><div class="check"><b>Check:</b> <code>flags: qr aa</code>: a response (<code>qr</code>) with the <code>aa</code> (authoritative answer) flag, TTL 60. The authority section names the zone's server.</div></li><li><p class="st">Read every record at the apex, then through the resolver.</p><p>The first command lists the apex records (ANY works against your own server; public servers often refuse it). The others go through the resolver, as applications do:</p><div class="code"><div class="code-head"><span>Apex records, a CNAME and the cache counting down · captured 6 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>$ docker exec client dig +noall +answer +authority ribblevalewater.example ANY @10.40.16.11
+ribblevalewater.example. 300	IN	SOA	ns1.ribblevalewater.example. hostmaster.ribblevalewater.example. 2026120601 3600 300 2419200 300
+ribblevalewater.example. 300	IN	NS	ns1.ribblevalewater.example.
+ribblevalewater.example. 300	IN	A	10.40.16.20
+ribblevalewater.example. 300	IN	MX	10 mail.ribblevalewater.example.
+ribblevalewater.example. 300	IN	TXT	&quot;v=spf1 mx -all&quot;
+ribblevalewater.example. 300	IN	CAA	0 issue &quot;digicert.com&quot;
+$ docker exec client dig +noall +answer www.ribblevalewater.example
+www.ribblevalewater.example. 300 IN	CNAME	ribblevalewater.example.
+ribblevalewater.example. 300	IN	A	10.40.16.20
+$ docker exec client dig +noall +answer portal.ribblevalewater.example
+portal.ribblevalewater.example.	60 IN	A	10.40.16.20
+$ sleep 20
+$ docker exec client dig +noall +answer portal.ribblevalewater.example
+portal.ribblevalewater.example.	40 IN	A	10.40.16.20</code></pre></div><div class="check"><b>Check:</b> The CNAME for <code>www</code> is followed to the apex A record. The second lookup of <code>portal</code>, 20 seconds later, shows TTL 40: the resolver is answering from its cache.</div></li><li><p class="st">See a "not found" being cached.</p><p>Look up a name that does not exist, then read the authority section:</p><div class="code"><div class="code-head"><span>NXDOMAIN and the SOA that sets its caching · captured 6 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>$ docker exec client dig +noall +answer +authority nosuch.ribblevalewater.example
+ribblevalewater.example. 299	IN	SOA	ns1.ribblevalewater.example. hostmaster.ribblevalewater.example. 2026120601 3600 300 2419200 300</code></pre></div><div class="check"><b>Check:</b> The resolver returns the SOA with a TTL counting down from 300: it will repeat "not found" for that long even if you create the name now (RFC 2308, P01-T11).</div></li><li><p class="st">Change a record and watch the cache.</p><p>Move <code>portal</code> to <code>.21</code>, raise the serial, and reload the zone. The authoritative server changes at once; the resolver keeps its cached answer until the TTL runs out or you flush it:</p><div class="code"><div class="code-head"><span>Change, reload, cached answer, flush · captured 6 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>$ docker exec client dig +noall +answer portal.ribblevalewater.example
+portal.ribblevalewater.example.	39 IN	A	10.40.16.20
+$ sed -i &#x27;s/^portal  60 IN A 10.40.16.20/portal  60 IN A 10.40.16.21/&#x27; ns1/db.rvw
+$ docker exec ns1 rndc reload ribblevalewater.example
+zone reload queued
+$ docker exec client dig +short portal.ribblevalewater.example @10.40.16.11
+10.40.16.21
+$ sed -i &#x27;s/2026120601 ; serial/2026120602 ; serial/&#x27; ns1/db.rvw
+$ docker exec ns1 rndc reload ribblevalewater.example
+zone reload queued
+$ docker exec client dig +short portal.ribblevalewater.example @10.40.16.11
+10.40.16.21
+$ docker exec client dig +noall +answer portal.ribblevalewater.example
+portal.ribblevalewater.example.	39 IN	A	10.40.16.20
+$ docker exec resolver rndc flushname portal.ribblevalewater.example
+$ docker exec client dig +noall +answer portal.ribblevalewater.example
+portal.ribblevalewater.example.	60 IN	A	10.40.16.21</code></pre></div><div class="check"><b>Check:</b> ns1 answers <code>10.40.16.21</code> while the resolver still says <code>.20</code> with 34 s left; after <code>rndc flushname</code> it fetches the new answer with a fresh TTL of 60. Notice that ns1 served the change even before the serial was raised: BIND reloads an edited file regardless. A secondary server would not transfer it until the serial rose, which is why the serial matters (P01-T11).</div></li><li><p class="st">Put the record back.</p><p>Return <code>portal</code> to <code>10.40.16.20</code> with serial <code>2026120603</code>, reload and flush, because lab 4 uses it:</p><div class="code"><div class="code-head"><span>Restore the portal record · Bash</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>sed -i &#x27;s/^portal  60 IN A 10.40.16.21/portal  60 IN A 10.40.16.20/; s/2026120602 ; serial/2026120603 ; serial/&#x27; ns1/db.rvw
+docker exec ns1 rndc reload ribblevalewater.example
+docker exec resolver rndc flushname portal.ribblevalewater.example
+docker exec client dig +short portal.ribblevalewater.example</code></pre></div><div class="check"><b>Check:</b> The last command prints <code>10.40.16.20</code>.</div></li><li><p class="st">Optional: follow a real lookup from the root.</p><p>On a machine with internet DNS (not inside the lab network), <code>dig +trace www.gov.uk</code> walks from the root servers through <code>uk.</code> and <code>gov.uk.</code>, printing each referral, which is exactly what the resolver did for you above through its static-stub shortcut.</p></li></ol>
+<h3 id="lab3-trouble">Troubleshooting</h3><div class="tw"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr></thead><tbody><tr><td>named-checkzone: not loaded due to errors</td><td>A typo, a missing final dot, or a CNAME beside other records</td><td>Read the line number it prints; fix and re-check.</td></tr><tr><td>dig: connection timed out; no servers could be reached</td><td>named is not running in that container</td><td>docker exec ns1 pgrep named; start it again.</td></tr><tr><td>status: REFUSED from the resolver</td><td>The client is outside allow-recursion</td><td>Check the client is on 10.40.16.0/24.</td></tr><tr><td>status: SERVFAIL for a public name</td><td>The lab has no internet root</td><td>Expected: only ribblevalewater.example resolves here.</td></tr><tr><td>rndc: connect failed</td><td>named started without the controls block</td><td>Use the named.conf shown, which includes rndc.key.</td></tr></tbody></table></div>
+<h3 id="lab3-teardown">Teardown</h3><p>Keep the containers if you go straight on to lab 4. Otherwise, or after lab 5, use the teardown at the end of lab 5.</p>
+<p class="notrun"><b>Executed for this pack?</b> Yes, steps 3 to 8 (captures shown); step 9 was not run, because the build sandbox has no direct internet DNS.</p></section>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Lab 4</div><h2 id="lab4">A private certificate authority, broken on purpose</h2><p class="tagline">Create a root and issuing CA, serve RVW's lab portal over TLS, then break it with an expired certificate and a name mismatch</p>
+<div class="chips"><span class="chip k">Topics</span><span class="chip"><a href="p01-t13-tls-certificates-and-public-key-cryptography.html">P01-T13</a></span><span class="chip"><a href="p01-t12-http.html">P01-T12</a></span><span class="chip"><a href="p01-t09-reading-network-failures.html">P01-T09</a></span><span class="chip">£0</span></div></div>
+<p class="meta2"><b>You need:</b> labs 3's network and containers running, the lab image and about 60 minutes.</p>
+<ol class="labsteps"><li><p class="st">Write the two extension files.</p><p>Extensions decide what each certificate may do. The issuing CA may sign certificates but no further CAs (<code>pathlen:0</code>); the server certificate is for TLS servers (<code>serverAuth</code>) with two names in its SAN (subject alternative name).</p><div class="code"><div class="code-head"><span>pki/int.ext · issuing CA extensions</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code>basicConstraints = critical, CA:TRUE, pathlen:0
+keyUsage = critical, keyCertSign, cRLSign
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always
+</code></pre></div><div class="code"><div class="code-head"><span>pki/srv.ext · server certificate extensions</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code>basicConstraints = critical, CA:FALSE
+keyUsage = critical, digitalSignature
+extendedKeyUsage = serverAuth
+subjectAltName = DNS:portal.ribblevalewater.example, DNS:www.ribblevalewater.example
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid
+</code></pre></div></li><li><p class="st">Build the CA and issue certificates.</p><p>A root (EC P-384, 10 years), an issuing CA (EC P-256, 5 years), a 90-day server certificate, and a second server certificate that expired on 30 November 2026, for step 7:</p><div class="code"><div class="code-head"><span>Root, intermediate and server certificates · OpenSSL 3.5.5</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>$ docker run --rm -v ~/rvw-p01-lab/pki:/pki -w /pki p01lab bash -c &#x27;
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-384 -out root.key
+openssl req -x509 -new -key root.key -sha384 -days 3650 -subj &quot;/O=RVW Lab/CN=RVW Lab Root CA&quot; -addext &quot;basicConstraints=critical,CA:TRUE&quot; -addext &quot;keyUsage=critical,keyCertSign,cRLSign&quot; -out root.crt
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out int.key
+openssl req -new -key int.key -subj &quot;/O=RVW Lab/CN=RVW Lab Issuing CA 1&quot; -out int.csr
+openssl x509 -req -in int.csr -CA root.crt -CAkey root.key -CAcreateserial -days 1825 -sha384 -extfile int.ext -out int.crt
+openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out portal.key
+openssl req -new -key portal.key -subj &quot;/O=Ribble Vale Water/CN=portal.ribblevalewater.example&quot; -out portal.csr
+openssl x509 -req -in portal.csr -CA int.crt -CAkey int.key -CAcreateserial -days 90 -sha256 -extfile srv.ext -out portal.crt
+openssl x509 -req -in portal.csr -CA int.crt -CAkey int.key -CAcreateserial -not_before 20260801000000Z -not_after 20261130000000Z -sha256 -extfile srv.ext -out expired.crt
+cat portal.crt int.crt &gt; portal-fullchain.crt
+cat expired.crt int.crt &gt; expired-fullchain.crt
+cp portal-fullchain.crt active.crt &amp;&amp; cp portal.key active.key
+chmod 644 *.key&#x27;</code></pre></div><div class="check"><b>Check:</b> Three <code>Certificate request self-signature ok</code> lines. <code>active.crt</code> and <code>active.key</code> are the files nginx will serve; the full chain is the server certificate followed by the intermediate. Keep <code>root.key</code> and <code>int.key</code> private: in real life the root key lives offline.</div></li><li><p class="st">Read the certificate and verify the chain.</p><p>Then try verifying without the intermediate, as a client would if the server sent only its own certificate:</p><div class="code"><div class="code-head"><span>Certificate fields and two verifications · captured 6 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>$ docker run --rm -v ~/rvw-p01-lab/pki:/pki -w /pki p01lab openssl x509 -in portal.crt -noout -subject -issuer -dates -ext subjectAltName,extendedKeyUsage,basicConstraints
+subject=O=Ribble Vale Water, CN=portal.ribblevalewater.example
+issuer=O=RVW Lab, CN=RVW Lab Issuing CA 1
+notBefore=Dec  6 04:13:11 2026 GMT
+notAfter=Mar  6 04:13:11 2027 GMT
+X509v3 Basic Constraints: critical
+    CA:FALSE
+X509v3 Extended Key Usage: 
+    TLS Web Server Authentication
+X509v3 Subject Alternative Name: 
+    DNS:portal.ribblevalewater.example, DNS:www.ribblevalewater.example
+$ docker run --rm -v ~/rvw-p01-lab/pki:/pki -w /pki p01lab openssl verify -CAfile root.crt -untrusted int.crt portal.crt
+portal.crt: OK
+$ docker run --rm -v ~/rvw-p01-lab/pki:/pki -w /pki p01lab openssl verify -CAfile root.crt portal.crt
+O=Ribble Vale Water, CN=portal.ribblevalewater.example
+error 20 at 0 depth lookup: unable to get local issuer certificate
+error portal.crt: verification failed</code></pre></div><div class="check"><b>Check:</b> Not After is 90 days on; the SAN holds both names; the second verify fails with error 20 because the chain is incomplete.</div></li><li><p class="st">Serve the site over TLS.</p><p>Save the nginx configuration and the two small static files, then start the edge server at <code>10.40.16.20</code>, the address lab 3's DNS gives the portal:</p><div class="code"><div class="code-head"><span>edge/nginx.conf · TLS termination and reverse proxy</span><span class="lang">nginx</span><button class="copy" type="button">Copy</button></div><pre><code># edge: TLS termination and reverse proxy for the lab portal
+user www-data;
+worker_processes 1;
+events { worker_connections 256; }
+http {
+    log_format edge &#x27;$remote_addr &quot;$request&quot; $status rid=$request_id &#x27;
+                    &#x27;rt=$request_time urt=$upstream_response_time&#x27;;
+    access_log /var/log/nginx/access.log edge;
+    server {
+        listen 443 ssl;
+        server_name portal.ribblevalewater.example www.ribblevalewater.example;
+        ssl_certificate     /pki/active.crt;
+        ssl_certificate_key /pki/active.key;
+        ssl_protocols TLSv1.2 TLSv1.3;
+        add_header X-Request-ID $request_id always;
+        location / { root /srv/html; }
+        location /api/ {
+            proxy_pass http://10.40.16.30:8080;
+            proxy_set_header X-Request-ID $request_id;
+            proxy_hide_header X-Request-ID;     # the edge adds its own copy
+            proxy_connect_timeout 3s;
+            proxy_read_timeout 5s;
+        }
+    }
+}
+</code></pre></div><div class="code"><div class="code-head"><span>edge/html/index.html</span><span class="lang">html</span><button class="copy" type="button">Copy</button></div><pre><code>&lt;!doctype html&gt;&lt;html lang=&quot;en-GB&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;title&gt;RVW lab portal&lt;/title&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;/site.css&quot;&gt;&lt;/head&gt;&lt;body&gt;&lt;h1&gt;Ribble Vale Water lab portal&lt;/h1&gt;
+&lt;p id=&quot;usage&quot;&gt;Loading usage…&lt;/p&gt;
+&lt;script&gt;fetch(&#x27;/api/usage&#x27;).then(r=&gt;r.json()).then(d=&gt;{document.getElementById(&#x27;usage&#x27;).textContent=&#x27;Last reading: &#x27;+d.reading_m3+&#x27; m³&#x27;;});&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;
+</code></pre></div><div class="code"><div class="code-head"><span>edge/html/site.css</span><span class="lang">css</span><button class="copy" type="button">Copy</button></div><pre><code>body{font-family:sans-serif;margin:2rem}
+</code></pre></div><div class="code"><div class="code-head"><span>Start the edge · Bash</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>docker run -d --name edge --hostname edge --network rvwlab --ip 10.40.16.20 -v &quot;$PWD/pki&quot;:/pki:ro \
+  -v &quot;$PWD/edge/nginx.conf&quot;:/etc/nginx/nginx.conf:ro -v &quot;$PWD/edge/html&quot;:/srv/html:ro p01lab sleep infinity
+docker exec edge nginx -t
+docker exec edge nginx</code></pre></div><div class="check"><b>Check:</b> <code>nginx -t</code> reports the syntax is ok. The <code>/api/</code> location is used in lab 5.</div></li><li><p class="st">Connect as a client that trusts the root, and one that does not.</p><p><code>--cacert</code> gives curl the lab root as its trust anchor; without it curl uses the system trust store, which has never heard of RVW Lab Root CA:</p><div class="code"><div class="code-head"><span>Trusted and untrusted · curl 8.18.0 · captured 6 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>$ docker exec client curl -sS --cacert /pki/root.crt https://portal.ribblevalewater.example/ -o /dev/null -w &#x27;status %{http_code} tls %{ssl_verify_result}\n&#x27;
+status 200 tls 0
+$ docker exec client curl -sS https://portal.ribblevalewater.example/ -o /dev/null
+curl: (60) SSL certificate OpenSSL verify result: unable to get local issuer certificate (20)
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.</code></pre></div><div class="check"><b>Check:</b> <code>status 200 tls 0</code> with the root; curl exit 60, verify result 20, without it.</div></li><li><p class="st">Read the handshake.</p><p><code>openssl s_client</code> shows the chain the server sent and what was negotiated:</p><div class="code"><div class="code-head"><span>Chain and negotiated parameters · filtered with grep · captured 6 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>$ docker exec client bash -c &#x27;openssl s_client -connect portal.ribblevalewater.example:443 -servername portal.ribblevalewater.example -CAfile /pki/root.crt &lt;/dev/null 2&gt;/dev/null | grep -E &quot;^ *[0-9] s:|^ *i:|Protocol|Cipher is|Negotiated|Verify return&quot;&#x27;
+ 0 s:O=Ribble Vale Water, CN=portal.ribblevalewater.example
+   i:O=RVW Lab, CN=RVW Lab Issuing CA 1
+ 1 s:O=RVW Lab, CN=RVW Lab Issuing CA 1
+   i:O=RVW Lab, CN=RVW Lab Root CA
+Negotiated TLS1.3 group: X25519MLKEM768
+New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384
+Protocol: TLSv1.3
+Verify return code: 0 (ok)</code></pre></div><div class="check"><b>Check:</b> Depth 0 is the server certificate, depth 1 the intermediate; TLS 1.3 with the hybrid post-quantum key exchange X25519MLKEM768; <code>Verify return code: 0 (ok)</code>.</div></li><li><p class="st">Break it: serve an expired certificate.</p><p>Copy the expired chain over the active file and reload. Copying gives the file a new modification time, which nginx needs to see before it reloads a certificate (P01-T15):</p><div class="code"><div class="code-head"><span>Expired certificate · captured 6 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>$ cp pki/expired-fullchain.crt pki/active.crt
+$ docker exec edge nginx -s reload
+$ sleep 1
+$ docker exec client curl -sS --cacert /pki/root.crt https://portal.ribblevalewater.example/ -o /dev/null
+curl: (60) SSL certificate OpenSSL verify result: certificate has expired (10)
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+$ docker exec client bash -c &#x27;openssl s_client -connect portal.ribblevalewater.example:443 -servername portal.ribblevalewater.example -CAfile /pki/root.crt &lt;/dev/null 2&gt;/dev/null | grep &quot;Verify return&quot;&#x27;
+Verify return code: 10 (certificate has expired)</code></pre></div><div class="check"><b>Check:</b> curl exit 60 with verify result 10, <code>certificate has expired</code>; s_client code 10. The same message appears if the <em>client's</em> clock is wrong, so check the clock too.</div></li><li><p class="st">Break it: ask for a name the certificate does not hold.</p><p>Restore the good certificate, then connect by IP address and by a name that is not in the SAN:</p><div class="code"><div class="code-head"><span>Name mismatch · captured 6 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>$ cp pki/portal-fullchain.crt pki/active.crt
+$ docker exec edge nginx -s reload
+$ sleep 1
+$ docker exec client curl -sS --cacert /pki/root.crt https://10.40.16.20/ -o /dev/null
+curl: (60) SSL: no alternative certificate subject name matches target ipv4 address &#x27;10.40.16.20&#x27;
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+$ docker exec client curl -sS --cacert /pki/root.crt --resolve billing.ribblevalewater.example:443:10.40.16.20 https://billing.ribblevalewater.example/ -o /dev/null
+curl: (60) SSL: no alternative certificate subject name matches target hostname &#x27;billing.ribblevalewater.example&#x27;
+More details here: https://curl.se/docs/sslcerts.html
+
+curl failed to verify the legitimacy of the server and therefore could not
+establish a secure connection to it. To learn more about this situation and
+how to fix it, please visit the webpage mentioned above.
+$ docker exec client bash -c &#x27;openssl s_client -connect 10.40.16.20:443 -servername billing.ribblevalewater.example -verify_hostname billing.ribblevalewater.example -CAfile /pki/root.crt &lt;/dev/null 2&gt;/dev/null | grep &quot;Verify return&quot;&#x27;
+Verify return code: 62 (hostname mismatch)
+    Verify return code: 62 (hostname mismatch)
+    Verify return code: 62 (hostname mismatch)</code></pre></div><div class="check"><b>Check:</b> curl exit 60, <code>no alternative certificate subject name matches</code>; s_client code 62, <code>hostname mismatch</code>. The fix is the SAN, never <code>-k</code>.</div></li><li><p class="st">Confirm the good certificate is back.</p><p><code>docker exec client curl -sS --cacert /pki/root.crt https://portal.ribblevalewater.example/ -o /dev/null -w 'status %{http_code}\n'</code></p><div class="check"><b>Check:</b> <code>status 200</code>.</div></li></ol>
+<h3 id="lab4-trouble">Troubleshooting</h3><div class="tw"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr></thead><tbody><tr><td>curl exit 60, result 20, with --cacert</td><td>The server sends only its own certificate</td><td>active.crt must be the full chain: server then intermediate.</td></tr><tr><td>Still the old certificate after reload</td><td>nginx reuses a certificate whose file time did not change (1.27.4 and later)</td><td>Copy the file (new time) or touch it, then reload.</td></tr><tr><td>nginx -t: cannot load certificate key</td><td>Key and certificate do not match, or wrong path</td><td>Compare openssl pkey -pubout and openssl x509 -pubkey outputs.</td></tr><tr><td>Could not resolve host</td><td>The client is not using the lab resolver</td><td>Recreate the client with --dns 10.40.16.10.</td></tr><tr><td>x509: unknown option -not_before</td><td>OpenSSL older than 3.4</td><td>Use the lab image (3.5.5), not the host's openssl.</td></tr></tbody></table></div>
+<h3 id="lab4-teardown">Teardown</h3><p>Go straight on to lab 5, which reuses the edge. Otherwise use the teardown at the end of lab 5. Delete <code>pki/*.key</code> when you finish the phase: lab keys must never be reused.</p>
+<p class="notrun"><b>Executed for this pack?</b> Yes, steps 2 to 9 (captures shown).</p></section>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Lab 5</div><h2 id="lab5">One request, end to end</h2><p class="tagline">Trace a request through DNS, TCP, TLS, a reverse proxy and an API with curl, tcpdump, logs and a browser</p>
+<div class="chips"><span class="chip k">Topics</span><span class="chip"><a href="p01-t15-a-web-request-end-to-end.html">P01-T15</a></span><span class="chip"><a href="p01-t08-tcp-udp-ports-latency-and-bandwidth.html">P01-T08</a></span><span class="chip"><a href="p01-t12-http.html">P01-T12</a></span><span class="chip"><a href="p01-t14-load-balancers-proxies-cdns-and-wafs.html">P01-T14</a></span><span class="chip">£0</span></div></div>
+<p class="meta2"><b>You need:</b> labs 3 and 4 running, the lab image, a desktop browser, and about 60–90 minutes.</p>
+<ol class="labsteps"><li><p class="st">Start the API behind the edge.</p><p>A small Python API that does 50 ms of stand-in work, reports it in a <code>Server-Timing</code> header, and logs the edge's request ID:</p><div class="code"><div class="code-head"><span>app/app.py · the lab API</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code>#!/usr/bin/env python3
+&quot;&quot;&quot;Lab API: one endpoint that does 50 ms of &#x27;work&#x27; and says so.&quot;&quot;&quot;
+import json, time
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+
+class H(BaseHTTPRequestHandler):
+    def do_GET(self):
+        t0 = time.perf_counter()
+        time.sleep(0.05)                       # stands in for a database query
+        work = (time.perf_counter() - t0) * 1000
+        body = json.dumps({&quot;account&quot;: &quot;LAB-0001&quot;, &quot;reading_m3&quot;: 412.7}).encode()
+        head = (f&quot;HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n&quot;
+                f&quot;Content-Length: {len(body)}\r\nServer-Timing: app;dur={work:.1f}\r\n&quot;
+                f&quot;X-Request-ID: {self.headers.get(&#x27;X-Request-ID&#x27;, &#x27;-&#x27;)}\r\n\r\n&quot;).encode()
+        self.wfile.write(head + body)          # one write: no delayed-ACK step
+        print(f&quot;rid={self.headers.get(&#x27;X-Request-ID&#x27;, &#x27;-&#x27;)} {self.path} {work:.1f}ms&quot;, flush=True)
+    def log_message(self, *a):
+        pass
+
+srv = ThreadingHTTPServer((&quot;0.0.0.0&quot;, 8080), H)
+srv.daemon_threads = False
+srv.serve_forever()
+</code></pre></div><div class="code"><div class="code-head"><span>Start it · Bash</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>docker run -d --name app --hostname app --network rvwlab --ip 10.40.16.30 -v &quot;$PWD/app&quot;:/app:ro p01lab sleep infinity
+docker exec -d app sh -c &#x27;python3 -u /app/app.py &gt; /tmp/app.log 2&gt;&amp;1&#x27;
+docker exec client curl -sS --cacert /pki/root.crt https://portal.ribblevalewater.example/api/usage</code></pre></div><div class="check"><b>Check:</b> The last command prints <code>{"account": "LAB-0001", "reading_m3": 412.7}</code>.</div></li><li><p class="st">Follow one request with curl -v.</p><p>Every line starting <code>*</code> is curl describing a step: name resolution through lab 3's resolver, the TCP connection, the TLS handshake and certificate check from lab 4, then the request (<code>&gt;</code>) and response (<code>&lt;</code>):</p><div class="code"><div class="code-head"><span>One request in detail · curl 8.18.0 · captured 6 Dec 2026 · progress meter removed</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>$ docker exec client curl -v --cacert /pki/root.crt https://portal.ribblevalewater.example/api/usage -o /dev/null
+
+* IPv6: (none)
+* IPv4: 10.40.16.20
+*   Trying 10.40.16.20:443...
+* ALPN: curl offers h2,http/1.1
+} [5 bytes data]
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+} [1585 bytes data]
+* SSL Trust Anchors:
+*   CAfile: /pki/root.crt
+*   CApath: /etc/ssl/certs
+{ [5 bytes data]
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+{ [1210 bytes data]
+* TLSv1.3 (IN), TLS change cipher, Change cipher spec (1):
+{ [1 bytes data]
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+{ [25 bytes data]
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+{ [1078 bytes data]
+* TLSv1.3 (IN), TLS handshake, CERT verify (15):
+{ [80 bytes data]
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+{ [52 bytes data]
+* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):
+} [1 bytes data]
+* TLSv1.3 (OUT), TLS handshake, Finished (20):
+} [52 bytes data]
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519MLKEM768 / id-ecPublicKey
+* ALPN: server accepted http/1.1
+* Server certificate:
+*   subject: O=Ribble Vale Water; CN=portal.ribblevalewater.example
+*   start date: Dec  6 04:13:11 2026 GMT
+*   expire date: Mar  6 04:13:11 2027 GMT
+*   issuer: O=RVW Lab; CN=RVW Lab Issuing CA 1
+*   Certificate level 0: Public key type EC/prime256v1 (256/128 Bits/secBits), signed using ecdsa-with-SHA256
+*   Certificate level 1: Public key type EC/prime256v1 (256/128 Bits/secBits), signed using ecdsa-with-SHA384
+*   Certificate level 2: Public key type EC/secp384r1 (384/192 Bits/secBits), signed using ecdsa-with-SHA384
+*   subjectAltName: &quot;portal.ribblevalewater.example&quot; matches cert&#x27;s &quot;portal.ribblevalewater.example&quot;
+* SSL certificate verified via OpenSSL.
+* Established connection to portal.ribblevalewater.example (10.40.16.20 port 443) from 10.40.16.100 port 60522 
+* using HTTP/1.x
+} [5 bytes data]
+&gt; GET /api/usage HTTP/1.1
+&gt; Host: portal.ribblevalewater.example
+&gt; User-Agent: curl/8.18.0
+&gt; Accept: */*
+&gt; 
+* Request completely sent off
+{ [5 bytes data]
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+{ [297 bytes data]
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+{ [297 bytes data]
+&lt; HTTP/1.1 200 OK
+&lt; Server: nginx/1.28.3
+&lt; Date: Sun, 06 Dec 2026 04:14:59 GMT
+&lt; Content-Type: application/json
+&lt; Content-Length: 44
+&lt; Connection: keep-alive
+&lt; Server-Timing: app;dur=50.1
+&lt; X-Request-ID: 00e99167eda2558499b3d4c68d09f90c
+&lt; 
+{ [44 bytes data]
+
+* Connection #0 to host portal.ribblevalewater.example:443 left intact</code></pre></div><div class="check"><b>Check:</b> You can point to the line where each of DNS, TCP, TLS (with its certificate chain of three levels) and HTTP happened. <code>Server-Timing: app;dur=50.1</code> is the API's own work; <code>X-Request-ID</code> is the ID the edge assigned.</div></li><li><p class="st">Time each stage.</p><p><code>-w</code> prints curl's timers. They are cumulative: each includes the ones before it.</p><div class="code"><div class="code-head"><span>Stage timings · captured 6 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>$ docker exec client curl -sS --cacert /pki/root.crt -o /dev/null https://portal.ribblevalewater.example/api/usage -w &#x27;dns %{time_namelookup}  tcp %{time_connect}  tls %{time_appconnect}  first-byte %{time_starttransfer}  total %{time_total}\n&#x27;
+dns 0.000918  tcp 0.001019  tls 0.004358  first-byte 0.055395  total 0.055427</code></pre></div><div class="check"><b>Check:</b> Subtract: DNS about 1 ms, TCP 0.1 ms, TLS about 3.3 ms, then about 51 ms to the first byte, almost all of it the API's 50 ms. In the lab, work dominates; across the internet, each round trip would add tens of milliseconds (P01-T15).</div></li><li><p class="st">Capture the same request as packets.</p><p>Run tcpdump on the edge, which sees both sides: the customer's connection and its own connection to the API.</p><div class="code"><div class="code-head"><span>Capture one request at the edge · Bash</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>docker exec -d edge tcpdump -i eth0 -nn -w /tmp/edge.pcap &#x27;tcp and (host 10.40.16.100 or host 10.40.16.30)&#x27;
+sleep 2
+docker exec client curl -sS --cacert /pki/root.crt -o /dev/null https://portal.ribblevalewater.example/api/usage
+sleep 1; docker exec edge pkill tcpdump; sleep 1
+docker exec edge tcpdump -nn -ttttt -r /tmp/edge.pcap</code></pre></div><div class="code"><div class="code-head"><span>The request as packets · tcpdump 4.99.6 · captured 6 Dec 2026 · times since the first packet</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>reading from file /tmp/edge.pcap, link-type EN10MB (Ethernet), snapshot length 262144
+ 00:00:00.000000 IP 10.40.16.100.60532 &gt; 10.40.16.20.443: Flags [S], seq 2110116630, win 64240, options [mss 1460,sackOK,TS val 1387767255 ecr 0,nop,wscale 10], length 0
+ 00:00:00.000031 IP 10.40.16.20.443 &gt; 10.40.16.100.60532: Flags [S.], seq 1975751125, ack 2110116631, win 65160, options [mss 1460,sackOK,TS val 798516345 ecr 1387767255,nop,wscale 10], length 0
+ 00:00:00.000045 IP 10.40.16.100.60532 &gt; 10.40.16.20.443: Flags [.], ack 1, win 63, options [nop,nop,TS val 1387767255 ecr 798516345], length 0
+ 00:00:00.001449 IP 10.40.16.100.60532 &gt; 10.40.16.20.443: Flags [P.], seq 1:1591, ack 1, win 63, options [nop,nop,TS val 1387767257 ecr 798516345], length 1590
+ 00:00:00.001456 IP 10.40.16.20.443 &gt; 10.40.16.100.60532: Flags [.], ack 1591, win 67, options [nop,nop,TS val 798516347 ecr 1387767257], length 0
+ 00:00:00.002277 IP 10.40.16.20.443 &gt; 10.40.16.100.60532: Flags [P.], seq 1:2545, ack 1591, win 67, options [nop,nop,TS val 798516347 ecr 1387767257], length 2544
+ 00:00:00.002293 IP 10.40.16.100.60532 &gt; 10.40.16.20.443: Flags [.], ack 2545, win 68, options [nop,nop,TS val 1387767257 ecr 798516347], length 0
+ 00:00:00.003277 IP 10.40.16.100.60532 &gt; 10.40.16.20.443: Flags [P.], seq 1591:1671, ack 2545, win 68, options [nop,nop,TS val 1387767258 ecr 798516347], length 80
+ 00:00:00.003358 IP 10.40.16.20.443 &gt; 10.40.16.100.60532: Flags [P.], seq 2545:2864, ack 1671, win 67, options [nop,nop,TS val 798516348 ecr 1387767258], length 319
+ 00:00:00.003378 IP 10.40.16.20.443 &gt; 10.40.16.100.60532: Flags [P.], seq 2864:3183, ack 1671, win 67, options [nop,nop,TS val 798516348 ecr 1387767258], length 319
+ 00:00:00.003428 IP 10.40.16.100.60532 &gt; 10.40.16.20.443: Flags [P.], seq 1671:1796, ack 3183, win 74, options [nop,nop,TS val 1387767258 ecr 798516348], length 125
+ 00:00:00.003477 IP 10.40.16.20.39838 &gt; 10.40.16.30.8080: Flags [S], seq 3810533950, win 64240, options [mss 1460,sackOK,TS val 2587075039 ecr 0,nop,wscale 10], length 0
+ 00:00:00.003494 IP 10.40.16.30.8080 &gt; 10.40.16.20.39838: Flags [S.], seq 2113827142, ack 3810533951, win 65160, options [mss 1460,sackOK,TS val 2449676225 ecr 2587075039,nop,wscale 10], length 0
+ 00:00:00.003498 IP 10.40.16.20.39838 &gt; 10.40.16.30.8080: Flags [.], ack 1, win 63, options [nop,nop,TS val 2587075039 ecr 2449676225], length 0
+ 00:00:00.003513 IP 10.40.16.20.39838 &gt; 10.40.16.30.8080: Flags [P.], seq 1:157, ack 1, win 63, options [nop,nop,TS val 2587075039 ecr 2449676225], length 156: HTTP: GET /api/usage HTTP/1.0
+ 00:00:00.003516 IP 10.40.16.30.8080 &gt; 10.40.16.20.39838: Flags [.], ack 157, win 64, options [nop,nop,TS val 2449676225 ecr 2587075039], length 0
+ 00:00:00.048470 IP 10.40.16.20.443 &gt; 10.40.16.100.60532: Flags [.], ack 1796, win 67, options [nop,nop,TS val 798516394 ecr 1387767258], length 0
+ 00:00:00.054029 IP 10.40.16.30.8080 &gt; 10.40.16.20.39838: Flags [P.], seq 1:193, ack 157, win 64, options [nop,nop,TS val 2449676275 ecr 2587075039], length 192: HTTP: HTTP/1.1 200 OK
+ 00:00:00.054045 IP 10.40.16.20.39838 &gt; 10.40.16.30.8080: Flags [.], ack 193, win 63, options [nop,nop,TS val 2587075089 ecr 2449676275], length 0
+ 00:00:00.054120 IP 10.40.16.30.8080 &gt; 10.40.16.20.39838: Flags [F.], seq 193, ack 157, win 64, options [nop,nop,TS val 2449676275 ecr 2587075089], length 0
+ 00:00:00.054123 IP 10.40.16.20.39838 &gt; 10.40.16.30.8080: Flags [F.], seq 157, ack 193, win 63, options [nop,nop,TS val 2587075089 ecr 2449676275], length 0
+ 00:00:00.054142 IP 10.40.16.30.8080 &gt; 10.40.16.20.39838: Flags [.], ack 158, win 64, options [nop,nop,TS val 2449676275 ecr 2587075089], length 0
+ 00:00:00.054146 IP 10.40.16.20.39838 &gt; 10.40.16.30.8080: Flags [.], ack 194, win 63, options [nop,nop,TS val 2587075089 ecr 2449676275], length 0
+ 00:00:00.054206 IP 10.40.16.20.443 &gt; 10.40.16.100.60532: Flags [P.], seq 3183:3480, ack 1796, win 67, options [nop,nop,TS val 798516399 ecr 1387767258], length 297
+ 00:00:00.054327 IP 10.40.16.100.60532 &gt; 10.40.16.20.443: Flags [P.], seq 1796:1820, ack 3480, win 77, options [nop,nop,TS val 1387767309 ecr 798516399], length 24
+ 00:00:00.054340 IP 10.40.16.20.443 &gt; 10.40.16.100.60532: Flags [.], ack 1820, win 67, options [nop,nop,TS val 798516399 ecr 1387767309], length 0
+ 00:00:00.054385 IP 10.40.16.20.443 &gt; 10.40.16.100.60532: Flags [F.], seq 3480, ack 1820, win 67, options [nop,nop,TS val 798516399 ecr 1387767309], length 0
+ 00:00:00.054398 IP 10.40.16.100.60532 &gt; 10.40.16.20.443: Flags [F.], seq 1820, ack 3481, win 77, options [nop,nop,TS val 1387767309 ecr 798516399], length 0
+ 00:00:00.054401 IP 10.40.16.20.443 &gt; 10.40.16.100.60532: Flags [.], ack 1821, win 67, options [nop,nop,TS val 798516399 ecr 1387767309], length 0</code></pre></div><div class="check"><b>Check:</b> Lines 1–3: the TCP handshake. The 1,590-byte packet is the ClientHello (large because of its post-quantum key share); 2,544 bytes come back with the certificates. At about 3.5 ms the edge opens its own connection to the API at port 8080 and sends <code>GET /api/usage HTTP/1.0</code> in plain text. Then about 50 ms of silence: the work. The response goes back to the client encrypted, and both connections close.</div></li><li><p class="st">Join the logs by request ID.</p><p>The edge logs the ID, its total time (<code>rt</code>) and the upstream's (<code>urt</code>); the API logs the same ID:</p><div class="code"><div class="code-head"><span>Edge and API logs · captured 6 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>$ docker exec edge tail -n 3 /var/log/nginx/access.log
+10.40.16.100 &quot;GET /api/usage HTTP/1.1&quot; 200 rid=00e99167eda2558499b3d4c68d09f90c rt=0.052 urt=0.051
+10.40.16.100 &quot;GET /api/usage HTTP/1.1&quot; 200 rid=2d374cdf09c95f9ed641e8963a4d80b6 rt=0.051 urt=0.051
+10.40.16.100 &quot;GET /api/usage HTTP/1.1&quot; 200 rid=5e2d10e52d865764e4a5c71935548baf rt=0.051 urt=0.050
+$ docker exec app tail -n 3 /tmp/app.log
+rid=00e99167eda2558499b3d4c68d09f90c /api/usage 50.1ms
+rid=2d374cdf09c95f9ed641e8963a4d80b6 /api/usage 50.1ms
+rid=5e2d10e52d865764e4a5c71935548baf /api/usage 50.1ms</code></pre></div><div class="check"><b>Check:</b> The same IDs appear in both. The edge added about 1 ms to the API's 50.</div></li><li><p class="st">Fail it two ways.</p><p>Kill the API process (nothing listens: the edge's connection is refused), then stop its container entirely (nothing answers at all):</p><div class="code"><div class="code-head"><span>Refused against silent · captured 6 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>$ docker exec app pkill -f app.py
+$ docker exec client curl -sS --cacert /pki/root.crt -o /dev/null https://portal.ribblevalewater.example/api/usage -w &#x27;status %{http_code} total %{time_total}\n&#x27;
+status 502 total 0.004002
+$ docker stop app
+app
+$ docker exec client curl -sS --cacert /pki/root.crt -o /dev/null https://portal.ribblevalewater.example/api/usage -w &#x27;status %{http_code} total %{time_total}\n&#x27;
+status 504 total 3.007580
+$ docker start app
+$ docker exec -d app sh -c &#x27;python3 -u /app/app.py &gt; /tmp/app.log 2&gt;&amp;1&#x27;
+$ docker exec client curl -sS --cacert /pki/root.crt -o /dev/null https://portal.ribblevalewater.example/api/usage -w &#x27;status %{http_code} total %{time_total}\n&#x27;
+status 200 total 0.055041</code></pre></div><div class="check"><b>Check:</b> 502 in 4 ms when the API refused; 504 at 3.0 s, the edge's <code>proxy_connect_timeout</code>, when nothing answered. Same failure to the customer, opposite signals to you (P01-T09, P01-T12).</div></li><li><p class="st">Trace it in a browser.</p><p>Publish the edge to your own machine: remove it with <code>docker rm -f edge</code> and run step 4's <code>docker run</code> again with <code>-p 127.0.0.1:8443:443</code> added, then <code>docker exec edge nginx</code>. Add <code>127.0.0.1 portal.ribblevalewater.example</code> to your hosts file, import <code>pki/root.crt</code> into a separate browser profile's trust store (never your everyday profile), and open <code>https://portal.ribblevalewater.example:8443/</code> with developer tools (F12) on the Network tab.</p><div class="check"><b>Check:</b> The waterfall shows the HTML, then <code>site.css</code>, then <code>/api/usage</code> only after the script ran: three dependent steps. The API row's Timing pane shows <code>Server-Timing</code> app 50.1 ms. Remove the hosts entry and the browser profile afterwards.</div></li><li><p class="st">Write the narration.</p><p>One page: the request from typing the address to the page drawn, every hop in order, the time each took from your own captures, and where you saw each fault. This is the rehearsal for the phase whiteboard and exit test.</p></li></ol>
+<h3 id="lab5-trouble">Troubleshooting</h3><div class="tw"><table><thead><tr><th>Symptom</th><th>Likely cause</th><th>What to do</th></tr></thead><tbody><tr><td>502 at once</td><td>The API process is not running</td><td>docker exec app pgrep -f app.py; start it again.</td></tr><tr><td>504 after 3 s</td><td>The API container is stopped or unreachable</td><td>docker start app, then start app.py.</td></tr><tr><td>tcpdump: no packets</td><td>Capture started after the request, or wrong interface</td><td>Start tcpdump first and wait 2 s; the interface is eth0.</td></tr><tr><td>Two X-Request-ID headers</td><td>proxy_hide_header missing</td><td>Use the nginx.conf shown, which hides the API's copy.</td></tr><tr><td>Browser warns about the certificate</td><td>The lab root is not trusted in that profile, or the name is wrong</td><td>Import root.crt into the test profile; use the portal name, not localhost.</td></tr></tbody></table></div>
+<h3 id="lab5-teardown">Teardown</h3><div class="code"><div class="code-head"><span>Teardown for labs 3, 4 and 5 · Bash</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>docker rm -f app edge client resolver ns1
+docker network rm rvwlab
+docker ps -a --filter name=edge --filter name=app --filter name=client --filter name=ns1 --filter name=resolver   # prints only the header
+docker network ls                                  # rvwlab is gone
+# when the phase is finished:
+docker image rm p01lab ubuntu:26.04; rm -f ~/rvw-p01-lab/pki/*.key</code></pre></div>
+<p class="notrun"><b>Executed for this pack?</b> Yes, steps 1 to 6 (captures shown); step 7, the browser, was not executed for this pack.</p></section>
+</div>
+<div class="foot"><span>Solution Architecture · AI &amp; Integration · Phase 01 — Computing, Networks and the Web</span><span><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web">Phase overview</a> · <a href="p01-t15-a-web-request-end-to-end.html">Last topic: P01-T15</a></span></div>
+</main>
+<script>(function(){var root=document.documentElement;
+try{var t=localStorage.getItem('plan-theme');if(t)root.setAttribute('data-theme',t);}catch(e){}
+function lab(){var b=document.getElementById('themebtn');if(b)b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+document.addEventListener('DOMContentLoaded',function(){lab();
+document.getElementById('themebtn').addEventListener('click',function(){var n=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',n);try{localStorage.setItem('plan-theme',n);}catch(e){}lab();});
+var st=document.querySelector('.stick');function sh(){root.style.setProperty('--stickh',st.offsetHeight+'px');}sh();window.addEventListener('resize',sh);
+var bar=document.getElementById('progress');window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+document.querySelectorAll('.toggle-btn[aria-controls]').forEach(function(b){var s=b.textContent,p=document.getElementById(b.getAttribute('aria-controls'));if(!p)return;
+ b.addEventListener('click',function(){var o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',o?'false':'true');p.hidden=o;b.textContent=o?s:s.replace(/^Show/,'Hide');});});
+document.querySelectorAll('.code .copy').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.code').querySelector('pre').innerText;
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);},function(){});});});
+window.addEventListener('beforeprint',function(){document.querySelectorAll('.reveal[hidden]').forEach(function(p){p.dataset.wh='1';p.hidden=false;});});
+window.addEventListener('afterprint',function(){document.querySelectorAll('.reveal[data-wh]').forEach(function(p){p.hidden=true;delete p.dataset.wh;});});
+});})();</script>
+
+</body>
+</html>

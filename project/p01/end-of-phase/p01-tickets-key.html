@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tickets key — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Phase 01 · Tickets key">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:880px;margin:0 auto}
+
+/* hero */
+.hero{max-width:880px;margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.hero .sub{font-size:19px;color:var(--muted);max-width:640px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:880px;margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+
+
+
+:root{--page-w:1100px}
+.content,.hero,.foot{max-width:var(--page-w)}
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc)}
+.callout{--ch:198;margin:22px 0;padding:14px 18px 12px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)))}
+.callout .clabel{font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:6px}
+.callout p:last-child{margin-bottom:0}.callout.pro{--ch:172}.callout.warn{--ch:14}.callout.scen{--ch:205}
+.code{margin:18px 0 22px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.reveal[hidden]{display:none}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+[hidden]{display:none!important}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+@media print{.toggle-btn,.code-head .copy{display:none}.reveal[hidden]{display:block!important}}
+
+.ticket{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);margin:26px 0;overflow:hidden}
+.ticket .th{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;padding:14px 20px;background:hsl(198 60% 50% / .09);border-bottom:1px solid var(--border)}
+.ticket .tid{font:700 13px "JetBrains Mono",monospace;color:var(--acc);letter-spacing:.06em}.ticket .tt{font:700 20px "Inter",sans-serif;color:var(--text-strong)}
+.ticket .tm{margin-left:auto;font-size:13.5px;color:var(--muted)}
+.ticket .tb{padding:4px 20px 14px}.ticket h4{margin-top:18px}
+ul.ac li::marker{content:"☐  ";color:var(--acc)}
+.keybox{border-left:4px solid var(--teal);padding:2px 0 2px 16px;margin:18px 0}
+svg text{font-family:"Inter",sans-serif}
+.note{font-size:14.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01 Tickets key</span></div>
+  <nav class="docnav" aria-label="Phase 01 outputs"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a href="p01-drills.html"><span class="n">DR</span><span class="t">Drills</span></a><a href="p01-cheat-sheet.html"><span class="n">CS</span><span class="t">Cheat sheet</span></a><a href="p01-reference.html"><span class="n">RF</span><span class="t">Reference</span></a><a href="p01-labs.html"><span class="n">LB</span><span class="t">Labs</span></a><a href="p01-tickets.html"><span class="n">TK</span><span class="t">Tickets</span></a><a href="p01-critiques.html"><span class="n">CR</span><span class="t">Critique</span></a><a href="p01-interrogations.html"><span class="n">IN</span><span class="t">Interrogations</span></a><a href="p01-whiteboards.html"><span class="n">WB</span><span class="t">Whiteboard</span></a><a href="p01-breakfix.html"><span class="n">BF</span><span class="t">Break-fix</span></a><a href="p01-exit.html"><span class="n">EX</span><span class="t">Exit</span></a><a href="p01-capstone.html"><span class="n">CP</span><span class="t">Capstone</span></a></nav>
+  <button class="iconbtn" id="themebtn" type="button" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Tickets"><a href="#k101" style="--h:198"><span class="no">101</span>Context</a><a href="#k102" style="--h:198"><span class="no">102</span>Address plan</a><a href="#k103" style="--h:198"><span class="no">103</span>Edge</a></nav>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">Phase 01 · Unguided tickets · Answer key</div>
+  <h1><span class="grad">Phase 01 tickets: key</span></h1>
+  <div class="meta"><span class="pill">RVW-101 to RVW-103</span><span class="pill">Reference answers, checklists, pitfalls, rubrics</span><span class="pill">File <b>p01-tickets-key.html</b></span></div>
+</div>
+<div class="content">
+<div class="panel"><p>One good approach to each ticket, with a checklist mapped to its acceptance criteria, the common pitfalls and a self-marking rubric. Open it only after your own answer is finished and checked. Other answers can be just as good: judge yours by the acceptance criteria and the rubric, not by how closely it matches this one. Each reference answer was reviewed against the phase flaw catalogue as if it were a critique artefact, and the findings are noted under it.</p>
+<div class="tw"><table><thead><tr><th>Rubric score per criterion</th><th>Meaning</th></tr></thead><tbody><tr><td>2</td><td>Met, and a reviewer could verify it without asking you anything</td></tr><tr><td>1</td><td>Met, but a reviewer would need to ask, or one item is missing</td></tr><tr><td>0</td><td>Not met</td></tr></tbody></table></div>
+<p>A ticket passes when no criterion scores 0 and the total is at least three-quarters of the maximum.</p></div>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">RVW-101</div><h2 id="k101">Current-state context</h2><p class="tagline">One diagram and one page that a newcomer can explain the estate from</p></div><figure class="diagram" style="margin:20px 0;padding:14px;border:1px solid var(--border);border-radius:14px;background:var(--surface)"><svg viewBox="0 0 980 520" role="img" aria-labelledby="ctx-t ctx-d" style="width:100%;height:auto">
+<title id="ctx-t">RVW current-state context</title><desc id="ctx-d">Users on the left: customers, staff at head office and depots, field engineers, contractors and the billing partner. In the middle: the internet edge with the public names, the provider WAN joining head office, data centre and depots, and the OT network behind a historian DMZ. On the right: Azure UK South hub and spokes, reached by ExpressRoute with VPN backup, the planned UK West region, the AWS accounts not yet connected, and SaaS services.</desc>
+<style>.b{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}.a{fill:hsl(198 60% 50% / .14);stroke:hsl(198 var(--sat) var(--light));stroke-width:1.5}.v{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}.t{fill:var(--text);font-size:13px}.m{fill:var(--muted);font-size:11.5px}.h{fill:var(--text-strong);font-size:14px;font-weight:700}.l{stroke:var(--faint);stroke-width:1.4;fill:none}.d{stroke-dasharray:5 4}</style>
+<rect class="b" x="10" y="20" width="190" height="480" rx="12"/><text class="h" x="24" y="44">Users</text>
+<text class="t" x="24" y="72">Customers (≈1.9 m)</text><text class="m" x="24" y="88">web, portal, contact centre</text>
+<text class="t" x="24" y="122">Office staff</text><text class="m" x="24" y="138">head office, remote VPN</text>
+<text class="t" x="24" y="172">Contact centre</text><text class="m" x="24" y="188">Salesforce, billing</text>
+<text class="t" x="24" y="222">Field engineers</text><text class="m" x="24" y="238">depots, vans, scheduling</text>
+<text class="t" x="24" y="272">Contractors (3)</text><text class="m" x="24" y="288">receive work orders</text>
+<text class="t" x="24" y="322">Billing partner</text><text class="m" x="24" y="338">system to system, API</text>
+<text class="t" x="24" y="372">OT engineers</text><text class="m" x="24" y="388">treatment works</text>
+<rect class="a" x="240" y="20" width="230" height="150" rx="12"/><text class="h" x="254" y="44">Internet edge</text>
+<text class="m" x="254" y="66">ribblevalewater.example (public DNS)</text><text class="m" x="254" y="84">apex + www: website</text><text class="m" x="254" y="102">account: customer portal</text><text class="m" x="254" y="120">status: provider-run · mail: M365</text><text class="m" x="254" y="138">campaign: left over (dangling?)</text><text class="m" x="254" y="156">meter-reading API (billing partner)</text>
+<rect class="b" x="240" y="190" width="230" height="170" rx="12"/><text class="h" x="254" y="214">Provider WAN · 10.0.0.0/12</text>
+<text class="t" x="254" y="240">Head office + contact centre</text><text class="t" x="254" y="264">Data centre</text><text class="m" x="254" y="280">Oracle scheduling 172.19.40.12</text><text class="m" x="254" y="296">old SAP billing, file transfers</text><text class="t" x="254" y="322">Depots</text><text class="m" x="254" y="340">build agents run Docker defaults</text>
+<rect class="v" x="240" y="380" width="230" height="120" rx="12"/><text class="h" x="254" y="404">OT at treatment works</text><text class="m" x="254" y="426">control networks: not routed</text><text class="m" x="254" y="444">historian DMZ 192.168.50.0/24</text><text class="m" x="254" y="462">read-only publish</text><text class="m" x="254" y="480">outstations: carrier 100.64.0.0/20</text>
+<rect class="a" x="530" y="20" width="270" height="250" rx="12"/><text class="h" x="544" y="44">Azure UK South · 10.40.0.0/16</text>
+<text class="t" x="544" y="70">Hub 10.40.0.0/22</text><text class="m" x="544" y="86">firewall 10.40.0.4 · gateways · Bastion</text><text class="m" x="544" y="102">DNS resolver inbound 10.40.3.4</text>
+<text class="t" x="544" y="130">Spokes (peered to hub)</text><text class="m" x="544" y="146">meter data 10.40.16.0/22</text><text class="m" x="544" y="162">billing 10.40.20.0/23</text><text class="m" x="544" y="178">leakage 10.40.24.0/22</text><text class="m" x="544" y="194">test 10.40.128.0/22</text>
+<text class="m" x="544" y="222">open: analytics VNet 10.8.0.0/16</text><text class="m" x="544" y="238">sits inside on-premises range</text><text class="m" x="544" y="254">open: supplier presents 10.40.64.0/20</text>
+<rect class="b d" x="530" y="290" width="270" height="70" rx="12"/><text class="h" x="544" y="314">Azure UK West (planned)</text><text class="m" x="544" y="334">recovery region; UK residency</text><text class="m" x="544" y="350">≈7 ms from UK South</text>
+<rect class="b d" x="530" y="380" width="270" height="120" rx="12"/><text class="h" x="544" y="404">AWS (acquired, not connected)</text><text class="m" x="544" y="426">prod and dev accounts</text><text class="m" x="544" y="444">both default VPC 172.31.0.0/16</text><text class="m" x="544" y="462">open: what runs there, who owns it</text>
+<rect class="b" x="840" y="20" width="130" height="250" rx="12"/><text class="h" x="852" y="44">SaaS</text><text class="m" x="852" y="70">SAP S/4HANA</text><text class="m" x="852" y="92">Salesforce</text><text class="m" x="852" y="114">Workday</text><text class="m" x="852" y="136">ServiceNow</text><text class="m" x="852" y="158">Microsoft 365</text><text class="m" x="852" y="190">reached over</text><text class="m" x="852" y="206">the internet</text>
+<path class="l" d="M200 80 H240"/><path class="l" d="M200 230 H240"/><path class="l" d="M200 380 H240"/>
+<path class="l" d="M470 270 H500 V150 H530"/><text class="m" x="534" y="284">ExpressRoute 500 Mbps + VPN backup</text>
+<path class="l" d="M470 95 H530"/><text class="m" x="474" y="88">API</text>
+<path class="l d" d="M800 325 H815 V150 H800"/>
+<path class="l" d="M800 140 H840"/></svg><figcaption style="font-size:14px;color:var(--muted);text-align:center">Reference context diagram. Dashed boxes and lines are planned or unconnected. Notice that every open question sits on the diagram where it applies.</figcaption></figure><div class="code"><div class="code-head"><span>rvw-101-context.md · reference notes</span><span class="lang">markdown</span><button class="copy" type="button">Copy</button></div><pre><code># RVW current-state context (RVW-101) · December 2026
+
+## Who uses it
+- Customers (about 1.9 million): website and account portal over the internet; contact centre by phone.
+- Staff (about 2,400): head office and contact centre on the WAN; remote staff by remote-access VPN; field engineers from depots and vans using the legacy scheduling system.
+- Three contractors receive work orders (today by nightly file transfer). The billing partner calls the meter-reading API.
+
+## Sites and networks
+- Head office (with the contact centre and the data centre) and the depots are on a provider-managed WAN, addressed from 10.0.0.0/12.
+- The data centre connects to Azure UK South by 500 Mbps ExpressRoute, with a site-to-site VPN as backup.
+- Treatment works run OT control networks that are not routed to IT; telemetry is published read-only through a historian in a DMZ (192.168.50.0/24). Outstations report over a mobile operator&#x27;s private network (100.64.0.0/20).
+
+## Clouds
+- Azure UK South: hub (firewall 10.40.0.4, DNS resolver inbound 10.40.3.4) and spokes for meter data, billing, leakage analytics and test. UK West is planned as the recovery region (UK residency).
+- AWS: two accounts from an acquired metering contractor, both on the default VPC 172.31.0.0/16; not connected.
+- SaaS over the internet: SAP S/4HANA, Salesforce, Workday, ServiceNow, Microsoft 365.
+
+## Public web estate (ribblevalewater.example)
+- Apex and www: website. account: customer portal. status: provider-run status page. Mail: Microsoft 365. campaign: left from last winter. Certificates: DigiCert.
+
+## Assumptions
+- The legacy scheduling database&#x27;s 172.19.40.12 is in the data centre and outside 10.0.0.0/12.
+- The meter-reading API is published from the meter-data spoke.
+
+## Open questions and contradictions
+1. azure-analytics (10.8.0.0/16) is inside the on-premises range 10.0.0.0/12.
+2. Both AWS accounts use 172.31.0.0/16: they cannot both be connected as they are.
+3. The supplier presents 10.40.64.0/20, inside RVW&#x27;s Azure UK South range.
+4. Build agents&#x27; Docker defaults take 172.17–172.20/16 by default; 172.19.0.0/16 would capture the scheduling database.
+5. campaign: what serves it now? If nothing, the name may be dangling.
+6. What runs in AWS, and who owns it?</code></pre></div>
+<h3 id="k101-check">Checklist against the acceptance criteria</h3><div class="tw"><table><thead><tr><th>Criterion</th><th>Look for</th></tr></thead><tbody>
+<tr><td>Another learner can explain the estate</td><td>Ask someone to talk through users, sites, clouds and public names from your document alone, then note every question they had to ask you.</td></tr>
+<tr><td>Diagram and notes agree</td><td>Tick each box on the diagram against the notes, then each line of the notes against the diagram.</td></tr>
+<tr><td>Notes on one page</td><td>One printed page at normal type size.</td></tr>
+<tr><td>Assumptions and open questions listed</td><td>At least the four address conflicts and the campaign name; each marked as open.</td></tr>
+</tbody></table></div>
+<h3 id="k101-pitfalls">Common pitfalls</h3><ul><li>Drawing systems but not people: the ticket asks who uses the estate and how they reach it.</li><li>Leaving OT off, or drawing it connected to IT like any other network. The point is that it is separate and publishes one way.</li><li>Copying the inherited register as fact, without marking its contradictions.</li><li>A diagram as an image file only. A text-based source is what lets it be reviewed and versioned.</li><li>Notes that repeat the context pack instead of saying how the parts connect.</li></ul>
+<h3 id="k101-rubric">Rubric</h3><div class="tw"><table><thead><tr><th>Criterion</th><th>Max</th></tr></thead><tbody><tr><td>Explainable by another learner</td><td>2</td></tr><tr><td>Diagram and notes consistent</td><td>2</td></tr><tr><td>One page</td><td>2</td></tr><tr><td>Assumptions and open questions</td><td>2</td></tr><tr><td><strong>Pass</strong></td><td>at least 6 of 8, no zero</td></tr></tbody></table></div>
+<p class="note"><b>Flaw-catalogue review:</b> the first draft drew the AWS accounts linked to the hub, which contradicted the context (not connected); it is dashed now. It also left out the outstations' carrier range, an unstated assumption that would have hidden RVW-102's 100.64 constraint.</p></section>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">RVW-102</div><h2 id="k102">Address plan</h2><p class="tagline">One register, one owner, nothing that may connect overlapping</p></div>
+<h3 id="k102-top">Top-level allocation</h3><div class="tw"><table><thead><tr><th>Block</th><th>Prefix</th><th>Size</th><th>Reasoning</th></tr></thead><tbody>
+<tr><td>On-premises</td><td><code>10.0.0.0/12</code></td><td>1,048,576</td><td>Kept: every site already lives here. 10.8.0.0/16 is withdrawn from the proposed analytics VNet and stays on-premises.</td></tr>
+<tr><td>Azure UK South</td><td><code>10.40.0.0/16</code></td><td>65,536</td><td>Kept, with its existing hub and spokes; production /17 and non-production /17.</td></tr>
+<tr><td>Azure UK West</td><td><code>10.41.0.0/16</code></td><td>65,536</td><td>The next /16, laid out like UK South so a spoke and its recovery copy differ only in the second octet (10.40.16.0/22 ↔ 10.41.16.0/22).</td></tr>
+<tr><td>Future Azure regions</td><td><code>10.42.0.0/15</code></td><td>131,072</td><td>Held empty, so Azure stays summarisable as 10.40.0.0/14.</td></tr>
+<tr><td>AWS</td><td><code>10.44.0.0/16</code></td><td>65,536</td><td>New VPCs: production 10.44.0.0/20, development 10.44.16.0/20. Workloads move from the two 172.31.0.0/16 default VPCs, which are never routed to RVW.</td></tr>
+<tr><td>Supplier translation</td><td><code>10.45.0.0/20</code></td><td>4,096</td><td>The supplier's 10.40.64.0/20 is translated to this range on the VPN gateway (NAT rules need VpnGw2AZ or above, about £183.74 a month more than VpnGw1AZ). RVW routes never contain 10.40.64.0/20.</td></tr>
+<tr><td>Remote-access VPN clients</td><td><code>10.46.0.0/20</code></td><td>4,096</td><td>Registered so client pools never collide with sites; 192.168.x is avoided because home networks use it.</td></tr>
+<tr><td>Container hosts</td><td><code>10.47.0.0/16</code></td><td>65,536</td><td>Set in every Docker host's <code>default-address-pools</code> and <code>bip</code>; never routed. Docker's defaults would take 172.19.0.0/16 and capture the scheduling database.</td></tr>
+<tr><td>Legacy data-centre segment</td><td><code>172.19.0.0/16</code></td><td>65,536</td><td>Registered as it is; it holds the scheduling database until that is replaced (P08).</td></tr>
+<tr><td>OT historian DMZ</td><td><code>192.168.50.0/24</code></td><td>256</td><td>Registered; the OT networks behind it are not routed and not planned here.</td></tr>
+<tr><td>Carrier outstation pool</td><td><code>100.64.0.0/20</code> (received)</td><td>4,096</td><td>Not RVW's to assign, but traffic arrives from it, so 100.64.0.0/10 is never used in RVW's own plan.</td></tr>
+</tbody></table></div>
+<h3 id="k102-reg">The register, checked</h3>
+<div class="code"><div class="code-head"><span>rvw-102-register.csv · reference plan</span><span class="lang">csv</span><button class="copy" type="button">Copy</button></div><pre><code>name,prefix,parent,reserved,need
+rvw-onprem,10.0.0.0/12,,,
+rvw-azure-uksouth,10.40.0.0/16,,,
+rvw-azure-ukwest,10.41.0.0/16,,,
+rvw-azure-future,10.42.0.0/15,,,
+rvw-aws,10.44.0.0/16,,,
+rvw-supplier-nat,10.45.0.0/20,,,
+rvw-remote-vpn,10.46.0.0/20,,,
+rvw-container-hosts,10.47.0.0/16,,,
+legacy-dc-segment,172.19.0.0/16,,,
+ot-historian-dmz,192.168.50.0/24,,,
+uks-prod,10.40.0.0/17,rvw-azure-uksouth,,
+uks-nonprod,10.40.128.0/17,rvw-azure-uksouth,,
+ukw-prod,10.41.0.0/17,rvw-azure-ukwest,,
+ukw-nonprod,10.41.128.0/17,rvw-azure-ukwest,,
+aws-prod,10.44.0.0/20,rvw-aws,,
+aws-dev,10.44.16.0/20,rvw-aws,,
+uks-hub,10.40.0.0/22,uks-prod,,
+uks-meter-data,10.40.16.0/22,uks-prod,,
+uks-billing,10.40.20.0/23,uks-prod,,
+uks-leakage,10.40.24.0/22,uks-prod,,
+uks-portal,10.40.28.0/22,uks-prod,,
+uks-test,10.40.128.0/22,uks-nonprod,,
+ukw-hub,10.41.0.0/22,ukw-prod,,
+ukw-meter-data-dr,10.41.16.0/22,ukw-prod,,
+ukw-portal-dr,10.41.28.0/22,ukw-prod,,
+</code></pre></div>
+<div class="code"><div class="code-head"><span>plan_check.py on the reference plan · Python 3.13 · run 6 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code>$ python3 plan_check.py rvw-102-register.csv; echo &quot;exit code $?&quot;
+25 entries checked, 0 problem(s)
+exit code 0</code></pre></div>
+<p>The checker compares ranges at the same level. It cannot see ranges RVW receives but does not own, so those were checked separately: none of the top-level blocks overlaps 172.31.0.0/16, 100.64.0.0/20, Docker's 172.17.0.0/16, or the common home ranges 192.168.0.0/23. As the plan intends, only <code>rvw-azure-uksouth</code> overlaps the supplier's 10.40.64.0/20, and the translation removes that overlap.</p>
+<h3 id="k102-growth">Growth headroom</h3><div class="tw"><table><thead><tr><th>Level</th><th>Used</th><th>Free</th></tr></thead><tbody>
+<tr><td>UK South production 10.40.0.0/17</td><td>4,608 (hub, four spokes incl. the portal from lab 2)</td><td>85.9%: 27 free /22s</td></tr>
+<tr><td>UK South non-production 10.40.128.0/17</td><td>1,024 (test)</td><td>96.9%: 31 free /22s</td></tr>
+<tr><td>UK West production 10.41.0.0/17</td><td>3,072 (hub, two recovery spokes)</td><td>90.6%: 29 free /22s</td></tr>
+<tr><td>UK West non-production 10.41.128.0/17</td><td>0</td><td>100%</td></tr>
+<tr><td>AWS 10.44.0.0/16</td><td>8,192 (two /20 VPCs)</td><td>87.5%: 56 free /22s</td></tr>
+<tr><td>Azure overall 10.40.0.0/14</td><td>two regions</td><td>two more regions fit in 10.42.0.0/15</td></tr></tbody></table></div>
+<h3 id="k102-inherited">What happens to each inherited problem</h3><div class="tw"><table><thead><tr><th>Problem</th><th>Decision</th></tr></thead><tbody>
+<tr><td>azure-analytics 10.8.0.0/16 inside 10.0.0.0/12</td><td>Not built there. Analytics becomes a spoke in 10.40.0.0/17 (it is not built yet, so the change costs nothing).</td></tr>
+<tr><td>Two AWS accounts on 172.31.0.0/16</td><td>New VPCs in 10.44.0.0/16; migrate, then delete the defaults. If a connection is needed before migration, NAT at one boundary, recorded as temporary.</td></tr>
+<tr><td>Supplier inside 10.40.0.0/16</td><td>Translate at the VPN gateway to 10.45.0.0/20; ask the supplier for a non-overlapping range at contract renewal.</td></tr>
+<tr><td>Docker defaults capture 172.19.x</td><td>default-address-pools 10.47.0.0/16 on every container host, enforced by the build image.</td></tr></tbody></table></div>
+<h3 id="k102-adr">One decision record, as an example</h3>
+<div class="code"><div class="code-head"><span>ADR-P01-002 · AWS addressing · reference</span><span class="lang">markdown</span><button class="copy" type="button">Copy</button></div><pre><code># ADR-P01-002: Re-address the AWS estate into 10.44.0.0/16
+Status: Proposed · Date: December 2026
+Context: Both acquired accounts use the default VPC 172.31.0.0/16; they must reach RVW&#x27;s Azure hub and each other.
+Options: (a) peer as they are — impossible, identical ranges; (b) NAT at each boundary — works, but every flow is translated and logs lose the real source;
+  (c) new VPCs in a registered range and migrate — one-off effort, clean routing.
+Decision: (c). Production 10.44.0.0/20, development 10.44.16.0/20; (b) only as a recorded, time-limited bridge.
+Consequences: migration effort per workload; 10.44.0.0/16 reserved in the register; default VPCs deleted after migration.</code></pre></div>
+<h3 id="k102-check">Checklist against the acceptance criteria</h3><div class="tw"><table><thead><tr><th>Criterion</th><th>Look for</th></tr></thead><tbody>
+<tr><td>No overlaps, repeatably checked</td><td>A register file and a script (P01-T06's checker or your own) with its output and exit code 0; received and software-chosen ranges checked too.</td></tr>
+<tr><td>Headroom stated</td><td>A figure for each region and environment, in addresses or /22s.</td></tr>
+<tr><td>Reasoning recorded</td><td>Each top-level block has a reason; every inherited problem has a decision; decision records for the AWS and supplier choices.</td></tr></tbody></table></div>
+<h3 id="k102-pitfalls">Common pitfalls</h3><ul><li>Planning only what RVW assigns, and forgetting what it receives: the carrier pool, the supplier, home networks behind the VPN, Docker's defaults.</li><li>Choosing 100.64.0.0/10 for Azure because "nobody uses it": the outstations do.</li><li>A /16 per spoke: four regions of that exhaust 10.0.0.0/8 quickly (P01-T06 anti-patterns).</li><li>Giving UK West a layout unrelated to UK South, so recovery copies cannot be matched by eye or summarised.</li><li>Treating "peer the AWS accounts" as possible.</li><li>A plan with no check a reviewer can repeat.</li></ul>
+<h3 id="k102-rubric">Rubric</h3><div class="tw"><table><thead><tr><th>Criterion</th><th>Max</th></tr></thead><tbody><tr><td>No overlaps, shown by a check</td><td>2</td></tr><tr><td>Received and software-chosen ranges handled</td><td>2</td></tr><tr><td>Headroom stated per level</td><td>2</td></tr><tr><td>Reasoning and inherited problems resolved</td><td>2</td></tr><tr><td><strong>Pass</strong></td><td>at least 6 of 8, no zero</td></tr></tbody></table></div>
+<p class="note"><b>Flaw-catalogue review:</b> the first draft gave AWS 10.44.0.0/20 and 10.44.16.0/20 without saying what happens to the default VPCs (an unstated assumption); the migration and NAT bridge are now explicit. The VPN gateway SKU needed for NAT was a cost blind spot; the +£183.74 a month (register, 5 Dec 2026, illustrative) is now stated.</p></section>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">RVW-103</div><h2 id="k103">Edge description</h2><p class="tagline">One page, each line a single checkable statement</p></div>
+<p>This reference follows the edge design RVW approved in P01-T14 (<a href="p01-t14-load-balancers-proxies-cdns-and-wafs.html#ex-edge">Section 04</a>, option A) and the DNS design from P01-T11.</p>
+<div class="code"><div class="code-head"><span>rvw-103-edge.md · reference edge description</span><span class="lang">markdown</span><button class="copy" type="button">Copy</button></div><pre><code>| # | Area | Statement (each line testable) | How failure is detected |
+|---|------|--------------------------------|------------------------|
+| D1 | DNS | Zone ribblevalewater.example hosted in Azure DNS; changes only through the pipeline, never in the portal | Pipeline diff review; zone export compared daily |
+| D2 | DNS | Apex: alias record to the Front Door endpoint; www and account: CNAME to the Front Door endpoint | Synthetic check resolves each name from outside Azure every 5 min |
+| D3 | DNS | TTL 3,600 s normally; lowered to 300 s at least one hour before any planned change, raised after | Change template includes the TTL step |
+| D4 | DNS | CAA: 0 issue &quot;digicert.com&quot; (Front Door managed certificates are issued through DigiCert) | Issuance failure alert from Front Door |
+| D5 | DNS | campaign removed (nothing serves it); every retired service&#x27;s records removed in the same change | Monthly scan for CNAMEs whose targets do not resolve |
+| C1 | Certificates | Front Door managed certificates for apex, www and account; minimum TLS 1.2 | Probe reports days to expiry of the certificate actually served; alert below 30 days |
+| C2 | Certificates | Front Door rotates managed certificates within 45 days of expiry, provided each CNAME points directly at the endpoint; the apex may need ownership revalidated | Same probe; Front Door domain validation state checked weekly |
+| C3 | Certificates | Origin traffic stays on Private Link; the origin&#x27;s certificate comes from Key Vault, renewed by policy at 60% of lifetime | Key Vault near-expiry event to the operations queue |
+| L1 | Load balancing | Azure Front Door Premium, origin group with one origin: the internal Standard Load Balancer, reached over Private Link (UK South) | Front Door origin health metric; alert when below 100% |
+| L2 | Load balancing | Front Door probe HEAD /ready over HTTPS every 30 s; internal LB probe HTTP /ready every 5 s (an HTTP probe marks a server down on its first non-200 answer) | Load balancer health probe status metric |
+| L3 | Load balancing | /ready tests the server itself, not the shared database | Reviewed in code review; game day each quarter |
+| L4 | Load balancing | Timeouts: API 20 s &lt; Front Door origin response timeout 30 s | Front Door 504 rate alert |
+| L5 | Load balancing | The origin has no public address; NSG allows only the Private Link NAT subnet to the LB frontend | Azure Policy denies public IPs in the spoke |
+| W1 | WAF | Front Door WAF policy, Microsoft_DefaultRuleSet 2.1, paranoia level 1 | WAF log to Log Analytics |
+| W2 | WAF | Detection mode for 14 days of real traffic, then prevention | Change record; block-rate dashboard |
+| W3 | WAF | Rate limit: /api/* 300 requests a minute per client address, block | Rate-limit hits alert above baseline |
+| W4 | WAF | Exclusions only by named rule and named field, each with an owner and review date | Exclusion list reviewed monthly |
+| W5 | WAF | Not covered: business-logic abuse, stolen credentials, layer 3–4 floods beyond Front Door&#x27;s built-in protection | Listed as residual risks in the threat model (P05) |
+| K1 | Caching | /assets/*: 1 year, versioned file names; /tariffs: public, max-age=300; /status: max-age=30, serve stale on origin error | Cache hit ratio on the Front Door dashboard |
+| K2 | Caching | /account/*, /api/*: private, no-store from the origin; never cached | Test request checks the Cache-Control header in the pipeline |
+| £ | Cost | About £489 a month at 30 million requests and 3,000 GB delivered: Front Door Premium £251.63 base + usage + internal LB £13.94 (Dec 2026, illustrative, excl. VAT) | Monthly cost review |</code></pre></div>
+<h3 id="k103-alt">Acceptable alternatives</h3><ul><li><strong>Application Gateway WAF v2 as the only edge</strong> (option C, about £485 a month): acceptable if no caching or global edge is wanted, but the gateway becomes the public entry and needs its own DDoS and certificate handling.</li><li><strong>Front Door Standard + Application Gateway WAF v2</strong> (option B, about £528): acceptable, with the gateway's public address filtered to Front Door's service tag and checked for <code>X-Azure-FDID</code>.</li><li>Not acceptable: two WAFs in series (option D) without a stated reason, or any origin reachable around the edge.</li></ul>
+<h3 id="k103-check">Checklist against the acceptance criteria</h3><div class="tw"><table><thead><tr><th>Criterion</th><th>Look for</th></tr></thead><tbody>
+<tr><td>One page, line by line</td><td>Numbered rows; no paragraph says two things.</td></tr>
+<tr><td>Real products and settings with values</td><td>Every product, rule set, timeout and TTL exists and has a number.</td></tr>
+<tr><td>Failure detection in every area</td><td>A detection column, or equivalent, for DNS, certificates, load balancing and WAF.</td></tr></tbody></table></div>
+<h3 id="k103-pitfalls">Common pitfalls</h3><ul><li>A CNAME at the apex (not allowed; use an alias record).</li><li>"Certificates are auto-renewed" with no check of the certificate actually served, and no note of the CNAME condition for Front Door's rotation.</li><li>A CAA record that leaves out the CA the edge actually uses, so renewals fail.</li><li>A health check on the shared database, which empties the pool when the database blips.</li><li>An inner timeout longer than the edge's, so customers get 504s for work that then completes.</li><li>Personal pages cacheable at the edge.</li><li>A WAF with no detection period and no exclusion process, or a claim that it stops everything.</li><li>No cost, or a cost in dollars.</li></ul>
+<h3 id="k103-rubric">Rubric</h3><div class="tw"><table><thead><tr><th>Criterion</th><th>Max</th></tr></thead><tbody><tr><td>One page, checkable line by line</td><td>2</td></tr><tr><td>Real products and values</td><td>2</td></tr><tr><td>Detection in all four areas</td><td>2</td></tr><tr><td>Caching and cost stated</td><td>2</td></tr><tr><td><strong>Pass</strong></td><td>at least 6 of 8, no zero</td></tr></tbody></table></div>
+<p class="note"><b>Flaw-catalogue review:</b> the first draft said "certificates renew automatically" (a vendor claim stated as universal); C2 now states Front Door's 45-day rotation and its CNAME condition. It also had no line for what the WAF misses (a missing failure mode); W5 was added. Interrogation questions in <a href="p01-interrogations.html">p01-interrogations.html</a> start from this design.</p></section>
+</div>
+<div class="foot"><span>Solution Architecture · AI &amp; Integration · Phase 01 — Computing, Networks and the Web</span><span><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web">Phase overview</a> · <a href="p01-t15-a-web-request-end-to-end.html">Last topic: P01-T15</a></span></div>
+</main>
+<script>(function(){var root=document.documentElement;
+try{var t=localStorage.getItem('plan-theme');if(t)root.setAttribute('data-theme',t);}catch(e){}
+function lab(){var b=document.getElementById('themebtn');if(b)b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+document.addEventListener('DOMContentLoaded',function(){lab();
+document.getElementById('themebtn').addEventListener('click',function(){var n=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',n);try{localStorage.setItem('plan-theme',n);}catch(e){}lab();});
+var st=document.querySelector('.stick');function sh(){root.style.setProperty('--stickh',st.offsetHeight+'px');}sh();window.addEventListener('resize',sh);
+var bar=document.getElementById('progress');window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+document.querySelectorAll('.toggle-btn[aria-controls]').forEach(function(b){var s=b.textContent,p=document.getElementById(b.getAttribute('aria-controls'));if(!p)return;
+ b.addEventListener('click',function(){var o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',o?'false':'true');p.hidden=o;b.textContent=o?s:s.replace(/^Show/,'Hide');});});
+document.querySelectorAll('.code .copy').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.code').querySelector('pre').innerText;
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);},function(){});});});
+window.addEventListener('beforeprint',function(){document.querySelectorAll('.reveal[hidden]').forEach(function(p){p.dataset.wh='1';p.hidden=false;});});
+window.addEventListener('afterprint',function(){document.querySelectorAll('.reveal[data-wh]').forEach(function(p){p.hidden=true;delete p.dataset.wh;});});
+});})();</script>
+
+</body>
+</html>

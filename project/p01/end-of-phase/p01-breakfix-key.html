@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Break-fix key — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Phase 01 · Break-fix key">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:880px;margin:0 auto}
+
+/* hero */
+.hero{max-width:880px;margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.hero .sub{font-size:19px;color:var(--muted);max-width:640px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:880px;margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+
+
+
+:root{--page-w:1100px}
+.content,.hero,.foot{max-width:var(--page-w)}
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc)}
+.callout{--ch:198;margin:22px 0;padding:14px 18px 12px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)))}
+.callout .clabel{font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:6px}
+.callout p:last-child{margin-bottom:0}.callout.pro{--ch:172}.callout.warn{--ch:14}.callout.scen{--ch:205}
+.code{margin:18px 0 22px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.reveal[hidden]{display:none}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+[hidden]{display:none!important}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+@media print{.toggle-btn,.code-head .copy{display:none}.reveal[hidden]{display:block!important}}
+
+.card{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:14px 18px;margin:14px 0}.ch{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sid{font:700 13px "JetBrains Mono",monospace;color:var(--acc);letter-spacing:.06em}.tb{font:600 12.5px "JetBrains Mono",monospace;color:var(--muted)}
+.qa{margin:6px 0}.ans{margin:6px 0 0 6px;padding:8px 12px;border-left:3px solid var(--teal);background:var(--teal-bg);border-radius:6px}.note{font-size:14.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01 Break-fix key</span></div>
+  <nav class="docnav" aria-label="Phase 01 outputs"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a href="p01-drills.html"><span class="n">DR</span><span class="t">Drills</span></a><a href="p01-cheat-sheet.html"><span class="n">CS</span><span class="t">Cheat sheet</span></a><a href="p01-reference.html"><span class="n">RF</span><span class="t">Reference</span></a><a href="p01-labs.html"><span class="n">LB</span><span class="t">Labs</span></a><a href="p01-tickets.html"><span class="n">TK</span><span class="t">Tickets</span></a><a href="p01-critiques.html"><span class="n">CR</span><span class="t">Critique</span></a><a href="p01-interrogations.html"><span class="n">IN</span><span class="t">Interrogations</span></a><a href="p01-whiteboards.html"><span class="n">WB</span><span class="t">Whiteboard</span></a><a href="p01-breakfix.html"><span class="n">BF</span><span class="t">Break-fix</span></a><a href="p01-exit.html"><span class="n">EX</span><span class="t">Exit</span></a><a href="p01-capstone.html"><span class="n">CP</span><span class="t">Capstone</span></a></nav>
+  <button class="iconbtn" id="themebtn" type="button" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">Phase 01 · Break-fix · Key</div>
+  <h1><span class="grad">Break-fix: key</span></h1>
+  <div class="meta"><span class="pill">Captured evidence</span><span class="pill">Discrimination matrix</span><span class="pill">Tested fixes</span><span class="pill">File <b>p01-breakfix-key.html</b></span></div>
+</div>
+<div class="content">
+<div class="panel"><p>Open only after your note. Each scenario gives the cause, the evidence as captured from the lab on 6 December 2026 (curl 8.18.0, OpenSSL 3.5.5, nginx 1.28.3, iptables 1.8.11), the check that tells it apart from its look-alikes, the fix and a prevention. Every break and reset script was run twice in a row, and every fix below was tested.</p></div>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Matrix</div><h2 id="matrix">Telling the four timeouts apart</h2><p class=tagline>BF1, BF2, BF3 and BF5 all look like a hang to a user</p></div><div class="tw"><table><thead><tr><th></th><th>BF1 route</th><th>BF2 rule</th><th>BF3 DNS</th><th>BF4 cert</th><th>BF5 MTU</th><th>BF6 502</th></tr></thead><tbody><tr><td>curl result</td><td>28, timeout</td><td>28, timeout</td><td>28, timeout</td><td>60, expired (10)</td><td>28, timeout after Client hello</td><td>200 on /, 502 on /api/</td></tr><tr><td>dig portal</td><td>.10</td><td>.10</td><td><strong>.12</strong></td><td>.10</td><td>.10</td><td>.10</td></tr><tr><td>ping 10.40.16.10</td><td>fails</td><td><strong>works</strong></td><td>works</td><td>works</td><td>works (56 bytes); <strong>1,472 DF fails</strong></td><td>works</td></tr><tr><td>tcpdump on bf-edge</td><td><strong>SYNs arrive, no reply</strong></td><td><strong>nothing</strong></td><td>nothing (goes to .12)</td><td>full handshake</td><td>handshake; then the server's 1,448-byte segment is retransmitted</td><td>full handshake</td></tr><tr><td>Firewall counters</td><td>R20 ACCEPT rises</td><td><strong>R20 DROP rises</strong></td><td>policy DROP rises</td><td>normal</td><td><strong>H01 rises</strong></td><td>normal</td></tr></tbody></table></div><p>The order that finds any of them in under five minutes: resolve the name (DNS), then ping (path for small packets), then curl -v (how far the connection gets), then tcpdump on the server (did anything arrive?), then the firewall's counters. This is P01-T09's bottom-up order, starting from the customer's side.</p></section>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Key</div><h2 id="scenarios">Scenario by scenario</h2></div><article class="card" id="k-bf1"><div class="ch"><span class="sid">BF1 · Missing return route</span><span class="tb">See <a href="p01-t07-routing-nat-firewalls-and-segmentation.html#fails">P01-T07</a> · <a href="p01-t09-reading-network-failures.html#fails">P01-T09</a></span></div>
+<p><strong>Cause.</strong> Layer 3 on the server: bf-edge has no route to 10.0.0.0/12 and no default route, so it cannot answer anything from the depot. The SYN arrives; the SYN-ACK is never sent.</p><div class="code"><div class="code-head"><span>Captured evidence (lab, 6 Dec 2026)</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code>$ curl -sS -o /dev/null --max-time 10 https://portal.ribblevalewater.example/
+curl: (28) Connection timed out after 10003 milliseconds
+$ dig +short portal.ribblevalewater.example
+10.40.16.10
+[bf-edge]$ tcpdump -ni eth0 &#x27;tcp port 443&#x27;
+05:14:35.561801 IP 10.4.20.10.51564 &gt; 10.40.16.10.443: Flags [S], seq 4194159326, win 64240, options [mss 1460,sackOK,TS val 857227558 ecr 0,nop,wscale 10], length 0
+05:14:36.584588 IP 10.4.20.10.51564 &gt; 10.40.16.10.443: Flags [S], seq 4194159326, ... length 0
+05:14:37.608603 IP 10.4.20.10.51564 &gt; 10.40.16.10.443: Flags [S], seq 4194159326, ... length 0
+[bf-edge]$ ip route get 10.4.20.10
+RTNETLINK answers: Network is unreachable</code></pre></div>
+<p><strong>Discriminating check.</strong> SYNs arrive at the server and are retransmitted with no SYN-ACK between them (so the firewall passed them: not BF2); DNS gives the inventory address (not BF3); ping also fails (the reply needs the same route), whereas in BF2 ping works.</p><div class="code"><div class="code-head"><span>Fix</span><span class="lang">bash</span><button class="copy" type="button">Copy</button></div><pre><code>ip route replace 10.0.0.0/12 via 10.40.16.254   # on bf-edge</code></pre></div><p><strong>Prevention.</strong> Routes belong in the server build (cloud-init, or the VNet route table in Azure), not typed by hand; a post-change test from each source network, not only from the server&#x27;s own subnet.</p></article><article class="card" id="k-bf2"><div class="ch"><span class="sid">BF2 · Firewall rule changed to drop</span><span class="tb">See <a href="p01-t07-routing-nat-firewalls-and-segmentation.html#fails">P01-T07</a> · <a href="p01-t09-reading-network-failures.html#fails">P01-T09</a></span></div>
+<p><strong>Cause.</strong> Layer 3/4 policy: rule R20 still matches depot-to-portal TCP 443, but its action is DROP. Ping passes because R90 allows ICMP echo.</p><div class="code"><div class="code-head"><span>Captured evidence (lab, 6 Dec 2026)</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code>$ ping -c2 -W2 10.40.16.10
+2 packets transmitted, 2 received, 0% packet loss, time 1006ms
+$ curl ... https://portal.ribblevalewater.example/
+curl: (28) Connection timed out after 10002 milliseconds
+[bf-edge]$ tcpdump -ni eth0 &#x27;tcp port 443&#x27;
+0 packets captured
+[bf-fw]$ iptables -L FORWARD -nv --line-numbers
+num   pkts bytes target     prot opt in     out     source               destination
+4        7   420 DROP       tcp  --  *      *       10.4.20.0/24         10.40.16.10          tcp dpt:443 /* R20-depot-portal-https */</code></pre></div>
+<p><strong>Discriminating check.</strong> Nothing reaches the server (rules out BF1, where SYNs arrive); the DROP counter rises by one per SYN as you retry; the rule register says R20 should ACCEPT.</p><div class="code"><div class="code-head"><span>Fix</span><span class="lang">bash</span><button class="copy" type="button">Copy</button></div><pre><code>iptables -R FORWARD 4 -s 10.4.20.0/24 -d 10.40.16.10 -p tcp --dport 443 -j ACCEPT -m comment --comment R20-depot-portal-https   # on bf-fw; check the number with --line-numbers first</code></pre></div><p><strong>Prevention.</strong> Firewall rules as code with review and a diff against the register; a synthetic TCP 443 test from the depot after every change window. &quot;Ping works&quot; is not a test of TCP 443.</p></article><article class="card" id="k-bf3"><div class="ch"><span class="sid">BF3 · Wrong DNS record</span><span class="tb">See <a href="p01-t11-dns.html#fails">P01-T11</a> · <a href="p01-t09-reading-network-failures.html#fails">P01-T09</a></span></div>
+<p><strong>Cause.</strong> The application layer&#x27;s first step: the authoritative record for portal now says 10.40.16.12, the decommissioned server. The firewall drops the traffic by its default policy (R20 only allows .10), so it times out like BF1 and BF2.</p><div class="code"><div class="code-head"><span>Captured evidence (lab, 6 Dec 2026)</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code>$ dig portal.ribblevalewater.example
+;; ANSWER SECTION:
+portal.ribblevalewater.example.	60 IN	A	10.40.16.12
+$ curl -sS -o /dev/null -w &#x27;code=%{http_code}\n&#x27; --resolve portal.ribblevalewater.example:443:10.40.16.10 https://portal.ribblevalewater.example/
+code=200
+[bf-ns1]$ grep -E &#x27;serial|^portal&#x27; /etc/bind/lab/db.rvw
+                2026120606 ; serial: date plus a two-digit change number
+portal  60 IN A 10.40.16.12</code></pre></div>
+<p><strong>Discriminating check.</strong> The resolved address differs from the inventory, and the same request pinned to the inventory address with --resolve returns 200: the server and the path are fine (rules out BF1 and BF2). Monitoring &quot;by IP address&quot; was green for exactly this reason.</p><div class="code"><div class="code-head"><span>Fix</span><span class="lang">bash</span><button class="copy" type="button">Copy</button></div><pre><code># on bf-ns1: set the portal record back to 10.40.16.10, increase the serial, reload
+sed -i &#x27;s/^portal .*/portal  60 IN A 10.40.16.10/&#x27; /etc/bind/lab/db.rvw
+vi /etc/bind/lab/db.rvw          # serial + 1
+rndc reload ribblevalewater.example</code></pre></div><p><strong>Prevention.</strong> DNS changes through reviewed change (or IaC) with a check against the inventory; monitor by name from the customer&#x27;s side as well as by address; the 60-second TTL means the fix reaches clients within a minute.</p></article><article class="card" id="k-bf4"><div class="ch"><span class="sid">BF4 · Expired certificate</span><span class="tb">See <a href="p01-t13-tls-certificates-and-public-key-cryptography.html#fails">P01-T13</a> · <a href="p01-t09-reading-network-failures.html#fails">P01-T09</a></span></div>
+<p><strong>Cause.</strong> TLS: the edge serves a portal certificate whose notAfter was yesterday. Everything else works: with verification switched off the page returns 200.</p><div class="code"><div class="code-head"><span>Captured evidence (lab, 6 Dec 2026)</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code>$ curl -sS -o /dev/null https://portal.ribblevalewater.example/
+curl: (60) SSL certificate OpenSSL verify result: certificate has expired (10)
+$ echo | openssl s_client -connect portal.ribblevalewater.example:443 -servername portal.ribblevalewater.example 2&gt;/dev/null | openssl x509 -noout -subject -dates
+subject=CN=portal.ribblevalewater.example
+notBefore=Sep  6 00:00:00 2026 GMT
+notAfter=Dec  5 00:00:00 2026 GMT
+$ curl -sSk -o /dev/null -w &#x27;code=%{http_code}\n&#x27; https://portal.ribblevalewater.example/
+code=200</code></pre></div>
+<p><strong>Discriminating check.</strong> Verify result 10 is &quot;certificate has expired&quot; (20 would be an untrusted issuer, and a name mismatch reads &quot;no alternative certificate subject name matches&quot;). The dates come from the certificate actually served, not from a file.</p><div class="code"><div class="code-head"><span>Fix</span><span class="lang">bash</span><button class="copy" type="button">Copy</button></div><pre><code># on bf-edge: serve the current certificate, as a new file, then reload
+cd /etc/nginx/tls &amp;&amp; cp portal-fullchain.crt served.new &amp;&amp; mv served.new served-fullchain.crt
+nginx -s reload</code></pre></div><p><strong>Prevention.</strong> Automated renewal (ACME or Front Door managed certificates) plus a probe of the served certificate that alerts below 30 days. Lab finding: nginx 1.28 kept the old certificate after a reload when the file was overwritten in place in the same second (same inode and modification time); writing a new file and renaming it avoids this.</p></article><article class="card" id="k-bf5"><div class="ch"><span class="sid">BF5 · Reduced MTU</span><span class="tb">See <a href="p01-t08-tcp-udp-ports-latency-and-bandwidth.html#fails">P01-T08</a> · <a href="p01-t09-reading-network-failures.html#fails">P01-T09</a></span></div>
+<p><strong>Cause.</strong> Layer 3 path MTU: the firewall&#x27;s depot-side link is now MTU 1280. Full-size packets cannot cross it, and the &quot;fragmentation needed&quot; messages that would tell the senders are dropped by the hardening rule H01. The TCP handshake (small packets) succeeds; the TLS handshake (large packets) never completes.</p><div class="code"><div class="code-head"><span>Captured evidence (lab, 6 Dec 2026)</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code>$ curl -sSv -o /dev/null --max-time 6 https://portal.ribblevalewater.example/
+*   Trying 10.40.16.10:443...
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+* Connection timed out after 6002 milliseconds
+[bf-edge]$ tcpdump -ni eth0 &#x27;tcp port 443&#x27;
+05:19:59.887222 IP 10.40.16.10.443 &gt; 10.4.20.10.34738: Flags [S.], seq 858299849, ack 3339770072, ...
+05:19:59.896515 IP 10.40.16.10.443 &gt; 10.4.20.10.34738: Flags [.], seq 1:1449, ack 1591, ...
+05:20:00.100467 IP 10.40.16.10.443 &gt; 10.4.20.10.34738: Flags [.], seq 1:1449, ack 1591, ...
+05:20:00.520469 IP 10.40.16.10.443 &gt; 10.4.20.10.34738: Flags [.], seq 1:1449, ack 1591, ...
+05:20:01.352538 IP 10.40.16.10.443 &gt; 10.4.20.10.34738: Flags [.], seq 1:1449, ack 1591, ...
+$ ping -c2 -W2 -M do -s 1252 10.40.16.10
+2 packets transmitted, 2 received, 0% packet loss, time 1012ms
+$ ping -c2 -W2 -M do -s 1472 10.40.16.10
+2 packets transmitted, 0 received, 100% packet loss, time 1009ms
+[bf-fw]$ ip -o link
+eth0@if50: mtu 1280
+eth1@if51: mtu 1500
+[bf-fw]$ iptables -L OUTPUT -nv
+   54 31104 DROP       icmp --  *      *       0.0.0.0/0            0.0.0.0/0            icmptype 3 /* H01-template-no-unreachables */</code></pre></div>
+<p><strong>Discriminating check.</strong> curl got as far as sending the Client hello, so TCP connected (in BF1 and BF2 curl -v stops at &quot;Trying&quot;). On the server, the first full-size segment of its reply (1,448 bytes) is sent again at growing intervals: it never arrives. 1,252 bytes of payload plus 28 bytes of headers = 1,280 passes; 1,472 + 28 = 1,500 fails. H01&#x27;s counter rises as you retry.</p><div class="code"><div class="code-head"><span>Fix</span><span class="lang">bash</span><button class="copy" type="button">Copy</button></div><pre><code>ip link set dev eth0 mtu 1500        # on bf-fw: restore the link (check the depot-side name first)
+# if the smaller MTU is genuine (a tunnel), either of these also fixed it in testing:
+iptables -I OUTPUT 1 -p icmp --icmp-type fragmentation-needed -j ACCEPT
+iptables -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu</code></pre></div><p><strong>Prevention.</strong> Never block ICMP &quot;fragmentation needed&quot; (type 3 code 4); clamp TCP MSS on tunnel and VPN edges; include a full-size don&#x27;t-fragment ping in post-change tests. &quot;Ping works&quot; with default 56-byte pings proves nothing about MTU.</p></article><article class="card" id="k-bf6"><div class="ch"><span class="sid">BF6 · Stopped backend (502)</span><span class="tb">See <a href="p01-t14-load-balancers-proxies-cdns-and-wafs.html#fails">P01-T14</a> · <a href="p01-t15-a-web-request-end-to-end.html#fails">P01-T15</a></span></div>
+<p><strong>Cause.</strong> Application: the account API process has stopped. Its server is up, so the edge&#x27;s connection is refused at once and nginx returns 502. Static pages, which the edge serves itself, still work.</p><div class="code"><div class="code-head"><span>Captured evidence (lab, 6 Dec 2026)</span><span class="lang">text</span><button class="copy" type="button">Copy</button></div><pre><code>$ curl -sS -o /dev/null -w &#x27;code=%{http_code} total=%{time_total}s\n&#x27; https://portal.ribblevalewater.example/
+code=200 total=0.007157s
+$ curl -sS -w &#x27;\ncode=%{http_code} total=%{time_total}s\n&#x27; https://portal.ribblevalewater.example/api/account
+&lt;center&gt;&lt;h1&gt;502 Bad Gateway&lt;/h1&gt;&lt;/center&gt;
+&lt;hr&gt;&lt;center&gt;nginx/1.28.3&lt;/center&gt;
+code=502 total=0.007415s
+[bf-edge]$ tail -1 /var/log/nginx/error.log
+... connect() failed (111: Connection refused) while connecting to upstream, client: 10.4.20.10, ... upstream: &quot;http://10.40.16.20:8080/api/account&quot;
+[bf-app]$ ss -ltn
+LISTEN 0      4096      127.0.0.11:38353      0.0.0.0:*</code></pre></div>
+<p><strong>Discriminating check.</strong> 502 in 7 ms with &quot;Connection refused&quot;: the edge reached the server and nothing was listening. A 504 after about 3 s (the proxy_connect_timeout) would instead mean the server or path is gone. Nothing listens on 8080 (the 127.0.0.11 line is Docker&#x27;s internal DNS).</p><div class="code"><div class="code-head"><span>Fix</span><span class="lang">bash</span><button class="copy" type="button">Copy</button></div><pre><code>nohup python3 /opt/app.py &gt;/dev/null 2&gt;&amp;1 &amp;     # on bf-app (in the lab); in production: systemctl start, then find out why it stopped</code></pre></div><p><strong>Prevention.</strong> Run the API under a supervisor that restarts it (systemd, a container restart policy); load-balancer health probes that take a dead backend out of rotation; an alert on the edge&#x27;s 5xx rate.</p></article></section>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Review</div><h2 id="review">How this key was checked</h2></div><ul><li>Every output above was captured from the lab while that fault was applied. Some lines are omitted and long lines end in "..."; no line is edited.</li><li>Idempotency: each break script run twice then <code>./check.sh</code> (3 of 3 journeys fail for BF1–BF5, 1 of 3 for BF6), each reset run twice then <code>./check.sh</code> (all OK); a reset run with nothing broken exits 0. The randomiser refuses a second fault until <code>./reset-all.sh</code>, honours exclusions, and <code>./reveal.sh</code> reads its record.</li><li>The zip was extracted to an empty folder and run from there: up, break BF3, check, reset, down.</li><li>Flaw-catalogue review: causes stated at the right layer; the "ping works so it's not the network" claims on the BF2 and BF5 cards are deliberate wrong reasoning by a character, and each is rebutted in the key; no figure is estimated.</li></ul></section>
+</div>
+<div class="foot"><span>Solution Architecture · AI &amp; Integration · Phase 01 — Computing, Networks and the Web</span><span><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web">Phase overview</a> · <a href="p01-t15-a-web-request-end-to-end.html">Last topic: P01-T15</a></span></div>
+</main>
+<script>(function(){var root=document.documentElement;
+try{var t=localStorage.getItem('plan-theme');if(t)root.setAttribute('data-theme',t);}catch(e){}
+function lab(){var b=document.getElementById('themebtn');if(b)b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+document.addEventListener('DOMContentLoaded',function(){lab();
+document.getElementById('themebtn').addEventListener('click',function(){var n=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',n);try{localStorage.setItem('plan-theme',n);}catch(e){}lab();});
+var st=document.querySelector('.stick');function sh(){root.style.setProperty('--stickh',st.offsetHeight+'px');}sh();window.addEventListener('resize',sh);
+var bar=document.getElementById('progress');window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+document.querySelectorAll('.toggle-btn[aria-controls]').forEach(function(b){var s=b.textContent,p=document.getElementById(b.getAttribute('aria-controls'));if(!p)return;
+ b.addEventListener('click',function(){var o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',o?'false':'true');p.hidden=o;b.textContent=o?s:s.replace(/^Show/,'Hide');});});
+document.querySelectorAll('.code .copy').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.code').querySelector('pre').innerText;
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);},function(){});});});
+window.addEventListener('beforeprint',function(){document.querySelectorAll('.reveal[hidden]').forEach(function(p){p.dataset.wh='1';p.hidden=false;});});
+window.addEventListener('afterprint',function(){document.querySelectorAll('.reveal[data-wh]').forEach(function(p){p.hidden=true;delete p.dataset.wh;});});
+});})();</script>
+
+</body>
+</html>

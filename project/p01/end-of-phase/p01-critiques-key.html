@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Critique key — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Phase 01 · Critique key">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:880px;margin:0 auto}
+
+/* hero */
+.hero{max-width:880px;margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.hero .sub{font-size:19px;color:var(--muted);max-width:640px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:880px;margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+
+
+
+:root{--page-w:1100px}
+.content,.hero,.foot{max-width:var(--page-w)}
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc)}
+.callout{--ch:198;margin:22px 0;padding:14px 18px 12px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)))}
+.callout .clabel{font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:6px}
+.callout p:last-child{margin-bottom:0}.callout.pro{--ch:172}.callout.warn{--ch:14}.callout.scen{--ch:205}
+.code{margin:18px 0 22px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.reveal[hidden]{display:none}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+[hidden]{display:none!important}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+@media print{.toggle-btn,.code-head .copy{display:none}.reveal[hidden]{display:block!important}}
+
+.doc{border:1px solid var(--border-2);border-radius:14px;background:var(--surface);padding:20px 24px;margin:18px 0}
+.doc .dh{font:700 22px "Inter",sans-serif;color:var(--text-strong);margin:0 0 4px}.doc .ds{font-size:13.5px;color:var(--muted);margin:0 0 14px}
+.ap{position:relative;padding-left:46px}.pn{position:absolute;left:0;top:1px;font:700 13px "JetBrains Mono",monospace;color:var(--acc)}
+.ai{display:inline-block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--violet);border:1px solid color-mix(in srgb,var(--violet) 45%,transparent);border-radius:999px;padding:2px 9px;margin-bottom:8px}
+.timer{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);position:sticky;top:calc(var(--stickh,60px) + 8px);z-index:5}
+.timer .clk{font:700 28px "JetBrains Mono",monospace;color:var(--text-strong);min-width:110px}.timer .clk.low{color:hsl(14 85% 62%)}.timer .clk.done{color:hsl(0 75% 66%)}
+.tbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(198 60% 50% / .45);background:hsl(198 60% 50% / .12);color:var(--text);border-radius:10px;padding:7px 14px;cursor:pointer}
+.tbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sheet td{height:34px}
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01 Critique key</span></div>
+  <nav class="docnav" aria-label="Phase 01 outputs"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a href="p01-drills.html"><span class="n">DR</span><span class="t">Drills</span></a><a href="p01-cheat-sheet.html"><span class="n">CS</span><span class="t">Cheat sheet</span></a><a href="p01-reference.html"><span class="n">RF</span><span class="t">Reference</span></a><a href="p01-labs.html"><span class="n">LB</span><span class="t">Labs</span></a><a href="p01-tickets.html"><span class="n">TK</span><span class="t">Tickets</span></a><a href="p01-critiques.html"><span class="n">CR</span><span class="t">Critique</span></a><a href="p01-interrogations.html"><span class="n">IN</span><span class="t">Interrogations</span></a><a href="p01-whiteboards.html"><span class="n">WB</span><span class="t">Whiteboard</span></a><a href="p01-breakfix.html"><span class="n">BF</span><span class="t">Break-fix</span></a><a href="p01-exit.html"><span class="n">EX</span><span class="t">Exit</span></a><a href="p01-capstone.html"><span class="n">CP</span><span class="t">Capstone</span></a></nav>
+  <button class="iconbtn" id="themebtn" type="button" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">Phase 01 · Broken artefact critique · Answer key</div>
+  <h1><span class="grad">Critique key: &quot;How a web request works&quot;</span></h1>
+  <div class="meta"><span class="pill"><b>6</b> flaws: 3 critical, 3 major</span><span class="pill">Pass threshold defined here</span><span class="pill">File <b>p01-critiques-key.html</b></span></div>
+</div>
+<div class="content">
+<div class="panel"><p>Every seeded flaw, where it is, why it matters, its severity and the fix, then the statements that are correct (raising them is a false alarm), and the pass threshold. Score yourself on the sheet in <a href="p01-critiques.html#sheet">the critique</a>.</p></div>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Key</div><h2 id="flaws">The six flaws</h2><p class="tagline">Ranked as a reviewer should rank them</p></div>
+<div class="tw wide"><table><thead><tr><th>§</th><th>Flaw type</th><th>Severity</th><th>What is wrong</th><th>Why it matters</th><th>Fix</th><th>Taught in</th></tr></thead><tbody><tr><td>§3</td><td>Inverted diagnostic signal</td><td>Critical</td><td>&quot;Connection refused&quot; arrives in milliseconds, because something answered the SYN with a reset: nothing is listening, or a rule rejects. A long wait ending in &quot;timed out&quot; is silence: a dropping firewall, a missing (often return) route or a host that is down. The paragraph swaps them.</td><td>An engineer following it would look for a dropping firewall when the service is simply not listening, and the reverse: the investigation starts on the wrong rung.</td><td>If the error arrives at once as &quot;connection refused&quot;, something answered with a reset: check the service is listening and whether a rule rejects (the reset&#x27;s TTL tells you which). If it waits and then &quot;times out&quot;, nothing answered: check filters that drop and the return route.</td><td><a href="p01-t09-reading-network-failures.html#concept">P01-T09</a></td></tr><tr><td>§11</td><td>Inverted diagnostic signal</td><td>Critical</td><td>502 means the gateway got no valid response: typically the connection was refused or reset, and it arrives fast. 504 means the gateway waited for its timeout. The paragraph swaps them.</td><td>Teams chase timeouts and slow queries when the origin is down or refusing, and restart healthy servers when the origin is merely slow; 504s also warn that the work may still finish and be repeated by a retry.</td><td>502: the gateway could not get a valid response (refused, reset, no healthy origin), usually quickly. 504: the gateway waited its full timeout; the origin may still complete the work.</td><td><a href="p01-t12-http.html#concept">P01-T12</a></td></tr><tr><td>§9</td><td>Wrong mechanism</td><td>Critical</td><td>A TTL tells caches (resolvers, operating systems, browsers) how long they may keep an answer; it has nothing to do with the authoritative server. Lowering it at the moment of the change does not help: resolvers already holding the record keep it for the old TTL.</td><td>Following the advice, a cut-over still leaves customers on the old address for up to the old TTL (an hour at 3,600 s), while the team believes a minute.</td><td>Lower the TTL at least one old TTL before the change (for 3,600 s, an hour or more ahead), make the change, then raise the TTL again. Expect a few resolvers to ignore very low TTLs.</td><td><a href="p01-t11-dns.html#decision">P01-T11</a></td></tr><tr><td>§5</td><td>Wrong mechanism</td><td>Major</td><td>TLS 1.3 needs one round trip before the request, not two: key shares and the server&#x27;s certificate and signature travel in the same flight. Two round trips was TLS 1.2.</td><td>Latency budgets overcount every new connection by a round trip, and designs are pushed towards TLS-avoiding shortcuts that are not needed.</td><td>TLS 1.3 adds one round trip on a new connection (TLS 1.2 needed two); resumption with 0-RTT can send safe requests sooner.</td><td><a href="p01-t13-tls-certificates-and-public-key-cryptography.html#concept">P01-T13</a></td></tr><tr><td>§6</td><td>Unit error</td><td>Major</td><td>MB is bytes and Mbps is bits: 2.4 MB × 8 = 19.2 Mb, ÷ 20 Mbps = 0.96 s, not 0.12 s, eight times longer, and before any round trips.</td><td>The conclusion that network time is negligible is wrong; page weight is close to a second on the stated connection and matters for Largest Contentful Paint.</td><td>2.4 MB = 19.2 megabits; at 20 Mbps that is about 0.96 s of transfer, comparable to or larger than the server&#x27;s work.</td><td><a href="p01-t02-data-representation-and-units.html#concept">P01-T02</a></td></tr><tr><td>§8</td><td>Unit error</td><td>Major</td><td>200 km per ms gives the one-way time: 5,900 ÷ 200 = 29.5 ms. A round trip is twice that, about 59 ms at the very least; Azure measures about 78 ms from UK South to East US.</td><td>A latency budget built on 30 ms halves every cross-Atlantic round trip; a chatty page would look twice as fast as it is.</td><td>A round trip covers the distance twice: at least 2 × 29.5 ≈ 59 ms over 5,900 km, and real paths are longer (about 78 ms UK South to East US).</td><td><a href="p01-t08-tcp-udp-ports-latency-and-bandwidth.html#concept">P01-T08</a></td></tr></tbody></table></div>
+<h3 id="arith">The arithmetic, shown</h3><div class="code"><div class="code-head"><span>Seeded figures recomputed · Python</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code>&gt;&gt;&gt; 2.4e6 * 8 / 20e6      # §6: 2.4 MB over 20 Mbps, in seconds
+0.96
+&gt;&gt;&gt; 5900 / 200            # §8: one way, ms
+29.5
+&gt;&gt;&gt; 2 * 5900 / 200        # §8: round trip, ms
+59.0</code></pre></div>
+<h3 id="true">Correct statements (false alarms if raised)</h3><div class="tw"><table><thead><tr><th>§</th><th>Why it is right</th></tr></thead><tbody><tr><td>§1</td><td>Browser and OS caches, resolver walks root to authoritative and caches per TTL: correct.</td></tr><tr><td>§2</td><td>One round trip for TCP, connections reused within a visit: correct.</td></tr><tr><td>§4</td><td>SNI is sent in clear in the ClientHello unless ECH is used: correct.</td></tr><tr><td>§5</td><td>The second and third sentences (signature over the handshake, SAN and chain checks) are correct; only the round-trip count is wrong.</td></tr><tr><td>§7</td><td>Front Door ends TLS, applies WAF and caching, opens its own origin connection; the client address arrives in a header: correct.</td></tr><tr><td>§10</td><td>private, no-store keeps shared caches from storing it; ETag with If-None-Match and a body-less 304: correct.</td></tr><tr><td>§11</td><td>The last sentence (the gateway wrote the error page) is correct.</td></tr><tr><td>§12</td><td>Request IDs across hops, and a failed ping not proving a host is down: correct.</td></tr></tbody></table></div>
+<p class="note">If you raised something about a correct paragraph, re-read the cited topic section before deciding the key is wrong. If after that you still think it is wrong, note it in your practice log with your reasoning: the build log records corrections to keys.</p></section>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Threshold</div><h2 id="threshold">Phase 01 critique threshold</h2><p class="tagline">Used by this critique and by the exit verification</p></div>
+<p>The syllabus requires "the critique threshold" for Phase 01 without a number; this key sets it. You pass when <strong>all</strong> of these hold:</p>
+<ol><li>At least <strong>5 of the 6</strong> flaws found.</li><li>All <strong>three critical</strong> flaws (§3, §9, §11) found, with correct fixes.</li><li>No more than <strong>one false alarm</strong>.</li><li>A total of at least <strong>13 of 18</strong> after deducting false alarms.</li><li>Finished within the 25 minutes.</li></ol>
+<p>The criticals are mandatory because they send a reader to the wrong action in an incident or a change; a reviewer who lets them through has not reviewed the document.</p>
+<h3 id="patterns">What the six have in common</h3><ul><li><strong>Inverted signals</strong> (§3, §11) read fluently because both halves name real things; check each pairing against the mechanism, not the vocabulary.</li><li><strong>Wrong mechanisms</strong> (§5, §9) are the "correct conclusion, invented mechanism" problem AI-written material is prone to (syllabus S14).</li><li><strong>Unit errors</strong> (§6, §8) hide in arithmetic that looks shown: redo every figure yourself.</li></ul>
+<p class="note"><b>Flaw-catalogue review of this key:</b> each paragraph marked correct was checked against its topic page and the Volatile Facts Register, so that no unintended seventh flaw is scored as a false alarm.</p></section>
+</div>
+<div class="foot"><span>Solution Architecture · AI &amp; Integration · Phase 01 — Computing, Networks and the Web</span><span><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web">Phase overview</a> · <a href="p01-t15-a-web-request-end-to-end.html">Last topic: P01-T15</a></span></div>
+</main>
+<script>(function(){var root=document.documentElement;
+try{var t=localStorage.getItem('plan-theme');if(t)root.setAttribute('data-theme',t);}catch(e){}
+function lab(){var b=document.getElementById('themebtn');if(b)b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+document.addEventListener('DOMContentLoaded',function(){lab();
+document.getElementById('themebtn').addEventListener('click',function(){var n=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',n);try{localStorage.setItem('plan-theme',n);}catch(e){}lab();});
+var st=document.querySelector('.stick');function sh(){root.style.setProperty('--stickh',st.offsetHeight+'px');}sh();window.addEventListener('resize',sh);
+var bar=document.getElementById('progress');window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+document.querySelectorAll('.toggle-btn[aria-controls]').forEach(function(b){var s=b.textContent,p=document.getElementById(b.getAttribute('aria-controls'));if(!p)return;
+ b.addEventListener('click',function(){var o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',o?'false':'true');p.hidden=o;b.textContent=o?s:s.replace(/^Show/,'Hide');});});
+document.querySelectorAll('.code .copy').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.code').querySelector('pre').innerText;
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);},function(){});});});
+window.addEventListener('beforeprint',function(){document.querySelectorAll('.reveal[hidden]').forEach(function(p){p.dataset.wh='1';p.hidden=false;});});
+window.addEventListener('afterprint',function(){document.querySelectorAll('.reveal[data-wh]').forEach(function(p){p.hidden=true;delete p.dataset.wh;});});
+});})();</script>
+
+</body>
+</html>

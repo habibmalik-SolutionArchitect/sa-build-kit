@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whiteboard warm-up — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Phase 01 · Whiteboard warm-up">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:880px;margin:0 auto}
+
+/* hero */
+.hero{max-width:880px;margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.hero .sub{font-size:19px;color:var(--muted);max-width:640px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:880px;margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+
+
+
+:root{--page-w:1100px}
+.content,.hero,.foot{max-width:var(--page-w)}
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc)}
+.callout{--ch:198;margin:22px 0;padding:14px 18px 12px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)))}
+.callout .clabel{font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:6px}
+.callout p:last-child{margin-bottom:0}.callout.pro{--ch:172}.callout.warn{--ch:14}.callout.scen{--ch:205}
+.code{margin:18px 0 22px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.reveal[hidden]{display:none}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+[hidden]{display:none!important}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+@media print{.toggle-btn,.code-head .copy{display:none}.reveal[hidden]{display:block!important}}
+
+.qa{margin:8px 0}.ask{text-align:left}.ans{margin:6px 0 0 6px;padding:8px 12px;border-left:3px solid var(--teal);background:var(--teal-bg);border-radius:6px}
+.timer{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2)}
+.clk{font:700 30px "JetBrains Mono",monospace;color:var(--text-strong);min-width:110px}.phase{font:700 13px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--acc)}
+.tbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(198 60% 50% / .45);background:hsl(198 60% 50% / .12);color:var(--text);border-radius:10px;padding:7px 14px;cursor:pointer}.tbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.phases{display:grid;grid-template-columns:3fr 5fr 4fr 3fr;gap:4px;margin:10px 0}.phases span{font-size:12.5px;text-align:center;padding:6px 2px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);color:var(--muted)}.phases span.on{background:hsl(198 60% 50% / .18);color:var(--text-strong);border-color:hsl(198 60% 55% / .5)}
+.note{font-size:14.5px;color:var(--muted)}
+@media print{.inject{display:block!important}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01 Whiteboard warm-up</span></div>
+  <nav class="docnav" aria-label="Phase 01 outputs"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a href="p01-drills.html"><span class="n">DR</span><span class="t">Drills</span></a><a href="p01-cheat-sheet.html"><span class="n">CS</span><span class="t">Cheat sheet</span></a><a href="p01-reference.html"><span class="n">RF</span><span class="t">Reference</span></a><a href="p01-labs.html"><span class="n">LB</span><span class="t">Labs</span></a><a href="p01-tickets.html"><span class="n">TK</span><span class="t">Tickets</span></a><a href="p01-critiques.html"><span class="n">CR</span><span class="t">Critique</span></a><a href="p01-interrogations.html"><span class="n">IN</span><span class="t">Interrogations</span></a><a class="on" href="p01-whiteboards.html"><span class="n">WB</span><span class="t">Whiteboard</span></a><a href="p01-breakfix.html"><span class="n">BF</span><span class="t">Break-fix</span></a><a href="p01-exit.html"><span class="n">EX</span><span class="t">Exit</span></a><a href="p01-capstone.html"><span class="n">CP</span><span class="t">Capstone</span></a></nav>
+  <button class="iconbtn" id="themebtn" type="button" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">Phase 01 · Live whiteboard warm-up · 15 minutes</div>
+  <h1><span class="grad">From address to page</span></h1>
+  <div class="meta"><span class="pill">15 minutes</span><span class="pill">1 injected change</span><span class="pill">Rubric out of 12</span><span class="pill">File <b>p01-whiteboards.html</b></span></div>
+</div>
+<div class="content">
+<div class="panel"><p>A 15-minute warm-up (syllabus S11; full whiteboard sessions start in P07). Draw on paper, a whiteboard or a drawing tool, talking aloud the whole time as you would to an interview panel. Record yourself. Keep a photo or export of the board in your practice log with your rubric score.</p>
+<ol><li>Read the prompt. Ask questions with the buttons, as you would ask an interviewer. Each answer appears only when you ask, and the page counts how many you asked.</li><li>Start the timer. It marks four phases: clarify (0–3 min), sketch (3–8), deepen (8–12), summarise (12–15).</li><li>At 10:00 a change is injected. Deal with it on the board.</li><li>When time is up, score yourself against the rubric, then open the key (<a href="p01-whiteboards-key.html">p01-whiteboards-key.html</a>).</li></ol></div>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Prompt</div><h2 id="prompt">"What actually happens when a customer opens their account?"</h2><p class="tagline">From RVW's Head of Digital, before a design review</p></div>
+<blockquote><p>"Our customers keep telling us the website is slow, and every team says their bit is fine. Before the review next week I want to see, on one board, everything that happens between a customer typing our web address and their page appearing: every step, roughly how long each takes, and where it can go wrong. Keep it to what I need to understand. I'm not a network person."</p></blockquote>
+<h3 id="ask">Ask before you draw</h3><p class="note">Asked: <b id="asked">0</b> of 7. Asking none is itself scored: an architect who draws before asking has assumed the answers.</p><div class="qa"><button class="toggle-btn ask" type="button" aria-expanded="false" aria-controls="qa1">Ask: Is this a first visit or a returning customer?</button><p class="reveal ans" id="qa1" hidden><b>Answer:</b> A first visit today, on a phone. Then say what a returning visitor skips.</p></div><div class="qa"><button class="toggle-btn ask" type="button" aria-expanded="false" aria-controls="qa2">Ask: Which page?</button><p class="reveal ans" id="qa2" hidden><b>Answer:</b> The account page: the signed-in page showing the customer&#x27;s balance and recent meter readings.</p></div><div class="qa"><button class="toggle-btn ask" type="button" aria-expanded="false" aria-controls="qa3">Ask: Phone or broadband, and where is the customer?</button><p class="reveal ans" id="qa3" hidden><b>Answer:</b> 4G, in Lancashire. Take about 30 ms for a round trip to the nearest edge.</p></div><div class="qa"><button class="toggle-btn ask" type="button" aria-expanded="false" aria-controls="qa4">Ask: Where is the service hosted?</button><p class="reveal ans" id="qa4" hidden><b>Answer:</b> Front Door Premium at the edge, then an internal load balancer reached over Private Link in Azure UK South, API servers on VMs and the account database behind them.</p></div><div class="qa"><button class="toggle-btn ask" type="button" aria-expanded="false" aria-controls="qa5">Ask: Is the customer signed in already?</button><p class="reveal ans" id="qa5" hidden><b>Answer:</b> Yes: the browser holds a session cookie. Signing in itself is out of scope today (Phase 05).</p></div><div class="qa"><button class="toggle-btn ask" type="button" aria-expanded="false" aria-controls="qa6">Ask: Is there a target?</button><p class="reveal ans" id="qa6" hidden><b>Answer:</b> The page&#x27;s main content should appear within 2.5 seconds for three in four page loads.</p></div><div class="qa"><button class="toggle-btn ask" type="button" aria-expanded="false" aria-controls="qa7">Ask: Do you want failure points too?</button><p class="reveal ans" id="qa7" hidden><b>Answer:</b> Yes: where it can fail, and what the customer sees when it does.</p></div></section>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Timer</div><h2 id="timer">15 minutes</h2></div>
+<div class="timer" role="group" aria-label="15-minute timer"><span class="clk" id="clk">15:00</span><span class="phase" id="phase">Ready</span><button class="tbtn" id="tstart" type="button">Start</button><button class="tbtn" id="treset" type="button">Reset</button></div>
+<div class="phases"><span data-p="0">Clarify 0–3</span><span data-p="1">Sketch 3–8</span><span data-p="2">Deepen 8–12</span><span data-p="3">Summarise 12–15</span></div>
+<div class="callout warn inject" id="inject" hidden aria-live="assertive"><div class="clabel">Injected change · 10:00</div><p>"Operations have just told me the certificate on <code>www</code> expired overnight. What does a customer see, at which step on your board, and how should we have known before they did?"</p></div></section>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Rubric</div><h2 id="rubric">Score yourself</h2><p class="tagline">0 = missing, 1 = partly, 2 = clearly done. Pass: 9 of 12 with no zero.</p></div>
+<div class="tw"><table><thead><tr><th>Criterion</th><th>What 2 looks like</th><th>Score</th></tr></thead><tbody>
+<tr><td>Requirements captured</td><td>Asked at least three of the questions (first or returning visit, network, target) before drawing; wrote the answers on the board</td><td>/ 2</td></tr>
+<tr><td>Components and flow, in order</td><td>Caches, DNS, TCP, TLS, edge (WAF, cache), private path, load balancer, API, database, response, rendering: none missing, none out of order</td><td>/ 2</td></tr>
+<tr><td>Where time goes</td><td>A time on each step; round trips separated from work; a total, and what a returning visitor saves</td><td>/ 2</td></tr>
+<tr><td>Failure points</td><td>At least four hops with what fails and what the customer sees; the injected change handled at the right step</td><td>/ 2</td></tr>
+<tr><td>Security</td><td>Where TLS ends, what the WAF does, that the origin is private, that the account page is never cached</td><td>/ 2</td></tr>
+<tr><td>Communication</td><td>Plain language for a non-network audience; a one-sentence summary at the end ("most of the time is…")</td><td>/ 2</td></tr>
+<tr><td><strong>Total</strong></td><td></td><td>/ 12</td></tr></tbody></table></div></section>
+</div>
+<div class="foot"><span>Solution Architecture · AI &amp; Integration · Phase 01 — Computing, Networks and the Web</span><span><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web">Phase overview</a> · <a href="p01-t15-a-web-request-end-to-end.html">Last topic: P01-T15</a></span></div>
+</main>
+<script>(function(){var root=document.documentElement;
+try{var t=localStorage.getItem('plan-theme');if(t)root.setAttribute('data-theme',t);}catch(e){}
+function lab(){var b=document.getElementById('themebtn');if(b)b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+document.addEventListener('DOMContentLoaded',function(){lab();
+document.getElementById('themebtn').addEventListener('click',function(){var n=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',n);try{localStorage.setItem('plan-theme',n);}catch(e){}lab();});
+var st=document.querySelector('.stick');function sh(){root.style.setProperty('--stickh',st.offsetHeight+'px');}sh();window.addEventListener('resize',sh);
+var bar=document.getElementById('progress');window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+document.querySelectorAll('.toggle-btn[aria-controls]').forEach(function(b){var s=b.textContent,p=document.getElementById(b.getAttribute('aria-controls'));if(!p)return;
+ b.addEventListener('click',function(){var o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',o?'false':'true');p.hidden=o;b.textContent=o?s:s.replace(/^Show/,'Hide');});});
+document.querySelectorAll('.code .copy').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.code').querySelector('pre').innerText;
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);},function(){});});});
+window.addEventListener('beforeprint',function(){document.querySelectorAll('.reveal[hidden]').forEach(function(p){p.dataset.wh='1';p.hidden=false;});});
+window.addEventListener('afterprint',function(){document.querySelectorAll('.reveal[data-wh]').forEach(function(p){p.hidden=true;delete p.dataset.wh;});});
+});})();</script>
+<script>document.addEventListener('DOMContentLoaded',function(){var asked=0,el=document.getElementById('asked');
+document.querySelectorAll('.ask').forEach(function(b){b.addEventListener('click',function(){if(!b.dataset.c){b.dataset.c=1;asked++;el.textContent=asked;}});});
+var total=900,left=total,t=null,c=document.getElementById('clk'),ph=document.getElementById('phase'),s=document.getElementById('tstart'),inj=document.getElementById('inject'),spans=document.querySelectorAll('.phases span');
+var names=['Clarify','Sketch','Deepen','Summarise'],bounds=[180,480,720,900];
+function show(){var e=total-left,m=Math.floor(left/60),x=left%60;c.textContent=m+':'+('0'+x).slice(-2);var p=bounds.findIndex(function(b){return e<b;});if(p<0)p=3;
+ ph.textContent=left<=0?'Time is up':(t||e>0?names[p]:'Ready');spans.forEach(function(sp,i){sp.classList.toggle('on',(t||e>0)&&i===p&&left>0);});if(e>=600&&inj.hidden){inj.hidden=false;inj.scrollIntoView({block:'center'});}}
+function tick(){left--;show();if(left<=0){clearInterval(t);t=null;s.textContent='Start';}}
+s.addEventListener('click',function(){if(t){clearInterval(t);t=null;s.textContent='Resume';}else if(left>0){t=setInterval(tick,1000);s.textContent='Pause';show();}});
+document.getElementById('treset').addEventListener('click',function(){clearInterval(t);t=null;left=total;s.textContent='Start';inj.hidden=true;show();});show();});</script>
+</body>
+</html>

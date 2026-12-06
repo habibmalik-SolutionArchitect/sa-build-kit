@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broken artefact critique — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Phase 01 · Broken artefact critique">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:880px;margin:0 auto}
+
+/* hero */
+.hero{max-width:880px;margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.hero .sub{font-size:19px;color:var(--muted);max-width:640px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:880px;margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+
+
+
+:root{--page-w:1100px}
+.content,.hero,.foot{max-width:var(--page-w)}
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc)}
+.callout{--ch:198;margin:22px 0;padding:14px 18px 12px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)))}
+.callout .clabel{font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:6px}
+.callout p:last-child{margin-bottom:0}.callout.pro{--ch:172}.callout.warn{--ch:14}.callout.scen{--ch:205}
+.code{margin:18px 0 22px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.reveal[hidden]{display:none}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+[hidden]{display:none!important}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+@media print{.toggle-btn,.code-head .copy{display:none}.reveal[hidden]{display:block!important}}
+
+.doc{border:1px solid var(--border-2);border-radius:14px;background:var(--surface);padding:20px 24px;margin:18px 0}
+.doc .dh{font:700 22px "Inter",sans-serif;color:var(--text-strong);margin:0 0 4px}.doc .ds{font-size:13.5px;color:var(--muted);margin:0 0 14px}
+.ap{position:relative;padding-left:46px}.pn{position:absolute;left:0;top:1px;font:700 13px "JetBrains Mono",monospace;color:var(--acc)}
+.ai{display:inline-block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--violet);border:1px solid color-mix(in srgb,var(--violet) 45%,transparent);border-radius:999px;padding:2px 9px;margin-bottom:8px}
+.timer{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);position:sticky;top:calc(var(--stickh,60px) + 8px);z-index:5}
+.timer .clk{font:700 28px "JetBrains Mono",monospace;color:var(--text-strong);min-width:110px}.timer .clk.low{color:hsl(14 85% 62%)}.timer .clk.done{color:hsl(0 75% 66%)}
+.tbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(198 60% 50% / .45);background:hsl(198 60% 50% / .12);color:var(--text);border-radius:10px;padding:7px 14px;cursor:pointer}
+.tbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sheet td{height:34px}
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01 Broken artefact critique</span></div>
+  <nav class="docnav" aria-label="Phase 01 outputs"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a href="p01-drills.html"><span class="n">DR</span><span class="t">Drills</span></a><a href="p01-cheat-sheet.html"><span class="n">CS</span><span class="t">Cheat sheet</span></a><a href="p01-reference.html"><span class="n">RF</span><span class="t">Reference</span></a><a href="p01-labs.html"><span class="n">LB</span><span class="t">Labs</span></a><a href="p01-tickets.html"><span class="n">TK</span><span class="t">Tickets</span></a><a class="on" href="p01-critiques.html"><span class="n">CR</span><span class="t">Critique</span></a><a href="p01-interrogations.html"><span class="n">IN</span><span class="t">Interrogations</span></a><a href="p01-whiteboards.html"><span class="n">WB</span><span class="t">Whiteboard</span></a><a href="p01-breakfix.html"><span class="n">BF</span><span class="t">Break-fix</span></a><a href="p01-exit.html"><span class="n">EX</span><span class="t">Exit</span></a><a href="p01-capstone.html"><span class="n">CP</span><span class="t">Capstone</span></a></nav>
+  <button class="iconbtn" id="themebtn" type="button" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">Phase 01 · Broken artefact critique · 25 minutes</div>
+  <h1><span class="grad">Critique: &quot;How a web request works&quot;</span></h1>
+  <div class="meta"><span class="pill"><b>6</b> seeded flaws</span><span class="pill"><b>25</b> minutes</span><span class="pill">AI-generated artefact</span><span class="pill">File <b>p01-critiques.html</b></span></div>
+</div>
+<div class="content">
+<div class="panel"><p><strong>Your task:</strong> review the explainer below as if a colleague had asked an AI assistant to write it for RVW's support team and wants to publish it. It has been seeded with exactly <strong>six</strong> flaws: wrong mechanisms, inverted diagnostic signals and unit errors. Everything else in it is correct, so every finding you raise that is not one of the six counts as a false alarm.</p>
+<ol><li>Start the timer: <strong>25 minutes</strong>. Work alone, with no notes or tools other than paper.</li><li>For each flaw, write: the paragraph (§), what is wrong, why it matters, its severity (critical, major or minor), and the corrected statement.</li><li>Rank your findings, most severe first.</li><li>When time is up, stop, then open the key (<a href="p01-critiques-key.html">p01-critiques-key.html</a>) and fill in the scoring sheet honestly, including findings you raised that the key does not list.</li></ol>
+<p class="note">Severity: <strong>critical</strong> sends a reader to the wrong cause or the wrong action in an incident or change; <strong>major</strong> makes a design figure or claim materially wrong; <strong>minor</strong> is wrong but changes no decision. The pass threshold is in the key.</p></div>
+<div class="timer" role="group" aria-label="25-minute timer"><span class="clk" id="clk" aria-live="off">25:00</span><button class="tbtn" id="tstart" type="button">Start</button><button class="tbtn" id="treset" type="button">Reset</button><span class="note" id="tstatus" aria-live="polite"></span></div>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Artefact</div><h2 id="artefact">"How a web request works"</h2><p class="tagline">Draft explainer for RVW's support knowledge base · generated by an AI assistant · not yet reviewed</p></div>
+<div class="doc"><span class="ai">AI-generated draft</span><p class="dh">How a web request works: the customer portal</p><p class="ds">For RVW support analysts · draft v0.3 · December 2026</p><figure style="margin:16px 0"><svg viewBox="0 0 760 110" role="img" aria-label="Customer browser to resolver, then to Front Door edge, then to RVW origin" style="width:100%;height:auto;font-family:Inter,sans-serif">
+<rect x="6" y="30" width="140" height="50" rx="8" fill="var(--surface-2)" stroke="var(--border-2)"/><text x="20" y="60" fill="var(--text)" font-size="13">Customer browser</text>
+<rect x="206" y="30" width="140" height="50" rx="8" fill="var(--surface-2)" stroke="var(--border-2)"/><text x="222" y="60" fill="var(--text)" font-size="13">DNS resolver</text>
+<rect x="406" y="30" width="150" height="50" rx="8" fill="var(--surface-2)" stroke="var(--border-2)"/><text x="420" y="54" fill="var(--text)" font-size="13">Front Door edge</text><text x="420" y="70" fill="var(--muted)" font-size="11">TLS, WAF, cache</text>
+<rect x="616" y="30" width="138" height="50" rx="8" fill="var(--surface-2)" stroke="var(--border-2)"/><text x="630" y="60" fill="var(--text)" font-size="13">RVW origin</text>
+<path d="M146 55 H206 M346 55 H406 M556 55 H616" stroke="var(--faint)" stroke-width="1.4"/><text x="150" y="98" fill="var(--muted)" font-size="11">1 name</text><text x="350" y="98" fill="var(--muted)" font-size="11">2 TCP + TLS</text><text x="560" y="98" fill="var(--muted)" font-size="11">3 its own connection</text></svg>
+<figcaption style="font-size:13px;color:var(--muted)">Figure 1 (from the explainer). The request path.</figcaption></figure><p class="ap"><span class="pn">§1</span><strong>What happens when a customer opens the portal.</strong> When a customer types <code>account.ribblevalewater.example</code> into a browser, the browser first checks its own cache and the operating system's DNS cache. If neither has the name, the operating system asks a recursive resolver, usually the customer's broadband provider's, which walks the DNS tree from the root to RVW's authoritative name servers and caches each answer for its TTL.</p><p class="ap"><span class="pn">§2</span><strong>Connecting.</strong> With an address in hand, the browser opens a TCP connection to port 443: SYN, SYN-ACK, ACK, one round trip. Browsers keep this connection open and reuse it for later requests to the same site, so the handshakes are paid once per visit, not once per request.</p><p class="ap"><span class="pn">§3</span><strong>If the connection fails.</strong> The error the browser or <code>curl</code> reports tells you where to look. If <code>curl</code> waits a long time and then says <em>connection refused</em>, a firewall on the path has silently dropped the SYN. If it fails at once with <em>connection timed out</em>, the server answered but nothing is listening on the port.</p><p class="ap"><span class="pn">§4</span><strong>Names and certificates in the handshake.</strong> The browser's first TLS message, the ClientHello, carries the name it wants in the Server Name Indication (SNI) field, in clear text unless Encrypted Client Hello is used, so the edge can choose the right certificate before anything is encrypted.</p><p class="ap"><span class="pn">§5</span><strong>The TLS handshake.</strong> TLS 1.3 then needs two further round trips before the first request can be sent: one to agree keys and one to exchange and check certificates. The server proves it holds the private key for its certificate by signing the handshake, and the browser checks the certificate's name against the subject alternative names and its chain up to a trusted root.</p><p class="ap"><span class="pn">§6</span><strong>How long the page takes to arrive.</strong> The account page and its scripts and images come to about 2.4 MB. On a typical 20 Mbps broadband connection that is 2.4 ÷ 20 = 0.12 seconds of transfer, so for most customers the network time is negligible next to the server's work.</p><p class="ap"><span class="pn">§7</span><strong>At the edge.</strong> Front Door ends the customer's TLS connection at the nearest edge location, applies the web application firewall rules, serves anything it holds in its cache, and opens its own connection to RVW's origin for everything else. Because it is a separate connection, the origin sees Front Door's address, and the customer's address arrives in a header that Front Door adds.</p><p class="ap"><span class="pn">§8</span><strong>Distance.</strong> Distance still matters for anything the edge cannot answer. Light in fibre covers about 200 km per millisecond, so if RVW ever hosted the portal in Azure's East US region, about 5,900 km away, every round trip would cost at least 5,900 ÷ 200 = 30 ms.</p><p class="ap"><span class="pn">§9</span><strong>Changing the portal&#x27;s address.</strong> DNS answers carry a TTL, which tells RVW's authoritative name server how long to keep the record before reading it again from the zone. To move the portal to a new address with little disruption, lower the record's TTL to 60 seconds at the moment of the change; every resolver will then pick up the new address within a minute.</p><p class="ap"><span class="pn">§10</span><strong>Caching rules.</strong> Shared caches such as Front Door may store public pages, such as tariffs, for their <code>max-age</code>. The account page carries <code>Cache-Control: private, no-store</code>, so no shared cache keeps it and one customer can never be served another's account. When the browser already has a copy of a public file, it can send its ETag in <code>If-None-Match</code>; a <code>304 Not Modified</code> reply has no body, saving the transfer.</p><p class="ap"><span class="pn">§11</span><strong>When the origin fails.</strong> Gateways report origin failures with two codes. A <code>502 Bad Gateway</code> means the gateway waited for its full timeout without a reply from the origin; a <code>504 Gateway Timeout</code> means it could not open a connection to the origin at all. In both cases the gateway, not the application, wrote the error page.</p><p class="ap"><span class="pn">§12</span><strong>Finding a slow or failed request.</strong> Every hop writes the same request ID into its log. Search for it in Front Door's log, the load balancer's and the application's: the first hop with no matching line is where the request stopped. Remember that a failed <code>ping</code> does not prove a server is down, because many hosts and firewalls drop ICMP.</p></div></section>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Scoring sheet</div><h2 id="sheet">Your findings</h2><p class="tagline">Fill in during the 25 minutes; score after, with the key</p></div>
+<div class="tw"><table class="sheet"><thead><tr><th>Rank</th><th>§</th><th>What is wrong</th><th>Severity</th><th>Corrected statement</th><th>Key match? (after)</th></tr></thead><tbody><tr><td>1</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>2</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>3</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>4</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>5</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>6</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>7</td><td></td><td></td><td></td><td></td><td></td></tr><tr><td>8</td><td></td><td></td><td></td><td></td><td></td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>Score</th><th>How</th><th>Yours</th></tr></thead><tbody>
+<tr><td>Flaws found</td><td>1 point each of the six, where you named the paragraph and what is wrong</td><td>/ 6</td></tr>
+<tr><td>Fixes correct</td><td>1 point each where your corrected statement is right</td><td>/ 6</td></tr>
+<tr><td>Severity judged</td><td>1 point each where your severity matches the key's</td><td>/ 6</td></tr>
+<tr><td>False alarms</td><td>minus 1 for each finding that is not one of the six</td><td>−</td></tr>
+<tr><td><strong>Total</strong></td><td>out of 18</td><td></td></tr></tbody></table></div>
+<p class="note">Record the date, time taken, score, the flaws you missed and the topic each maps to in your practice log.</p></section>
+</div>
+<div class="foot"><span>Solution Architecture · AI &amp; Integration · Phase 01 — Computing, Networks and the Web</span><span><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web">Phase overview</a> · <a href="p01-t15-a-web-request-end-to-end.html">Last topic: P01-T15</a></span></div>
+</main>
+<script>(function(){var root=document.documentElement;
+try{var t=localStorage.getItem('plan-theme');if(t)root.setAttribute('data-theme',t);}catch(e){}
+function lab(){var b=document.getElementById('themebtn');if(b)b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+document.addEventListener('DOMContentLoaded',function(){lab();
+document.getElementById('themebtn').addEventListener('click',function(){var n=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',n);try{localStorage.setItem('plan-theme',n);}catch(e){}lab();});
+var st=document.querySelector('.stick');function sh(){root.style.setProperty('--stickh',st.offsetHeight+'px');}sh();window.addEventListener('resize',sh);
+var bar=document.getElementById('progress');window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+document.querySelectorAll('.toggle-btn[aria-controls]').forEach(function(b){var s=b.textContent,p=document.getElementById(b.getAttribute('aria-controls'));if(!p)return;
+ b.addEventListener('click',function(){var o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',o?'false':'true');p.hidden=o;b.textContent=o?s:s.replace(/^Show/,'Hide');});});
+document.querySelectorAll('.code .copy').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.code').querySelector('pre').innerText;
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);},function(){});});});
+window.addEventListener('beforeprint',function(){document.querySelectorAll('.reveal[hidden]').forEach(function(p){p.dataset.wh='1';p.hidden=false;});});
+window.addEventListener('afterprint',function(){document.querySelectorAll('.reveal[data-wh]').forEach(function(p){p.hidden=true;delete p.dataset.wh;});});
+});})();</script>
+<script>document.addEventListener('DOMContentLoaded',function(){var total=25*60,left=total,t=null,c=document.getElementById('clk'),b=document.getElementById('tstart'),r=document.getElementById('treset'),s=document.getElementById('tstatus');
+function show(){var m=Math.floor(left/60),x=left%60;c.textContent=m+':'+('0'+x).slice(-2);c.classList.toggle('low',left<=300&&left>0);c.classList.toggle('done',left<=0);}
+function tick(){left--;show();if(left===300)s.textContent='Five minutes left.';if(left<=0){clearInterval(t);t=null;b.textContent='Start';s.textContent='Time is up. Stop writing and score yourself against the key.';}}
+b.addEventListener('click',function(){if(t){clearInterval(t);t=null;b.textContent='Resume';s.textContent='Paused.';}else if(left>0){t=setInterval(tick,1000);b.textContent='Pause';s.textContent='Running.';}});
+r.addEventListener('click',function(){clearInterval(t);t=null;left=total;b.textContent='Start';s.textContent='';show();});show();});</script>
+</body>
+</html>

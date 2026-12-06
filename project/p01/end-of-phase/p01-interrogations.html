@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenario interrogations — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · Phase 01 · Scenario interrogations">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:880px;margin:0 auto}
+
+/* hero */
+.hero{max-width:880px;margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.hero .sub{font-size:19px;color:var(--muted);max-width:640px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:880px;margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+
+
+
+:root{--page-w:1100px}
+.content,.hero,.foot{max-width:var(--page-w)}
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc)}
+.callout{--ch:198;margin:22px 0;padding:14px 18px 12px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)))}
+.callout .clabel{font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:6px}
+.callout p:last-child{margin-bottom:0}.callout.pro{--ch:172}.callout.warn{--ch:14}.callout.scen{--ch:205}
+.code{margin:18px 0 22px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.reveal[hidden]{display:none}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+[hidden]{display:none!important}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+@media print{.toggle-btn,.code-head .copy{display:none}.reveal[hidden]{display:block!important}}
+
+.qcard{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:12px 16px;margin:12px 0}
+.qh{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.qn{font:700 14px "JetBrains Mono",monospace;color:var(--acc)}
+.tone{font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:2px 9px;border:1px solid}
+.t-clarify{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent)}.t-challenge{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent)}.t-pressure{color:hsl(14 85% 62%);border-color:hsl(14 80% 60% / .5)}
+.who{font-size:13px;color:var(--muted)}.qclk{margin-left:auto;font:700 20px "JetBrains Mono",monospace;color:var(--text-strong)}.qclk.low{color:hsl(14 85% 62%)}
+.qt{font:600 18px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:8px 0 10px}
+.tbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(198 60% 50% / .45);background:hsl(198 60% 50% / .12);color:var(--text);border-radius:10px;padding:7px 14px;cursor:pointer}
+.tbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.tbtn[disabled]{opacity:.5;cursor:default}
+.lctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}.note{font-size:14px;color:var(--muted)}
+.partner .qcard{display:block!important}.partner .lctl,.partner .stop,.partner .qclk{display:none}
+@media print{.qcard{display:block!important}.lctl,.stop,.qclk,#partner{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P01 Scenario interrogations</span></div>
+  <nav class="docnav" aria-label="Phase 01 outputs"><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web"><span class="n">P01</span><span class="t">Phase overview</span></a><a href="p01-drills.html"><span class="n">DR</span><span class="t">Drills</span></a><a href="p01-cheat-sheet.html"><span class="n">CS</span><span class="t">Cheat sheet</span></a><a href="p01-reference.html"><span class="n">RF</span><span class="t">Reference</span></a><a href="p01-labs.html"><span class="n">LB</span><span class="t">Labs</span></a><a href="p01-tickets.html"><span class="n">TK</span><span class="t">Tickets</span></a><a href="p01-critiques.html"><span class="n">CR</span><span class="t">Critique</span></a><a class="on" href="p01-interrogations.html"><span class="n">IN</span><span class="t">Interrogations</span></a><a href="p01-whiteboards.html"><span class="n">WB</span><span class="t">Whiteboard</span></a><a href="p01-breakfix.html"><span class="n">BF</span><span class="t">Break-fix</span></a><a href="p01-exit.html"><span class="n">EX</span><span class="t">Exit</span></a><a href="p01-capstone.html"><span class="n">CP</span><span class="t">Capstone</span></a></nav>
+  <button class="iconbtn" id="themebtn" type="button" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#design" style="--h:198">Design</a><a href="#net" style="--h:198"><span class="no">A</span>Network engineer</a><a href="#sec" style="--h:198"><span class="no">B</span>Security officer</a></nav>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">Phase 01 · Scenario interrogations · Defend RVW-103</div>
+  <h1><span class="grad">Defending the edge</span></h1>
+  <div class="meta"><span class="pill"><b>2</b> interrogations</span><span class="pill"><b>16</b> questions</span><span class="pill">2 minutes each</span><span class="pill">File <b>p01-interrogations.html</b></span></div>
+</div>
+<div class="content">
+<div class="panel"><p>Two interrogations of your RVW-103 edge description (syllabus S9): one by a sceptical network engineer, one by a security officer. Each is a ladder of eight questions, from clarification through challenge to pressure. Defend <strong>your own</strong> RVW-103. If you have not finished it, defend the fallback design below.</p>
+<ol><li>Set up a recorder (your phone is fine). Answer every question <strong>aloud</strong>.</li><li>Reveal one question at a time. A two-minute timer starts with each; stop when you have finished, and move on when it runs out.</li><li>Do not read ahead. The button reveals only the next question.</li><li>After both ladders, score yourself on each sheet, then open the key (<a href="p01-interrogations-key.html">p01-interrogations-key.html</a>) and replay the recording against it.</li></ol>
+<p><strong>With a partner:</strong> switch on partner mode, which shows every question at once, and hand them the page or a printout. They read each question in the persona's voice, add follow-ups of their own, and keep time. Do not look at the page yourself.</p>
+<button class="tbtn" id="partner" type="button" aria-pressed="false">Partner mode: show all questions</button></div>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Design under question</div><h2 id="design">RVW customer website edge</h2><p class="tagline">Your RVW-103, or this fallback</p></div><div class="tw"><table><thead><tr><th>Part</th><th>Fallback design (RVW-103 reference)</th></tr></thead><tbody>
+<tr><td>DNS</td><td>Azure DNS; apex alias and www/account CNAMEs to the Front Door endpoint; TTL 3,600 s, lowered to 300 s one old TTL before a change; CAA <code>digicert.com</code>.</td></tr>
+<tr><td>Certificates</td><td>Front Door managed certificates (DigiCert), TLS 1.2 minimum; served-expiry probe alerting below 30 days; origin certificate in Key Vault, renewed at 60% of lifetime.</td></tr>
+<tr><td>Load balancing</td><td>Front Door Premium; one origin: an internal Standard Load Balancer over Private Link in UK South; Front Door probe HEAD /ready every 30 s; internal probe /ready every 5 s; API timeout 20 s, Front Door 30 s; no public origin address.</td></tr>
+<tr><td>WAF</td><td>Front Door WAF, Microsoft_DefaultRuleSet 2.1, paranoia level 1; detection for 14 days, then prevention; rate limit 300 a minute per client address on /api/*; named exclusions with owners.</td></tr>
+<tr><td>Caching and cost</td><td>Assets one year with versioned names; tariffs 300 s; status 30 s with stale-on-error; account and API never cached. About £489 a month (Dec 2026, illustrative).</td></tr></tbody></table></div></section>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Interrogation A</div><h2 id="net">Senior network engineer, RVW infrastructure</h2><p class="tagline">Has run RVW&#x27;s WAN for twelve years, distrusts anything that hides the network, and wants to know exactly where packets go.</p></div>
+<div class="ladder" data-id="net" data-n="8"><div class="qcard" id="net-q1" hidden><div class="qh"><span class="qn">Q1</span><span class="tone t-clarify">clarify</span><span class="who">Senior network engineer, RVW infrastructure</span><span class="qclk" id="net-c1" aria-live="off">2:00</span></div>
+<p class="qt">"Walk me through one customer request from typing the name to the server answering. Where does TLS end, and how many TCP connections are there along the way?"</p><button class="tbtn stop" type="button" data-c="net-c1">Stop timer</button></div><div class="qcard" id="net-q2" hidden><div class="qh"><span class="qn">Q2</span><span class="tone t-clarify">clarify</span><span class="who">Senior network engineer, RVW infrastructure</span><span class="qclk" id="net-c2" aria-live="off">2:00</span></div>
+<p class="qt">"Why an internal layer 4 load balancer behind Front Door, and not Application Gateway?"</p><button class="tbtn stop" type="button" data-c="net-c2">Stop timer</button></div><div class="qcard" id="net-q3" hidden><div class="qh"><span class="qn">Q3</span><span class="tone t-challenge">challenge</span><span class="who">Senior network engineer, RVW infrastructure</span><span class="qclk" id="net-c3" aria-live="off">2:00</span></div>
+<p class="qt">"Front Door probes from every edge location. Roughly how much probe traffic hits the origin, and how long after a server dies does it stop getting requests?"</p><button class="tbtn stop" type="button" data-c="net-c3">Stop timer</button></div><div class="qcard" id="net-q4" hidden><div class="qh"><span class="qn">Q4</span><span class="tone t-challenge">challenge</span><span class="who">Senior network engineer, RVW infrastructure</span><span class="qclk" id="net-c4" aria-live="off">2:00</span></div>
+<p class="qt">"The API times out at 20 s and Front Door at 30 s. The database hangs for 40 s. What does the customer see, and what happens to the work?"</p><button class="tbtn stop" type="button" data-c="net-c4">Stop timer</button></div><div class="qcard" id="net-q5" hidden><div class="qh"><span class="qn">Q5</span><span class="tone t-challenge">challenge</span><span class="who">Senior network engineer, RVW infrastructure</span><span class="qclk" id="net-c5" aria-live="off">2:00</span></div>
+<p class="qt">"Application Gateway on its own is £4.70 a month cheaper. Why pay for Front Door?"</p><button class="tbtn stop" type="button" data-c="net-c5">Stop timer</button></div><div class="qcard" id="net-q6" hidden><div class="qh"><span class="qn">Q6</span><span class="tone t-pressure">pressure</span><span class="who">Senior network engineer, RVW infrastructure</span><span class="qclk" id="net-c6" aria-live="off">2:00</span></div>
+<p class="qt">"UK South is down. What happens to the website right now, and what changes when UK West exists?"</p><button class="tbtn stop" type="button" data-c="net-c6">Stop timer</button></div><div class="qcard" id="net-q7" hidden><div class="qh"><span class="qn">Q7</span><span class="tone t-pressure">pressure</span><span class="who">Senior network engineer, RVW infrastructure</span><span class="qclk" id="net-c7" aria-live="off">2:00</span></div>
+<p class="qt">"We changed the www record at 09:00 and at 09:40 half the customers were still on the old edge. Your design says TTL 300. Explain it."</p><button class="tbtn stop" type="button" data-c="net-c7">Stop timer</button></div><div class="qcard" id="net-q8" hidden><div class="qh"><span class="qn">Q8</span><span class="tone t-pressure">pressure</span><span class="who">Senior network engineer, RVW infrastructure</span><span class="qclk" id="net-c8" aria-live="off">2:00</span></div>
+<p class="qt">"Private Link is another moving part. Convince me it is worth it, or drop it."</p><button class="tbtn stop" type="button" data-c="net-c8">Stop timer</button></div>
+<div class="lctl"><button class="tbtn next" type="button" aria-controls="net-q1" aria-expanded="false" data-l="net">Reveal question 1</button><span class="note lstat" aria-live="polite"></span></div></div>
+<h3 id="net-score">Self-scoring sheet</h3><p class="note">Score from your recording, a day later if you can. 0 = not shown, 1 = partly, 2 = clearly.</p>
+<div class="tw"><table><thead><tr><th>Criterion</th><th>What 2 looks like</th><th>Score</th></tr></thead><tbody>
+<tr><td>Accuracy</td><td>Every mechanism, setting and figure you stated was right</td><td>/ 2</td></tr>
+<tr><td>Trade-off reasoning</td><td>You named the alternative and why it lost, with cost or risk</td><td>/ 2</td></tr>
+<tr><td>Composure</td><td>No defensiveness; you answered the question asked</td><td>/ 2</td></tr>
+<tr><td>Concision</td><td>Each answer under two minutes, main point first</td><td>/ 2</td></tr>
+<tr><td>Design changed when it should</td><td>Where a question exposed a real gap, you said what you would change or find out</td><td>/ 2</td></tr>
+<tr><td><strong>Total</strong></td><td>Pass: 7 or more, with no zero</td><td>/ 10</td></tr></tbody></table></div></section>
+<section class="sec" style="--h:198"><div class="sec-head"><div class="num">Interrogation B</div><h2 id="sec">Information security officer, RVW</h2><p class="tagline">Answers to the board for NIS and Cyber Essentials, and has to sign the risk acceptance for this edge.</p></div>
+<div class="ladder" data-id="sec" data-n="8"><div class="qcard" id="sec-q1" hidden><div class="qh"><span class="qn">Q1</span><span class="tone t-clarify">clarify</span><span class="who">Information security officer, RVW</span><span class="qclk" id="sec-c1" aria-live="off">2:00</span></div>
+<p class="qt">"Where exactly is customer traffic decrypted, and who can see it there?"</p><button class="tbtn stop" type="button" data-c="sec-c1">Stop timer</button></div><div class="qcard" id="sec-q2" hidden><div class="qh"><span class="qn">Q2</span><span class="tone t-clarify">clarify</span><span class="who">Information security officer, RVW</span><span class="qclk" id="sec-c2" aria-live="off">2:00</span></div>
+<p class="qt">"What happens when the certificate expires?"</p><button class="tbtn stop" type="button" data-c="sec-c2">Stop timer</button></div><div class="qcard" id="sec-q3" hidden><div class="qh"><span class="qn">Q3</span><span class="tone t-challenge">challenge</span><span class="who">Information security officer, RVW</span><span class="qclk" id="sec-c3" aria-live="off">2:00</span></div>
+<p class="qt">"Your CAA record allows only digicert.com. What if Microsoft changes the CA behind managed certificates?"</p><button class="tbtn stop" type="button" data-c="sec-c3">Stop timer</button></div><div class="qcard" id="sec-q4" hidden><div class="qh"><span class="qn">Q4</span><span class="tone t-challenge">challenge</span><span class="who">Information security officer, RVW</span><span class="qclk" id="sec-c4" aria-live="off">2:00</span></div>
+<p class="qt">"What does the WAF miss?"</p><button class="tbtn stop" type="button" data-c="sec-c4">Stop timer</button></div><div class="qcard" id="sec-q5" hidden><div class="qh"><span class="qn">Q5</span><span class="tone t-challenge">challenge</span><span class="who">Information security officer, RVW</span><span class="qclk" id="sec-c5" aria-live="off">2:00</span></div>
+<p class="qt">"You run the WAF in detection mode for 14 days. So the portal is unprotected for two weeks?"</p><button class="tbtn stop" type="button" data-c="sec-c5">Stop timer</button></div><div class="qcard" id="sec-q6" hidden><div class="qh"><span class="qn">Q6</span><span class="tone t-pressure">pressure</span><span class="who">Information security officer, RVW</span><span class="qclk" id="sec-c6" aria-live="off">2:00</span></div>
+<p class="qt">"An attacker has found the origin&#x27;s address. Prove they cannot go round the WAF."</p><button class="tbtn stop" type="button" data-c="sec-c6">Stop timer</button></div><div class="qcard" id="sec-q7" hidden><div class="qh"><span class="qn">Q7</span><span class="tone t-pressure">pressure</span><span class="who">Information security officer, RVW</span><span class="qclk" id="sec-c7" aria-live="off">2:00</span></div>
+<p class="qt">"The rate limit is 300 a minute per client address. Customers behind a mobile carrier&#x27;s shared addresses will be blocked, and a botnet will sail under it. Defend it."</p><button class="tbtn stop" type="button" data-c="sec-c7">Stop timer</button></div><div class="qcard" id="sec-q8" hidden><div class="qh"><span class="qn">Q8</span><span class="tone t-pressure">pressure</span><span class="who">Information security officer, RVW</span><span class="qclk" id="sec-c8" aria-live="off">2:00</span></div>
+<p class="qt">"You keep client IP addresses in the logs. Under UK GDPR, justify it, and tell me how long."</p><button class="tbtn stop" type="button" data-c="sec-c8">Stop timer</button></div>
+<div class="lctl"><button class="tbtn next" type="button" aria-controls="sec-q1" aria-expanded="false" data-l="sec">Reveal question 1</button><span class="note lstat" aria-live="polite"></span></div></div>
+<h3 id="sec-score">Self-scoring sheet</h3><p class="note">Score from your recording, a day later if you can. 0 = not shown, 1 = partly, 2 = clearly.</p>
+<div class="tw"><table><thead><tr><th>Criterion</th><th>What 2 looks like</th><th>Score</th></tr></thead><tbody>
+<tr><td>Accuracy</td><td>Every mechanism, setting and figure you stated was right</td><td>/ 2</td></tr>
+<tr><td>Trade-off reasoning</td><td>You named the alternative and why it lost, with cost or risk</td><td>/ 2</td></tr>
+<tr><td>Composure</td><td>No defensiveness; you answered the question asked</td><td>/ 2</td></tr>
+<tr><td>Concision</td><td>Each answer under two minutes, main point first</td><td>/ 2</td></tr>
+<tr><td>Design changed when it should</td><td>Where a question exposed a real gap, you said what you would change or find out</td><td>/ 2</td></tr>
+<tr><td><strong>Total</strong></td><td>Pass: 7 or more, with no zero</td><td>/ 10</td></tr></tbody></table></div></section>
+</div>
+<div class="foot"><span>Solution Architecture · AI &amp; Integration · Phase 01 — Computing, Networks and the Web</span><span><a href="sa_curriculum.html#phase-p01-computing-networks-and-the-web">Phase overview</a> · <a href="p01-t15-a-web-request-end-to-end.html">Last topic: P01-T15</a></span></div>
+</main>
+<script>(function(){var root=document.documentElement;
+try{var t=localStorage.getItem('plan-theme');if(t)root.setAttribute('data-theme',t);}catch(e){}
+function lab(){var b=document.getElementById('themebtn');if(b)b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+document.addEventListener('DOMContentLoaded',function(){lab();
+document.getElementById('themebtn').addEventListener('click',function(){var n=root.getAttribute('data-theme')==='light'?'dark':'light';root.setAttribute('data-theme',n);try{localStorage.setItem('plan-theme',n);}catch(e){}lab();});
+var st=document.querySelector('.stick');function sh(){root.style.setProperty('--stickh',st.offsetHeight+'px');}sh();window.addEventListener('resize',sh);
+var bar=document.getElementById('progress');window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+document.querySelectorAll('.toggle-btn[aria-controls]').forEach(function(b){var s=b.textContent,p=document.getElementById(b.getAttribute('aria-controls'));if(!p)return;
+ b.addEventListener('click',function(){var o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',o?'false':'true');p.hidden=o;b.textContent=o?s:s.replace(/^Show/,'Hide');});});
+document.querySelectorAll('.code .copy').forEach(function(b){b.addEventListener('click',function(){var t=b.closest('.code').querySelector('pre').innerText;
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);},function(){});});});
+window.addEventListener('beforeprint',function(){document.querySelectorAll('.reveal[hidden]').forEach(function(p){p.dataset.wh='1';p.hidden=false;});});
+window.addEventListener('afterprint',function(){document.querySelectorAll('.reveal[data-wh]').forEach(function(p){p.hidden=true;delete p.dataset.wh;});});
+});})();</script>
+<script>document.addEventListener('DOMContentLoaded',function(){var timers={};
+function startClock(id){var el=document.getElementById(id),left=120;clearInterval(timers[id]);el.textContent='2:00';
+ timers[id]=setInterval(function(){left--;el.textContent=Math.floor(left/60)+':'+('0'+left%60).slice(-2);el.classList.toggle('low',left<=20);if(left<=0){clearInterval(timers[id]);el.textContent='0:00 time';}},1000);}
+document.querySelectorAll('.stop').forEach(function(b){b.addEventListener('click',function(){clearInterval(timers[b.dataset.c]);b.disabled=true;b.textContent='Stopped';});});
+document.querySelectorAll('.ladder').forEach(function(L){var id=L.dataset.id,n=+L.dataset.n,i=0,btn=L.querySelector('.next'),st=L.querySelector('.lstat');
+ btn.addEventListener('click',function(){if(i>0)clearInterval(timers[id+'-c'+i]);i++;var c=document.getElementById(id+'-q'+i);c.hidden=false;btn.setAttribute('aria-expanded','true');startClock(id+'-c'+i);c.querySelector('.qt').setAttribute('tabindex','-1');c.querySelector('.qt').focus({preventScroll:true});
+  if(i<n){btn.textContent='Reveal question '+(i+1);btn.setAttribute('aria-controls',id+'-q'+(i+1));btn.setAttribute('aria-expanded','false');st.textContent='Question '+i+' of '+n+'.';}else{btn.disabled=true;btn.textContent='All questions revealed';st.textContent='Ladder complete: score yourself below.';}
+  c.scrollIntoView({block:'center'});});});
+var p=document.getElementById('partner');p.addEventListener('click',function(){var on=p.getAttribute('aria-pressed')!=='true';p.setAttribute('aria-pressed',on);document.body.classList.toggle('partner',on);p.textContent=on?'Partner mode on: hide all questions':'Partner mode: show all questions';});});</script>
+</body>
+</html>
