@@ -10,7 +10,7 @@ Copies of the files in the claude.ai project "Solution Architect Learning". This
 | `claude/rvw_data_model.md` | `claude/rvw_data_model.md` | Mirrored |
 | `claude/rvw_estate.md` | — | Awaiting the file from the owner |
 | `volatile_facts.html` | — | Awaiting the file from the owner |
-| `how_to_study.html` | — | Awaiting the file from the owner |
+| `how_to_study.html` | `how_to_study.html` | Mirrored: pasted by the owner 6 Dec 2026, checked, re-uploaded from this file |
 | `topic_template.html` | — | Awaiting the file from the owner |
 | `p01-t02-data-representation-and-units-questions.html` | — | Awaiting the file from the owner |
 

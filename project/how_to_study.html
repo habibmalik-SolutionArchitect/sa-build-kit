@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Study — Solution Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:880px;margin:0 auto}
+
+/* hero */
+.hero{max-width:880px;margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.hero .sub{font-size:19px;color:var(--muted);max-width:640px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:880px;margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· How to Study</span></div>
+  <nav class="docnav" aria-label="Documents"><a class="on" href="how_to_study.html"><span class="n">00</span><span class="t">How to Study</span></a><a href="sa_curriculum.html"><span class="n">SA</span><span class="t">Curriculum</span></a><a href="volatile_facts.html"><span class="n">VF</span><span class="t">Volatile Facts</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#read-this-first" data-id="read-this-first" style="--h:210"><span class="dot"></span>Read this first</a><a href="#set-up" data-id="set-up" style="--h:172"><span class="dot"></span>Set up before P01</a><a href="#records" data-id="records" style="--h:28"><span class="dot"></span>The four records you keep</a><a href="#using-the-outputs" data-id="using-the-outputs" style="--h:258"><span class="dot"></span>Using each kind of practice</a><a href="#when-stuck" data-id="when-stuck" style="--h:8"><span class="dot"></span>When you are stuck</a><a href="#exams" data-id="exams" style="--h:48"><span class="dot"></span>Booking and sitting exams</a><a href="#staying-current" data-id="staying-current" style="--h:300"><span class="dot"></span>Staying current</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"read-this-first": {"h": 210, "label": "In this section", "items": []}, "set-up": {"h": 172, "label": "In this section", "items": []}, "records": {"h": 28, "label": "In this section", "items": []}, "using-the-outputs": {"h": 258, "label": "In this section", "items": [["Practising alone or with a partner", "practising-alone-or-with-a-partner"]]}, "when-stuck": {"h": 8, "label": "In this section", "items": []}, "exams": {"h": 48, "label": "In this section", "items": []}, "staying-current": {"h": 300, "label": "In this section", "items": [["Every quarter", "every-quarter"], ["Continuously", "continuously"]]}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">Solution Architecture — AI and Integration</div>
+  <h1><span class="grad">How to Study</span></h1>
+  <p class="sub">Setting up, keeping records, using the practice outputs, getting unstuck, sitting exams and staying current</p>
+  <div class="meta"><span class="pill"><b>1,886</b> words</span><span class="pill">Read before <b>P01</b></span></div>
+</div>
+<div class="content"><section class="sec" style="--h:210"><div class="sec-head"><div class="num">00</div><h2 id="read-this-first">Read this first</h2><p class="tagline">How to work through the Solution Architecture curriculum</p></div><p>The <a href="sa_curriculum.html">SA Curriculum</a> says <em>what</em> you learn and in what order. This document says <em>how</em> to study it: what to set up before P01, what to record, how to use each kind of practice, what to do when you are stuck, and how to keep your skills current afterwards. It does not repeat the syllabus.</p>
+<p>Three rules hold throughout:</p>
+<ol>
+<li><strong>Order matters.</strong> Phases build on each other. Do not start a phase until you have passed the previous phase's exit verification.</li>
+<li><strong>Produce, do not just read.</strong> Every topic ends in something you write, build, decide, defend or cost. Reading a topic page is the start of the work, not the work.</li>
+<li><strong>Hand first, agent second.</strong> Build each kind of system by hand once before you let an AI assistant generate it. You cannot review what you have never built.</li>
+</ol>
+<blockquote><p><strong>Data.</strong> Use only the curriculum's fictional Ribble Vale Water material and data you make up. Never put an employer's or client's data, designs or credentials into your lab, your notes or an AI tool.</p></blockquote><hr></section><section class="sec" style="--h:172"><div class="sec-head"><div class="num">01</div><h2 id="set-up">Set up before P01</h2><p class="tagline">Hardware, software, accounts and cost controls</p></div><p><strong>Hardware.</strong> A laptop or desktop with at least 16 GB of RAM and 100 GB of free SSD space; 32 GB makes running containers, a local event broker and a local language model comfortable.</p>
+<p><strong>Software, all free:</strong> Visual Studio Code; Git; Python; Docker Desktop or an equivalent container runtime; the Azure, AWS and Google Cloud command-line tools; a diagramming tool that saves to text (draw.io, or Structurizr for C4 models); an API client such as Bruno or Postman; Anypoint Studio for MuleSoft. Install the current stable release of each from its official source and keep it updated; the versions checked for this curriculum are in the Volatile Facts Register. Labs run in the latest Ubuntu LTS container image, brought up to date at the start of each lab (syllabus S6).</p>
+<p><strong>Accounts:</strong> an Azure subscription and an AWS account created for this curriculum, a Google Cloud account for awareness labs, a GitHub account, a MuleSoft Anypoint Platform trial, a Salesforce Developer Edition org, an SAP BTP trial account, a Microsoft Power Platform developer environment for Copilot Studio, and API access to at least two language-model providers. Trial terms change; read them when you sign up and note the expiry dates.</p>
+<p><strong>Cost discipline.</strong> Set budget alerts at £10, £25 and £50 on every cloud account before you create anything. Tag everything, destroy everything at the end of each session, and set a monthly spending cap on every model API key. Several AI and integration services bill per call or per hour even when idle; each lab states its expected cost in pounds and ends with a teardown.</p>
+<p><strong>Agentic tooling.</strong> From P02 onwards you will use an AI coding assistant. The rule never changes: build each kind of system by hand once, then specify, generate, review and test.</p>
+<p><strong>Before you start P01, check:</strong></p>
+<ul>
+<li>Budget alerts are set on every cloud account, and spending caps on every model API key.</li>
+<li>Multi-factor authentication is on for every account, and no access key or secret is stored in a file you commit.</li>
+<li>Your <code>rvw-architecture</code> repository exists, private, with folders for each phase.</li>
+<li>Your four records (next section) exist, even if empty.</li>
+<li>You have noted every trial's expiry date, and you know which labs need each account so you do not start a trial before you need it.</li>
+</ul><hr></section><section class="sec" style="--h:28"><div class="sec-head"><div class="num">02</div><h2 id="records">The four records you keep</h2><p class="tagline">What to write, when, and in what shape</p></div><div class="tw"><table><thead><tr><th>Record</th><th>When you write it</th><th>What goes in it</th><th>Why</th></tr></thead><tbody><tr><td><strong>Learning journal</strong></td><td>After each topic page, before its question bank</td><td>One page per topic in your own words: the key idea, the decision it trains, one thing you got wrong at first, and links to your lab work</td><td>Writing from memory shows what you have actually understood</td></tr><tr><td><strong>Decision log</strong></td><td>Each time you make a design decision in a ticket, critique answer or the capstone</td><td>A decision record: context, options considered, decision, consequences, date. Keep superseded decisions and mark them superseded</td><td>It is the evidence that you reason about trade-offs, and the raw material for interrogations and interviews</td></tr><tr><td><strong>Practice log</strong></td><td>After every question bank, drill, critique, interrogation, whiteboard, FinOps simulation, break-fix and exit verification</td><td>Date, output, score or pass/fail, time taken, the items you missed and the topic each one maps to</td><td>It shows where you are weak, and when you are ready for an exam</td></tr><tr><td><strong>Interview stories</strong></td><td>At the end of each phase</td><td>One or two stories in situation–task–action–result form, from tickets, the capstone or break-fix. Note the trade-off and what you would do differently</td><td>You will be asked for examples; stories written fresh are better than stories recalled under pressure</td></tr></tbody></table></div><p>Keep the journal, decision log and stories in the repository as Markdown, so they are versioned with the work they describe. The practice log can be a simple table. These records and <code>rvw-architecture</code> are what you show employers.</p><hr></section><section class="sec" style="--h:258"><div class="sec-head"><div class="num">03</div><h2 id="using-the-outputs">Using each kind of practice</h2><p class="tagline">How to get the most from every output in the phase cycle</p></div><p>The curriculum's <a href="sa_curriculum.html#how-every-phase-works">phase cycle</a> lists the outputs in order. This is how to use each one.</p><div class="tw"><table><thead><tr><th>Output</th><th>How to use it</th><th>Common mistake</th></tr></thead><tbody><tr><td><strong>Topic page</strong></td><td>Read the whole page once and do its hands-on project. Write the journal entry with the page closed, then take the topic's question bank.</td><td>Highlighting instead of writing; moving on before the journal entry</td></tr><tr><td><strong>Question bank</strong></td><td>Answer without looking anything up. For every wrong answer, write why the right answer is right and why yours was wrong, then retest those items a few days later.</td><td>Re-reading the page until the score looks good</td></tr><tr><td><strong>Drill Pack</strong></td><td>Run the timed sets at the end of the phase. Repeat until your scores hold across two separate attempts, not one.</td><td>Repeating the same set until you remember the answers</td></tr><tr><td><strong>Guided lab</strong></td><td>Type every command yourself. When something fails, diagnose it before checking the guide. Tear down at the end of every session.</td><td>Copying and pasting; leaving resources running</td></tr><tr><td><strong>Unguided ticket</strong></td><td>Write your assumptions first, then the design or build, then check it against every acceptance criterion. Record each decision in the decision log.</td><td>Solving the problem you expected instead of the one in the ticket</td></tr><tr><td><strong>Broken Artefact Critique</strong></td><td>Write your full list of flaws, ranked by severity, before opening the answer key. Score yourself honestly, including flaws you found that the key missed.</td><td>Opening the key early; listing only cosmetic flaws</td></tr><tr><td><strong>Scenario Interrogation</strong></td><td>Answer aloud and record yourself. Reveal each follow-up question only after answering the last. Replay the recording and mark where you hedged, guessed or contradicted your design.</td><td>Answering in your head; reading ahead</td></tr><tr><td><strong>Live Whiteboard</strong></td><td>Keep to the time limit. Talk while you draw: requirements, assumptions, then design. Score against the rubric straight after, and again from the recording.</td><td>Drawing silently; skipping requirements to get to boxes</td></tr><tr><td><strong>GBP FinOps Simulation</strong></td><td>Show every working: unit price, quantity, hours, conversion. Name the biggest cost driver before proposing savings, and give each saving its trade-off.</td><td>Cutting cost without saying what it costs in resilience, security or speed</td></tr><tr><td><strong>Break-fix</strong></td><td>Write a hypothesis before every change, and change one thing at a time. Finish with symptom, cause, fix and prevention.</td><td>Changing several things at once; stopping when it works without knowing why</td></tr><tr><td><strong>Exit verification</strong></td><td>Sit it under exam conditions, once you think you are ready. If you fail, map each missed item to its topic, revisit those topics and their practice, then sit it again.</td><td>Sitting it repeatedly without going back to the topics</td></tr><tr><td><strong>Capstone layer</strong></td><td>Add this phase's layer to <code>rvw-architecture</code> and check it is consistent with earlier layers. Update earlier decisions if this phase changes them.</td><td>Treating each layer as a separate exercise</td></tr></tbody></table></div><h3 id="practising-alone-or-with-a-partner">Practising alone or with a partner</h3>
+<p>Every output can be run solo, using its scripted questions, randomised fault script or self-scoring rubric. A study partner or mentor makes interrogations, whiteboards and break-fix harder and more realistic, because a person asks the question you did not expect. If you have a partner, take turns: playing the interrogator or the reviewer is practice for design authority work. If you have none, record yourself and review the recording a day later, when you can hear it as someone else would.</p><hr></section><section class="sec" style="--h:8"><div class="sec-head"><div class="num">04</div><h2 id="when-stuck">When you are stuck</h2><p class="tagline">A fixed order of steps, so being stuck does not become drifting</p></div><ol>
+<li><strong>Restate the problem.</strong> Write what you expected, what happened, and the exact error or gap.</li>
+<li><strong>Go back to the prerequisite.</strong> Each topic page names the topics it depends on. Most confusion comes from a weak prerequisite.</li>
+<li><strong>Use the permitted resources.</strong> Official documentation and the other sources the curriculum allows (specification S2).</li>
+<li><strong>Use an AI assistant as a tutor, not an answer key.</strong> Ask it to explain or to question you, not to do the ticket. Check what it says against official documentation; product details change faster than models are trained.</li>
+<li><strong>Ask a person.</strong> A study partner, a community forum, or a mentor. Bring your restated problem and what you have tried.</li>
+<li><strong>Log it.</strong> Note what blocked you and what unblocked it in your journal. Patterns in these notes show you where to revise.</li>
+</ol>
+<p>If a topic page is wrong or out of date, note it against the <a href="volatile_facts.html">Volatile Facts Register</a> so the next review fixes it.</p><hr></section><section class="sec" style="--h:48"><div class="sec-head"><div class="num">05</div><h2 id="exams">Booking and sitting exams</h2><p class="tagline">When to book, and what to check first</p></div><p>The curriculum's <a href="sa_curriculum.html#when-to-sit-each-certification">certification table</a> says which phase prepares you for each exam. Within that:</p>
+<ul>
+<li><strong>Book when</strong> you have passed the phase's exit verification and your certification-preparation drill scores have held across two separate attempts.</li>
+<li><strong>Before booking,</strong> check the exam code, name and retirement date against the <a href="volatile_facts.html#certifications">register</a> and the provider's own page. Exams are renamed and retired often.</li>
+<li><strong>Check the skills outline</strong> on the provider's page for changes since your preparation material was written, and close any gap before the exam.</li>
+<li><strong>Use the provider's official practice assessment</strong> where one exists, as a final check.</li>
+<li><strong>Record the result</strong> in your practice log, with the domains where you scored lowest. They are the first things to revise for renewal.</li>
+<li><strong>Diary every renewal.</strong> Microsoft associate and expert certifications must be renewed each year through a free online assessment; other providers have their own terms. Note them when you pass.</li>
+</ul><hr></section><section class="sec" style="--h:300"><div class="sec-head"><div class="num">06</div><h2 id="staying-current">Staying current</h2><p class="tagline">During the curriculum and after it</p></div><p>AI and integration products change every few months; exams and regulations change every year. Staying current is a routine, not a phase.</p>
+<h3 id="every-quarter">Every quarter</h3>
+<ul>
+<li><strong>Work through the <a href="volatile_facts.html">Volatile Facts Register</a></strong> against its sources, and update your notes and capstone where a fact has changed.</li>
+<li><strong>Re-audit job adverts.</strong> Read a sample of current Solution Architect, AI Solution Architect and integration architect adverts in your target sectors (public sector, health, utilities and other permitted sectors). List the skills, tools and certifications they name, and compare the list with the curriculum. Anything new and recurring goes into your learning plan.</li>
+<li><strong>Read release notes and roadmaps</strong> for the platforms you rely on most: Azure and Microsoft Foundry, Azure Integration Services, Microsoft 365 Copilot and Copilot Studio, MuleSoft, and at least one other cloud's AI platform.</li>
+<li><strong>Check regulation and standards</strong> that affect your sectors: data protection, AI regulation, government and NHS standards, and security frameworks.</li>
+</ul>
+<h3 id="continuously">Continuously</h3>
+<ul>
+<li>Keep the decision log going in real work; it is the habit interviewers and design authorities test.</li>
+<li>Rebuild one small thing by hand when a platform changes significantly, before relying on an assistant to generate it.</li>
+<li>Keep two or three trusted sources per area — official blogs and documentation first — rather than following everything.</li>
+<li>Add a new interview story whenever real work gives you a better example than the capstone.</li>
+</ul><hr></section></div>
+<div class="foot"><span>Solution Architecture · How to Study</span><span><a href="how_to_study.html">How to Study</a> · <a href="sa_curriculum.html">Curriculum</a> · <a href="volatile_facts.html">Volatile Facts</a></span></div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+</body>
+</html>
