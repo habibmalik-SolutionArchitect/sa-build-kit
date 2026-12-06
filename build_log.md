@@ -780,3 +780,21 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
 - **Seeded:** from the copy the learner attached on 6 Dec 2026 (199,812 bytes, 65 entries, ending with "Spec change: P02-T08 file name"). This entry and the two before it were the first appended with the script.
 - **Repository contents:** `build_log.md`, `tools/append_log.py`, `CLAUDE.md` (how a session uses the repository) and `README.md`. The build kit's other scripts (`wordcount.py`, the page builder, `bankkit/`, `xcheck.py`, `fix_qbank_links.py`) were lost with earlier sandboxes and are not here yet. Each is added when it is next rebuilt, at the latest during P02-T01.
 - **`sa_curriculum.html`:** unchanged. S16 still names `build_log.md` as the only build record, and that remains true.
+
+## 2026-12-06 · RVW meter-reading data model · `claude/rvw_data_model.md`
+
+- **New project doc:** the single definition of an account, a meter and a reading for P02 onwards. It covers fields and types, four RVW validation rules (illustrative), the sample data, API conventions (resources, cursor pagination, problem details, status codes) and which P02 topic uses which part. It meets plan item §5.1.
+- **Consistent with P01:** the sample data is the P01-T15 lab's generator unchanged (50,000 accounts × 40 readings, 30 days apart, 31 January 2023 to 15 April 2026; reading n = 100,000 + a + 9,000 × n litres). Recomputed in Python, account 40012345's 40th reading is 472,345 litres, the figure on the P01-T15 page. `register_litres` stays an integer, as P01-T15's `litres` is. Errors use RFC 9457 problem details and idempotency uses the `Idempotency-Key` header, both as in P01-T12.
+- **Deliberate difference:** `account_number` is text, where P01-T15's lab stored `account_id` as an integer. P02-T05 teaches that difference as a format trap.
+- **Correction before upload:** the first draft gave the last reading date as 14 April 2026. 1 January 2023 + 1,200 days is 15 April 2026.
+
+## 2026-12-06 · P02 toolchain check: latest versions and Python 3.15 wheels
+
+- **Latest releases on PyPI, 6 Dec 2026 (`pip index versions`):** pip 26.3, uv 0.13.13, FastAPI 0.165.2, Pydantic 2.14.4 (pydantic-core 2.50.5), Uvicorn 0.55.0, Starlette 1.10.0, httpx 0.29.0, requests 2.34.2, respx 0.23.1, pytest 9.2.0, pytest-mock 3.17.0, coverage 7.18.0, Ruff 0.17.6, mypy 2.4.1, PyYAML 6.0.4, lxml 6.2.1, defusedxml 0.7.1, psycopg 3.3.9 (psycopg-binary 3.3.9, psycopg-pool 3.3.3), openapi-spec-validator 0.9.0, openapi-python-client 0.30.0, pip-tools 7.7.0, pre-commit 4.7.0, Hypothesis 6.170.29.
+- **Python 3.15 wheels:** every compiled package (pydantic-core, lxml, psycopg-binary, PyYAML, coverage, mypy, httptools, uvloop) publishes cp315 wheels for manylinux x86-64 and aarch64. Ruff and watchfiles ship version-independent wheels. The plan's §5 risk (a library without 3.15 wheels) did not occur.
+- **Executed:** CPython 3.15.2 installed with uv 0.13.13; every package above installed into one virtual environment and imported without error. psycopg uses its binary implementation. `uuid.uuid7` is present. A FastAPI smoke test returned 201 for a valid body and 422 for `register_litres: -1`.
+- **Findings for the pages:**
+  - FastAPI 0.165.2 generates OpenAPI **3.1.0**, while the register's current specification is 3.2.0 and P01-T12's fragment is 3.2. P02-T09 must say which version it writes and why.
+  - The sandbox's preinstalled uv 0.11.32 offered only Python 3.15.0b4 (a beta), because an old uv carries an old list of Python builds. After upgrading to 0.13.13 it offered 3.15.2. This is a candidate failure card for P02-T04: "uv installed a beta Python".
+- **Not checked here:** the `python:3.15-slim` and `postgres:18` image tags (no Docker daemon in this session); Java, .NET and Node.js LTS versions; GitHub Actions minutes; AI assistant plans. Each is checked on the day of the topic that uses it.
+- **Register:** no rows added yet. The P02 library rows are added with the P02-T04 page, when their figures are first published.
