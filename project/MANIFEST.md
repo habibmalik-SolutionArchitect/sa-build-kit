@@ -18,6 +18,6 @@ Phase outputs live in a folder per phase (`p01/`, `p02/`, …): topic pages and 
 
 **Repository only (not in the claude.ai project):** the other 29 P01 topic pages and question banks, uploaded to `p01/` by the owner through GitHub on 6 Dec 2026 (commit 4f7ff92). Checked: valid UTF-8, LF endings, no hidden characters; every bank's PAGE and KEY name its own topic (the T14/T15 fault is fixed); the P01-T15 marker 3 correction is present.
 
-**Not yet anywhere:** the P01 end-of-phase outputs (drills, cheat sheet, reference, labs, tickets, critiques, interrogations, whiteboards, break-fix, exit, capstone and keys). They go into `p01/end-of-phase/` when attached. P02 outputs go into `p02/` as they are built.
+**P01 end-of-phase outputs (repository only):** uploaded to `p01/end-of-phase/` by the owner through GitHub on 6 Dec 2026 (commit f591c3e): all 19 outputs (drills, cheat sheet, reference, labs, tickets and key, critiques and key, interrogations and key, whiteboards and key, break-fix, key and scripts, exit and key, capstone), plus `p01-end-of-phase-order.pdf` (the owner's study order, renamed from "Phase 01 order of the end-of-phase activities.pdf") and `p01-build-log-entries.md` (the earlier hand-over file; every entry in it is already in the build log).
 
-Files the project returns as inline text, not as files, are not copied by retyping: the owner pastes or attaches them, and each is checked and then uploaded back to the project from this folder, so both copies carry the same SHA-256.
+Files the project returns as inline text are not copied by retyping: the owner pastes or attaches them, and each is checked and then uploaded back to the project from this folder, so both copies carry the same SHA-256.

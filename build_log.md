@@ -829,3 +829,10 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
 - **P01 topic pages and banks:** the owner uploaded the other 29 of the 30 files to `project/p01/` through GitHub (commit 4f7ff92); the P01-T02 bank was already there and is unchanged. Checked: valid UTF-8, LF line endings, no byte-order mark, non-breaking or zero-width characters; every bank's `PAGE` and `KEY` name its own topic, so the T14/T15 fault recorded on 6 Dec 2026 is fixed in these copies, and the T01–T12 banks never had it; the P01-T15 marker 3 correction is present. Layout check: 37 files, 0 problems.
 - **Not uploaded to the claude.ai project:** these 29 files were never in the project. Together they are 3.6 MB of HTML, more than the project's 2 MB knowledge limit on their own, so they are kept in the repository only.
 - **Still to come:** the P01 end-of-phase outputs, into `project/p01/end-of-phase/`.
+
+## 2026-12-06 · P01 end-of-phase outputs in the repository · `project/p01/end-of-phase/`
+
+- **Uploaded by the owner** through GitHub (commit f591c3e): all 19 P01 end-of-phase outputs (drills, cheat sheet, reference, labs, tickets and key, critiques and key, interrogations and key, whiteboards and key, break-fix, key and scripts zip, exit and key, capstone), the owner's study-order note, and `p01-build-log-entries.md`.
+- **Renamed:** "Phase 01 order of the end-of-phase activities.pdf" → `p01-end-of-phase-order.pdf`, so the name has no spaces and the layout check places it. Content unchanged. It sets the order drills → labs → tickets → capstone → interrogations → critique → whiteboard → break-fix → drills again → exit test.
+- **`p01-build-log-entries.md`:** the earlier hand-over file. Its first seven entries are in the log word for word; its "Run 8" to "Run 11c" drafts are in the log as the reworded entries for the whiteboards, break-fix, exit, capstone, question-bank link fix and cross-file check. Kept as a record; no log change.
+- **Layout check:** 57 files, 0 problems. Phase 01 is now complete in the repository: 30 topic pages and banks and every end-of-phase output.
