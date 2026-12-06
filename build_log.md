@@ -798,3 +798,11 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
   - The sandbox's preinstalled uv 0.11.32 offered only Python 3.15.0b4 (a beta), because an old uv carries an old list of Python builds. After upgrading to 0.13.13 it offered 3.15.2. This is a candidate failure card for P02-T04: "uv installed a beta Python".
 - **Not checked here:** the `python:3.15-slim` and `postgres:18` image tags (no Docker daemon in this session); Java, .NET and Node.js LTS versions; GitHub Actions minutes; AI assistant plans. Each is checked on the day of the topic that uses it.
 - **Register:** no rows added yet. The P02 library rows are added with the P02-T04 page, when their figures are first published.
+
+## 2026-12-06 · Process change: Docker every session, repository as main store · sa-build-kit
+
+- **Requirement (project owner):** "always have docker running in session, from now on write files to github also treating it as main/backup storage for the project".
+- **Docker:** added `tools/start_docker.sh`, which starts `dockerd` if it is not running and confirms it answers; safe to repeat. Recorded in `CLAUDE.md` as standing requirement 1: run it at the start of every session. Docker Engine 29.9.3 running in this session.
+- **Main store:** recorded in `CLAUDE.md` as standing requirement 2. Every project file is written to disk, committed to `project/` in this repository and pushed, then uploaded to the project from disk, never retyped.
+- **Mirrored now:** `sa_curriculum.html` (SHA-256 5311e6ef…), `claude/p02_build_plan.md` (a4571c4c…), `claude/rvw_data_model.md` (8a1e7d1f…), plus `build_log.md` as before. `project/MANIFEST.md` lists every project file and its status.
+- **Not yet mirrored:** `claude/rvw_estate.md`, `volatile_facts.html`, `how_to_study.html`, `topic_template.html` and `p01-t02-data-representation-and-units-questions.html`. The project returns them as inline text only, so they wait for the owner to attach them. The P01 topic pages and banks are not in the project and also wait to be attached.
