@@ -7,7 +7,7 @@ The build kit and the build log for the Solution Architecture curriculum. The le
 1. **Docker runs in every session.** Run `bash tools/start_docker.sh` at the start of each session, before any other work. It starts `dockerd` if needed and confirms it answers. Docker does not persist between sessions.
 2. **This repository is the main store and backup for the project.** Every file written for the project is also committed here and pushed:
    - Project docs and finished outputs go in `project/`, under the same file name as in the project (the project's `claude/` prefix is kept as `project/claude/`).
-   - Phase outputs go in a folder per phase: every file named `pNN-…` lives in `project/pNN/` (for example `project/p02/p02-t01-programs-languages-and-runtimes.html`). Shared docs (`sa_curriculum.html`, `how_to_study.html`, `volatile_facts.html`, `topic_template.html`) stay at the top of `project/`.
+   - Phase outputs go in a folder per phase. Topic pages and question banks (`pNN-tNN-…`) live in `project/pNN/` (for example `project/p02/p02-t01-programs-languages-and-runtimes.html`). Every other phase file (drill pack, cheat sheet, reference, labs, tickets, critiques, interrogations, whiteboards, FinOps, break-fix, exit verification, capstone, and their keys and scripts) lives in `project/pNN/end-of-phase/` (for example `project/p01/end-of-phase/p01-drills.html`). Shared docs (`sa_curriculum.html`, `how_to_study.html`, `volatile_facts.html`, `topic_template.html`) stay at the top of `project/`.
    - The claude.ai project stays flat: phase outputs are uploaded under their bare file name, because pages link to each other by bare file name. So `project/p02/p02-t01-….html` is uploaded as `p02-t01-….html`.
    - Run `python3 tools/check_layout.py` before each commit that adds or moves a project file. To browse the pages locally with working links, run `bash tools/flatten.sh` and open `flat/`.
    - Write the file on disk first, commit and push it, then upload it to the project from disk (`project_write` with `local_path`), never by retyping it.
@@ -27,7 +27,7 @@ The build kit and the build log for the Solution Architecture curriculum. The le
 
 - `tools/append_log.py`: appends entries to the log safely.
 - `tools/start_docker.sh`: starts Docker if it is not running; safe to repeat.
-- `tools/check_layout.py`: checks that every `pNN-` file is in its phase folder and that no two files share a name.
+- `tools/check_layout.py`: checks that each `pNN-` file is in `pNN/` (topic pages and banks) or `pNN/end-of-phase/` (everything else), and that no two files share a name.
 - `tools/flatten.sh`: copies `project/` into one flat `flat/` folder (git-ignored) so links work when browsing locally.
 - Still to be added as they are rebuilt: `wordcount.py` (S5 prose count), the page builder, `bankkit/` (question banks), `xcheck.py` (S16 cross-file check), `fix_qbank_links.py`.
 
