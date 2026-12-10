@@ -1,0 +1,49 @@
+ITJobsWatch skill trends, UK. Share of all contract (c) / permanent (j) IT adverts.
+Periods: 6 months to 10 Dec 2026 / same period 2025 / same period 2024. Pulled 10 Dec 2026.
+c|integration patterns|1.90%/1.05%/0.21%|n=1,067/384/75|med=£592/£550/£589
+j|integration patterns|0.46%/0.35%/0.16%|n=571/200/98|med=£84,810/£77,500/£75,000
+c|event-driven architecture|1.73%/0.68%/0.32%|n=971/248/114|med=£560/£550/£600
+j|event-driven architecture|0.49%/0.32%/0.41%|n=600/186/247|med=£77,910/£80,000/£82,500
+c|api management|0.55%/0.66%/0.43%|n=309/240/152|med=£519/£507/£550
+j|api management|0.13%/0.32%/0.36%|n=160/184/216|med=£82,500/£70,000/£67,225
+c|mulesoft|0.44%/0.48%/0.23%|n=246/176/82|med=£519/£525/£600
+j|mulesoft|0.080%/0.22%/0.11%|n=99/124/69|med=£68,500/£60,000/£67,500
+c|kafka|2.07%/2.43%/2.13%|n=1,161/887/749
+j|kafka|0.48%/0.71%/0.90%|n=596/408/543
+c|data architecture|1.99%/1.43%/1.16%|n=1,117/521/408
+j|data architecture|0.90%/0.97%/1.02%|n=1,112/559/615
+c|data governance|3.57%/3.05%/1.91%|n=2,001/1,113/672
+j|data governance|1.40%/1.64%/1.38%|n=1,733/946/835
+c|data modelling|5.30%/4.67%/3.75%|n=2,971/1,707/1,319
+j|data modelling|1.60%/2.20%/2.35%|n=1,980/1,267/1,423
+c|databricks|2.66%/2.06%/1.53%|n=1,490/751/538
+j|databricks|0.83%/0.97%/1.11%|n=1,021/560/669
+c|generative ai|2.76%/1.53%/0.56%|n=1,547/557/196
+j|generative ai|1.08%/0.79%/0.71%|n=1,332/456/429
+c|retrieval-augmented generation|1.16%/0.57%/0.11%|n=649/210/39
+j|retrieval-augmented generation|0.49%/0.21%/0.048%|n=607/119/29
+c|threat modelling|0.72%/0.77%/0.38%|n=402/283/133
+j|threat modelling|0.29%/0.24%/0.38%|n=355/140/229
+c|zero trust|1.18%/0.81%/0.32%|n=664/296/114
+j|zero trust|0.54%/0.34%/0.14%|n=672/197/86
+c|cissp|1.14%/1.45%/1.09%|n=638/529/383
+j|cissp|0.75%/1.10%/1.27%|n=922/636/766
+c|security architecture|1.56%/0.88%/0.78%|n=876/320/275
+c|enterprise architecture|2.37%/1.45%/0.73%|n=1,330/531/257
+j|enterprise architecture|0.88%/1.04%/0.72%|n=1,092/598/435
+c|roadmaps|6.83%/5.28%/4.50%|n=3,828/1,930/1,585
+j|roadmaps|4.05%/4.73%/5.76%|n=5,006/2,722/3,484
+c|togaf|1.12%/1.19%/0.86%|n=628/435/301
+j|togaf|0.50%/0.67%/0.81%|n=620/384/488
+c|azure|14.90%/15.61%/15.13%|n=8,348/5,702/5,325
+j|azure|7.86%/12.91%/16.06%|n=9,702/7,434/9,723
+c|aws|11.63%/13.54%/11.42%|n=6,516/4,946/4,020
+j|aws|5.55%/7.17%/11.69%|n=6,847/4,129/7,076
+c|terraform|5.46%/5.97%/4.61%|n=3,059/2,181/1,622
+j|terraform|1.86%/2.24%/3.28%|n=2,299/1,292/1,986
+c|sc cleared|17.84%/16.21%/12.92%|n=9,998/5,922/4,548
+j|sc cleared|4.83%/3.68%/4.21%|n=5,968/2,119/2,548
+c|dv cleared|4.56%/3.48%/4.22%|n=2,558/1,270/1,485
+j|dv cleared|2.04%/1.54%/2.22%|n=2,513/886/1,342
+c|model context protocol|0.40%/0.19%/-|n=226/71/0
+No ITJobsWatch page: azure integration services, microsoft fabric, ai governance, azure solutions architect expert, agentic ai.

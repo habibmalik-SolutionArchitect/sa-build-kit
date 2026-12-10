@@ -836,3 +836,66 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
 - **Renamed:** "Phase 01 order of the end-of-phase activities.pdf" → `p01-end-of-phase-order.pdf`, so the name has no spaces and the layout check places it. Content unchanged. It sets the order drills → labs → tickets → capstone → interrogations → critique → whiteboard → break-fix → drills again → exit test.
 - **`p01-build-log-entries.md`:** the earlier hand-over file. Its first seven entries are in the log word for word; its "Run 8" to "Run 11c" drafts are in the log as the reworded entries for the whiteboards, break-fix, exit, capstone, question-bank link fix and cross-file check. Kept as a record; no log change.
 - **Layout check:** 57 files, 0 problems. Phase 01 is now complete in the repository: 30 topic pages and banks and every end-of-phase output.
+
+## 2026-12-10 · UK architect market audit · `claude/market_audit_2026-12.md`, `claude/market_audit_2026-12_coded_adverts.txt`
+
+- **Requested by the learner:** a proper audit of UK Solution Architect demand, to test the curriculum's specialism choices and the route to Enterprise Architect and Head of Architecture. It replaces judgements made earlier in the same conversation from small samples.
+- **Method:**
+  - **Coded adverts:** 203 full adverts were read one page at a time in the learner's Chrome, with pauses to avoid bot checks. 191 came from CWJobs (105 contract, which was nearly every live contract architect advert on the day, plus 86 permanent) and 12 from LinkedIn. Each was coded on 13 fields: specialism, seniority, IR35, day rate, salary, clearance, sector, location, 24 skill areas and 9 certifications.
+  - **Listing-level data:** 23 Civil Service Jobs vacancies.
+  - **Trends:** ITJobsWatch shares for 14 architect titles and three-year trends for 24 skills.
+  - **Leading indicators:** DOS 7, Tussell procurement trackers, Microsoft certification changes, the Cyber Security and Resilience Bill.
+  - **Analysis:** `tools/audit/analyse_adverts.py` removes duplicates and non-IT titles, moves adverts with a day rate to contract, and reports shares with 95% margins of error.
+- **Limits recorded in the report:**
+  - Most adverts come from one board (CWJobs).
+  - LinkedIn results were personalised (7 of 12 were integration roles), so they are reported separately.
+  - Keyword coding captures mentions, not how central a skill is.
+  - Sector tags are noisy.
+  - Indeed's contract filter returns mostly fixed-term roles. Indeed and Civil Service Jobs showed human checks when browsed fast; slow browsing cleared them.
+- **Main findings:**
+  - Integration is in 55–64% of adverts and is the fastest-growing skill area, but products are named in only 2–9%.
+  - In contracts outside London or remote, security is asked for more than data (42% against 26%).
+  - AI is in 38% of permanent adverts against 16% of contracts.
+  - Clearance is required in 48% of contracts.
+  - Certifications are rarely named; the TOGAF certificate appears in 2% of adverts.
+  - Median day rate £650 (n=45); outside IR35 in 31% of the contracts that state a status.
+- **Correction made before upload:** the first version positioned the learner for "defence-adjacent" programmes. S15 excludes defence and conventional banking and insurance, so that phrase was removed. The report now notes that finance (36%, over-tagged) and defence (8%) adverts sit outside the learner's sectors.
+- **Repository only:** `project/claude/market_audit_2026-12_itjw_trends.txt` (the trend data).
+
+## 2026-12-10 · Spec change: curriculum changes from the market audit · `sa_curriculum.html`
+
+- **Decision (learner):** apply the 21 changes in section 6 of `claude/market_audit_2026-12.md`. Applied by `tools/apply_market_audit_changes.py`; every replacement asserts its match count.
+- **Depth changes, each on the phase entry, the Topic Index row and every Coverage Matrix cell:**
+  - Full → Working: P13-T02 Retrieval design; P13-T14 LLMOps and evaluation in production; P14-T06 Agent evaluation and observability.
+  - Working → Full: P03-T01 Data modelling; P03-T07 Master data, reference data and data quality; P03-T08 Data governance and classification; P05-T03 Entra ID architecture; P05-T05 Threat modelling; P05-T10 UK security frameworks; P04-T21 Migration strategies; P16-T03 Architecture strategy.
+  - Awareness → Working: P05-T09 Security monitoring and response; P16-T08 Eligibility and clearance.
+- **Scope changes:**
+  - P05-T10 adds the Cyber Security and Resilience Bill and how a design authority records risk acceptance.
+  - P16-T08 adds sponsorship through a first public-sector contract, and says to study the topic before the first applications.
+  - P16-T07 Market positioning rewritten: generic Solution and Technical Architect titles as the main search; integration, security and data as differentiators; framework suppliers; clearance; the market outside London and for remote roles.
+- **New topics (Working).** IDs were appended rather than renumbered, so existing references stay valid:
+  - P03-T11 Analytical data modelling (`p03-t11-analytical-data-modelling.html`), placed in P03.2 after P03-T06.
+  - P03-T12 Data platform architecture (`p03-t12-data-platform-architecture.html`), placed after P03-T11.
+  - P09-T17 ERP and CRM transformation (`p09-t17-erp-and-crm-transformation.html`), placed in P09.2 after P09-T07.
+  - Each is added to the Topic Index. Phase chips: P03 10 → 12 topics, P09 16 → 17. The P03 drill list gains grain and fact-or-dimension drills.
+- **Certifications:**
+  - Salesforce Certified MuleSoft Developer is now optional in the phases table, the certification table, the P11 certification target, the P16 credentials row and the Coverage Matrix.
+  - TOGAF Practitioner stays optional, with the reason added: Enterprise Architect adverts ask for TOGAF knowledge far more often than the certificate.
+- **Start Here:**
+  - The target profile is now "a Solution Architect with deep integration design skills, backed by security and data architecture at design level, for public-sector, health and utilities organisations", with the audit's three findings and a pointer to the report.
+  - The Full-depth list adds security architecture at design level, data modelling, quality and governance, migration strategies, and architecture strategy and roadmaps.
+- **Coverage Matrix:**
+  - New table "Specialism coverage (December 2026 market audit)" (`#cov-specialisms`), with seven rows and a sub-navigation entry.
+  - The Fabric/Databricks row adds P03-T12.
+  - The intro sentence points to the new table.
+- **Footer:** Draft 0.4 → Draft 0.5.
+- **Not changed:**
+  - The opening paragraph still names AI and integration as the two specialisms the curriculum is built around, which remains true.
+  - The Granularity Review appendix is a dated record and does not list the three new topics.
+  - The 22 duplicate element ids that were already present are unchanged in count.
+- **Checks:**
+  - Every in-page link resolves.
+  - The sub-navigation JSON parses.
+  - Each changed topic shows its new tier.
+  - Headless Chromium at 1440 px and 390 px: no page errors, no horizontal scroll.
+- **Open for the build plan:** P03-T11, P03-T12 and P09-T17 need pages and question banks when P03 and P09 are built. The P03 and P09 tickets, drills and exit verifications should cover them. Topics moved to Full need Full-tier pages (S5 length and depth) when built.

@@ -1,0 +1,270 @@
+# Coded adverts, UK architect market audit, 10 Dec 2026
+# Fields: source|type|title|specialism|seniority|ir35|day rate|salary|clearance|sectors|location|skills|certs|text length
+# Raw lines before de-duplication and exclusion; see analyse.py for the cleaning rules
+cwj|contract|Observability Architect|generic|mid|out|£680p/d|||fin|lon+remote|azure+aws+gcp+road+finops||1935
+cwj|contract|Technical Lead/ Architect|generic|lead|out|£500-£520perday||SC|gov|remote|int+azure+aws+code+stake+lead||3469
+cwj|contract|Technical Architect|technical|mid|out|£500-£600/day||SC|||aws+code+hld||2034
+cwj|contract|HashiCorp Technical Architect (SC Cleared)|technical|mid|in|£900p/d||SC||lon|int+sec+iac+hld||3006
+cwj|contract|Technical Architect|technical|mid||£500-£600perday||||lon+remote|road+stake+lead||3450
+cwj|contract|Solution Architect - EIS (Insurance)|ent_apps|mid|||||fin|lon|int+mig+lead||1048
+cwj|contract|Solution Architect|generic|mid|in|£600-£650perday||SC|gov|lon+remote|int+aws+iac+stake+mig+nfr||1862
+cwj|contract|Solution Architect Outside IR35|generic|mid|out|£600perday|||||int+evt+stake+mig+erp||2060
+cwj|contract|Cyber Tooling Solution Architect|security|mid||||SC|def|lon+remote|int+sec+road+gov_auth+stake|cissp+sc100|2675
+cwj|contract|Solution Architect|generic|mid|||||||togaf+stake+mig||2583
+cwj|contract|Solution Architect|generic|mid|||||retail||int+sec+gov_auth+stake+hld+ea||2875
+cwj|contract|Solution Architect|generic|mid||||DV||lon|ai+road+gov_auth+stake+hld+lead||3152
+cwj|contract|Solution Architect|generic|mid|||||def+fin||int+sec+togaf+road+gov_auth+stake+erp+hld|cissp|3716
+cwj|contract|Solution Architect|generic|mid|in|£600perday||SC|def|remote|sec+togaf+stake+mig||3367
+cwj|contract|Identity Solution Architect|security|mid|in|£600perday||SC|gov|lon|azure+sec+gov_auth+stake+mig+hld+ea||3473
+cwj|contract|Integration / Solution Architect|integration|mid||£600perday|||||int+apim+evt+azure+aws+gcp+ai+stake+mig+erp+hld+ea+finops||3951
+cwj|contract|Solution Architect|generic|mid|in|||SC|def|remote|sec+togaf+stake+mig||3689
+cwj|contract|Solution Architect|generic|mid|in|||SC|def|remote|sec+togaf+stake+mig||3689
+cwj|contract|Solution Architect|generic|mid|in|||SC|def|remote|sec+togaf+stake+mig||3687
+cwj|contract|Pega Lead Decisioning Architect (LDA) - Remote|ent_apps|lead||||SC||lon+remote|stake||869
+cwj|contract|Enterprise Security Architect (HashiCorp Vault)|security|mid|in|||SC|fin|lon|int+azure+sec+iac||2481
+cwj|contract|Enterprise Architect|enterprise|mid|||||gov+health|remote|int+togaf+gov_auth+stake+ea||2789
+cwj|contract|AWS Data Platform Architect / Principal Data Engineer|data|lead|out||||fin|lon+remote|azure+aws+sec+data+iac||2383
+cwj|contract|Senior Data Architect - AWS|data|senior|in|£627-£761/day||SC|gov|remote|int+evt+aws+sec+data+iac+gov_auth+stake+mig+hld+finops||2605
+cwj|contract|Forward Deployed Architect / Engineer|generic|mid||£1000perday||||lon+remote|int+evt+azure+aws+gcp+data+ai+iac+code+gov_auth+stake||3412
+cwj|contract|Enterprise Architect - Transformation, CMS, FS|enterprise|mid||£700-£800perday|||fin||int+azure+data+ai+togaf+road+stake+mig+ea||3489
+cwj|contract|Enterprise Architect|enterprise|mid|||||fin|remote|int+sec+data+togaf+road+gov_auth+stake+mig+ea|togafc+cissp|4294
+cwj|contract|Service Design Architect (DV Cleared)|generic|mid|||||||int+stake+presales+nfr|itil|5490
+cwj|contract|Enterprise Architect|enterprise|mid|in|||||remote|int+azure+aws+sec+togaf+road+gov_auth+mig+presales+hld+nfr+lead+finops|cissp+bcs|6060
+cwj|contract|Enterprise and Billing Migration Architect|generic|mid|||||tel|lon|mig+ea||1497
+cwj|contract|Data Architect|data|mid|in|£650–£670perday||SC|gov|lon+remote|int+aws+data+stake||1307
+cwj|contract|Data Architect|data|mid|in|£660perday||SC|gov|lon+remote|int+aws+data+stake||1590
+cwj|contract|Data Architect – Cloud and ETL|data|mid||||SC|def|lon|int+data||1465
+cwj|contract|Solutions Architect|generic|mid|||||||int+azure+sec+mig+erp+presales+hld||1648
+cwj|contract|SC Cleared Azure Architect|cloud_infra|mid|in|||SC||lon|azure+iac+stake+finops||1821
+cwj|contract|Network Security Architect DV Cleared Outside IR35|security|mid|out|£600perday||DV|def|remote|sec+stake||1572
+cwj|contract|Aircraft Systems Architect|generic|mid|in||||||int||1648
+cwj|contract|Data Architect|data|mid|out|£600-650/day|||health+retail|lon+remote|data+stake||1891
+cwj|contract|Data Architect|data|mid|out|£400-£450perday||||lon|evt+aws+gcp+data+stake||2062
+cwj|contract|Infrastructure Architect - Contract - Hybrid - London|cloud_infra|mid|in|£850perday|||fin|lon|togaf+road+gov_auth+stake+mig||2135
+cwj|contract|Enterprise Data Architect - Contract|data|mid|||||retail|remote|int+evt+aws+data||1872
+cwj|contract|Azure Integrations Architect|integration|mid|in|£550-£575perday|||||int+apim+evt+ipaas+azure+stake+erp+hld||2502
+cwj|contract|Azure Architect|cloud_infra|mid||||SC|util||int+azure+data+mig||2246
+cwj|contract|Solutions Architect|generic|mid|in||||fin|remote|int+gov_auth+stake+mig||2204
+cwj|contract|Salesforce Technical Architect|ent_apps|mid||||||lon|int+ai+road+gov_auth+stake+erp+hld+ea||2165
+cwj|contract|Software Technical Architect|technical|mid|in|£650/day||SC|||aws+code+hld||2019
+cwj|contract|Data Architect|data|mid||£700-800/day|||fin|lon|int+data+stake+ea||2157
+cwj|contract|Cyber Cloud, Data and AI Solution Architect|ai|mid||||||lon+remote|azure+aws+gcp+sec+data+ai+stake+hld+ea|cissp|2897
+cwj|contract|IT Solutions Architect|generic|mid|in|£656.81perday||SC||remote|togaf+mig||2481
+cwj|contract|Data Architect|data|mid||||SC|gov|lon|int+aws+sec+data+gov_auth+stake+hld||2550
+cwj|contract|Solutions Architect|generic|mid|out|||SC|def||sec+stake+hld||2735
+cwj|contract|Solutions Architect - Contract - Finance|generic|mid|out|£600–£700perday||||lon|int+evt+azure+aws+gcp+road+stake+mig+erp+hld||2928
+cwj|contract|Cloud Network Architect|cloud_infra|mid|out|£650-£700p/d|||fin|lon+remote|azure+aws+gcp+iac+stake+hld||2201
+cwj|contract|Solutions Architect SC|generic|mid|in|£650/day||SC|gov||int+evt+aws+data+iac+togaf+road+stake+hld||2674
+cwj|contract|AI Security Architect|ai|mid||||DV|gov|lon|sec+ai+stake|cissp|2868
+cwj|contract|SC Cleared Infrastructure Architect|cloud_infra|mid||||SC|tel||int+togaf|itil|2891
+cwj|contract|ServiceNow TSOM Architect|ent_apps|mid|||||util+tel|lon|int+data+ai+road+gov_auth+erp+presales+hld+lead|itil|2753
+cwj|contract|Azure DevOps / Architect|cloud_infra|mid||£600-£650perday|||||azure+data+iac+stake+hld||2589
+cwj|contract|Lead Cloud Technical Architect|cloud_infra|lead|in|||DV|||int+azure+sec+iac+togaf+gov_auth+stake+mig+ea+finops|bcs|3386
+cwj|contract|Salesforce Solution Architect|ent_apps|mid|out||||fin|lon|int+road+stake+erp+hld+ea||3225
+cwj|contract|Data Architect|data|mid|in|£630perday||SC|gov+def|lon|int+data+gov_auth+stake+hld||3778
+cwj|contract|Data Architect & Governance Lead - UK Remote|data|lead|in|£750-£800perday||SC||remote|int+evt+data+gov_auth+stake+mig||2963
+cwj|contract|Platform Architect SC Cleared Remote / Hybrid|cloud_infra|mid|in|£650perday||SC|gov|lon|aws+sec+iac+mig||3036
+cwj|contract|Integration Architect - AWS, Financial Services, Transformat|integration|mid|||||fin|lon|int+evt+data+stake+mig+ea||3270
+cwj|contract|Solutions Architect|generic|mid|in|£350perday||SC|||int+apim+evt+aws+ai+iac+code+stake+mig+hld+ea||3741
+cwj|contract|SAP Data Migration Architect|ent_apps|mid|out|£550to£600perday|||||aws+road+stake+mig+erp||3545
+cwj|contract|Salesforce Architect|ent_apps|mid||£600-750perday|||fin|lon|int+data+stake+erp+hld+lead||4061
+cwj|contract|Solutions Architect|generic|mid|in|£857perday|||||int+sec+togaf+road+gov_auth+stake+erp+hld+ea|cissp|4380
+cwj|contract|DV Cleared Software Technical Architect - Contract|technical|mid|in|||DV|||azure+aws+iac+stake+lead|itil|4643
+cwj|contract|Data Architect|data|mid||£575-750perday|||fin|lon+remote|int+azure+aws+gcp+data+iac+code+stake+mig+erp+lead||4132
+cwj|contract|SAP Systems Architect|ent_apps|mid||£650-850perday|||fin|lon|int+evt+azure+aws+gcp+sec+data+ai+iac+stake+mig+erp+lead||4499
+cwj|contract|Enterprise Solution Architect|generic|mid||||SC|||int+stake||4706
+cwj|contract|SQL Server Architect|generic|mid|in|||DV|gov|lon|azure+aws+iac+stake+mig+ea||4468
+cwj|contract|Cloud Solutions Architect|cloud_infra|mid||||SC|||azure+aws+data+road+stake+nfr+lead||4935
+cwj|contract|Data Systems Architect|data|mid||£575-750perday|||fin|lon|int+azure+aws+gcp+data+iac+code+stake+erp||4641
+cwj|contract|SAP Architect|ent_apps|mid||£650-850perday|||fin|lon|int+azure+aws+gcp+data+iac+code+gov_auth+stake+mig+erp+ea+lead||5645
+cwj|contract|Network Architect|cloud_infra|mid||||SC|tel||road+stake+hld+lead||2421
+cwj|contract|Solutions Architects|generic|mid||||||lon|aws+data+ai||1713
+cwj|contract|Senior Solutions Architect - 6 Months - Hybrid - Inside IR35|generic|senior|in||||gov||stake+lead||1438
+cwj|contract|Senior Solution Architect - 6 Month Contract|generic|senior|||||||int+evt+azure+aws+data+ai+iac+code+road+gov_auth+mig+erp+hld+ea||3543
+cwj|contract|Lead Security Architect|security|lead||£650perday||SC|gov+health|lon|int+sec+togaf+stake+mig+hld+lead||4552
+cwj|contract|Senior Data Architect|data|senior|in|||SC|gov|lon+remote|int+aws+data+iac+stake||4554
+cwj|contract|Lead Solution Architect (SAM / BEEDS)|generic|lead|||£90,360||fin|lon|int+azure+data+road+gov_auth+stake+mig+hld||5522
+cwj|contract|Lead Solution Architect (SAM / BEEDS)|generic|lead|||£90,360||fin|lon|int+azure+data+road+gov_auth+stake+mig+hld||5522
+cwj|contract|OT Security Architect|security|mid|||||fin|remote|sec+gov_auth+stake||1684
+cwj|contract|Security Architect|security|mid|out|||SC|||stake+hld||1846
+cwj|contract|Test Manager/ Test Architect|generic|mid|in|£750perday|||retail|lon|int+stake||1717
+cwj|contract|Cyber Security Architect|security|mid|in|£670perday||SC|gov+def||sec+stake||1920
+cwj|contract|Security Architect - DV Cleared|security|mid|in|£750-£850perday||DV|||azure+aws+gcp+sec+mig+ea||2855
+cwj|contract|Security Architect (Assurance)|security|mid|in|||SC|gov+def|lon+remote|azure+sec+stake||3039
+cwj|contract|JDT Security Assurance Architect|security|mid|in|||DV|gov+def||int+sec+data+gov_auth+hld|cissp|3093
+cwj|contract|Senior Test Architect with Carve-Out experience|generic|senior|in|£700perday|||fin+retail+tel|lon|int+evt+stake+ea||3216
+cwj|contract|OT Security Architect|security|mid||£700-£750perday||SC|util+fin|remote|sec+togaf+gov_auth+stake+ea|cissp|4084
+cwj|contract|Security Architect|security|mid||£600perday||SC|gov|lon|sec+stake+hld||4079
+cwj|contract|Security Architect|security|mid|in|||SC|gov+def||azure+aws+sec+data+togaf+road+stake|cissp|5134
+cwj|contract|Security Architect|security|mid|||||health+util+fin|remote|int+azure+aws+sec+ai+stake+presales+hld||8279
+cwj|contract|Java Technical Lead|software|lead|||||fin||int+evt+azure+aws+gcp+ai+iac+code+stake+mig+erp||2609
+cwj|contract|Cloud Technical Specialist|cloud_infra|mid|in|£500perday|||||aws+iac+stake||1102
+cwj|contract|Cloud Technical Specialist - Contract|cloud_infra|mid|out|£500perday|||util||azure+aws+stake||1192
+cwj|contract|IFS Data Migration Consultant|ent_apps|mid|out|£500-£600perday||||remote|int+stake+mig+erp+hld||1420
+cwj|contract|Virtual Desktop Engineer|generic|mid||||||lon|azure+mig+hld||1587
+cwj|contract|Technical Architect Engineering Lead- London|technical|lead||||SC|gov|lon|int+sec+data+code+stake+erp+lead||4586
+cwj|contract|Solution Architect- Edinburgh|generic|mid|||||fin||int+evt+aws+ai+road+stake+mig+hld+lead||5717
+cwj|contract|Solution Architect|generic|mid|||||gov+health+util+fin||azure+aws+gcp+togaf+stake+erp+hld+lead|bcs|6871
+cwj|contract|Solution Architect|generic|mid|||||gov+health+util+fin||azure+aws+gcp+togaf+stake+erp+hld+lead|bcs|6808
+cwj|contract|Solution Architect|generic|mid|||||gov+health+util+fin||azure+aws+gcp+togaf+stake+erp+hld+lead|bcs|6808
+cwj|contract|Solution Architect|generic|mid|||||gov+health+util+fin||azure+aws+gcp+togaf+stake+erp+hld+lead|bcs|6871
+cwj|contract|Principle BI Architect & Engineer|data|mid|||||fin|lon|azure+data+code+mig||2321
+cwj|contract|Lead Azure Cloud Architect- London|cloud_infra|lead||||SC|gov|lon|int+azure+road+stake+mig+lead||4964
+cwj|contract|Enterprise Architect|enterprise|mid|||||fin||int+apim+evt+azure+data+togaf+road+stake+mig+nfr+ea||5577
+cwj|contract|15337 - Data Architect|data|mid|||£51,258|||remote|sec+data+stake+ea||2680
+cwj|contract|AI Architect|ai|mid|||||fin|lon|azure+aws+gcp+ai+code+stake+presales+lead||3435
+cwj|contract|Software Architect|software|mid|||£65,000|SC|gov+def+fin||sec+code+stake+ea||4408
+cwj|contract|AI Architect|ai|mid|||||||int+apim+ipaas+azure+ai+road+stake+presales+lead||5257
+cwj|contract|Resident Solutions Architect (UK)|generic|mid||||||lon|data+ai+iac+code+road+erp+presales||5100
+cwj|contract|Senior Technical Architect (Azure)|cloud_infra|senior|||£49,452||gov+util|lon|azure+data+iac+togaf+stake+mig+ea+lead|az305+bcs|13049
+cwj|contract|Security Architect- Manchester|security|mid|||||gov|remote|int+azure+sec+gov_auth+stake+mig+hld+lead||6028
+cwj|permanent|SailPoint Architect|generic|mid|||£80,000||||int+azure+aws+sec+code+gov_auth+stake+mig+hld+lead||2525
+cwj|permanent|Associate Director - Enterprise Architect (Financial Service|enterprise|head|||£100,000||fin|lon|int+ai+road+gov_auth+stake+mig+ea+lead||4594
+cwj|permanent|Senior DevSecOps Architect|generic|senior|||||gov+fin|lon|int+aws+gcp+sec+iac|awsc+cissp|2007
+cwj|permanent|Senior SoC Architect|generic|senior|||||util+fin||ai+lead||4764
+cwj|permanent|Technical Staff, Network Architect|cloud_infra|mid||||||lon|data+ai+stake+lead||5891
+cwj|permanent|AI Solution Architect - Senior Manager (Various levels)|ai|senior|||£85,000|||lon|int+azure+aws+gcp+sec+data+ai+stake+mig+hld+nfr+ea+lead||5048
+cwj|permanent|Technical Architect|technical|mid|||||health|lon|stake||1852
+cwj|permanent|Technical Architect|technical|mid|||||health||stake||1852
+cwj|permanent|Technical Architect|technical|mid|||||health||stake||1852
+cwj|permanent|Technical Architect|technical|mid|||£56,154||gov|lon|azure+aws+data+togaf+gov_auth+stake+hld+lead||2489
+cwj|permanent|SC Technical Architect (Fully remote)|technical|mid|||£78,000|SC|gov|remote|int+azure+aws+gcp+road+gov_auth+stake+lead|bcs|3062
+cwj|permanent|Technical Solution Architect|generic|mid|||£80,000||fin|lon|int+evt+code||3257
+cwj|permanent|Technical Architect- SC/NPPV Cleared|technical|mid|||£80,000|SC|gov+health+util+fin|remote|int+azure+aws+gcp+iac+code+stake+ea||4891
+cwj|permanent|Technical Architect|technical|mid|||£45,225||gov||evt+stake+hld+lead||5261
+cwj|permanent|Technical Architect|technical|mid|||£45,225||gov||evt+stake+hld+lead||5261
+cwj|permanent|Technical Architect|technical|mid|||£45,225||gov||evt+stake+hld+lead||5261
+cwj|permanent|Technical Architect|technical|mid|||£45,225||gov||evt+stake+hld+lead||5261
+cwj|permanent|Technical Architect|technical|mid|||£45,225||gov||evt+stake+hld+lead||5261
+cwj|permanent|Technical Architect|technical|mid|||£45,225||gov||evt+stake+hld+lead||5261
+cwj|permanent|Healthcare Architect|generic|mid|||||health|lon|gov_auth+stake+lead||4640
+cwj|permanent|Solution Architect|generic|mid||||||lon|azure+aws+data+togaf+stake+hld||1819
+cwj|permanent|Solution Architect|generic|mid||||||lon|azure+aws+gcp+togaf+stake+hld|bcs|2086
+cwj|permanent|Solution Architect|generic|mid|||||||int+azure+road+stake+erp||1989
+cwj|permanent|Solution Architect|generic|mid|||£200k||fin||int+evt+aws+data+ai+road+stake+mig+hld+ea||2561
+cwj|permanent|Solution Architect|generic|mid|||||fin||azure+stake+erp+hld||2054
+cwj|permanent|Solution Architect|generic|mid|in|£660-£675perday||SC|gov|lon+remote|int+aws+iac+stake+hld+nfr||2747
+cwj|permanent|Solution Architect|generic|mid|in|£660-£675perday||SC|gov|lon+remote|int+aws+iac+stake+hld+nfr||2747
+cwj|permanent|Solution Architect|generic|mid|in|£660-£675perday||SC|gov|lon+remote|int+aws+iac+stake+hld+nfr||2747
+cwj|permanent|Solution Architect|generic|mid|in|£660-£675perday||SC|gov|lon+remote|int+aws+iac+stake+hld+nfr||2747
+cwj|permanent|Solution Architect|generic|mid|||£70,000||||gov_auth+presales||2242
+cwj|permanent|Solution Architect|generic|mid|||||||int+azure+ai+stake+mig+ea+lead||3053
+cwj|permanent|Solution Architect|generic|mid||||||lon|int+evt+azure+aws+gcp+code+gov_auth+stake+mig+lead|az305+awsc|3275
+cwj|permanent|Solution Architect|generic|mid|||||health||azure+aws+gcp+sec+togaf+stake+erp+hld+lead|bcs|2947
+cwj|permanent|Solution Architect|generic|mid|||£100k||fin|lon|int+azure+data+ai+stake+erp+hld||3657
+cwj|permanent|Solution Architect|generic|mid|||£90,000|SC|gov+def+fin|lon|aws+gcp+sec+iac+code+stake+hld||4307
+cwj|permanent|Solution Architect|generic|mid|||||fin||int+apim+evt+ipaas+azure+data+togaf+road+gov_auth+stake+mig+erp+hld+nfr+ea||6031
+cwj|permanent|Solution Architect|generic|mid|||||health+fin||azure+aws+ai+togaf+mig+ea||6094
+cwj|permanent|Solution and On-Premises Cloud Architect (SQEP)|cloud_infra|mid||||SC|gov+fin||int+azure+aws+sec+data+iac+togaf+gov_auth+stake+presales||9070
+cwj|permanent|Solution Architect|generic|mid|||£75,800|SC|gov+health+util+fin|lon|int+azure+aws+sec+ai+togaf+stake+mig+presales+hld||8620
+cwj|permanent|Atlassian Solution Architect|generic|mid|||||fin|lon|int+stake+mig+hld|itil|2013
+cwj|permanent|Solution Architect|generic|mid|||||||road+stake||2781
+cwj|permanent|Director - IB Enterprise Architect|enterprise|head|||||fin||int+azure+aws+gcp+ai+road+stake+mig+hld||1711
+cwj|permanent|Principal Salesforce Architect|ent_apps|lead||||||lon|int+evt+data+stake+erp+ea+lead||2800
+cwj|permanent|Enterprise Architect|enterprise|mid|||||||int+road+gov_auth+stake+ea||2575
+cwj|permanent|Enterprise Architect|enterprise|mid|||||gov||iac+togaf+road+mig||2289
+cwj|permanent|Domain Architect|generic|mid|||£50,060|SC|||road+stake+nfr+ea||3438
+cwj|permanent|Enterprise Architect|enterprise|mid|||||def+fin+retail||int+togaf+road+stake+hld+ea+lead|itil|4829
+cwj|permanent|Consulting Principal - Enterprise Architect – Hybrid Cloud|cloud_infra|lead|||||gov|lon|azure+aws+gcp+sec+iac+togaf+road+gov_auth+stake+mig+ea+finops||4575
+cwj|permanent|Staff SoC Architect|generic|mid|||||util+fin||ai+lead||4763
+cwj|permanent|Lead Systems Architect|generic|lead||||SC|def+fin||road+stake||4886
+cwj|permanent|Service Design Architect|generic|mid|||||fin||||4540
+cwj|permanent|Principal Systems Architect - Project Engineering|generic|lead|||||health||gov_auth+stake+hld||6218
+cwj|permanent|Principal Systems Architect - Project Engineering|generic|lead|||||health||gov_auth+stake+hld||6219
+cwj|permanent|Lead Treasury Domain Architect|generic|lead|||||health+fin+retail|lon+remote|data+ai+road+stake+mig+nfr||5491
+cwj|permanent|Enterprise Architect|enterprise|mid|||||fin+retail+tel||int+ai+togaf+road+stake+erp+ea|togafc+itil|5148
+cwj|permanent|Salesforce Principal Architect|ent_apps|lead|||||fin||int+data+road+gov_auth+stake+erp+hld+ea+lead||6691
+cwj|permanent|Principal Data Architect|data|lead|||||fin||int+evt+azure+aws+gcp+data+ai+gov_auth+stake+mig+ea||6926
+cwj|permanent|Staff System Architect|generic|mid|||£97,300||health+util||ai||10227
+cwj|permanent|Principal Engineering Platform AI Architect|ai|lead|||£126,200||gov+util||int+ai+road+gov_auth+nfr+lead||11499
+cwj|permanent|Enterprise Architect|enterprise|mid|||||||int+togaf+road+stake+hld+ea||1635
+cwj|permanent|Enterprise Architect|enterprise|mid|||||fin||int+stake+mig+erp+ea||1696
+cwj|permanent|SAP Finance Solution Architect|ent_apps|mid|||||fin|remote|int+stake+erp||852
+cwj|permanent|Data Architect|data|mid|||||fin|lon|azure+aws+gcp+data+ai+code+road+stake+lead||1278
+cwj|permanent|Data Architect|data|mid|||£100k|||lon|int+azure+data+ai+code||1480
+cwj|permanent|Technical Solutions Architect|generic|mid|||£90,000||fin|lon|int+evt+aws+code+road||1688
+cwj|permanent|Data Architect|data|mid|||||||int+aws+data+hld||1677
+cwj|permanent|Infrastructure Architect|cloud_infra|mid|||||||aws+iac+road+gov_auth+stake||1694
+cwj|permanent|Platform Architect|cloud_infra|mid|||||gov||iac+togaf+mig+hld+lead|togafc+bcs|1931
+cwj|permanent|AWS Data & AI Solutions Architect UK Remote|ai|mid|||£125,000||fin|lon+remote|aws+ai+iac||1667
+cwj|permanent|Data Architect|data|mid||||SC|gov|lon|data+gov_auth+mig+erp+presales||1960
+cwj|permanent|Supply Chain and Ops AI infrastructure Architect|ai|mid||||||lon|ai+iac+code+road+lead||1935
+cwj|permanent|ServiceNow Architect|ent_apps|mid||||SC|fin|lon|int+azure+aws+gcp+ai+stake+erp+lead||2085
+cwj|permanent|ServiceNow Architect|ent_apps|mid|||£90,000|SC|health|lon|int+stake+erp+lead||2012
+cwj|permanent|Solutions Architect - Ecommerce|generic|mid|||||retail||int+stake||2345
+cwj|permanent|Application Architect|software|mid|||||fin||int+evt+azure+aws+sec+iac+togaf+road+stake+erp+hld||2208
+cwj|permanent|Application Architect|software|mid|||||fin|lon|int+evt+azure+aws+sec+iac+togaf+road+stake+erp+hld||2205
+cwj|permanent|Data Architect|data|mid|||£62,000||fin||int+data+togaf+road+gov_auth+mig+erp+ea+lead|togafc+itil|2402
+cwj|permanent|SAP BTP Solution Architect|ent_apps|mid||||||lon|int+apim+ipaas+ai+gov_auth+stake+erp||2212
+cwj|permanent|Data Centre Architect – eDV Cleared|data|mid|||£70,000|DV|health||int+ai+stake||2152
+cwj|permanent|ML Solutions Architect|generic|mid||||SC|||int+data+ai+presales+lead||2003
+cwj|permanent|AWS Architect|cloud_infra|mid|||||health|lon|int+aws+ai+iac+code+erp+finops||1987
+cwj|permanent|Data Architect|data|mid|||£60,000||fin|lon|azure+aws+gcp+data+ai+road+stake||2163
+cwj|permanent|Data Warehouse & BI Architect|data|mid|||£70,000|||lon+remote|azure+data+stake+mig+erp+hld+lead||2556
+cwj|permanent|Microsoft Fabric Architect|data|mid|out|£600-650p/d|||fin|lon|evt+azure+data+mig+hld||2366
+cwj|permanent|Microsoft Fabric Architect|data|mid|||||fin|lon|evt+azure+data+mig+hld||2336
+cwj|permanent|Salesforce Architect|ent_apps|mid|||£90,000||fin|lon|int+ipaas+stake+erp+hld+lead||2778
+cwj|permanent|Salesforce Architect|ent_apps|mid|||£80,000||fin||int+ipaas+stake+erp+hld+lead||2786
+cwj|permanent|Platform Architect|cloud_infra|mid|||£88,650||health+fin||int+azure+ai+road+stake+mig+erp||2945
+cwj|permanent|Security Solutions Architect|security|mid|||£87,250||||int+azure+sec+gov_auth+mig+hld||2875
+cwj|permanent|5G PHY & SoC Architect|generic|mid|||||||int||2527
+cwj|permanent|Java Integraton Architect|software|mid|||£120,000||health+fin|lon+remote|int+aws+ai+iac+code+road+mig+lead||2511
+cwj|permanent|AI Architect|ai|mid|||£85,000|||lon|azure+aws+ai+stake+hld+lead||2938
+cwj|permanent|Integration Architect|integration|mid|||£70,000||fin||int+apim+evt+ipaas+aws+stake+erp||2953
+cwj|permanent|Enterprise Data Architect|data|mid|||||fin||int+sec+data+ai+road+stake+mig+ea||3348
+cwj|permanent|Salesforce Marketing Cloud Next & Data 360 Architect|ent_apps|mid|||£100,000|SC||lon|int+evt+ipaas+azure+aws+gcp+data+ai+road+gov_auth+stake+mig+erp+hld+lead||3527
+cwj|permanent|Network Security Architect|security|mid|||£55,000|DV|fin||azure+aws+gcp+sec+stake+erp+hld|cissp|2785
+cwj|permanent|AI Platform Architect|ai|mid|||£90,000||fin|lon|int+azure+aws+sec+data+ai+stake+ea||3299
+cwj|permanent|Software Architect, C# and Azure|cloud_infra|mid|||||||int+apim+evt+ipaas+azure+sec+ai+code+stake+hld+lead||3158
+cwj|permanent|Integration Architect|integration|mid|||£70,000||util+fin||int+apim+evt+ipaas+aws+stake+erp||3006
+cwj|permanent|Network Architect|cloud_infra|mid||||SC|gov+def||int+sec+togaf+road+stake+hld+ea+lead||3636
+cwj|permanent|Solutions Architect|generic|mid||||SC|gov|remote|int+sec+stake+hld+nfr+lead||3284
+cwj|permanent|Solution Architect (Internal Services)|generic|mid|||£90,000|||lon|int+azure+aws+gcp+sec+ai+gov_auth+stake+presales+hld+ea+lead||3663
+cwj|permanent|Solutions Architect|generic|mid|||||fin|lon|int+apim+evt+azure+aws+gcp+data+ai+togaf+road+stake+mig+hld||3415
+cwj|permanent|Solutions Architect|generic|mid|||||fin||int+apim+evt+azure+aws+gcp+data+ai+togaf+road+stake+mig+hld||3415
+cwj|permanent|Solutions Architect|generic|mid||||||remote|azure+aws+gcp+data+stake+presales+hld|az305+awsc|3245
+cwj|permanent|Solutions Architect|generic|mid||||||remote|azure+aws+gcp+data+stake+presales+hld|az305+awsc|3245
+cwj|permanent|Solutions Architect|generic|mid||||||remote|azure+aws+gcp+data+stake+presales+hld|az305+awsc|3245
+cwj|permanent|Solutions Architect|generic|mid||||||remote|azure+aws+gcp+data+stake+presales+hld|az305+awsc|3245
+cwj|permanent|AWS Architect|cloud_infra|mid|||£100,000|DV|gov||aws+sec+road+stake+mig||3515
+cwj|permanent|AWS Architect|cloud_infra|mid|||£100,000|DV|gov||aws+sec+road+stake+mig||3515
+cwj|permanent|Platform Architect - Business & Technology Transformation|cloud_infra|mid||||||remote|int+azure+aws+stake+erp+hld||4067
+cwj|permanent|C# Software Architect, Azure specialist|cloud_infra|mid||||||lon|int+apim+evt+ipaas+azure+sec+ai+code+stake+hld+lead||3462
+lin|contract|Revenue Cloud Solution Architect — Quote-to-Cash|ent_apps|mid|||£75k|||remote|int+data+ai+code+mig+erp+presales||6910
+lin|permanent|Senior Integration Architect|integration|senior|||||fin||int+apim+evt+azure+iac+code+road+stake+mig+ea+lead||1494
+lin|permanent|Integration Architect (f/m/d)|integration|mid||||||remote|int+apim+evt+ipaas+azure+data+road+gov_auth+stake+mig+erp||5155
+lin|contract|Principal Integration Architect|integration|lead|||||util+fin+retail|remote|int+evt+ipaas+gov_auth+stake+mig+erp||6350
+lin|permanent|Solution Architect|generic|mid|||||fin||int+aws+sec+stake+hld||5357
+lin|permanent|Senior Integration Architect|integration|senior|||||fin|lon|int+evt+ipaas+azure+togaf+stake||5992
+lin|permanent|Platform Architect - Integration|integration|mid|||||||int+evt+data+ai+togaf+road+gov_auth+stake+mig+ea||4026
+lin|permanent|Solutions Architect|generic|mid|||||fin||int+aws+sec+stake+hld||5349
+lin|permanent|Integration Architect|integration|mid|||||health|lon|int+apim+evt+ipaas+azure+aws+ai+iac+gov_auth+stake+mig+erp+hld+nfr+lead|az305|9763
+lin|contract|Integration Architect|integration|mid|||||fin||int+apim+evt+ipaas+aws+stake+erp||5057
+lin|permanent|Solutions Architect|generic|mid||||||lon|int+azure+sec+ai+iac+code+road+stake||10943
+lin|permanent|Cloud Architect|cloud_infra|mid|||||def+health+util||int+aws+code+togaf+gov_auth+stake+hld+lead|togafc+awsc|6055
+
+# Civil Service Jobs (listing level)
+# Civil Service Jobs, IT architect vacancies live 10 Dec 2026 (listing level: title, department, salary)
+Technical Architect|DWP|45225-58996
+Principal Architect|Home Office|76879
+Senior Data Architect|Government Property Agency|43936-48268
+Senior Technical Architect (Azure)|Ofgem|56160-75763
+Senior Solution Architect (AI)|Ofgem|56160-75763
+Principal Security Architect|Ofgem|69361-97287
+Lead Security Architect|DWP|76339-102988
+Lead Security Architect|Department for Business and Trade|65732-85746
+Senior Salesforce Architect|Ofgem|56160-75763
+Senior Data Architect|ONS|56861-66704
+Lead Security Architect|Dstl|51568-58044
+Principal Security Architect (FTC)|Ofgem|69361-97287
+Lead Solution Architect|CPS|60390-74600
+Senior Data Architect|Ofgem|56160-75763
+Lead Security Architect|MHRA|74349-87809
+Senior Security Architect|Home Office|49850
+Lead Technical Architect|GDS|74570-93725
+Lead Enterprise Architect (G7)|MOD|61630
+Solution Architect (SEO)|MOD|46040
+Lead Technical Architect|CPS|60390-74600
+Principal Security Architect|Ofgem|69361-97287
+Senior Technical Architect - AI Gateway|MoJ|58511-70725
+Senior Technical Architect - Data Platform Services|MoJ|58511-70725
