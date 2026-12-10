@@ -899,3 +899,145 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
   - Each changed topic shows its new tier.
   - Headless Chromium at 1440 px and 390 px: no page errors, no horizontal scroll.
 - **Open for the build plan:** P03-T11, P03-T12 and P09-T17 need pages and question banks when P03 and P09 are built. The P03 and P09 tickets, drills and exit verifications should cover them. Topics moved to Full need Full-tier pages (S5 length and depth) when built.
+
+## 2026-12-10 · Spec change: syllabus reordered for coherent learning · sa_curriculum.html
+
+- **Requested by the learner:** "Fix the three, implement A-C. With D i would like to move the topic, coherent learning is the upmost priority. I need to learn it and not be confused, every topic most make sense from beginning to end, nothing should just immediately appear without proper introduction and scaffolding".
+- **Script:** `tools/apply_reorder_2026_12_10.py` (content edits written with the old IDs, then one combined remap of topic IDs, phase numbers, tickets and capstone folders in a single pass, then the Topic Index, navigation and sub-navigation regenerated from the phase sections).
+- **A. The Architect's Craft before Security and Delivery.** Craft P07 → P05, Security P05 → P06, Delivery P06 → P07. Tickets RVW-7xx → RVW-5xx, RVW-5xx → RVW-6xx, RVW-6xx → RVW-7xx; capstone folders `07-craft/` → `05-craft/`, `05-security/` → `06-security/`, `06-delivery/` → `07-delivery/`. Part A is now P01–P04 and Part B P05–P09.
+  - Chips: Craft "Requires: P01–P04"; Security "Requires: P04, P05"; Delivery "Requires: P04–P06"; Patterns "Requires: P05–P07".
+  - Live Whiteboards: full sessions now start in P05, so the Security and Delivery warm-ups become full 45-minute sessions (a housing association's tenant portal with an account takeover injected at minute 25; a council planning-application service's delivery path with a failed release injected at minute 25). P01–P04 keep warm-ups. Start Here step 7, S3, S9 and S11 updated to match.
+  - Break-fix phase lists: (P01–P04, P06, P07, P10, P11, P13–P15). Certification preparation list: (P04, P05, P07, P08, P11, P13, P14, P16). The certification table puts TOGAF Foundation (after P05) before Terraform (after P07).
+  - First-pass previews added in Craft: P05-T05 (security and operability NFRs ahead of P06 and P07; accessibility ahead of P09-T08); P05-T15 (fitness functions; P07 builds the pipelines that run them); P05-T16 (readiness for service and handover ahead of P07-T11). The Craft intro says why it comes first.
+  - Security intro links back to P04-T04 and P05's method; P06-T04 Threat modelling draws its data-flow diagrams as in P05-T09. Delivery intro links back to P05's operability NFRs and P05-T15's fitness functions.
+- **B. P09 split.** P09 is now "Enterprise Platforms and Sectors" (11 topics, `#phase-p09-enterprise-platforms-and-sectors`): P09.1 Enterprise platforms, P09.2 Sectors. Enterprise architecture and the commercial topics move into P16, now "Enterprise Architecture, Leadership and Interview Readiness" (14 topics, `#phase-p16-enterprise-architecture-leadership-and-interview-readiness`): P16.1 Enterprise architecture, P16.2 Commercial, P16.3 Leadership, P16.4 Getting hired.
+  - P09 practice rewritten: drills (integration surfaces, fit-gap classification, Service Standard and DTAC, WCAG 2.2, regulators); labs (Salesforce, SAP BTP, Power Platform DLP, a BPMN fit-gap of the meter-to-bill process, a WCAG 2.2 AA test); tickets RVW-901 Platform integration surfaces, RVW-902 Billing replacement (the older SAP billing system), RVW-903 Customer portal assurance; a new critique, interrogation, FinOps and exit verification; the council housing whiteboard kept; capstone `09-platforms/`.
+  - P16 practice: the old P09 capability-map lab and business-case work join the leadership and interview work. Tickets RVW-1601 Landscape and capability map, RVW-1602 Business case (now for the AI assistant programme of P13–P15, because the integration platform is built in P11 before this phase), RVW-1603 NHS tender, RVW-1604 Architecture strategy, RVW-1605 Final design authority; two critiques; exit verification one day (strategic and economic cases with an interrogation, plus the mock interview loop); capstone `16-enterprise/` then the finished portfolio.
+  - First passes where earlier phases now meet commercial topics: P09-T05 licensing and lock-in (ahead of P16-T06); P11-T14 builds on P09-T05's selection method and meets procurement rules ahead of P16-T03; P14-T15 meets procurement ahead of P16-T03. S12 FinOps themes: licences and total cost of ownership (P09, P16).
+- **C.** Data residency moves from P03 into P04 as P04-T15, after Monitoring, backup and recovery (P04-T14), and builds on P04-T03, P04-T11, P04-T12 and P04-T14. Data platform architecture moves from P03 into P08 as P08-T07, after Data patterns, and builds on P03-T06 and P08-T06; P08.2 is renamed "Distributed systems and data". P08 gains ticket RVW-805 Leakage data platform and a drill set. P03 intro says where the two topics went and why. Phase chips: P03 12 → 10, P04 22 → 24, P08 11 → 12.
+- **D.** Security principles move from the Security phase into P04.1 as P04-T04, straight after the cloud model and shared responsibility; P04.1 is renamed "What a cloud is and how it is secured", and the Security phase's first subgroup is now "P06.1 Identity" (10 topics). P04 gains "which security principle?" and residency drills, and lab 4 records the region of every copy of the data.
+- **The three pointer fixes (scope added so the P01 references land):** P06-T01 OAuth 2.0, OpenID Connect and SAML adds slow salted password hashing (Argon2id, scrypt, bcrypt, PBKDF2) and the preference for handing sign-in to an identity provider. P06-T03 Workload identities and secrets adds SSH keys and SSH certificates, and builds on P04-T07 Managed identities. The P06 drills add credential-storage questions.
+- **Overlap fix:** P09-T06 ERP and CRM transformation now applies P09-T05's fit-gap and configure-against-customise method to a whole platform replacement, using P08-T12's cut-over patterns, instead of repeating them.
+- **Scaffolding found during the check:** pipelines are used in the P02 break-fix and in Security before Delivery teaches them, so P02-T07 now introduces running tests in a continuous-integration pipeline at a first pass, ahead of P07.
+- **Start Here:** phases table reordered and renamed; "The order is deliberate" rewritten for the new order and the first-pass convention; capstone table reordered, with the P08, P09 and P16 rows rewritten.
+- **Hero:** "Version 0.4 (draft) · 30 November 2026", 26,538 words and 225 topics → "Version 0.5 (draft) · 10 December 2026", 28,850 words and 228 topics. The hero had not been updated with the footer in the previous entry. Word count method: whitespace-separated words of the visible text in the content area.
+- **Granularity Review:** the old v0.3 IDs in the first column are unchanged; the linked new IDs follow the remap, and the intro says so.
+- **Not changed:** P10–P15 topic numbering; every topic file slug after its ID; tiers.
+- **Checks:** every phase's topics run T01 upwards with matching ids and chips; 228 topics; every in-page link resolves; the sub-navigation JSON parses and every id it names exists; duplicate element ids unchanged at 22; a scan of every topic and practice paragraph finds no reference to a later phase or topic that is not marked as a first pass or a stated later home; headless Chromium at 1440 px and 390 px with no page errors and no horizontal scroll.
+- **Old → new topic IDs (93 changed; all others unchanged):**
+
+| Old ID | New ID | Topic |
+|---|---|---|
+| P03-T07 | P03-T08 | Master data, reference data and data quality |
+| P03-T08 | P03-T09 | Data governance and classification |
+| P03-T09 | P03-T10 | UK GDPR and data protection for architects |
+| P03-T10 | P04-T15 | Data residency and sovereignty |
+| P03-T11 | P03-T07 | Analytical data modelling |
+| P03-T12 | P08-T07 | Data platform architecture |
+| P04-T04 | P04-T05 | Resource hierarchy and subscriptions |
+| P04-T05 | P04-T06 | Entra ID and Azure RBAC |
+| P04-T06 | P04-T07 | Managed identities |
+| P04-T07 | P04-T08 | Azure network design |
+| P04-T08 | P04-T09 | Private access to platform services |
+| P04-T09 | P04-T10 | Compute on Azure |
+| P04-T10 | P04-T11 | Storage and Key Vault |
+| P04-T11 | P04-T12 | Databases on Azure |
+| P04-T12 | P04-T13 | Edge and front doors |
+| P04-T13 | P04-T14 | Monitoring, backup and recovery |
+| P04-T14 | P04-T16 | Azure Policy and governance |
+| P04-T15 | P04-T17 | Landing zones and the Cloud Adoption Framework |
+| P04-T16 | P04-T18 | The Azure Well-Architected Framework |
+| P04-T17 | P04-T19 | AWS core services |
+| P04-T18 | P04-T20 | AWS multi-account and Well-Architected |
+| P04-T19 | P04-T21 | Google Cloud and the three-cloud map |
+| P04-T20 | P04-T22 | Hybrid and on-premises estates |
+| P04-T21 | P04-T23 | Migration strategies |
+| P04-T22 | P04-T24 | Cloud cost fundamentals |
+| P05-T01 | P04-T04 | Security principles |
+| P05-T02 | P06-T01 | OAuth 2.0, OpenID Connect and SAML |
+| P05-T03 | P06-T02 | Entra ID architecture |
+| P05-T04 | P06-T03 | Workload identities and secrets |
+| P05-T05 | P06-T04 | Threat modelling |
+| P05-T06 | P06-T05 | Application and API security |
+| P05-T07 | P06-T06 | Network security architecture |
+| P05-T08 | P06-T07 | Encryption and key management |
+| P05-T09 | P06-T08 | Security monitoring and response |
+| P05-T10 | P06-T09 | UK security frameworks |
+| P05-T11 | P06-T10 | Operational technology security |
+| P06-T01 | P07-T01 | DevOps and delivery principles |
+| P06-T02 | P07-T02 | Pipelines |
+| P06-T03 | P07-T03 | Infrastructure as code with Terraform |
+| P06-T04 | P07-T04 | Bicep and ARM |
+| P06-T05 | P07-T05 | Deployment strategies and release |
+| P06-T06 | P07-T06 | DevSecOps and the software supply chain |
+| P06-T07 | P07-T07 | Containers and images |
+| P06-T08 | P07-T08 | Kubernetes for architects |
+| P06-T09 | P07-T09 | Observability |
+| P06-T10 | P07-T10 | Service levels |
+| P06-T11 | P07-T11 | Service management and operational readiness |
+| P07-T01 | P05-T01 | What a Solution Architect does |
+| P07-T02 | P05-T02 | Architecture frameworks in practice |
+| P07-T03 | P05-T03 | Discovery and stakeholder analysis |
+| P07-T04 | P05-T04 | Functional requirements |
+| P07-T05 | P05-T05 | Non-functional requirements and quality attributes |
+| P07-T06 | P05-T06 | Constraints, assumptions, risks and dependencies |
+| P07-T07 | P05-T07 | Trade-off analysis |
+| P07-T08 | P05-T08 | Architecture decision records |
+| P07-T09 | P05-T09 | Diagramming and modelling |
+| P07-T10 | P05-T10 | High-level and low-level designs |
+| P07-T11 | P05-T11 | Estimation and sizing |
+| P07-T12 | P05-T12 | Design authority and architecture governance |
+| P07-T13 | P05-T13 | Architecture principles and standards |
+| P07-T14 | P05-T14 | Communicating architecture |
+| P07-T15 | P05-T15 | Architecture in agile delivery |
+| P07-T16 | P05-T16 | Design reviews and solution assurance |
+| P08-T07 | P08-T08 | Resilience patterns |
+| P08-T08 | P08-T09 | Scalability and performance |
+| P08-T09 | P08-T10 | High availability and disaster recovery |
+| P08-T10 | P08-T11 | Security patterns in design |
+| P08-T11 | P08-T12 | Modernisation and migration patterns |
+| P09-T01 | P16-T01 | Enterprise architecture and capability mapping |
+| P09-T02 | P16-T02 | Application rationalisation and technology lifecycle |
+| P09-T03 | P09-T01 | ERP: SAP S/4HANA |
+| P09-T04 | P09-T02 | CRM: Salesforce and Dynamics 365 |
+| P09-T05 | P09-T03 | Workday, ServiceNow and Oracle |
+| P09-T06 | P09-T04 | Microsoft 365 and the Power Platform |
+| P09-T07 | P09-T05 | SaaS selection and build against buy |
+| P09-T08 | P09-T07 | UK government standards |
+| P09-T09 | P09-T08 | Accessibility and digital inclusion |
+| P09-T10 | P09-T09 | The NHS digital landscape |
+| P09-T11 | P09-T10 | Utilities and critical national infrastructure |
+| P09-T12 | P09-T11 | Islamic finance and takaful |
+| P09-T13 | P16-T03 | Public procurement |
+| P09-T14 | P16-T04 | Business cases |
+| P09-T15 | P16-T05 | Pre-sales and bid architecture |
+| P09-T16 | P16-T06 | Licensing and supplier management |
+| P09-T17 | P09-T06 | ERP and CRM transformation |
+| P16-T01 | P16-T07 | Influence and leadership |
+| P16-T02 | P16-T08 | Running architecture governance and practice |
+| P16-T03 | P16-T09 | Architecture strategy |
+| P16-T04 | P16-T10 | Consulting skills |
+| P16-T05 | P16-T11 | Solution Architect interviews |
+| P16-T06 | P16-T12 | The architecture portfolio |
+| P16-T07 | P16-T13 | Market positioning |
+| P16-T08 | P16-T14 | Eligibility and clearance |
+
+## 2026-12-10 · Change: P01 outputs pointed at the reordered syllabus · p01 topic pages, P01-T13 bank, p01-interrogations-key.html, p01-tickets-key.html, p01-whiteboards.html
+
+- **Script:** `tools/apply_reorder_2026_12_10_p01.py`, 25 exact replacements in 14 files. Lab image names (`p04lab`, `p05lab`, …) are local to their pages and were not touched.
+- **The three fixes:**
+  - P01-T02: SSH "(P05)" → "(SSH keys and certificates: P06-T03)".
+  - P01-T13 page: "Passwords need slow, salted algorithms designed for the job, covered with identity in P05." → "Passwords need slow, salted algorithms designed for the job (Argon2id, scrypt, bcrypt, PBKDF2), covered with sign-in in P06-T01, which also explains why handing sign-in to an identity provider is usually better than storing passwords at all." Bank Q07 explanation "(P05)" → "(P06-T01)".
+  - P01-T13 page: "managed identity (P05)" → "(P04-T07)".
+- **Renumbered references:** P01-T03 secret store ×2 "(P05)" → "(P04-T11)" (Key Vault); P01-T04 P06-T07 ×2 → P07-T07, P06-T08 → P07-T08, P04-T09 → P04-T10; P01-T06 AKS "P06" → "P07"; P01-T07 P04-T07 → P04-T08; P01-T09, P01-T10 "(P05)" → "(P06)"; P01-T11 P04-T08 ×2 → P04-T09, P06-T04 → P07-T04; P01-T12 bearer tokens ×2 "(P05)" → "(P06-T01)"; P01-T13 authorisation "(P05)" → "(P06)", bank Q72 "(P05)" → "(P06)"; interrogations key and tickets key "threat model (P05)" → "(P06)"; whiteboards "full whiteboard sessions start in P07" → "P05", "(Phase 05)" → "(Phase 06)".
+- **Left as written:** `p01-build-log-entries.md` (a historical hand-over file); P01's references to P03, P04 (phase level), P08, P10, P10-T07 and P11, which are unchanged.
+- **Checks:** P01-T13 bank still parses with 148 questions and answer positions 37/37/37/37; P01-T13 page and bank, P01-T02 page and the whiteboards render at 1440 px and 390 px with no page errors and no horizontal scroll. The P01-T02 bank in the project is unaffected.
+
+## 2026-12-10 · Change: shared docs pointed at the reordered syllabus · volatile_facts.html, topic_template.html, claude/p02_build_plan.md, claude/market_audit_2026-12.md
+
+- **Script:** `tools/apply_reorder_2026_12_10_docs.py`, 17 exact replacements in 4 files.
+- **volatile_facts.html "Used in":** TOGAF "Start Here; P07; P16" → "Start Here; P05; P16"; Terraform Associate "P06" → "P07" and Terraform CLI "P06" → "P07"; Structurizr "P07" ×2 → "P05"; Procurement Act 2023 "P09" → "P16"; NCSC CAF "P05; P09" → "P06; P09". The NHS, WCAG, DCB and DSPT rows stay in P09.
+- **topic_template.html:** "(P06-T04)" → "(P07-T04)".
+- **claude/p02_build_plan.md:** full whiteboard sessions "from P07" → "from P05"; "(P06-T07)" → "(P07-T07)"; CI/CD pipelines and branch protection "(P06)" ×2 → "(P07)"; design authorities "(P07)" → "(P05)" and ITIL "(P06-T11)" → "(P07-T11)"; OAuth "(P05)" ×2 → "(P06)"; pipelines in depth "(P06)" → "(P07)"; "P04-T12 … P05-T02" → "P04-T13 … P06-T01". The plan's P02-T07 GitHub Actions step already matches the new P02-T07 scope.
+- **claude/market_audit_2026-12.md:** a dated report, so its IDs are left as written; a note after the audit date says they are pre-reordering IDs and points to the mapping above.
+- **MANIFEST.md:** the curriculum row notes the reordering.

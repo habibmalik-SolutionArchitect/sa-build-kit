@@ -416,7 +416,7 @@ Consequences: migration effort per workload; 10.44.0.0/16 reserved in the regist
 | W2 | WAF | Detection mode for 14 days of real traffic, then prevention | Change record; block-rate dashboard |
 | W3 | WAF | Rate limit: /api/* 300 requests a minute per client address, block | Rate-limit hits alert above baseline |
 | W4 | WAF | Exclusions only by named rule and named field, each with an owner and review date | Exclusion list reviewed monthly |
-| W5 | WAF | Not covered: business-logic abuse, stolen credentials, layer 3–4 floods beyond Front Door&#x27;s built-in protection | Listed as residual risks in the threat model (P05) |
+| W5 | WAF | Not covered: business-logic abuse, stolen credentials, layer 3–4 floods beyond Front Door&#x27;s built-in protection | Listed as residual risks in the threat model (P06) |
 | K1 | Caching | /assets/*: 1 year, versioned file names; /tariffs: public, max-age=300; /status: max-age=30, serve stale on origin error | Cache hit ratio on the Front Door dashboard |
 | K2 | Caching | /account/*, /api/*: private, no-store from the origin; never cached | Test request checks the Cache-Control header in the pipeline |
 | £ | Cost | About £489 a month at 30 million requests and 3,000 GB delivered: Front Door Premium £251.63 base + usage + internal LB £13.94 (Dec 2026, illustrative, excl. VAT) | Monthly cost review |</code></pre></div>

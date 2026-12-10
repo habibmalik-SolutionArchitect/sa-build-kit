@@ -708,7 +708,7 @@ kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(-
 
 <p>A trace like this is the most useful artefact in a network design review. Each line is a claim a reviewer can check against a route table or a rule, and the reply half catches the faults that diagrams hide. When a trace cannot be completed because nobody knows which route a hop uses, that gap is the finding.</p>
 <h3 id="ex-udr">The route tables that make the trace true</h3>
-<p>Two route tables implement hops 3 and 6: one on the spoke's subnets and one on the gateway subnet in the hub. They are shown as Azure resource properties, illustrative and not deployed; P04-T07 builds them for real.</p>
+<p>Two route tables implement hops 3 and 6: one on the spoke's subnets and one on the gateway subnet in the hub. They are shown as Azure resource properties, illustrative and not deployed; P04-T08 builds them for real.</p>
 <div class="code"><div class="code-head"><span>Route tables · RVW hub and meter-data spoke · illustrative, not deployed</span><span class="lang">json</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">// rt-spoke-meter: attached to snet-api, snet-endpoints and snet-data</span>
 <span class="out">{ "name": "rt-spoke-meter",</span>
 <span class="out hl">  "properties": { "disableBgpRoutePropagation": true,<span class="mk">1</span></span>

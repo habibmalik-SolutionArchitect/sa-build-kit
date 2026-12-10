@@ -18,7 +18,7 @@ Planning document for every P02 output, written 6 December 2026 against `sa_curr
 | Topics | 11, all Working tier (4,000–6,000 prose words each, S5) |
 | Certification | none after P02, so no cert-prep page |
 | FinOps simulations | not required (P04 onwards, S12) |
-| Whiteboard | warm-up only, 20 minutes (S11: full sessions from P07) |
+| Whiteboard | warm-up only, 20 minutes (S11: full sessions from P05) |
 | Break-fix | required (hands-on phase, S7): 6–10 scenarios |
 | Capstone | `rvw-tools` and the RVW-201 specification under `02-software/` |
 
@@ -103,7 +103,7 @@ All Working tier. Prerequisites are proposed; confirm each at build time. "Defer
   - reading C#, Java and TypeScript at a reading level (R3 merge of old P02-T12);
   - what a stack implies for hosting (runtime images, cold start, memory), skills and hiring, and cost.
   - Also "application performance and runtimes", which P01-T15 deferred to P02.
-- **Defer:** containers as hosting (P01-T04), building images (P06-T07), front-end architecture (see D7).
+- **Defer:** containers as hosting (P01-T04), building images (P07-T07), front-end architecture (see D7).
 - **Lab:** one tiny "hello meter reading" program in four ecosystems, using official images: python, eclipse-temurin, dotnet/sdk, node. Capture image sizes, start-up time and memory, and the dependency trees.
 - **Project:** read a supplied unfamiliar repository (Java or C#) and find its entry point, configuration and dependencies.
 - **Risk:** four ecosystems in 4,000–6,000 words. Keep each to a reading level.
@@ -117,7 +117,7 @@ All Working tier. Prerequisites are proposed; confirm each at build time. "Defer
   - trunk-based development against long-lived branches;
   - `.gitignore`, and secrets in history (why deleting them is not enough; rotate first);
   - `.gitattributes` line endings (P01-T02 introduced `eol=lf`; reference it, do not repeat it).
-- **Defer:** CI/CD pipelines (P06), branch protection detail (P06).
+- **Defer:** CI/CD pipelines (P07), branch protection detail (P07).
 - **Lab:** local Git 2.56 in a container, plus a GitHub repository for pull requests. Capture `git log --graph`, a real conflict, a revert, and `git log -p` finding a leaked secret.
 - **Project:** the Git workflow (overlaps Lab 1). Keep the project to a local core and let the lab add GitHub.
 - **Risk:** Git 3.0 may ship during the build (register flag).
@@ -134,7 +134,7 @@ All Working tier. Prerequisites are proposed; confirm each at build time. "Defer
   - SAFe at Awareness level (ART, PI planning);
   - where an architect fits in each: architecture runway, enablers, spikes;
   - public-sector context: the GDS service manual phases (discovery, alpha, beta, live) and the Service Standard. These pass the scope test for public-sector roles; verify the current versions.
-- **Defer:** architecture governance and design authorities (P07), ITIL (P06-T11).
+- **Defer:** architecture governance and design authorities (P05), ITIL (P07-T11).
 - **No lab.** Hands-on project (D4, decided): about 45 minutes, no tools needed. Write and split five stories for "customer submits a meter reading", with acceptance criteria (Given/When/Then) and a definition of done, then estimate them by relative sizing. The deliverable is the story set, committed to `rvw-tools/docs/`.
 - **Numbers:** Little's law (WIP = throughput × cycle time) as the calculation.
 
@@ -179,7 +179,7 @@ All Working tier. Prerequisites are proposed; confirm each at build time. "Defer
   - rate limits seen from the client;
   - logging request IDs.
 - **Do not repeat:** P01-T12's retry contract by status code, `Retry-After`, idempotency keys and the timeout chain. Apply them in code and link to them.
-- **Defer:** OAuth flows (P05), resilience patterns such as circuit breakers in depth (P08).
+- **Defer:** OAuth flows (P06), resilience patterns such as circuit breakers in depth (P08).
 - **Lab:** the D2 API, with fault switches (slow, 429, 503, a page that hangs).
 - **Calculation:** pages × round trips; backoff schedule totals.
 - **Project:** the `rvw-tools` client (the core of Lab 2).
@@ -195,7 +195,7 @@ All Working tier. Prerequisites are proposed; confirm each at build time. "Defer
   - linting and formatting (ruff), type checking (mypy);
   - pre-commit hooks;
   - a minimal GitHub Actions workflow that runs the checks automatically.
-- **Defer:** pipelines in depth (P06), contract testing (P10), performance testing (P08 or P12).
+- **Defer:** pipelines in depth (P07), contract testing (P10), performance testing (P08 or P12).
 - **Project:** add meaningful tests to `rvw-tools`, then break the code and watch them fail.
 - **Register:** GitHub Actions free minutes for private repositories.
 
@@ -227,7 +227,7 @@ All Working tier. Prerequisites are proposed; confirm each at build time. "Defer
   - running in a container (P01-T04);
   - at Awareness depth: API keys, bearer tokens and OAuth 2.0 with their risks, including the OWASP API Security Top 10 (R3 merge of old P02-T10);
   - naming the scheme a service should use.
-- **Defer:** OAuth and OIDC in depth (P05), API management (P11).
+- **Defer:** OAuth and OIDC in depth (P06), API management (P11).
 - **Project:** the meter-reading API (Lab 3), plus a generated client calling it.
 - **Note:** P01-T12 already shows an OpenAPI 3.2 fragment for `/tariffs`. Reuse its conventions so RVW's API style is consistent.
 
@@ -348,7 +348,7 @@ Definition of done: CI green, the specification validates, no secrets (scanned),
 ## 9. Known scope tensions to resolve
 
 - **P02-T08 file name:** resolved. The Topic Index read `p02-t08-what-an-api-is-and-api.html`; it now reads `p02-t08-what-an-api-is-and-api-styles.html` (6 Dec 2026, D11).
-- **Front-end architecture (D7, decided: re-point P01-T15):** a search of the whole syllabus found no topic that covers front-end architecture (SPAs, rendering strategies, backend-for-frontend). The nearest are P04-T12 (edge and front doors) and P05-T02 (OAuth flows for single-page apps), and neither teaches it. P01-T15's build-log scope line and its page's scope note (if it has one) should therefore move "front-end architecture" from "Cut to later topics … (P02)" to "Cut as out of scope". **Done 6 Dec:** the page has no scope note, so only the build-log scope line changes. That change is logged as an exact replacement, and the page got one unrelated typo fix. If front-end architecture should be taught after all, that needs a syllabus addition, not just a re-point.
+- **Front-end architecture (D7, decided: re-point P01-T15):** a search of the whole syllabus found no topic that covers front-end architecture (SPAs, rendering strategies, backend-for-frontend). The nearest are P04-T13 (edge and front doors) and P06-T01 (OAuth flows for single-page apps), and neither teaches it. P01-T15's build-log scope line and its page's scope note (if it has one) should therefore move "front-end architecture" from "Cut to later topics … (P02)" to "Cut as out of scope". **Done 6 Dec:** the page has no scope note, so only the build-log scope line changes. That change is logged as an exact replacement, and the page got one unrelated typo fix. If front-end architecture should be taught after all, that needs a syllabus addition, not just a re-point.
 - **Money and floats:** P01-T02 sent float representation to P03. T04 still needs Decimal for meter readings. Teach the practical rule in T04 and leave the representation to P03.
 - **REST and OpenAPI depth:** P01-T12 already teaches REST at concept level and shows an OpenAPI fragment, and P10 owns design in depth. T08 and T09 must add, not repeat.
 - **Two Python HTTP libraries:** choose one for every lab and mention the other once.

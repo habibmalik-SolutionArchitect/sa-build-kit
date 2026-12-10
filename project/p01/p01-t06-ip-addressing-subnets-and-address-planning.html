@@ -793,7 +793,7 @@ kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(-
 <section class="sec" style="--h:198"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">Sizing a subnet, then placing it</p></div>
 <p>The inputs are the workload's peak address count, the platform's reserved count and any required sizes, the growth expected over the plan's life, and the register of everything already allocated. The steps:</p>
 <ol>
-<li><strong>Count the peak.</strong> The maximum instance count a scale set or cluster may reach, plus instances added temporarily during upgrades, plus platform instances (gateways, load balancer front ends) and private endpoints. Some platforms, such as AKS (Azure Kubernetes Service, P06), add a temporary node during each upgrade, which needs a free address.</li>
+<li><strong>Count the peak.</strong> The maximum instance count a scale set or cluster may reach, plus instances added temporarily during upgrades, plus platform instances (gateways, load balancer front ends) and private endpoints. Some platforms, such as AKS (Azure Kubernetes Service, P07), add a temporary node during each upgrade, which needs a free address.</li>
 <li><strong>Add growth.</strong> Apply the expected growth to the peak, not to the average.</li>
 <li><strong>Find the smallest prefix whose usable count covers it.</strong> Usable = 2<sup>32−p</sup> minus the provider's reserved count; the table below gives Azure's. Apply any minimum the service requires.</li>
 <li><strong>Place it largest first</strong>, at the next free multiple of its size inside the parent block.</li>

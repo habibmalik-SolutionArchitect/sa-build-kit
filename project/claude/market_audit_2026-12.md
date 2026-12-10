@@ -1,6 +1,8 @@
 # UK Architect Market Audit — December 2026
 
-Audit date: 10 December 2026. This version replaces the two earlier drafts from the same day. It's built on a coded sample of 203 full adverts, against the 24 in the previous draft.
+Audit date: 10 December 2026. This version replaces the two earlier drafts from the same day.
+
+**Note on topic IDs:** the IDs in this report are those of Draft 0.5 as first issued. Later on 10 December 2026 the syllabus was reordered (Craft became P05, Security P06, Delivery P07; enterprise architecture and commercial topics moved into P16; several topics moved between phases). The report is left as written; the build log entry "Spec change: syllabus reordered for coherent learning" gives the old-to-new mapping (for example P05-T03 is now P06-T02, P09-T17 is now P09-T06 and P16-T03 is now P16-T09). It's built on a coded sample of 203 full adverts, against the 24 in the previous draft.
 
 **Purpose:** test the curriculum's specialism choices, and the route from Solution Architect to Enterprise Architect to Head of Architecture, against current UK demand.
 
