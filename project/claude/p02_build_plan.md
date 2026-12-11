@@ -195,7 +195,7 @@ All Working tier. Prerequisites are proposed; confirm each at build time. "Defer
   - linting and formatting (ruff), type checking (mypy);
   - pre-commit hooks;
   - a minimal GitHub Actions workflow that runs the checks automatically.
-- **Defer:** pipelines in depth (P07), contract testing (P09), performance testing (P08 or P12).
+- **Defer:** pipelines in depth (P07), contract testing (P09), performance testing (P08-T09).
 - **Project:** add meaningful tests to `rvw-tools`, then break the code and watch them fail.
 - **Register:** GitHub Actions free minutes for private repositories.
 
@@ -349,7 +349,7 @@ Definition of done: CI green, the specification validates, no secrets (scanned),
 
 - **P02-T08 file name:** resolved. The Topic Index read `p02-t08-what-an-api-is-and-api.html`; it now reads `p02-t08-what-an-api-is-and-api-styles.html` (6 Dec 2026, D11).
 - **Front-end architecture (D7, decided: re-point P01-T15):** a search of the whole syllabus found no topic that covers front-end architecture (SPAs, rendering strategies, backend-for-frontend). The nearest are P04-T13 (edge and front doors) and P06-T01 (OAuth flows for single-page apps), and neither teaches it. P01-T15's build-log scope line and its page's scope note (if it has one) should therefore move "front-end architecture" from "Cut to later topics … (P02)" to "Cut as out of scope". **Done 6 Dec:** the page has no scope note, so only the build-log scope line changes. That change is logged as an exact replacement, and the page got one unrelated typo fix. If front-end architecture should be taught after all, that needs a syllabus addition, not just a re-point.
-- **Money and floats:** P01-T02 sent float representation to P03. T04 still needs Decimal for meter readings. Teach the practical rule in T04 and leave the representation to P03.
+- **Money and floats:** P01-T02 sent float representation to P03. T04 still needs Decimal for meter readings. No P03 topic teaches number representation, so T04 teaches the practical rule and why binary floats cannot hold most decimal fractions exactly (see the P02-T04 entry above).
 - **REST and OpenAPI depth:** P01-T12 already teaches REST at concept level and shows an OpenAPI fragment, and P09 owns design in depth. T08 and T09 must add, not repeat.
 - **Two Python HTTP libraries:** choose one for every lab and mention the other once.
 

@@ -1219,3 +1219,67 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
   - The P16 FinOps item was rewritten, and a P16 lab with net present value was added.
   - The closing section was not reviewed; this was fixed on 11 December.
   - The version stayed at 0.5; it is 0.6 from 11 December.
+
+## 2026-12-11 · Review: second independent review, of Draft 0.6 (commit 67cb67a) · sa_curriculum.html and related files
+
+- **Requested by the learner:** a read-only review of 67cb67a by a fresh agent in a separate chat, using the updated brief. Report: `sa_curriculum_review_2026-12-11.md`, attached by the learner (not stored in the repository).
+- **Result:** no ID errors. The reviewer's own rebuild matched the 61 changed IDs; links, sub-navigation, chips, tickets, folders and rendering were all correct; the earlier log entries were unchanged. Findings: 2 critical, 6 major and 21 minor, mostly text that was renumbered but not rethought for the new order. Seven judgement calls.
+- **Checked before acting:** every quoted passage was found in the files.
+- **Judgement calls, decided by the learner on 11 December 2026:**
+  - NHS context gets first-pass notes rather than a third renumbering.
+  - RVW-1603 keeps the NHS tender and is renamed "Tender response".
+  - P17's leadership topics get a ticket and an exit item.
+  - RVW-1602 asks for all five cases in full, and P16-T05's outcome and the P16 exit are widened to match.
+- **Judgement calls taken as the reviewer recommended:** P11's exit tests the platforms themselves; Start Here points to P17-T07 early; RVW-901 is renamed "Integration approach and standards".
+- **All findings applied,** in the entry below.
+
+## 2026-12-11 · Spec change: fixes from the second review · sa_curriculum.html, claude/p02_build_plan.md, claude/market_audit_2026-12.md, p01-t02-data-representation-and-units.html
+
+- **Script:** `tools/apply_review2_2026_12_11.py`. Every replacement matches once; no IDs change.
+- **Critical:**
+  - C1: Coverage Matrix "Professional after P16" → "Professional after P17". The 11 December script replaced only the capitalised "After P16".
+  - C2: `p02_build_plan.md` §9 "Teach the practical rule in T04 and leave the representation to P03." → "No P03 topic teaches number representation, so T04 teaches the practical rule and why binary floats cannot hold most decimal fractions exactly (see the P02-T04 entry above)."
+- **Major:**
+  - M1: P10-T14 now says selection is "taught here for the first time and building on P05-T07's weighted evaluation". Its outcome adds "by a method you can reuse for any product".
+  - M2: P11-T02's scope adds Dataverse's APIs and events as Dynamics 365's integration surface. Its outcome is now to design a CRM extension within governor limits and choose between Salesforce and Dynamics 365. The P11 drills, exit item and pass line now test clean core, extension and governor limits instead of integration surfaces.
+  - M3: P09-T19 adds the NHS's structure (trusts, integrated care boards, NHS England) at a first pass, ahead of P11-T09. P09-T18 glosses UK Core with a pointer to P11-T09. P11-T09 builds on P09-T19's national services. The P10 whiteboard's data-sharing rules name P03-T10 and P11-T09.
+  - M4: the P16 exit adds a one-page architecture strategy defended to a design authority chair, and the pass line adds "a strategy that guides decisions". The P16 interrogation adds RVW-1604 defended to a chief information officer.
+  - M5: RVW-1603 renamed "Tender response". New P17 ticket RVW-1702 Design review chair. The P17 interrogation adds a client discovery meeting. The P17 exit adds chairing a 20-minute design review, and its pass line adds "a design review that leaves actionable, owned conditions". The capstone commits RVW-1701 and RVW-1702.
+  - M6: RVW-601 and RVW-703 now require RVW-504's security and operations sections to be updated, so the RVW-504 note's promise is kept.
+- **Minor:**
+  - m1: capstone intro ticket range ends at RVW-1702.
+  - m2: P16-T05 names the first passes it builds on (P11-T07, P12-T09, P15-T10).
+  - m3: P16-T05's outcome and the P16 exit now cover all five cases (the learner's choice).
+  - m4: the P16 intro's list of first passes is completed.
+  - m5: the closing section gains "Platforms and sectors" and "Leadership and hiring" rows.
+  - m6: S12 FinOps themes reordered and corrected: P05 options, P08, P09 brokers, P10 iPaaS with total cost of ownership, P11 and P16 licences.
+  - m7: first-pass notes name P06-T01, P09-T07, P12-T04, P09-T15 and P14-T14 instead of phases.
+  - m8: RVW-402 is rewritten as the first decision record in P05, and the P05 decision-register lab includes it.
+  - m9 and m10: P04-T04 and P04-T15 wording.
+  - m11: the P15 intro says P09–P11, and its chip says "Requires: P10, P11, P14".
+  - m12: RVW-1101 limits extension to SAP and Salesforce.
+  - m13: P11-T10 builds on P06-T10 and P09-T20.
+  - m14: P10-T03 adds Service Bus tiers, and the P09 FinOps names P10-T03.
+  - m15: Coverage Matrix rows list P10 before P11, and the endpoints row now names P10-T11 and P10-T12.
+  - m16: the Granularity Review reason for P16-T03 now reads "A distinct strategy artefact".
+  - m17: the market audit's note cites "Spec change: review fixes and second reorder (Draft 0.6)".
+  - m19: P01-T02 page "for P10" → "for P09-T16" and "; P09)" → "; P10-T03)". The bank has no such references.
+  - m20: P07-T11 says ServiceNow is the usual tool, with P11-T03 covering the platform.
+  - m21: `p02_build_plan.md` "performance testing (P08 or P12)" → "(P08-T09)".
+- **Judgement calls applied:**
+  - Start Here gains "One topic to read early" (P17-T07, clearance).
+  - RVW-901 and the P09 capstone row say "integration approach and standards", so "strategy" is first used where P16-T03 teaches it.
+- **Hero:** 29,624 → 30,025 words, same method. Version and date are unchanged.
+- **Checks:**
+  - 17 phases with matching ids and chips; tickets sequential in every phase.
+  - 0 duplicate ids; every in-page link resolves; the sub-navigation parses; no "After P16" left.
+  - The curriculum and the P01-T02 page render at 1440 px and 390 px with no errors and no horizontal scroll.
+  - Layout check passes.
+
+## 2026-12-11 · Corrections to the 11 December entries (second review m18)
+
+- **"Change: P01 outputs and shared docs pointed at Draft 0.6":** "6 phase and 4 topic references renumbered" → "6 phase references renumbered; the C2 rewrite gives 4 topic IDs (no topic ID was renumbered by the remap)".
+- **"Spec change: review fixes and second reorder (Draft 0.6)":**
+  - "m6: P04-T15 links to P03-T10" → "m6: P04-T15 names P03-T10" (prose IDs are not links).
+  - ""After P16" → "After P17" (3 places)" → ""After P16" → "After P17" (3 places; a fourth, lower-case instance was missed and is fixed in the entry above)".
+- **Same entry:** small additions it did not itemise: RVW-1604's "consistent with RVW-1601 and RVW-1503", the P16 tender lab and the P16 whiteboard.
