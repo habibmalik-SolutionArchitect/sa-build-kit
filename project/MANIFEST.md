@@ -7,7 +7,7 @@ Phase outputs live in a folder per phase (`p01/`, `p02/`, …): topic pages and 
 | Project path | In this folder | Status |
 |---|---|---|
 | `build_log.md` | `../build_log.md` (master copy) | Mirrored |
-| `sa_curriculum.html` | `sa_curriculum.html` | Mirrored: Draft 0.5, market-audit changes and the reordering for coherent learning applied 10 Dec 2026 |
+| `sa_curriculum.html` | `sa_curriculum.html` | Mirrored: Draft 0.6 (reorders of 10 and 11 Dec 2026) |
 | `claude/p02_build_plan.md` | `claude/p02_build_plan.md` | Mirrored |
 | `claude/rvw_data_model.md` | `claude/rvw_data_model.md` | Mirrored |
 | `claude/rvw_estate.md` | `claude/rvw_estate.md` | Mirrored: pasted 6 Dec 2026; 11 space-only lines emptied and final newline restored to match the project copy |

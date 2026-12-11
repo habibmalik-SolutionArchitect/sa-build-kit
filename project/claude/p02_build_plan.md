@@ -147,7 +147,7 @@ All Working tier. Prerequisites are proposed; confirm each at build time. "Defer
   - virtual environments, `pyproject.toml`, pinned dependencies and lock files. D3, decided: `venv` + pip is the main path (pinned `requirements.txt` produced with `pip freeze` or pip-tools). uv is then taught in full as the alternative: `uv init`, `uv add`, `uv.lock`, `uv sync`, `uv run`, and its Python version management. A comparison table covers speed, lock-file format, what CI needs and when each is chosen. The labs give both command sets, and register rows cover pip and uv;
   - `if __name__ == "__main__"`, exit codes (refer back to P01-T03), `argparse`, `logging`;
   - str against bytes (refer back to P01-T02);
-  - Decimal for money and meter readings. Keep it brief: P01-T02 deferred float representation to P03, so P03 owns the detail.
+  - Decimal for money and meter readings. P01-T02 deferred float representation to P03, but no P03 topic teaches number representation, so T04 teaches the practical rule (Decimal for money and readings) and why binary floats cannot hold most decimal fractions exactly, at the depth that rule needs.
 - **Defer:** testing (T07), HTTP (T06), data formats (T05).
 - **Lab:** `python:3.15-slim`.
 - **Project:** `rvw-tools` v0: read a readings CSV, validate it, report the bad rows, exit non-zero on error.
@@ -162,7 +162,7 @@ All Working tier. Prerequisites are proposed; confirm each at build time. "Defer
   - schemas at concept level: JSON Schema and XSD;
   - converting between the four in code.
 - **Do not repeat:** UTF-8, BOM and CRLF (P01-T02); Base64 (P01-T02).
-- **Defer:** data modelling and schemas in depth (P03), message formats and canonical models (P10).
+- **Defer:** data modelling and schemas in depth (P03), message formats and canonical models (P09).
 - **Lab captures:** each trap reproduced: YAML `no` → False, a CSV comma in a field, a JSON large integer, a leading zero in an account number, an XML namespace miss.
 - **Project:** a converter in `rvw-tools`.
 
@@ -195,7 +195,7 @@ All Working tier. Prerequisites are proposed; confirm each at build time. "Defer
   - linting and formatting (ruff), type checking (mypy);
   - pre-commit hooks;
   - a minimal GitHub Actions workflow that runs the checks automatically.
-- **Defer:** pipelines in depth (P07), contract testing (P10), performance testing (P08 or P12).
+- **Defer:** pipelines in depth (P07), contract testing (P09), performance testing (P08 or P12).
 - **Project:** add meaningful tests to `rvw-tools`, then break the code and watch them fail.
 - **Register:** GitHub Actions free minutes for private repositories.
 
@@ -210,7 +210,7 @@ All Working tier. Prerequisites are proposed; confirm each at build time. "Defer
   - webhooks: signatures, retries, verification;
   - synchronous against asynchronous at a pointer level;
   - a comparison table and a selection procedure.
-- **Defer:** API design in depth, versioning strategy and API-led layers (P10-T04, P10-T10); events and messaging (P10, P11).
+- **Defer:** API design in depth, versioning strategy and API-led layers (P09-T04 contracts, P09-T05 versioning, P09-T03 and P10-T09 API-led layers); events and messaging (P09, P10).
 - **Lab captures:** the same "get reading" call in REST, gRPC (grpcurl), GraphQL and SOAP, with byte counts and round trips.
 - **Project:** call each style against small local servers.
 
@@ -227,7 +227,7 @@ All Working tier. Prerequisites are proposed; confirm each at build time. "Defer
   - running in a container (P01-T04);
   - at Awareness depth: API keys, bearer tokens and OAuth 2.0 with their risks, including the OWASP API Security Top 10 (R3 merge of old P02-T10);
   - naming the scheme a service should use.
-- **Defer:** OAuth and OIDC in depth (P06), API management (P11).
+- **Defer:** OAuth and OIDC in depth (P06), API management (P10).
 - **Project:** the meter-reading API (Lab 3), plus a generated client calling it.
 - **Note:** P01-T12 already shows an OpenAPI 3.2 fragment for `/tariffs`. Reuse its conventions so RVW's API style is consistent.
 
@@ -350,7 +350,7 @@ Definition of done: CI green, the specification validates, no secrets (scanned),
 - **P02-T08 file name:** resolved. The Topic Index read `p02-t08-what-an-api-is-and-api.html`; it now reads `p02-t08-what-an-api-is-and-api-styles.html` (6 Dec 2026, D11).
 - **Front-end architecture (D7, decided: re-point P01-T15):** a search of the whole syllabus found no topic that covers front-end architecture (SPAs, rendering strategies, backend-for-frontend). The nearest are P04-T13 (edge and front doors) and P06-T01 (OAuth flows for single-page apps), and neither teaches it. P01-T15's build-log scope line and its page's scope note (if it has one) should therefore move "front-end architecture" from "Cut to later topics … (P02)" to "Cut as out of scope". **Done 6 Dec:** the page has no scope note, so only the build-log scope line changes. That change is logged as an exact replacement, and the page got one unrelated typo fix. If front-end architecture should be taught after all, that needs a syllabus addition, not just a re-point.
 - **Money and floats:** P01-T02 sent float representation to P03. T04 still needs Decimal for meter readings. Teach the practical rule in T04 and leave the representation to P03.
-- **REST and OpenAPI depth:** P01-T12 already teaches REST at concept level and shows an OpenAPI fragment, and P10 owns design in depth. T08 and T09 must add, not repeat.
+- **REST and OpenAPI depth:** P01-T12 already teaches REST at concept level and shows an OpenAPI fragment, and P09 owns design in depth. T08 and T09 must add, not repeat.
 - **Two Python HTTP libraries:** choose one for every lab and mention the other once.
 
 ## 10. Decisions needed from the learner

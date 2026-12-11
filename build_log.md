@@ -1041,3 +1041,181 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
 - **claude/p02_build_plan.md:** full whiteboard sessions "from P07" → "from P05"; "(P06-T07)" → "(P07-T07)"; CI/CD pipelines and branch protection "(P06)" ×2 → "(P07)"; design authorities "(P07)" → "(P05)" and ITIL "(P06-T11)" → "(P07-T11)"; OAuth "(P05)" ×2 → "(P06)"; pipelines in depth "(P06)" → "(P07)"; "P04-T12 … P05-T02" → "P04-T13 … P06-T01". The plan's P02-T07 GitHub Actions step already matches the new P02-T07 scope.
 - **claude/market_audit_2026-12.md:** a dated report, so its IDs are left as written; a note after the audit date says they are pre-reordering IDs and points to the mapping above.
 - **MANIFEST.md:** the curriculum row notes the reordering.
+
+## 2026-12-11 · Review: independent review of the 10 December reorder · sa_curriculum.html and related files
+
+- **Requested by the learner:** an independent, read-only review by a fresh agent in a separate chat, using a brief written in this session. Report: `sa_curriculum_reorder_review_2026-12-10.md`, attached by the learner on 11 December 2026 (not stored in the repository).
+- **Result:** every ID change from 10 December was correct (93 changed IDs, rebuilt independently from 8f61c6b). The reviewer found 2 critical, 8 major and 15 minor problems, all about coherence or record accuracy, and listed five judgement calls for the learner.
+- **Checked before acting:** every quoted passage was found exactly once in the files; no P07 topic or practice item taught fitness functions; the page has 0 duplicate element ids.
+- **Disposition:**
+  - Applied: C1, C2, M1–M8, m1–m11, m13–m15.
+  - m12 (folder names `09-platforms/` and `11-platforms/` read alike): resolved by the second reorder's folder names.
+  - m11, second half (the P06 labs and exit do not exercise password hashing or SSH certificates): left as drill coverage, as the reviewer judged acceptable.
+  - Judgement calls, decided by the learner on 11 December 2026:
+    - RVW-1602: both options (a first pass in P12, and the P16 case reframed as the next funding stage).
+    - Enterprise platforms move after the integration phases.
+    - The old P16 splits into two phases.
+    - TOGAF Foundation moves to after P16.
+    - Version 0.6 (the reviewer's fifth point).
+  - All of these are in the next two entries.
+
+## 2026-12-11 · Spec change: review fixes and second reorder (Draft 0.6) · sa_curriculum.html
+
+- **Script:** `tools/apply_reorder_2026_12_11.py`, using `tools/reorder2_map.py`.
+  - Stage 1 applies the review fixes and stage 2 adds the new content, both written with the IDs as they stood.
+  - Stage 3 is one remap of topic IDs, phase numbers, tickets and capstone folders. The Granularity Review's first column (version 0.3 IDs) is protected.
+  - Stage 4 rebuilds the section order, chips, Start Here tables, hero, closing section, Topic Index, navigation and sub-navigation.
+  - IDs below are the final ones.
+- **New phase order:**
+  - P09 is Integration Architecture (was P10) and P10 is Integration Platforms (was P11).
+  - P11 is Enterprise Platforms and Sectors (was P09). It comes after integration, so each platform is met with its integration already understood.
+  - P16 is Enterprise Architecture and Commercial (7 topics): P16.1 Enterprise architecture and strategy (P16-T01 to T03), then P16.2 Commercial (P16-T04 to T07).
+  - P17 is Leadership and Getting Hired (7 topics, new phase, hue 70): P17.1 Leadership (P17-T01 to T03), then P17.2 Getting hired (P17-T04 to T07).
+  - Architecture strategy moves from the leadership group to P16-T03, beside capability maps and rationalisation.
+  - Part C is renamed "C · Integration and Enterprise Platforms" (P09–P11). Part E is P15–P17.
+- **Tickets and capstone folders:**
+  - Tickets: RVW-9xx → 11xx, RVW-10xx → 9xx, RVW-11xx → 10xx.
+  - P16 tickets: RVW-1601 Landscape and capability map; RVW-1602 Business case for the next funding stage; RVW-1603 Consultancy exercise; RVW-1604 Architecture strategy.
+  - P17 ticket: RVW-1701 Final design authority.
+  - Folders: `09-integration/`, `10-integration-platforms/`, `11-enterprise-platforms/`, `16-enterprise/`, `17-portfolio/`.
+- **Scaffolding for the move:**
+  - SAP and Salesforce are first met in P10-T11 and P10-T12. These now teach what each platform is at a first pass, and P11-T01 and P11-T02 build on them for the platforms themselves: clean core and extension; governor limits and Dynamics 365.
+  - P10-T14 Integration platform selection is now the first selection topic and the home of total cost of ownership over the life of a contract. P11-T05 applies its method to SaaS (review M4).
+  - P08's RVW-801 and P09's whiteboard treat SAP and Salesforce as black boxes and name P10-T11 and P10-T12.
+  - The P10 intro says P11 covers the platforms themselves.
+  - The P11 intro, labs and RVW-1101 Platform landscape were rewritten: a Salesforce extension with governor limits and a BTP side-by-side extension, replacing labs that repeated P10's.
+- **RVW-1602 (P16's business-case ticket):** P12-T09 and RVW-1202 add a one-page case for the top AI use case at a first pass. RVW-1602 is now the five-case business case for taking the AI assistants from pilot to full rollout, following RVW-1503 and building on RVW-1202.
+- **P16 and P17 practice, rewritten:**
+  - P16 exit (one day) tests TIME classification and keep/replace/retire, a procurement route with evaluation criteria, the strategic, economic and commercial cases with an interrogation, and the critique (review M7).
+  - P17 exit (half day) is the mock interview loop.
+  - Each phase has its own drills, labs, critique, interrogation, whiteboard and FinOps item.
+- **TOGAF Foundation:** now sat after P16. The P05 certification target was removed. The certification table row moved beside Practitioner and says P16 adds the enterprise-level content. The phases table, the Coverage Matrix ("P16 (Foundation; Practitioner optional)") and the certification-preparation list (P04, P07, P08, P10, P13, P14, P16) were updated. "After P16" → "After P17" (3 places).
+- **Review fixes:**
+  - C1: P07-T02 runs fitness functions as pipeline gates; lab 1 adds one; P05-T15 names P07-T02.
+  - M1: RVW-901 asks for a sequenced list of integrations at a first pass (P15-T10); the enterprise architect's questions are scoped.
+  - M2: RVW-504, the P05 interrogation and the P05 exit mark security and operations as a first pass.
+  - M3: P06-T05, the P06 critique and P06-T03 mark pipelines (P02-T07, P07-T02, P07-T06).
+  - M5: P11-T07 spend controls (P16-T05).
+  - M6: P15-T10 and RVW-1503 give cost and benefit per stage (P16-T05).
+  - M7: P16-T05's outcome is "strategic, economic and commercial".
+  - M8: RVW-402, RVW-403, the P08 lab (Service Bus, P10-T03), RVW-801, the P02 interrogation (P09-T05) and RVW-101 (P05-T09) are marked.
+  - m1: P04-T04's position wording.
+  - m2, m3: P02-T07 names P07-T02. P05-T05 names P06-T04, P07-T10, P08-T09, P08-T10 and P11-T08.
+  - m4: P05-T13 (P08-T01) and P04-T13 (P09-T06, P10-T01).
+  - m5: P16-T02, P16-T04 and P16-T07 build on earlier first passes.
+  - m6: P04-T15 links to P03-T10.
+  - m7: Start Here states the first-pass convention.
+  - m8: the closing section gains "Security and delivery" and "Enterprise and commercial" rows, and Foundations is corrected.
+  - m9: the P08 intro names P08-T07.
+  - m10: the P11 FinOps names P10-T14 and P16-T07.
+  - m11: the P04 exit states the region of every copy of the data.
+- **Start Here:** phases table rebuilt for 17 phases; "The order is deliberate" rewritten; capstone table reordered with P16 and P17 rows; "seventeen" in the capstone text and the closing section.
+- **Hero and footer:** Version 0.6 (draft) · 11 December 2026 · Phases P01–P17; 29,624 words; 17 phases; 228 topics; footer Draft 0.6. Word count method as before: whitespace-separated words of the visible text in the content area.
+- **Checks:**
+  - 17 phases, each running T01 upwards with matching ids and chips; 228 topics.
+  - Ticket numbers sequential per phase; capstone folders as above.
+  - Every in-page link resolves; the sub-navigation JSON parses and every id it names exists.
+  - 0 duplicate element ids.
+  - A scan of every topic and practice paragraph finds no reference to a later topic or phase that is not a marked first pass or a stated later home. This catches ID references only, not concepts used without an ID.
+  - Headless Chromium at 1440 px and 390 px: no page errors, no horizontal scroll.
+- **Old → new topic IDs (61 changed from the 10 December numbering; all others unchanged):**
+
+| Old ID | New ID | Topic |
+|---|---|---|
+| P09-T01 | P11-T01 | ERP: SAP S/4HANA |
+| P09-T02 | P11-T02 | CRM: Salesforce and Dynamics 365 |
+| P09-T03 | P11-T03 | Workday, ServiceNow and Oracle |
+| P09-T04 | P11-T04 | Microsoft 365 and the Power Platform |
+| P09-T05 | P11-T05 | SaaS selection and build against buy |
+| P09-T06 | P11-T06 | ERP and CRM transformation |
+| P09-T07 | P11-T07 | UK government standards |
+| P09-T08 | P11-T08 | Accessibility and digital inclusion |
+| P09-T09 | P11-T09 | The NHS digital landscape |
+| P09-T10 | P11-T10 | Utilities and critical national infrastructure |
+| P09-T11 | P11-T11 | Islamic finance and takaful |
+| P10-T01 | P09-T01 | Why integration fails |
+| P10-T02 | P09-T02 | Enterprise integration patterns |
+| P10-T03 | P09-T03 | Integration architecture approaches |
+| P10-T04 | P09-T04 | API resource and contract design |
+| P10-T05 | P09-T05 | API evolution and reliability |
+| P10-T06 | P09-T06 | API management |
+| P10-T07 | P09-T07 | API security |
+| P10-T08 | P09-T08 | API governance |
+| P10-T09 | P09-T09 | Event APIs and webhooks |
+| P10-T10 | P09-T10 | GraphQL and gRPC in integration |
+| P10-T11 | P09-T11 | Messaging fundamentals |
+| P10-T12 | P09-T12 | Event streaming |
+| P10-T13 | P09-T13 | Event design and contracts |
+| P10-T14 | P09-T14 | Brokers compared |
+| P10-T15 | P09-T15 | Data integration and change data capture |
+| P10-T16 | P09-T16 | B2B and file integration |
+| P10-T17 | P09-T17 | Canonical models and transformation |
+| P10-T18 | P09-T18 | HL7 FHIR |
+| P10-T19 | P09-T19 | HL7 v2 and NHS integration services |
+| P10-T20 | P09-T20 | OT and IT integration for utilities |
+| P10-T21 | P09-T21 | Integration observability and error handling |
+| P10-T22 | P09-T22 | Integration testing |
+| P11-T01 | P10-T01 | Azure API Management in depth |
+| P11-T02 | P10-T02 | Logic Apps |
+| P11-T03 | P10-T03 | Service Bus, Event Grid and Event Hubs in depth |
+| P11-T04 | P10-T04 | Azure Functions for integration |
+| P11-T05 | P10-T05 | Securing and networking Azure Integration Services |
+| P11-T06 | P10-T06 | Operating Azure Integration Services |
+| P11-T07 | P10-T07 | Anypoint Platform architecture |
+| P11-T08 | P10-T08 | Mule 4 applications and DataWeave |
+| P11-T09 | P10-T09 | API-led connectivity in MuleSoft |
+| P11-T10 | P10-T10 | MuleSoft security and operations |
+| P11-T11 | P10-T11 | SAP integration |
+| P11-T12 | P10-T12 | Salesforce integration |
+| P11-T13 | P10-T13 | Boomi and other iPaaS platforms |
+| P11-T14 | P10-T14 | Integration platform selection |
+| P11-T15 | P10-T15 | Integration operating model |
+| P11-T16 | P10-T16 | Integration platform migration |
+| P16-T03 | P16-T04 | Public procurement |
+| P16-T04 | P16-T05 | Business cases |
+| P16-T05 | P16-T06 | Pre-sales and bid architecture |
+| P16-T06 | P16-T07 | Licensing and supplier management |
+| P16-T07 | P17-T01 | Influence and leadership |
+| P16-T08 | P17-T02 | Running architecture governance and practice |
+| P16-T09 | P16-T03 | Architecture strategy |
+| P16-T10 | P17-T03 | Consulting skills |
+| P16-T11 | P17-T04 | Solution Architect interviews |
+| P16-T12 | P17-T05 | The architecture portfolio |
+| P16-T13 | P17-T06 | Market positioning |
+| P16-T14 | P17-T07 | Eligibility and clearance |
+
+## 2026-12-11 · Change: P01 outputs and shared docs pointed at Draft 0.6 · p01 files, volatile_facts.html, topic_template.html, claude/p02_build_plan.md, claude/market_audit_2026-12.md
+
+- **Script:** `tools/apply_reorder_2026_12_11_files.py`. It applies the review fixes, then the remap. P01 files and plain-text docs use the upper-case phase remap only, so lab image names such as `p10lab` are untouched.
+- **P01:**
+  - P01-T02 page: "the security tokens in P10-T07 use it" → "the security tokens met in P06-T01 and validated in P09-T07 use it".
+  - P01-T02 bank: "Security tokens (P10-T07) use it" → "Security tokens (P06-T01, validated in P09-T07) use it" (review m15).
+  - Phase references renumbered: P01-T02 page ×3, P01-T05 ×1, P01-T12 page ×4, P01-T12 bank ×1 (P10 → P09, P11 → P10).
+- **volatile_facts.html:** 13 "Used in" values renumbered (P09 → P11, P10 → P09, P11 → P10). The Procurement Act stays at P16 and TOGAF at "Start Here; P05; P16".
+- **topic_template.html:** the sample topic is now P09-T11 Messaging fundamentals, with file names, anchors, the phase link and the next-topic link renumbered.
+- **claude/p02_build_plan.md:**
+  - Review C2: "(P10-T04, P10-T10)" → "(P09-T04 contracts, P09-T05 versioning, P09-T03 and P10-T09 API-led layers)".
+  - Review m15: the float note now says no P03 topic teaches number representation, so P02-T04 teaches the practical rule and the reason for it.
+  - 6 phase and 4 topic references renumbered.
+- **claude/market_audit_2026-12.md:** review m13. The audit-date paragraph is restored as written ("…same day. It's built on a coded sample of 203 full adverts…"). The note is its own paragraph and now covers both reorders, with corrected examples (P09-T17 → P11-T06; P16-T03 is Architecture strategy again).
+- **MANIFEST.md:** the curriculum row says Draft 0.6.
+- **Checks:**
+  - Layout check passes.
+  - The P01-T02 bank parses with 67 questions and answers spread 17/17/17/16; the P01-T12 bank with 135 questions spread 34/34/34/33.
+  - The changed P01-T02 and P01-T12 files and the template render at 1440 px and 390 px with no errors and no horizontal scroll.
+
+## 2026-12-11 · Corrections to earlier entries (review m14)
+
+- **2026-12-10 · Spec change: curriculum changes from the market audit,** and **2026-12-10 · Spec change: syllabus reordered for coherent learning,** Checks:
+  - "The 22 duplicate element ids that were already present are unchanged in count." and "duplicate element ids unchanged at 22" → "The page has 0 duplicate element ids."
+  - The 22 were `data-id` attributes on the navigation links, which share names with the section ids by design. The count was taken with a pattern that matched `data-id="` as well as `id="`.
+- **2026-12-10 · Spec change: syllabus reordered…, D:** "the Security phase's first subgroup is now "P06.1 Identity" (10 topics)" → "the Security phase's first subgroup is now "P06.1 Identity" (3 topics; the phase has 10)".
+- **Same entry, D:** "straight after the cloud model and shared responsibility" → "at the end of P04.1, after the cloud model and shared responsibility".
+- **Same entry, B:** "RVW-1603 NHS tender" → "RVW-1603 Consultancy exercise (an NHS tender)".
+- **Same entry, Checks:** "finds no reference to a later phase or topic that is not marked as a first pass or a stated later home" → "finds no topic or phase ID reference to later material that is not marked as a first pass or a stated later home; concepts used without an ID were not checked (the independent review found eight such gaps)".
+- **Same entry, omissions, now recorded:**
+  - P03-T11 Analytical data modelling became P03-T07, so that it follows P03-T06 directly.
+  - The P09 and P16 intros and taglines were rewritten.
+  - The P16 FinOps item was rewritten, and a P16 lab with net present value was added.
+  - The closing section was not reviewed; this was fixed on 11 December.
+  - The version stayed at 0.5; it is 0.6 from 11 December.
