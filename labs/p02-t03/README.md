@@ -8,4 +8,4 @@ Everything used to build `project/p02/p02-t03-delivery-lifecycles-and-agile-work
 - `build/`: `kit.py`, `s01.py` (Section 01), `s02.py` (Sections 02–12), `page.py`. Rebuild: `cd build && P02T03_CAP=../cap/ P02T03_LAB=../lab/ python3 page.py` (writes to `/home/claude/p02t03/out/`; change the path in `page.py` to build elsewhere).
 - `render.py`: the headless Chromium check at 1440 px and 390 px.
 - `register/apply_register.py`: the P02-T03 changes to `volatile_facts.html`.
-- The question bank is built in a separate step.
+- `bank/questions.py`: the bank source (seed 2026121503 with `tools/bankkit/bank.py`, template the P02-T02 bank). `bank/bank_test.py`: keyboard runs at 1440 px, 390 px and with storage blocked; it checks feedback links against the page named as its second argument.

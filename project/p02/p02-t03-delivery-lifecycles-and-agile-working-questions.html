@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P02-T03 Question bank — Delivery lifecycles and agile working</title>
+<meta name="description" content="Solution Architecture · Question bank · P02-T03 Delivery lifecycles and agile working">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P02-T03 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p02-t03-delivery-lifecycles-and-agile-working.html"><span class="n">←</span><span class="t">P02-T03 topic page</span></a><a href="sa_curriculum.html#p02-t03"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p02-t04-python-fundamentals.html"><span class="n">→</span><span class="t">P02-T04</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P02-T03 · Question bank · Phase 02 — Software Engineering for Architects</div>
+  <h1><span class="grad">Delivery lifecycles and agile working</span></h1>
+  <div class="meta"><span class="pill"><b>178</b> questions</span><span class="pill">Recall <b>147</b></span><span class="pill">Applied <b>19</b></span><span class="pill">Judgement <b>12</b></span><span class="pill">File <b>p02-t03-delivery-lifecycles-and-agile-working-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:262">
+<div class="panel" id="startview">
+<p>Answer without looking anything up, and do the arithmetic on paper. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p02-t03-delivery-lifecycles-and-agile-working.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P02-T03 question bank</span>
+  <span><a href="p02-t03-delivery-lifecycles-and-agile-working.html">Topic page</a> · <a href="p02-t04-python-fundamentals.html">Next: P02-T04 Python fundamentals</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Recall", "anchor": "c-lifecycle", "label": "What a delivery lifecycle is", "stem": "What does a delivery lifecycle describe?", "options": ["The order in which servers are patched each month", "How a team arranges its building work over time", "How a company pays its suppliers for software work", "Which programming language a team uses for a product"], "answer": 1, "explanation": "Once for everything in sequence, or repeatedly in small slices."}, {"id": "Q02", "layer": "Recall", "anchor": "c-lifecycle", "label": "What a delivery lifecycle is", "stem": "Which one thing does the choice of lifecycle decide above all?", "options": ["The size of the test team", "The length of the feedback loop", "The number of developers needed", "The cloud provider to host on"], "answer": 1, "explanation": "How long from deciding to build something to learning whether it was right."}, {"id": "Q03", "layer": "Recall", "anchor": "c-lifecycle", "label": "What a delivery lifecycle is", "stem": "What is the feedback loop in delivery?", "options": ["Time from deciding to build to learning if it was right", "Time between two releases of the same product", "Time from a bug report to its fix being merged into main", "Time a reviewer takes to comment on a pull request"], "answer": 0, "explanation": "Learning comes from a real user or a real system."}, {"id": "Q04", "layer": "Recall", "anchor": "c-lifecycle", "label": "What a delivery lifecycle is", "stem": "Is the board export used on the page real RVW data?", "options": ["No; it is illustrative, from a seeded script", "No; it was typed in by hand for the page", "Yes; it is the team's real board for October", "Yes; it was copied from a public sector team"], "answer": 0, "explanation": "The data is illustrative; the calculation on it is a real run."}, {"id": "Q05", "layer": "Recall", "anchor": "c-waterfall", "label": "Waterfall and its gates", "stem": "In a waterfall lifecycle, how does the work run?", "options": ["Continuously, with items pulled as capacity frees", "In two-week cycles, each one releasing something usable", "In sequence: requirements, design, build, test, release", "In parallel, with each team owning one stage"], "answer": 2, "explanation": "Each step is done once for the whole system."}, {"id": "Q06", "layer": "Recall", "anchor": "c-waterfall", "label": "Waterfall and its gates", "stem": "What is a stage gate?", "options": ["A WIP limit placed between two adjacent columns of a board", "An automated test run on every pull request", "A formal review accepting a step before the next is funded", "The daily meeting where developers re-plan their work"], "answer": 2, "explanation": "A board accepts the step's documents before money is released."}, {"id": "Q07", "layer": "Recall", "anchor": "c-waterfall", "label": "Waterfall and its gates", "stem": "What did Royce's 1970 paper actually say about the pure sequence?", "options": ["It should be replaced by two-week sprints", "It was the only safe way to build large software systems", "It was risky; it recommended feedback between steps", "It suited software but not hardware"], "answer": 2, "explanation": "The paper is often cited as the origin of waterfall, but warned against its pure form."}, {"id": "Q08", "layer": "Recall", "anchor": "c-waterfall", "label": "Waterfall and its gates", "stem": "Which situation does waterfall suit?", "options": ["A support team handling requests of varied size", "A new product whose users' needs are still unclear", "A product team releasing to users every week", "Fixed scope where change is physically expensive"], "answer": 3, "explanation": "Hardware, civil works, fixed-price contracts, regulators who expect signed documents."}, {"id": "Q09", "layer": "Recall", "anchor": "c-waterfall", "label": "Waterfall and its gates", "stem": "What is waterfall's main weakness?", "options": ["It does not allow testing to take place", "It cannot produce any design documents", "Users see working software only near the end", "It needs more developers than other lifecycles"], "answer": 2, "explanation": "Misunderstandings are found when they cost most to fix."}, {"id": "Q10", "layer": "Judgement", "anchor": "c-waterfall", "label": "Waterfall and its gates", "stem": "A treatment works control system must meet a signed-off specification, and changes on site are costly. Which lifecycle fits best?", "options": ["Two-week sprints releasing straight to the plant", "A release train of 50 people", "Sequential with gates, plus early prototypes", "Kanban, with no fixed scope agreed"], "answer": 2, "explanation": "Costly change and a regulator expecting signed documents suit gates; prototypes shorten the loop."}, {"id": "Q11", "layer": "Recall", "anchor": "c-agile", "label": "Agile: values before methods", "stem": "When was the Manifesto for Agile Software Development written?", "options": ["2001", "2010", "1995", "1970"], "answer": 0, "explanation": "By seventeen practitioners."}, {"id": "Q12", "layer": "Recall", "anchor": "c-agile", "label": "Agile: values before methods", "stem": "Which is one of the Agile Manifesto's value statements?", "options": ["Working software over comprehensive documentation", "Following a plan over responding to change", "Processes and tools over individuals and interactions", "Contract negotiation over customer collaboration"], "answer": 0, "explanation": "The items on the left are valued more; the right still has value."}, {"id": "Q13", "layer": "Recall", "anchor": "c-agile", "label": "Agile: values before methods", "stem": "What does the manifesto say about the items on the right, such as documentation?", "options": ["They matter only in regulated industries", "They still have value; the left is valued more", "They should be removed entirely from agile projects", "They are the Product Owner's job alone"], "answer": 1, "explanation": "Agile is not \"no documentation\"."}, {"id": "Q14", "layer": "Recall", "anchor": "c-agile", "label": "Agile: values before methods", "stem": "What does \"incremental\" mean in agile delivery?", "options": ["Each pass adds one more team member", "Each pass is longer than the one before", "Each pass adds a usable slice", "Each pass rewrites the whole product"], "answer": 2, "explanation": "Iterative means returning to improve; incremental means adding usable slices."}, {"id": "Q15", "layer": "Recall", "anchor": "c-agile", "label": "Agile: values before methods", "stem": "How many principles follow the manifesto's four values?", "options": ["Fourteen", "Twelve", "Seven", "Four"], "answer": 1, "explanation": "Among them frequent delivery and a sustainable pace."}, {"id": "Q16", "layer": "Recall", "anchor": "c-scrum", "label": "Scrum: a framework of fixed-length sprints", "stem": "Which version of the Scrum Guide is the current official one?", "options": ["The July 2016 version", "The 2025 Expansion Pack", "The September 2026 version", "The November 2020 version"], "answer": 3, "explanation": "Written by Ken Schwaber and Jeff Sutherland."}, {"id": "Q17", "layer": "Recall", "anchor": "c-scrum", "label": "Scrum: a framework of fixed-length sprints", "stem": "How long may a sprint be?", "options": ["Between one and three months", "Exactly two weeks", "As long as the work needs", "One month or less"], "answer": 3, "explanation": "Two weeks is common, not required."}, {"id": "Q18", "layer": "Recall", "anchor": "c-scrum", "label": "Scrum: a framework of fixed-length sprints", "stem": "How big is a Scrum team, typically?", "options": ["At least twelve people", "Between 50 and 125 people", "Ten people or fewer", "Exactly seven people"], "answer": 2, "explanation": "Small enough to stay nimble."}, {"id": "Q19", "layer": "Recall", "anchor": "c-scrum", "label": "Scrum: a framework of fixed-length sprints", "stem": "Who owns and orders the Product Backlog?", "options": ["The Product Owner", "The project sponsor", "The Developers together", "The Scrum Master"], "answer": 0, "explanation": "The Product Owner maximises the product's value."}, {"id": "Q20", "layer": "Recall", "anchor": "c-scrum", "label": "Scrum: a framework of fixed-length sprints", "stem": "What is the Scrum Master accountable for?", "options": ["Making Scrum work: coaching and removing obstacles", "Assigning tasks to developers and chasing their status", "Approving the release of each increment", "Ordering the Product Backlog by value to the business"], "answer": 0, "explanation": "A Scrum Master is not the team's manager."}, {"id": "Q21", "layer": "Recall", "anchor": "c-scrum", "label": "Scrum: a framework of fixed-length sprints", "stem": "Who counts as a Developer in Scrum?", "options": ["Everyone who builds the increment, of any specialism", "Only people who write production code for the product", "Everyone except testers and designers", "Everyone on the team except the testers and designers"], "answer": 0, "explanation": "Testers, designers and analysts on the team are Developers."}, {"id": "Q22", "layer": "Recall", "anchor": "c-scrum", "label": "Scrum: a framework of fixed-length sprints", "stem": "What is the Daily Scrum's timebox?", "options": ["30 minutes", "5 minutes", "15 minutes", "1 hour"], "answer": 2, "explanation": "It is the Developers' daily re-plan, not a status report."}, {"id": "Q23", "layer": "Recall", "anchor": "c-scrum", "label": "Scrum: a framework of fixed-length sprints", "stem": "What is the purpose of the Daily Scrum?", "options": ["Each person reports their status to the team manager", "The Product Owner accepts finished stories", "The Developers re-plan towards the Sprint Goal", "Stakeholders review the increment"], "answer": 2, "explanation": "Status reporting turns it into something else."}, {"id": "Q24", "layer": "Recall", "anchor": "c-scrum", "label": "Scrum: a framework of fixed-length sprints", "stem": "What is Sprint Planning's maximum length for a one-month sprint?", "options": ["2 days", "8 hours", "2 hours", "4 hours"], "answer": 1, "explanation": "Shorter for shorter sprints."}, {"id": "Q25", "layer": "Recall", "anchor": "c-scrum", "label": "Scrum: a framework of fixed-length sprints", "stem": "Which event shows the increment to stakeholders and adapts the backlog?", "options": ["The Sprint Retrospective", "Sprint Planning", "The Daily Scrum", "The Sprint Review"], "answer": 3, "explanation": "Up to 4 hours for a one-month sprint."}, {"id": "Q26", "layer": "Recall", "anchor": "c-scrum", "label": "Scrum: a framework of fixed-length sprints", "stem": "What is the Sprint Retrospective for?", "options": ["Estimating the next sprint's stories", "Showing the increment to stakeholders", "Improving how the team works", "Ordering the Product Backlog"], "answer": 2, "explanation": "Up to 3 hours for a one-month sprint."}, {"id": "Q27", "layer": "Recall", "anchor": "c-scrum", "label": "Scrum: a framework of fixed-length sprints", "stem": "Which commitment belongs to the Increment?", "options": ["The Product Goal", "The velocity target", "The Definition of Done", "The Sprint Goal"], "answer": 2, "explanation": "Product Backlog: Product Goal; Sprint Backlog: Sprint Goal."}, {"id": "Q28", "layer": "Recall", "anchor": "c-scrum", "label": "Scrum: a framework of fixed-length sprints", "stem": "Which commitment belongs to the Product Backlog?", "options": ["The Product Goal", "The Sprint Goal", "The release date", "The Definition of Done"], "answer": 0, "explanation": "Each artefact carries one commitment."}, {"id": "Q29", "layer": "Recall", "anchor": "c-scrum", "label": "Scrum: a framework of fixed-length sprints", "stem": "Are story points part of Scrum as the guide defines it?", "options": ["No; the guide forbids estimating", "No; they are a practice teams add", "Yes; but only for sprints of a month", "Yes; the guide requires them for planning"], "answer": 1, "explanation": "User stories and boards are added practices too."}, {"id": "Q30", "layer": "Applied", "anchor": "c-scrum", "label": "Scrum: a framework of fixed-length sprints", "stem": "A team proposes six-week sprints so that more fits in each. What does the Scrum Guide say?", "options": ["Allowed if the Product Owner agrees", "Not allowed: sprints are one month or less", "Allowed for the first sprint only", "Allowed, with a longer Sprint Review to match"], "answer": 1, "explanation": "A sprint is one month or less."}, {"id": "Q31", "layer": "Recall", "anchor": "c-kanban", "label": "Kanban: managing the flow of work", "stem": "Where did Kanban begin?", "options": ["In a software consultancy in 2001", "In a US defence programme", "In Toyota's factories", "In the UK Government Digital Service"], "answer": 2, "explanation": "The word means \"signboard\"."}, {"id": "Q32", "layer": "Recall", "anchor": "c-kanban", "label": "Kanban: managing the flow of work", "stem": "Which edition of the Kanban Guide does the page use?", "options": ["December 2020", "May 2025", "July 2016", "November 2026"], "answer": 1, "explanation": "It replaced the December 2020 edition."}, {"id": "Q33", "layer": "Recall", "anchor": "c-kanban", "label": "Kanban: managing the flow of work", "stem": "Which is one of the Kanban Guide's three practices?", "options": ["Appointing a Scrum Master for the board", "Actively managing items in the workflow", "Estimating in story points", "Holding a fixed-length sprint of two weeks"], "answer": 1, "explanation": "With defining and visualising the workflow, and improving it."}, {"id": "Q34", "layer": "Recall", "anchor": "c-kanban", "label": "Kanban: managing the flow of work", "stem": "What is a WIP limit?", "options": ["The longest time an item may take to finish", "The most people allowed on one team", "The most items allowed in a state at once", "The most items a team may finish in a week"], "answer": 2, "explanation": "When a column is full, nobody starts anything new."}, {"id": "Q35", "layer": "Recall", "anchor": "c-kanban", "label": "Kanban: managing the flow of work", "stem": "When \"In progress\" is at its WIP limit, what should a developer do?", "options": ["Start a new item in a separate column", "Help finish an item already there", "Raise the limit for the rest of the week", "Wait until the next sprint begins"], "answer": 1, "explanation": "Finishing frees capacity; starting adds to the queue."}, {"id": "Q36", "layer": "Recall", "anchor": "c-kanban", "label": "Kanban: managing the flow of work", "stem": "What is throughput?", "options": ["Items finished per unit of time", "Days from start to finish of an item", "Items open on an average day", "Items started per unit of time"], "answer": 0, "explanation": "One of the four flow measures."}, {"id": "Q37", "layer": "Recall", "anchor": "c-kanban", "label": "Kanban: managing the flow of work", "stem": "What is work item age?", "options": ["How long a finished item took from start to end", "How long an item waited before it started", "How long an unfinished item has been in progress", "How old the oldest item on the backlog is"], "answer": 2, "explanation": "It warns early that an item is stuck."}, {"id": "Q38", "layer": "Recall", "anchor": "c-kanban", "label": "Kanban: managing the flow of work", "stem": "How does lead time differ from cycle time?", "options": ["Lead time includes the wait before work starts", "Lead time measures one person's work", "Lead time stops when the item enters review", "Lead time counts working days only, not weekends"], "answer": 0, "explanation": "Cycle time is what the team controls; lead time is what the requester experiences."}, {"id": "Q39", "layer": "Recall", "anchor": "c-kanban", "label": "Kanban: managing the flow of work", "stem": "What is a service level expectation?", "options": ["A fixed sprint length agreed with users", "The target number of items a week", "A contractual penalty paid for items finished late", "A time with a probability, taken from history"], "answer": 3, "explanation": "For example \"85% of items finish within 21 days\"."}, {"id": "Q40", "layer": "Recall", "anchor": "c-kanban", "label": "Kanban: managing the flow of work", "stem": "Which does a definition of workflow include?", "options": ["The story points estimated for each item", "The sprint each item belongs to", "Which developer owns each item on the board", "When items count as started and finished"], "answer": 3, "explanation": "Also the states, the WIP controls and the policies."}, {"id": "Q41", "layer": "Recall", "anchor": "c-kanban", "label": "Kanban: managing the flow of work", "stem": "Does Kanban require fixed roles or sprints?", "options": ["Roles yes, sprints no", "No; it has neither", "Sprints yes, roles no", "Yes; both are required"], "answer": 1, "explanation": "The team makes work visible and manages its flow."}, {"id": "Q42", "layer": "Applied", "anchor": "c-kanban", "label": "Kanban: managing the flow of work", "stem": "A request waited 10 days in the queue, then took 4 days from start to finish. What are its lead and cycle times?", "options": ["Lead 14 days, cycle 10 days", "Lead 14 days, cycle 4 days", "Lead 10 days, cycle 4 days", "Lead 4 days, cycle 14 days"], "answer": 1, "explanation": "Lead time includes the wait; cycle time starts at start."}, {"id": "Q43", "layer": "Applied", "anchor": "c-kanban", "label": "Kanban: managing the flow of work", "stem": "An item started 20 days ago and is still open. What is its work item age?", "options": ["10 days, half of the total", "Unknown until it finishes", "20 days", "0, because it is not done"], "answer": 2, "explanation": "Age is measured on unfinished items."}, {"id": "Q44", "layer": "Recall", "anchor": "c-little", "label": "Little's law: why limiting work in progress shortens delivery", "stem": "What does Little's law state?", "options": ["WIP = cycle time ÷ throughput", "Average WIP = throughput × average cycle time", "Average cycle time = throughput × average WIP", "Throughput = average WIP × average cycle time"], "answer": 1, "explanation": "Rearranged: cycle time = WIP ÷ throughput."}, {"id": "Q45", "layer": "Recall", "anchor": "c-little", "label": "Little's law: why limiting work in progress shortens delivery", "stem": "For what kind of system does Little's law hold?", "options": ["A roughly stable one, over averages", "Any system, item by item, exactly", "Only a single team of developers", "Only systems with a WIP limit set"], "answer": 0, "explanation": "It is a check, not a forecast to the day."}, {"id": "Q46", "layer": "Recall", "anchor": "c-little", "label": "Little's law: why limiting work in progress shortens delivery", "stem": "By Little's law, what happens if a team starts more work at the same throughput?", "options": ["Items finish sooner because more are moving", "Throughput rises in proportion", "Nothing changes; only WIP rises", "Every item takes longer on average"], "answer": 3, "explanation": "Starting more does not make anything faster."}, {"id": "Q47", "layer": "Recall", "anchor": "c-little", "label": "Little's law: why limiting work in progress shortens delivery", "stem": "In the page's capture, how did Little's prediction compare with the measured cycle time?", "options": ["Exactly equal at 4.2 weeks", "6.2 weeks against 4.2 measured", "4.0 weeks against 2.0 measured", "4.0 weeks against 4.2 measured"], "answer": 3, "explanation": "The gap is the edge of the window."}, {"id": "Q48", "layer": "Recall", "anchor": "c-little", "label": "Little's law: why limiting work in progress shortens delivery", "stem": "Why is the 85th-percentile cycle time quoted, not the average?", "options": ["Little's law needs it as an input", "It is always shorter than the average", "Kanban forbids quoting averages", "The average hides the slow items"], "answer": 3, "explanation": "It answers \"how long will this take?\" honestly."}, {"id": "Q49", "layer": "Recall", "anchor": "c-little", "label": "Little's law: why limiting work in progress shortens delivery", "stem": "In the capture, how many items were open on an average day?", "options": ["About 50", "About 25", "About 6", "About 12"], "answer": 1, "explanation": "Four times the weekly output."}, {"id": "Q50", "layer": "Applied", "anchor": "c-little", "label": "Little's law: why limiting work in progress shortens delivery", "stem": "A team finishes 5 items a week and has 30 open. What average cycle time does Little's law give?", "options": ["0.17 weeks", "150 weeks", "5 weeks", "6 weeks"], "answer": 3, "explanation": "30 ÷ 5 = 6."}, {"id": "Q51", "layer": "Applied", "anchor": "c-little", "label": "Little's law: why limiting work in progress shortens delivery", "stem": "A team has 18 items open and an average cycle time of 3 weeks. What is its throughput?", "options": ["6 items a week", "15 items a week", "54 items a week", "3 items a week"], "answer": 0, "explanation": "18 ÷ 3 = 6."}, {"id": "Q52", "layer": "Applied", "anchor": "c-little", "label": "Little's law: why limiting work in progress shortens delivery", "stem": "At 4 items a week, what WIP gives a 1.5-week average cycle time?", "options": ["16 items", "2.7 items", "6 items", "5.5 items"], "answer": 2, "explanation": "4 × 1.5 = 6."}, {"id": "Q53", "layer": "Applied", "anchor": "c-little", "label": "Little's law: why limiting work in progress shortens delivery", "stem": "A team finishes 10 items a week with 40 open. It cuts WIP to 20 at the same throughput. What happens to average cycle time?", "options": ["It stays at 4 weeks", "It rises from 2 weeks to 4", "It rises from 4 weeks to 8", "It falls from 4 weeks to 2"], "answer": 3, "explanation": "40 ÷ 10 = 4; 20 ÷ 10 = 2."}, {"id": "Q54", "layer": "Recall", "anchor": "c-stories", "label": "User stories and how to split them", "stem": "What is the usual form of a user story?", "options": ["Task: [work], Owner: [name], Due: [date]", "Given [a state], When [an action], Then [a result]", "Feature: [name], Points: [size], Sprint: [n]", "As a [user], I want [something], so that [benefit]"], "answer": 3, "explanation": "Given/When/Then is for acceptance criteria."}, {"id": "Q55", "layer": "Recall", "anchor": "c-stories", "label": "User stories and how to split them", "stem": "What is a story, in relation to its detail?", "options": ["A placeholder for a conversation", "A complete and signed specification", "A test script", "A clause in the supplier contract"], "answer": 0, "explanation": "Card, conversation, confirmation."}, {"id": "Q56", "layer": "Recall", "anchor": "c-stories", "label": "User stories and how to split them", "stem": "Why is \"create the readings table\" not a story?", "options": ["It delivers no value to a user on its own", "It is too small to be estimated in story points", "It has no acceptance criteria yet", "It mentions a database by name"], "answer": 0, "explanation": "It is a task inside a story."}, {"id": "Q57", "layer": "Recall", "anchor": "c-stories", "label": "User stories and how to split them", "stem": "Who proposed the INVEST test, and when?", "options": ["Winston Royce, 1970", "Bill Wake, 2003", "John Little, 1961", "Ken Schwaber, 2020"], "answer": 1, "explanation": "Independent, Negotiable, Valuable, Estimable, Small, Testable."}, {"id": "Q58", "layer": "Recall", "anchor": "c-stories", "label": "User stories and how to split them", "stem": "In INVEST, what does the N stand for?", "options": ["Numbered", "Non-functional", "Necessary", "Negotiable"], "answer": 3, "explanation": "Details stay open until built."}, {"id": "Q59", "layer": "Recall", "anchor": "c-stories", "label": "User stories and how to split them", "stem": "In INVEST, what does the E stand for?", "options": ["Executable", "Essential", "Exhaustive", "Estimable"], "answer": 3, "explanation": "Understood well enough to size."}, {"id": "Q60", "layer": "Recall", "anchor": "c-stories", "label": "User stories and how to split them", "stem": "What is an epic?", "options": ["A story written by the Product Owner", "A story too large to finish in a sprint", "A story that touches every system", "A story with more than five criteria"], "answer": 1, "explanation": "It is split into smaller stories."}, {"id": "Q61", "layer": "Recall", "anchor": "c-stories", "label": "User stories and how to split them", "stem": "Which way of splitting a story should be avoided?", "options": ["By layer: database, then API, then screen", "By simple case before complex", "By business rule: normal case, then exceptions", "By workflow step: submit, correct, view"], "answer": 0, "explanation": "No layer can be shown to a user alone."}, {"id": "Q62", "layer": "Recall", "anchor": "c-stories", "label": "User stories and how to split them", "stem": "What is a thin vertical slice?", "options": ["A story with a single acceptance test", "All the work in one technical layer", "One task given to one specialist", "A small piece that works end to end"], "answer": 3, "explanation": "It crosses every layer thinly."}, {"id": "Q63", "layer": "Applied", "anchor": "c-stories", "label": "User stories and how to split them", "stem": "Which of these best passes the INVEST test?", "options": ["Create the readings API endpoint and its table", "As a customer, I want my last three readings shown", "Build every readings screen, the API and the database table", "As a developer, I want to upgrade the logger"], "answer": 1, "explanation": "Valuable to a user, small and testable."}, {"id": "Q64", "layer": "Recall", "anchor": "c-ac", "label": "Acceptance criteria: Given, When, Then", "stem": "When should acceptance criteria be written?", "options": ["Before the story is built", "After testing, to record results", "At release, for the change board", "Only if the story fails review"], "answer": 0, "explanation": "So team, Product Owner and tester agree what \"working\" means."}, {"id": "Q65", "layer": "Recall", "anchor": "c-ac", "label": "Acceptance criteria: Given, When, Then", "stem": "What does BDD stand for?", "options": ["Build, deploy and deliver", "Business design documentation", "Behaviour-driven development", "Backlog-driven delivery method"], "answer": 2, "explanation": "Describing behaviour as examples before writing code."}, {"id": "Q66", "layer": "Recall", "anchor": "c-ac", "label": "Acceptance criteria: Given, When, Then", "stem": "In Given/When/Then, what does \"Then\" state?", "options": ["An observable result someone can check", "The business value of the story", "The single action the user takes", "The starting state the system is in"], "answer": 0, "explanation": "Given sets the scene; When is one action."}, {"id": "Q67", "layer": "Recall", "anchor": "c-ac", "label": "Acceptance criteria: Given, When, Then", "stem": "Why do the page's criteria use concrete values such as 300 litres a day?", "options": ["Because the data model forbids ranges", "So the story can be estimated in points", "Because Given/When/Then requires numbers", "So a tester can run them without asking"], "answer": 3, "explanation": "Vague criteria lead to arguments about \"working\"."}, {"id": "Q68", "layer": "Recall", "anchor": "c-ac", "label": "Acceptance criteria: Given, When, Then", "stem": "How do acceptance criteria stay true after a story is done?", "options": ["They are reviewed again at every sprint", "They are copied into the definition of done", "They are signed off at a stage gate", "Each scenario becomes an automated test"], "answer": 3, "explanation": "P02-T07 covers testing."}, {"id": "Q69", "layer": "Recall", "anchor": "c-ac", "label": "Acceptance criteria: Given, When, Then", "stem": "In the leak-alert example, why is there a scenario for a new meter?", "options": ["A replaced meter restarts from zero", "New meters always read too high", "The law requires an alert for new meters", "New meters are read every day"], "answer": 0, "explanation": "The exception is where stories go wrong."}, {"id": "Q70", "layer": "Applied", "anchor": "c-ac", "label": "Acceptance criteria: Given, When, Then", "stem": "Which is a well-formed \"Then\"?", "options": ["Then I see \"Reading received\"", "Then the user is happy with it", "Then the code runs efficiently", "Then the system works correctly"], "answer": 0, "explanation": "Observable and checkable."}, {"id": "Q71", "layer": "Recall", "anchor": "c-ready-done", "label": "The definition of ready and the definition of done", "stem": "How does the definition of done differ from acceptance criteria?", "options": ["It is optional; acceptance criteria are not", "It is written by the customer, not the team", "It covers only security and performance", "It applies to every item, not one story"], "answer": 3, "explanation": "Criteria differ by story; the DoD is the same for all."}, {"id": "Q72", "layer": "Recall", "anchor": "c-ready-done", "label": "The definition of ready and the definition of done", "stem": "In Scrum, what is true of work that does not meet the definition of done?", "options": ["It is not done and cannot be shown as done", "It counts towards velocity at half value", "It can be released with a known-issues note", "It is done if the Product Owner agrees"], "answer": 0, "explanation": "The DoD is the Increment's commitment."}, {"id": "Q73", "layer": "Recall", "anchor": "c-ready-done", "label": "The definition of ready and the definition of done", "stem": "Which is on the page's definition of done for rvw-tools?", "options": ["Approved by the Scrum Master", "Reviewed and merged through a pull request", "Listed in the next PI objectives", "Estimated in story points by the whole team"], "answer": 1, "explanation": "Also tests passing, security scan, runbook, deployed to test."}, {"id": "Q74", "layer": "Recall", "anchor": "c-ready-done", "label": "The definition of ready and the definition of done", "stem": "Is the definition of ready part of the Scrum Guide?", "options": ["Yes; Sprint Planning requires it", "Yes; it is an Increment commitment", "No; it is a team practice", "No; the guide forbids it"], "answer": 2, "explanation": "Used lightly it helps; as a gate it rebuilds waterfall sign-off."}, {"id": "Q75", "layer": "Recall", "anchor": "c-ready-done", "label": "The definition of ready and the definition of done", "stem": "What goes wrong when a definition of ready becomes a rigid gate?", "options": ["Teams wait for perfect stories rather than asking", "WIP limits can no longer be enforced", "The definition of done stops applying to those items", "Stories become too small for the team to estimate"], "answer": 0, "explanation": "It recreates sign-off at the start of every sprint."}, {"id": "Q76", "layer": "Judgement", "anchor": "c-ready-done", "label": "The definition of ready and the definition of done", "stem": "A team wants \"performance tested\" in its DoD but cannot automate it yet. What does the page suggest?", "options": ["Test performance once a year instead", "Leave it out until it can be automated", "Add it, and track the undone work openly", "Add it only to the definition of ready"], "answer": 2, "explanation": "Write the DoD as releasable and make undone work visible."}, {"id": "Q77", "layer": "Recall", "anchor": "c-estimation", "label": "Estimation, and how it is abused", "stem": "What do story points measure?", "options": ["Business value to the customer", "Lines of code each story is expected to change", "Relative size: effort, complexity, uncertainty", "Hours of work for one developer, on average"], "answer": 2, "explanation": "Compared against a reference story."}, {"id": "Q78", "layer": "Recall", "anchor": "c-estimation", "label": "Estimation, and how it is abused", "stem": "Why does the points scale run 1, 2, 3, 5, 8, 13?", "options": ["Each number is a day of work", "The Scrum Guide sets that scale", "Those numbers divide into a sprint", "The gaps widen as uncertainty grows"], "answer": 3, "explanation": "A rough Fibonacci sequence."}, {"id": "Q79", "layer": "Recall", "anchor": "c-estimation", "label": "Estimation, and how it is abused", "stem": "In planning poker, what is most of the value?", "options": ["The record of who estimated what", "The conversation when estimates differ", "The speed of reaching agreement", "The final average of everyone's numbers"], "answer": 1, "explanation": "It surfaces misunderstandings."}, {"id": "Q80", "layer": "Recall", "anchor": "c-estimation", "label": "Estimation, and how it is abused", "stem": "What is velocity?", "options": ["Items a team starts per week", "Points a team completes per sprint", "Days from start to finish of a story", "Points per developer per day"], "answer": 1, "explanation": "Used to judge how much to plan next."}, {"id": "Q81", "layer": "Recall", "anchor": "c-estimation", "label": "Estimation, and how it is abused", "stem": "Where are story points meaningful?", "options": ["In reports to sponsors", "Across all the teams in the same company", "In contracts and reports with suppliers", "Only inside one team, against its history"], "answer": 3, "explanation": "Comparing teams turns points into a target."}, {"id": "Q82", "layer": "Applied", "anchor": "c-estimation", "label": "Estimation, and how it is abused", "stem": "A team finishes about 8 items a week. Roughly how long will 40 similar items take?", "options": ["About 5 weeks", "About 8 weeks", "About 3 weeks", "About 32 weeks"], "answer": 0, "explanation": "40 ÷ 8 = 5; quote the cautious figure too."}, {"id": "Q83", "layer": "Applied", "anchor": "c-estimation", "label": "Estimation, and how it is abused", "stem": "The reference story is 3 points. A new one looks about twice as big, with more uncertainty. Which size fits the 1, 2, 3, 5, 8, 13 scale best?", "options": ["5", "3", "8", "13"], "answer": 2, "explanation": "About 6, rounded up for uncertainty."}, {"id": "Q84", "layer": "Judgement", "anchor": "c-estimation", "label": "Estimation, and how it is abused", "stem": "A sponsor wants to compare two teams' velocities to choose a supplier. What is the best response?", "options": ["Choose the team with the higher velocity", "Ask both teams to re-estimate their work", "Normalise both teams' points to one scale", "Compare throughput and outcomes instead"], "answer": 3, "explanation": "Points mean nothing across teams."}, {"id": "Q85", "layer": "Recall", "anchor": "c-safe", "label": "SAFe at awareness level", "stem": "What is an Agile Release Train?", "options": ["A long-lived team of agile teams on one mission", "A group of Scrum Masters across a company", "A pipeline that deploys several services", "A scheduled monthly release of every product to production"], "answer": 0, "explanation": "Typically 50 to 125 people."}, {"id": "Q86", "layer": "Recall", "anchor": "c-safe", "label": "SAFe at awareness level", "stem": "How many people typically make up an Agile Release Train?", "options": ["500 to 1,000", "5 to 10", "50 to 125", "10 to 30"], "answer": 2, "explanation": "One shared rhythm and mission."}, {"id": "Q87", "layer": "Recall", "anchor": "c-safe", "label": "SAFe at awareness level", "stem": "What does PI stand for in current SAFe?", "options": ["Product Iteration", "Planning Interval", "Portfolio Investment", "Program Integration"], "answer": 1, "explanation": "Formerly Program Increment."}, {"id": "Q88", "layer": "Recall", "anchor": "c-safe", "label": "SAFe at awareness level", "stem": "How long is a Planning Interval, typically?", "options": ["12 months", "6 to 9 months", "8 to 12 weeks", "2 to 4 weeks"], "answer": 2, "explanation": "Opened by PI planning."}, {"id": "Q89", "layer": "Recall", "anchor": "c-safe", "label": "SAFe at awareness level", "stem": "How long does PI planning usually take?", "options": ["One week", "Two days", "Two hours", "Fifteen minutes"], "answer": 1, "explanation": "Every team on the train plans together."}, {"id": "Q90", "layer": "Recall", "anchor": "c-safe", "label": "SAFe at awareness level", "stem": "Who facilitates PI planning?", "options": ["The System Architect", "The Release Train Engineer", "The Product Owner", "The Scrum Master of each team"], "answer": 1, "explanation": "RTE for short."}, {"id": "Q91", "layer": "Recall", "anchor": "c-safe", "label": "SAFe at awareness level", "stem": "What is an enabler in SAFe?", "options": ["A licence that unlocks SAFe courses", "A person who removes obstacles for the teams", "An item that builds technical foundations", "A feature requested by a customer"], "answer": 2, "explanation": "Ordered on the backlog with features."}, {"id": "Q92", "layer": "Recall", "anchor": "c-safe", "label": "SAFe at awareness level", "stem": "How is SAFe versioned now?", "options": ["By calendar year, now SAFe 2026", "By major version, now SAFe 7.0", "Releases are no longer numbered", "It has had one version since 2011"], "answer": 2, "explanation": "The last numbered release was 6.0, in March 2023."}, {"id": "Q93", "layer": "Recall", "anchor": "c-safe", "label": "SAFe at awareness level", "stem": "What happened to Core SAFe when AI-Native SAFe was released in June 2026?", "options": ["It was renamed SAFe Classic", "It was merged into the Scrum Guide", "It stayed, alongside the new model", "It was withdrawn the same day"], "answer": 2, "explanation": "Both models are on the Framework site."}, {"id": "Q94", "layer": "Recall", "anchor": "c-safe", "label": "SAFe at awareness level", "stem": "What level of SAFe knowledge does the page say an architect needs?", "options": ["Certification as a SAFe Program Consultant", "Enough to run a portfolio", "None; architects do not join trains", "Awareness, enough to take part in PI planning"], "answer": 3, "explanation": "Read a train's backlog and take part."}, {"id": "Q95", "layer": "Applied", "anchor": "c-safe", "label": "SAFe at awareness level", "stem": "Four teams of 8 work on one product. Is that a typical release train size?", "options": ["Yes; any four teams form a train", "No; 32 is below the usual 50 to 125", "No; a train needs exactly 12 teams", "Yes; 32 is within the usual range"], "answer": 1, "explanation": "Coordinate with a shared backlog and joint sessions instead."}, {"id": "Q96", "layer": "Recall", "anchor": "c-architect", "label": "Where the architect fits", "stem": "What is the architectural runway?", "options": ["The time allowed for design work before a sprint", "The path a change takes from development to production", "The path from development to production", "Existing foundations that let teams build features"], "answer": 3, "explanation": "Used up as features are built; extended ahead of need."}, {"id": "Q97", "layer": "Recall", "anchor": "c-architect", "label": "Where the architect fits", "stem": "How far ahead should runway be extended?", "options": ["Only once a feature is already blocked by it", "As far ahead as the five-year strategy reaches", "Ahead of need, but not so far it guesses wrong", "Exactly one sprint, never more"], "answer": 2, "explanation": "A few sprints, not years."}, {"id": "Q98", "layer": "Recall", "anchor": "c-architect", "label": "Where the architect fits", "stem": "What is a spike?", "options": ["An unexpected rise in a team's velocity in one sprint", "A story that took twice its original estimate", "A timeboxed investigation answering one question", "An urgent production fix"], "answer": 2, "explanation": "It ends in a decision, not production code."}, {"id": "Q99", "layer": "Recall", "anchor": "c-architect", "label": "Where the architect fits", "stem": "Why do none of these frameworks have a role called \"architect\"?", "options": ["Design is treated as the team's work", "Architecture is done before agile begins", "Architects are part of senior management", "Architects are always external suppliers"], "answer": 0, "explanation": "The architect contributes runway, enablers and spikes."}, {"id": "Q100", "layer": "Recall", "anchor": "c-architect", "label": "Where the architect fits", "stem": "What is backlog refinement?", "options": ["The removal of done items from the board", "The review of the increment with users and stakeholders", "The daily meeting where the sprint is re-planned", "A regular session to clarify and split upcoming items"], "answer": 3, "explanation": "Architects should attend it."}, {"id": "Q101", "layer": "Recall", "anchor": "c-architect", "label": "Where the architect fits", "stem": "In a waterfall lifecycle, what is the architect's usual contribution?", "options": ["A design document signed off at a gate", "WIP limits on the design column", "Enablers and spikes on a shared backlog", "PI objectives for the release train"], "answer": 0, "explanation": "Agile spreads it across the backlog instead."}, {"id": "Q102", "layer": "Judgement", "anchor": "c-architect", "label": "Where the architect fits", "stem": "A Product Owner keeps ordering an enabler below new features. What should the architect do?", "options": ["Explain which features it unblocks, and the risk", "Build it quietly inside the next feature", "Remove it from the backlog for now", "Escalate to the sponsor to stop all feature work"], "answer": 0, "explanation": "Enablers must be argued in feature terms."}, {"id": "Q103", "layer": "Recall", "anchor": "c-gds", "label": "Public sector: discovery, alpha, beta and live", "stem": "What are the GOV.UK service phases, in order?", "options": ["Plan, alpha, beta, release", "Discovery, design, build, live", "Discovery, alpha, beta, live", "Alpha, beta, discovery, live"], "answer": 2, "explanation": "Then, eventually, retirement."}, {"id": "Q104", "layer": "Recall", "anchor": "c-gds", "label": "Public sector: discovery, alpha, beta and live", "stem": "What is discovery for?", "options": ["Running and improving the live service", "Testing the service with invited users", "Building the first version of the service", "Finding out what problem users have"], "answer": 3, "explanation": "It may end in a decision to stop."}, {"id": "Q105", "layer": "Recall", "anchor": "c-gds", "label": "Public sector: discovery, alpha, beta and live", "stem": "What is expected of prototypes built in alpha?", "options": ["They are thrown away", "They become the beta service", "They are assessed for security", "They are released to the public"], "answer": 0, "explanation": "Alpha tries out different solutions."}, {"id": "Q106", "layer": "Recall", "anchor": "c-gds", "label": "Public sector: discovery, alpha, beta and live", "stem": "How is beta split?", "options": ["Alpha beta, then gamma beta", "Private beta, then public beta", "Internal beta, then partner beta", "Technical beta, then user beta"], "answer": 1, "explanation": "Invited users first, then everyone."}, {"id": "Q107", "layer": "Recall", "anchor": "c-gds", "label": "Public sector: discovery, alpha, beta and live", "stem": "How many points does the Service Standard have?", "options": ["12", "14", "10", "18"], "answer": 1, "explanation": "The pre-2019 Digital Service Standard had 18."}, {"id": "Q108", "layer": "Recall", "anchor": "c-gds", "label": "Public sector: discovery, alpha, beta and live", "stem": "Which Service Standard point covers making new source code open?", "options": ["Point 14", "Point 1", "Point 12", "Point 7"], "answer": 2, "explanation": "Point 7 is agile ways of working; 14 is a reliable service."}, {"id": "Q109", "layer": "Recall", "anchor": "c-gds", "label": "Public sector: discovery, alpha, beta and live", "stem": "When are services assessed against the Service Standard?", "options": ["At the end of every sprint", "End of alpha, before public beta, before live", "Only once, shortly before the service goes live", "Only when a minister requests it"], "answer": 1, "explanation": "At the transitions, not only at the end."}, {"id": "Q110", "layer": "Recall", "anchor": "c-gds", "label": "Public sector: discovery, alpha, beta and live", "stem": "What did GDS announce in July 2026 about the Service Standard?", "options": ["Annual fees for each assessment", "Its immediate withdrawal from use across government", "A cut from 14 points to 10, starting in 2027", "A rework into a \"living system\", no date yet"], "answer": 3, "explanation": "The 14 points remain in force meanwhile."}, {"id": "Q111", "layer": "Recall", "anchor": "c-gds", "label": "Public sector: discovery, alpha, beta and live", "stem": "What does GDS stand for?", "options": ["General Design System", "Government Delivery Standard", "Government Data Service", "Government Digital Service"], "answer": 3, "explanation": "It writes the Service Manual on GOV.UK."}, {"id": "Q112", "layer": "Applied", "anchor": "c-gds", "label": "Public sector: discovery, alpha, beta and live", "stem": "A team has tested prototypes with users and is ready to build the real service. Which phase is it entering?", "options": ["Discovery", "Beta", "Alpha", "Live"], "answer": 1, "explanation": "Beta builds the real service."}, {"id": "Q113", "layer": "Judgement", "anchor": "c-gds", "label": "Public sector: discovery, alpha, beta and live", "stem": "A team wants to skip discovery because a solution has already been chosen. What is the main risk?", "options": ["Building a solution to the wrong problem", "Losing its Scrum Master role in beta", "Failing to meet its WIP limit in alpha", "Having too many alpha prototypes to test"], "answer": 0, "explanation": "Discovery finds out what problem users actually have."}, {"id": "Q114", "layer": "Recall", "anchor": "key-terms", "label": "Key terms", "stem": "Which definition matches \"cycle time\"?", "options": ["Time an item has been open so far", "Time from starting an item to finishing it", "Time between two sprint reviews", "Time from a request to its delivery to the user"], "answer": 1, "explanation": "Lead time adds the wait before starting."}, {"id": "Q115", "layer": "Recall", "anchor": "build-up", "label": "From an idea to done work: the layers", "stem": "In the layers from idea to done work, what comes between epic and tasks?", "options": ["Story", "Increment", "Goal", "Sprint"], "answer": 0, "explanation": "Goal, epic, story, tasks, done increment."}, {"id": "Q116", "layer": "Recall", "anchor": "build-up", "label": "From an idea to done work: the layers", "stem": "Whose breakdown are tasks?", "options": ["The developers' own breakdown of a story", "The sponsor's list of milestones", "The architect's list of enablers", "The Product Owner's split of an epic into stories"], "answer": 0, "explanation": "Code, tests, configuration."}, {"id": "Q117", "layer": "Recall", "anchor": "compare", "label": "Lifecycles compared", "stem": "In the comparison, what is Kanban's main measure?", "options": ["Cycle time, throughput, WIP, item age", "Sprint Goal met", "Milestones achieved against the plan", "PI objectives met by the release train"], "answer": 0, "explanation": "Flow measures."}, {"id": "Q118", "layer": "Recall", "anchor": "compare", "label": "Lifecycles compared", "stem": "Which lifecycle does the comparison say suits support and platform teams?", "options": ["Kanban", "Waterfall", "SAFe", "Scrum"], "answer": 0, "explanation": "Flowing work of varied size."}, {"id": "Q119", "layer": "Recall", "anchor": "compare", "label": "Lifecycles compared", "stem": "In waterfall, how is change accepted?", "options": ["Between sprints, through the backlog", "Through formal change control", "Between Planning Intervals", "At any time, for items not started"], "answer": 1, "explanation": "Scope is agreed early."}, {"id": "Q120", "layer": "Recall", "anchor": "why", "label": "Why it matters to an architect", "stem": "Why must an architect work inside a team's rhythm?", "options": ["Because the Scrum Guide requires one on every team", "Because only architects can estimate", "Because architects own the sprint backlog for each team", "Otherwise whoever needs an answer makes the decision"], "answer": 3, "explanation": "A design that ignores the lifecycle is built differently or not at all."}, {"id": "Q121", "layer": "Recall", "anchor": "why", "label": "Why it matters to an architect", "stem": "What does releasing every two weeks demand of the architecture?", "options": ["A single large release at the end of the project", "One shared database for all services", "A stage gate and sign-off before every deployment", "Automated tests, a pipeline, separate deployment"], "answer": 3, "explanation": "The lifecycle shapes the architecture."}, {"id": "Q122", "layer": "Recall", "anchor": "experts", "label": "How experts think about it", "stem": "Which question do experts ask first about a delivery team?", "options": ["Which framework are you certified in, and when?", "How long until a real user uses it?", "How many stand-ups do you hold?", "How many story points per sprint do you finish?"], "answer": 1, "explanation": "The feedback loop matters more than the method's name."}, {"id": "Q123", "layer": "Recall", "anchor": "experts", "label": "How experts think about it", "stem": "What is the beginner's mistake about methods?", "options": ["Performing ceremonies without improving flow", "Using a board instead of a shared spreadsheet", "Estimating stories before writing them", "Holding retrospectives too often"], "answer": 0, "explanation": "Experts look at flow and feedback."}, {"id": "Q124", "layer": "Recall", "anchor": "expert-frame", "label": "Expert frame", "stem": "In the motorway frame, what does a WIP limit correspond to?", "options": ["The speed limit on the motorway", "The number of lanes on the road", "The exit junction", "The traffic light on the slip road"], "answer": 3, "explanation": "It holds cars back so the road keeps moving."}, {"id": "Q125", "layer": "Recall", "anchor": "expert-frame", "label": "Expert frame", "stem": "Where does the motorway analogy break?", "options": ["Traffic lights slow down every car on the road", "Cars all travel at different speeds in each lane", "People can leave their item to help finish another", "Roads have no limit to the number of cars they carry"], "answer": 2, "explanation": "Swarming has no road equivalent."}, {"id": "Q126", "layer": "Recall", "anchor": "ex-split", "label": "Splitting an epic into stories", "stem": "In the meter-replacement example, which split produced the offline story?", "options": ["Interface and channel", "Data and conditions", "Workflow step", "Business rule"], "answer": 1, "explanation": "Story 3: no signal on site."}, {"id": "Q127", "layer": "Recall", "anchor": "ex-split", "label": "Splitting an epic into stories", "stem": "Why could the offline story not be sized at first?", "options": ["It depended on a law not yet passed", "It had no acceptance criteria written for it yet", "It needed a spike on the handheld's storage", "It was split by layer by mistake"], "answer": 2, "explanation": "Where the architect contributes."}, {"id": "Q128", "layer": "Recall", "anchor": "ex-split", "label": "Splitting an epic into stories", "stem": "What would a split by layer have produced for the epic?", "options": ["Fewer stories with clearer value", "Stories that need no estimates", "Items nobody could use or test alone", "Smaller stories that are each releasable"], "answer": 2, "explanation": "Table, API, handheld screen."}, {"id": "Q129", "layer": "Recall", "anchor": "ex-flow", "label": "Using Little's law on a slow team", "stem": "In the worked example, what WIP limit gives a two-week target at 6.2 items a week?", "options": ["About 31", "About 6", "About 25", "About 12"], "answer": 3, "explanation": "6.2 × 2 ≈ 12.4."}, {"id": "Q130", "layer": "Recall", "anchor": "ex-flow", "label": "Using Little's law on a slow team", "stem": "Which items should the team finish first when cutting WIP?", "options": ["The newest items, while fresh", "The items with the most points", "The smallest items on the backlog", "The oldest open items"], "answer": 3, "explanation": "RVW-371 at 41 days first."}, {"id": "Q131", "layer": "Recall", "anchor": "ex-flow", "label": "Using Little's law on a slow team", "stem": "Why might throughput rise when WIP falls?", "options": ["Less switching between items wastes less time", "The backlog becomes shorter", "Items are estimated smaller once WIP is limited", "Developers work longer hours to clear the board"], "answer": 0, "explanation": "If throughput falls, the limit is too tight."}, {"id": "Q132", "layer": "Applied", "anchor": "ex-flow", "label": "Using Little's law on a slow team", "stem": "Throughput is 8 items a week and the target cycle time is 3 weeks. What WIP limit fits?", "options": ["About 38", "About 11", "About 3", "About 24"], "answer": 3, "explanation": "8 × 3 = 24."}, {"id": "Q133", "layer": "Recall", "anchor": "ex-spike", "label": "Framing a spike and an enabler", "stem": "How should a spike end?", "options": ["In a new epic on the backlog", "In a recorded decision; throwaway code deleted", "In production code merged to main after review", "In a feature ready for users at the sprint review"], "answer": 1, "explanation": "Often as an architecture decision record."}, {"id": "Q134", "layer": "Recall", "anchor": "ex-spike", "label": "Framing a spike and an enabler", "stem": "What is an ADR?", "options": ["A short record of a decision and its reasons", "An approved design requirement document", "A list of all the architecture diagrams", "An automated deployment release note for production"], "answer": 0, "explanation": "Architecture decision record; P05 covers them."}, {"id": "Q135", "layer": "Recall", "anchor": "ex-spike", "label": "Framing a spike and an enabler", "stem": "Why does an enabler say which features it unblocks?", "options": ["So that it can skip the definition of done", "It is ordered against features on one backlog", "The Scrum Guide requires every enabler to say so", "So it can be estimated in hours"], "answer": 1, "explanation": "The Product Owner must be able to weigh it."}, {"id": "Q136", "layer": "Recall", "anchor": "ex-spike", "label": "Framing a spike and an enabler", "stem": "If a spike's timebox runs out without an answer, what then?", "options": ["Extend it until the answer is found", "Build the feature and see what happens", "That is itself an answer to bring back", "Mark it done and start the enabler"], "answer": 2, "explanation": "Fixed time, not fixed scope."}, {"id": "Q137", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "Why did the three RVW teams not form a release train?", "options": ["Release trains need Scrum teams only", "At 24 people there is no train to form", "Their sprints were different lengths", "SAFe is not allowed in utilities"], "answer": 1, "explanation": "A train is typically 50 to 125 people."}, {"id": "Q138", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "Which lifecycle suits a team taking requests of very different sizes?", "options": ["Scrum with one-month sprints", "SAFe with quarterly planning", "Kanban with a WIP limit", "Waterfall with stage gates"], "answer": 2, "explanation": "The RVW platform team."}, {"id": "Q139", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "Four teams of 7 hold a 2-hour joint planning session. How many person-hours is that?", "options": ["14", "112", "28", "56"], "answer": 3, "explanation": "4 × 7 × 2 = 56."}, {"id": "Q140", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A new product team has an uncertain user need and a fixed launch date. What does the page's logic suggest?", "options": ["Short sprints, with software in users' hands early", "A single release on the launch date, fully tested", "A release train for one team", "A full design signed off before any build begins"], "answer": 0, "explanation": "Uncertainty calls for a short feedback loop."}, {"id": "Q141", "layer": "Recall", "anchor": "f-velocity", "label": "Velocity keeps rising, but no more reaches users", "stem": "Why does velocity keep rising while output stays the same?", "options": ["The team got faster at estimating its work", "The sprints were made longer", "Points became a target and were inflated", "Stories were split by layer"], "answer": 2, "explanation": "The measure inflated; the output did not."}, {"id": "Q142", "layer": "Recall", "anchor": "f-velocity", "label": "Velocity keeps rising, but no more reaches users", "stem": "How can points inflation be confirmed?", "options": ["Count stand-ups held each sprint", "Re-estimate an old reference story", "Check the definition of ready", "Compare sprint lengths over a year"], "answer": 1, "explanation": "If it now gets twice the points, the scale moved."}, {"id": "Q143", "layer": "Applied", "anchor": "f-velocity", "label": "Velocity keeps rising, but no more reaches users", "stem": "Velocity doubled from 30 to 60 points; items finished stayed at 12 a sprint. What is happening?", "options": ["The sprint has doubled in length", "The items have become twice as large", "The point scale has inflated", "The team is twice as productive"], "answer": 2, "explanation": "Items finished is the harder measure to game."}, {"id": "Q144", "layer": "Recall", "anchor": "f-done", "label": "Every sprint is \"done\", but releases take another six weeks", "stem": "Why does each release need a hardening period?", "options": ["The definition of done stops short of releasable", "Stories are too small to be tested on their own", "The Product Owner joins the sprint reviews too late", "The team uses Kanban instead of Scrum for testing"], "answer": 0, "explanation": "Undone work piles up unseen."}, {"id": "Q145", "layer": "Recall", "anchor": "f-done", "label": "Every sprint is \"done\", but releases take another six weeks", "stem": "What is the fix for undone work?", "options": ["Add the missing steps to the DoD and automate them", "Raise the WIP limit for testing", "Add a hardening sprint after every three sprints", "Stop showing increments at sprint reviews for now"], "answer": 0, "explanation": "Until done means could be released."}, {"id": "Q146", "layer": "Recall", "anchor": "f-wip", "label": "Everyone is busy, and nothing finishes", "stem": "How do you confirm that too much WIP causes slow delivery?", "options": ["The sprint backlog is always empty by mid-sprint", "Developers report working long hours every week", "Story points per sprint have gone down this year", "WIP ÷ throughput matches the complained-of delay"], "answer": 3, "explanation": "Little's law applied to the last eight weeks."}, {"id": "Q147", "layer": "Recall", "anchor": "f-wip", "label": "Everyone is busy, and nothing finishes", "stem": "How should urgent work be handled under WIP limits?", "options": ["By raising every column's limit", "Started on top of everything else", "In its own small, explicit lane", "Held until the next sprint"], "answer": 2, "explanation": "Keeps urgent work visible and bounded."}, {"id": "Q148", "layer": "Recall", "anchor": "f-runway", "label": "Every new feature starts with weeks of plumbing", "stem": "What causes \"every feature starts with weeks of plumbing\"?", "options": ["WIP limits were set too high for the team", "Story points were set too low for every feature", "Too many spikes were put on the backlog at once", "Runway ran out; enablers were never ordered"], "answer": 3, "explanation": "Foundations were built inside features, one at a time."}, {"id": "Q149", "layer": "Recall", "anchor": "f-runway", "label": "Every new feature starts with weeks of plumbing", "stem": "How is exhausted runway confirmed?", "options": ["Velocity dropped sharply in one recent sprint", "Foundation work found inside recent features", "Lead time is longer than cycle time on the board", "The backlog has too many epics"], "answer": 1, "explanation": "Repeated or conflicting solutions to the same need."}, {"id": "Q150", "layer": "Recall", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "What is water-Scrum-fall?", "options": ["Sprints between upfront requirements and one release", "A release train with one team", "Waterfall teams that add daily stand-ups and nothing else", "Scrum teams that use Kanban boards for their sprints"], "answer": 0, "explanation": "The feedback loop stays as long as waterfall's."}, {"id": "Q151", "layer": "Recall", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "What is the fix for stories split by layer?", "options": ["Add a definition of ready for each technical layer", "Assign each layer to a separate specialist team", "Estimate each layer in story points before building", "Split by step, rule or data; give specialists tasks"], "answer": 3, "explanation": "Each story crosses every layer thinly."}, {"id": "Q152", "layer": "Applied", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "A 40-person group adopts a two-day planning event every quarter. What does each event cost in person-days?", "options": ["80", "160", "40", "20"], "answer": 0, "explanation": "40 × 2 = 80."}, {"id": "Q153", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "A 30-person group wants to adopt a whole scaling framework at once. What does the page advise?", "options": ["Hire a consultant to run every planning event", "Split into release trains of about ten people each", "Begin with team practice; add coordination as needed", "Adopt it fully at once to avoid half-measures"], "answer": 2, "explanation": "Adopt framework parts to solve named problems."}, {"id": "Q154", "layer": "Recall", "anchor": "assess", "label": "How to assess and investigate", "stem": "When assessing a team, what do you walk from request to live?", "options": ["The full product roadmap for the coming year", "Every story completed in the last sprint", "One recent change, with dates for each step", "The team's organisation chart and reporting lines"], "answer": 2, "explanation": "Most time should be work, not waiting."}, {"id": "Q155", "layer": "Recall", "anchor": "assess", "label": "How to assess and investigate", "stem": "Which reported measures are hardest to game?", "options": ["Story points and staff utilisation", "Stand-ups held and hours logged", "Stories started per sprint", "Throughput, cycle time and outcomes"], "answer": 3, "explanation": "Points and utilisation reward the wrong behaviour."}, {"id": "Q156", "layer": "Recall", "anchor": "assess", "label": "How to assess and investigate", "stem": "What does finding no enablers or spikes on a backlog usually mean?", "options": ["Technical work is hidden inside features, or not done", "The Product Owner is also acting as the architect", "The architecture is complete and needs no more work", "The team uses Kanban, which has no backlog items"], "answer": 0, "explanation": "Visible, ordered technical work is the healthy sign."}, {"id": "Q157", "layer": "Judgement", "anchor": "assess", "label": "How to assess and investigate", "stem": "Three stories marked done last sprint are not yet merged. What is the finding?", "options": ["The stories were estimated too low", "The sprint was too short for the work", "The WIP limit is too tight", "The definition of done is not being met"], "answer": 3, "explanation": "Done means merged, tested and deployable."}, {"id": "Q158", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Where should checks that apply to every item, such as scans, go?", "options": ["In the definition of ready", "In each story's acceptance criteria", "In a final penetration test", "In the definition of done"], "answer": 3, "explanation": "Story-specific security needs go in acceptance criteria."}, {"id": "Q159", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What is cost of delay?", "options": ["The overtime paid to finish on time", "The money lost by delivering later", "The cost of an overdue sprint", "The penalty in a fixed-price contract"], "answer": 1, "explanation": "Often larger than the build cost."}, {"id": "Q160", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "When should a DPIA start?", "options": ["After the first incident", "Only for private beta", "At the live assessment", "In discovery or alpha"], "answer": 3, "explanation": "When its findings can still change the design."}, {"id": "Q161", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "How is agile delivery usually bought?", "options": ["Per story point delivered and accepted", "Time and materials, or capped phases", "Fixed price for the full agreed scope", "Per line of code"], "answer": 1, "explanation": "Scope managed through the backlog."}, {"id": "Q162", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "At an illustrative £500 a day, what does a 6-person two-week sprint cost?", "options": ["£60,000", "£30,000", "£6,000", "£3,000"], "answer": 1, "explanation": "6 × £500 × 10 = £30,000."}, {"id": "Q163", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "At £500 a day, what does a 4-day spike by 3 developers cost?", "options": ["£2,000", "£1,500", "£6,000", "£12,000"], "answer": 2, "explanation": "3 × 4 × £500."}, {"id": "Q164", "layer": "Judgement", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "A regulator asks for evidence that a change was reviewed and approved. What answers best?", "options": ["The team's story-point estimates for the change", "Minutes of the Daily Scrum on the day of the change", "A pull request linked to a story and the DoD", "The sprint's velocity chart for the last quarter"], "answer": 2, "explanation": "That is the audit trail."}, {"id": "Q165", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "How many stories does the project ask you to write?", "options": ["Three", "Eight", "Ten", "Five"], "answer": 3, "explanation": "For \"customer submits a meter reading\"."}, {"id": "Q166", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "In the project, what is the reference story sized at?", "options": ["5", "1", "13", "2"], "answer": 3, "explanation": "Others are sized against it."}, {"id": "Q167", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "What does the project say to do for a story sized 8 or more?", "options": ["Remove it from the set and pick another story", "Write the question that would make it smaller", "Give it to the architect to estimate instead", "Split it by layer into three smaller stories"], "answer": 1, "explanation": "And say whether it needs a spike."}, {"id": "Q168", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "Where does the project's deliverable go?", "options": ["A comment on the GitHub issue", "A spreadsheet sent to the Product Owner", "docs/stories.md, through a pull request", "The README of rvw-tools, pushed to main"], "answer": 2, "explanation": "With the description saying why these five."}, {"id": "Q169", "layer": "Judgement", "anchor": "project", "label": "Hands-on project", "stem": "Your smallest story cannot be released on its own. What does the self-check say?", "options": ["The split is by layer somewhere", "The DoD is too strict for it", "The epic is too small", "The story needs more points"], "answer": 0, "explanation": "Every story should be a vertical slice."}, {"id": "Q170", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "In the building society case, why did every gate pass while the system was wrong?", "options": ["Gates checked documents, not working software", "The test team was too small for the system", "The regulator changed its rules part-way through", "The developers ignored the approved design"], "answer": 0, "explanation": "First real use was in month 13."}, {"id": "Q171", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "What does UAT stand for?", "options": ["User analysis toolkit", "Unit and acceptance tests", "User acceptance testing", "Unified approval timeline"], "answer": 2, "explanation": "The business checks the system against its needs."}, {"id": "Q172", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Why did the licence service fail its beta assessment?", "options": ["User research results in alpha were poor", "Beta was built on the alpha prototype's code", "The team had no Product Owner during beta", "It skipped private beta and went straight to public"], "answer": 1, "explanation": "No tests, hard-coded settings, no audit logging."}, {"id": "Q173", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "In the retail case, why did both sides have a point?", "options": ["Requests were estimated wrongly by the team", "Cycle time was 2 days; lead time about 30", "The team used sprints, not flow", "The board was out of date by several weeks"], "answer": 1, "explanation": "The team measured its speed; requesters lived lead time."}, {"id": "Q174", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A platform team boasts a 2-day cycle time, but requesters wait a month. What should it measure?", "options": ["Only cycle time, measured more precisely", "Lead time, and limit the request queue", "Hours worked per request", "Story points per request"], "answer": 1, "explanation": "Otherwise requesters route around the team."}, {"id": "Q175", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Does agile mean no plan and no documentation?", "options": ["No; it plans continuously and documents what is used", "Yes, except in the public sector, which needs them", "Only for teams of fewer than ten people", "Yes; the manifesto rejects both plans and documents"], "answer": 0, "explanation": "Decision records and runbooks still matter."}, {"id": "Q176", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Is a Scrum Master the team's project manager?", "options": ["Yes, when there is no Product Owner", "Yes; the guide makes them the manager", "Only in sprints of one month", "No; the Developers plan their own work"], "answer": 3, "explanation": "Coaching and removing obstacles."}, {"id": "Q177", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Can a Kanban team make commitments?", "options": ["Yes, from its history, such as an SLE", "Only with a contract in place", "No; Kanban has no commitments of any kind", "Only by switching to fixed-length sprints"], "answer": 0, "explanation": "It commits to how long items take."}, {"id": "Q178", "layer": "Judgement", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "A manager converts story points to hours for a supplier contract. What is the likely result?", "options": ["Estimates become more accurate over time", "Points inflate and stop meaning anything", "The definition of done tightens", "Throughput doubles within a quarter"], "answer": 1, "explanation": "A measure that becomes a target stops being a good measure."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p02-t03-delivery-lifecycles-and-agile-working.html';
+    var KEY='sa-qb-p02-t03';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id];
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>

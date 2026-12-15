@@ -1572,3 +1572,21 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
 - **New rows:** Scrum Guide version; Kanban Guide version; SAFe versions and terms (all in Products and specifications); GOV.UK Service Standard and service phases (Law, regulation and public-sector standards).
 - **Header:** 181 → 185 verified, 1 assumption, 12 to verify (198 rows).
 - **Check:** headless Chromium at 1440 px and 390 px: no script errors, no horizontal scroll, no duplicate ids, every anchor resolves.
+
+## 2026-12-15 · P02-T03 question bank · `p02-t03-delivery-lifecycles-and-agile-working-questions.html`
+
+- **Built against:** the P02-T03 topic page of the same date (SHA-256 `c09ef253…`), with `tools/bankkit/bank.py` and the P02-T02 bank as template. Built in a separate step from the page, as the learner asked.
+- **178 questions:** Recall 147, Applied 19, Judgement 12. They run across 33 sections, sub-sections and failure cards in page order. Anchors are checked by script. The first draft had 164 questions with only 10 Applied and 7 Judgement, so 14 were added, placed after their sections.
+- **Applied numbers differ from the page's:**
+  - Little's law: 30 open ÷ 5 a week = 6 weeks; 18 ÷ 3 = 6 a week; 4 × 1.5 = 6; 8 × 3 = 24; 40 open at 10 a week cut to 20 (4 weeks → 2).
+  - Forecast: 40 items at 8 a week = 5 weeks. Lead and cycle time: 10-day wait plus 4 days (lead 14, cycle 4); work item age 20 days.
+  - Teams: 4 × 7 × 2 = 56 person-hours; 40 × 2 = 80 person-days; 4 teams of 8 = 32, below a typical train.
+  - Velocity 30 → 60 points with 12 items a sprint unchanged.
+  - Costs at an illustrative £500 a day (the page uses £550): 6 × £500 × 10 = £30,000; 3 × 4 × £500 = £6,000.
+  - Reference story of 3 points against one twice as big.
+- **Shuffle:** seeded (2026121503), answer positions A 45, B 45, C 44, D 44. Option sets were rewritten in three passes (74, then 7, then 2). After that, no correct option is the longest by more than three characters.
+- **Checks:**
+  - Keyboard-only full runs at 1440 px, at 390 px and with storage blocked. All 178 were answered with no script errors and no horizontal scroll. Every feedback link pointed at the P02-T03 page (33 distinct anchors). Alternating answers scored 89 / 178, as expected. `PAGE` and `KEY` name this topic (`sa-qb-p02-t03`).
+  - The keyboard-test script copied from P02-T02 compared feedback links with P02-T02's file name, so the first run reported a page mismatch. It now takes the page name from its argument (`labs/p02-t03/bank/bank_test.py`); `labs/p02-t02/bank/bank_test.py` is unchanged.
+- **Closes** the open item in the entry "P02-T03 topic page" of the same date: the page's question-bank link now has its target.
+- **Register:** no change.
