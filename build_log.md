@@ -1486,3 +1486,36 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
 - **Header:** 177 → 180 verified, 1 assumption, 12 to verify (193 rows).
 - **Check:** headless Chromium at 1440 px and 390 px: no script errors (fonts request only), no horizontal scroll, no duplicate ids, every anchor resolves.
 - **Next:** P02-T03 Delivery lifecycles and agile working.
+
+## 2026-12-15 · Change: P02-T02 real pull-request captures on GitHub · `p02-t02-git-and-collaborative-development.html`
+
+- **Why:** the learner created the repository `habibmalik-SolutionArchitect/rvw-tools` (public) so that the pull-request material could be captured for real rather than shown as illustrative.
+- **Method:** `labs/p02-t02/lab/github_run.sh`, then `github_rerun.sh`, run from the build session with Git 2.43.0 and `gh api` (REST only; GitHub's GraphQL API is not available from the session).
+- **First run (captures kept in `labs/p02-t02/cap/run1/`, not used on the page):**
+  - The session's proxy refused to set branch protection (HTTP 403, "Write access to this GitHub API path is not permitted through this proxy"). The script did not stop, so the test commit `114759c` "Quick fix straight to main" (adding `DEBUG = True`) was pushed to `main`, and pull request 1 (the page's meter-replacement description) was squash-merged as `c19d808` with no review. Both should have been refused.
+  - `main` was corrected with a new commit through pull request 2 (`8549f2c`, squash), not by rewriting history. `main` then held no `DEBUG` line, and its two tests passed. `114759c` remains in the history.
+  - The session signs every commit with an SSH key (signature stored in the commit object), so the first commit is `3142041`, not the page's `eff7ba7`, although its tree (`86139ba…`) is identical.
+- **Second run, after the owner set a classic protection rule on `main` in Settings** (1 approval, stale approvals dismissed, no bypass for administrators; force pushes and deletions off, read back by API):
+  - c13: direct push refused (GH006, "Changes must be made through a pull request", "(protected branch hook declined)"); forced push refused ("Cannot force-push to this branch").
+  - c14: pull request 3 (`docs/contributing`, CONTRIBUTING.md) opened; `mergeable_state` "blocked"; the author's approval refused (HTTP 422, "Can not approve your own pull request"); merge refused (HTTP 405, "At least 1 approving review is required by reviewers with write access"); pull request 1 shown as merged with 0 review comments. Pull request 3 is left open: there is no second account to approve it.
+- **Page changes:**
+  - The lab section now says that the two GitHub captures come from the build machine with Git 2.43.0 and signed commits, so their identifiers will not match the learner's (signing in P07-T06).
+  - Pull requests and code review: "P07 configures them, and P02-T07 adds the first automated check." → "The captures below show one such rule at work; P07 sets them up properly, and P02-T07 adds the first automated check." Added a paragraph on the rule and on `gh` and `gh api`, captures c13 and c14 with marker tables (4 and 5 markers), and one linking sentence.
+  - Worked example header: "Pull request description · rvw-tools · illustrative" → "Pull request description · rvw-tools pull request 1 on GitHub · real, 15 Dec 2026". One sentence added, naming it as pull request 1.
+  - Prose words: 4,244 → 4,434 (`tools/wordcount.py`).
+- **Corrections to the entry "P02-T02 topic page" of the same date:** "A PR on GitHub is left to P02 Lab 1, as the build plan intends." → "Pull requests 1 and 3 were opened on GitHub from the build session (this entry); P02 Lab 1 still has the learner do the flow themselves." "14 marker tables" → "16 marker tables". "(SHA-256 `28159d04…`)" → "(SHA-256 `70f02dd1…`)".
+- **Checks:** headless Chromium at 1440 px and 390 px: no script errors (fonts request only), no horizontal scroll, no duplicate ids, every anchor and sub-navigation id resolves. 16 marker tables, 0 mismatches. The page rebuilds byte for byte from `labs/p02-t02/` (SHA-256 `70f02dd1…`).
+
+## 2026-12-15 · Change: P02-T02 question bank, six questions added · `p02-t02-git-and-collaborative-development-questions.html`
+
+- **Added** (all anchored to `c-pr`): 4 Recall, 1 Applied, 1 Judgement, on the refused push, self-approval, `admins_included`, `mergeable_state` "blocked", what to do after GH006, and what pull request 1's unreviewed merge shows.
+- **Corrections to the entry "P02-T02 question bank" of the same date:** "129 questions: Recall 101, Applied 18, Judgement 10" → "135 questions: Recall 105, Applied 19, Judgement 11". "answer positions A 33, B 32, C 32, D 32" → "answer positions A 34, B 34, C 34, D 33". "Alternating answers scored 65 / 129" → "Alternating answers scored 68 / 135". Built against the page of SHA-256 `70f02dd1…`.
+- **Build:** `tools/bankkit/bank.py` with the arguments that reproduce the earlier bank byte for byte (checked first against the committed source); no correct option is the longest by more than three characters.
+- **Checks:** keyboard-only full runs at 1440 px, at 390 px and with storage blocked: all 135 answered, no script errors, no horizontal scroll, 33 distinct anchors.
+
+## 2026-12-15 · Change: register row for GitHub branch protection · `volatile_facts.html`
+
+- **Applied by** `labs/p02-t02/register/apply_register_github.py`.
+- **New row** (Products and specifications, after GitHub secret scanning and push protection): "GitHub branch protection (observed)", with the refusal messages and HTTP statuses from c13 and c14. Source: the captures, and GitHub Docs' "About protected branches", which confirms protected branches are free on public repositories and need a paid plan on private ones.
+- **Header:** 180 → 181 verified, 1 assumption, 12 to verify (194 rows).
+- **Check:** headless Chromium at 1440 px and 390 px: no script errors, no horizontal scroll, no duplicate ids, every anchor resolves.

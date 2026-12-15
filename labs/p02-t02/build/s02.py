@@ -19,8 +19,8 @@ S03 = '''<ol>
 '''
 
 S04 = '''<h3 id="ex-pr">Writing a pull request someone can review</h3>
-<p>Asha opens a pull request for her branch that adds the rule allowing a lower reading after a meter replacement. The description is what the reviewer reads first; it should let them judge the change without asking.</p>
-''' + block('Pull request description · rvw-tools · illustrative', 'markdown', from_text('''## Allow a lower reading after a meter replacement
+<p>Asha opens a pull request for her branch that adds the rule allowing a lower reading after a meter replacement. The description is what the reviewer reads first; it should let them judge the change without asking. This one was opened on GitHub as pull request 1 in the real repository (<a href="#c-pr">Section 03</a>).</p>
+''' + block('Pull request description · rvw-tools pull request 1 on GitHub · real, 15 Dec 2026', 'markdown', from_text('''## Allow a lower reading after a meter replacement
 
 Why: a replaced meter starts again from zero, so its first reading is lower than
 the old meter's last. The current rule rejects it, and 37 replacements last month

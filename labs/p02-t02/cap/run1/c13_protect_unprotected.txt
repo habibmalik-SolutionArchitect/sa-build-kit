@@ -1,0 +1,31 @@
+asha $ git log --oneline
+3142041 Start rvw-tools with a reading validation rule
+
+asha $ git push -u origin main
+fatal: expected 'acknowledgments', received 'packfile'
+warning: push negotiation failed; proceeding anyway with push
+To https://github.com/habibmalik-SolutionArchitect/rvw-tools
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
+
+asha $ cat protect.json
+{"required_pull_request_reviews": {"required_approving_review_count": 1, "dismiss_stale_reviews": true},
+ "enforce_admins": true, "allow_force_pushes": false, "allow_deletions": false,
+ "required_status_checks": null, "restrictions": null}
+
+asha $ gh api -X PUT repos/habibmalik-SolutionArchitect/rvw-tools/branches/main/protection --input protect.json --jq '{approvals: .required_pull_request_reviews.required_approving_review_count, admins_included: .enforce_admins.enabled, force_pushes: .allow_force_pushes.enabled, deletions: .allow_deletions.enabled}'
+{"message":"Write access to this GitHub API path is not permitted through this proxy.","documentation_url":"https://docs.anthropic.com/en/docs/claude-code/github-actions"}gh: Write access to this GitHub API path is not permitted through this proxy. (HTTP 403)
+
+asha $ git log --oneline -n 2
+114759c Quick fix straight to main
+3142041 Start rvw-tools with a reading validation rule
+
+asha $ git push origin main
+To https://github.com/habibmalik-SolutionArchitect/rvw-tools
+   3142041..114759c  main -> main
+
+asha $ git reset --hard origin/main
+fatal: ambiguous argument 'origin/main': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+

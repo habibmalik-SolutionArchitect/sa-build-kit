@@ -5,6 +5,7 @@ A = S01.append
 
 A('''<h3 id="c-lab">The lab used on this page</h3>
 <p>Every capture on this page comes from one container: Ubuntu 26.04.1 with Git 2.53.0 from the Ubuntu archive, the version a learner gets with <code>apt-get install git</code>. The latest upstream release on 15 December 2026 is 2.56.1, and nothing shown here differs between the two. In the lab, Asha Patel and Ben Okafor, two developers at Ribble Vale Water (RVW, the fictional north-west water company this curriculum designs for), start <code>rvw-tools</code>, the small set of meter-reading tools this phase builds topic by topic.</p>
+<p>The exception is the two GitHub captures in <a href="#c-pr">Pull requests and code review</a>. They were made against a real repository on GitHub, from the curriculum's build machine with Git 2.43.0. That machine signs every commit it makes, and a signature is stored inside the commit, so those identifiers will not match yours (P07-T06 covers signing).</p>
 <p>Every commit in the lab was made with a fixed date and time. That makes every identifier on this page repeatable: if you follow the hands-on project with the same names, dates and file contents, you get exactly the same identifiers as the captures. That property is itself the first lesson about how Git works.</p>
 ''')
 
@@ -145,7 +146,7 @@ A('''<h3 id="c-commits">Commits worth reading later</h3>
 ''')
 
 A('''<h3 id="c-pr">Pull requests and code review</h3>
-<p>A <dfn class="term">pull request</dfn> (PR; GitLab calls it a merge request) is a hosting-service feature, not part of Git: a request to merge one branch into another, shown as a web page with the combined change (the <dfn class="term">diff</dfn>), a description, comments on individual lines, automated check results and an approval step. The usual flow is: create a short-lived branch, commit, push the branch, open a PR against <code>main</code>, respond to review comments with further commits, then merge when approved and the checks pass. Hosting services can make that flow compulsory with <dfn class="term">branch protection</dfn> rules (no direct pushes to <code>main</code>, at least one approval, checks must pass); P07 configures them, and P02-T07 adds the first automated check.</p>
+<p>A <dfn class="term">pull request</dfn> (PR; GitLab calls it a merge request) is a hosting-service feature, not part of Git: a request to merge one branch into another, shown as a web page with the combined change (the <dfn class="term">diff</dfn>), a description, comments on individual lines, automated check results and an approval step. The usual flow is: create a short-lived branch, commit, push the branch, open a PR against <code>main</code>, respond to review comments with further commits, then merge when approved and the checks pass. Hosting services can make that flow compulsory with <dfn class="term">branch protection</dfn> rules (no direct pushes to <code>main</code>, at least one approval, checks must pass); The captures below show one such rule at work; P07 sets them up properly, and P02-T07 adds the first automated check.</p>
 <p>A reviewer is the second person to understand the change, and the first who did not write it. What to look for, in order: does it do what the description says, and is that the right thing to do; is anything that should never be committed in it (secrets, personal data, large generated files); are there tests, and would they fail if the code were wrong; are errors handled; will someone else understand it in a year. Style that a formatter can fix is not worth a human comment.</p>
 <p>How to comment matters as much. Comment on the code, never the person; say why, and suggest an alternative where you can; label each comment as blocking or not (many teams prefix optional points with "nit:"); ask a question when you are not sure rather than asserting. As the author, keep PRs small, explain the <em>why</em> in the description, and answer every comment, even with "done". A reviewer reads the change the way the capture below shows it: the commits on the branch that are not on <code>main</code>, and the diff from where the branch started.</p>
 ''' + block('What a reviewer sees · real capture, 15 Dec 2026', 'shell',
@@ -157,6 +158,27 @@ A('''<h3 id="c-pr">Pull requests and code review</h3>
       (3, '<code>+TOKEN = "rvwk_live_…"</code>', 'A live credential in code. Blocking: <a href="#ex-review">Section 04</a> reviews this change in full'),
       (4, 'Division by <code>days</code>', 'Fails with an error if two readings share a date, and returns a binary float for a meter reading (P02-T04 explains why that matters)'),
       (5, '<code>requests.post(…)</code>', 'No timeout and no check of the response (P02-T06)'),
+  ]) + '''
+<p>On GitHub, these rules are switched on per branch. In the real <code>rvw-tools</code> repository, <code>main</code> was protected in the repository's settings: one approval required, approvals dismissed when new commits are pushed, force pushes refused, and no exception for administrators. The captures use <code>gh</code>, GitHub's command-line tool. <code>gh api</code> sends a request to GitHub's web API and prints the JSON reply (P01-T12), and <code>--jq</code> picks out the fields shown. First, the rule in force and what it does to a push straight to <code>main</code>:</p>
+''' + block('Branch protection refusing direct and forced pushes · real capture, GitHub, 15 Dec 2026', 'shell',
+            cap('c13_protect.txt', marks={'"approvals":1': 1, 'Changes must be made through a pull request': 2,
+                                         '(protected branch hook declined)': 3, 'Cannot force-push': 4})) + \
+  mtable([
+      (1, 'The rule', 'One approval needed; <code>admins_included</code> means the repository owner gets no exception either'),
+      (2, '<code>GH006</code>', 'GitHub\'s refusal: every change to <code>main</code> must arrive through a pull request'),
+      (3, '<code>protected branch hook declined</code>', 'Git\'s own report: the push was refused on the server, so <code>main</code> on GitHub is unchanged. Locally, <code>git reset --hard origin/main</code> discards the refused commit'),
+      (4, '<code>Cannot force-push</code>', 'A forced push is refused too, which is what prevents the failure in <a href="#f-force">Section 06</a>'),
+  ]) + '''
+<p>Then the route that is allowed: a branch, a pull request, and a review by someone other than the author.</p>
+''' + block('A pull request waiting for a reviewer · real capture, GitHub, 15 Dec 2026', 'shell',
+            cap('c14_pr.txt', marks={'"number":3': 1, '"mergeable_state":"blocked"': 2, 'Can not approve your own pull request': 3,
+                                    'At least 1 approving review is required': 4, '"review_comments":0': 5})) + \
+  mtable([
+      (1, 'Pull request 3', 'Opened from the pushed branch <code>docs/contributing</code> into <code>main</code>'),
+      (2, '<code>blocked</code>', 'The change merges cleanly, but the protection rule is not yet satisfied'),
+      (3, 'HTTP 422', 'The author cannot approve their own pull request: the review has to come from a second person with write access'),
+      (4, 'HTTP 405', 'The merge is refused until that approval exists. The pull request stays open until a colleague reviews it'),
+      (5, 'Pull request 1', 'Merged earlier the same morning, before <code>main</code> was protected, with no review at all. Nothing stopped it: without the rule, review is only a habit'),
   ]))
 
 A('''<h3 id="c-trunk">Trunk-based development and long-lived branches</h3>

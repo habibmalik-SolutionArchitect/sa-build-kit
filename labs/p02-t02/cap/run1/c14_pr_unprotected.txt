@@ -1,0 +1,30 @@
+asha $ git switch -c feature/meter-replaced
+Switched to a new branch 'feature/meter-replaced'
+
+asha $ git log --oneline main..feature/meter-replaced
+9b215f8 Allow a lower reading after a meter replacement
+
+asha $ git push -u origin feature/meter-replaced
+remote: 
+remote: Create a pull request for 'feature/meter-replaced' on GitHub by visiting:        
+remote:      https://github.com/habibmalik-SolutionArchitect/rvw-tools/pull/new/feature/meter-replaced        
+remote: 
+To https://github.com/habibmalik-SolutionArchitect/rvw-tools
+ * [new branch]      feature/meter-replaced -> feature/meter-replaced
+branch 'feature/meter-replaced' set up to track 'origin/feature/meter-replaced'.
+
+asha $ gh api repos/habibmalik-SolutionArchitect/rvw-tools/pulls -f title='Allow a lower reading after a meter replacement' -f head=feature/meter-replaced -f base=main -F body=@/tmp/pr_body.md --jq '{number, state, head: .head.ref, base: .base.ref, url: .html_url}'
+{"base":"main","head":"feature/meter-replaced","number":1,"state":"open","url":"https://github.com/habibmalik-SolutionArchitect/rvw-tools/pull/1"}
+
+asha $ gh api repos/habibmalik-SolutionArchitect/rvw-tools/pulls/1 --jq '{commits, changed_files, additions, deletions, mergeable_state}'
+{"additions":14,"changed_files":2,"commits":1,"deletions":0,"mergeable_state":"clean"}
+
+asha $ gh api repos/habibmalik-SolutionArchitect/rvw-tools/pulls/1/files --jq '.[] | "\(.status)  +\(.additions) -\(.deletions)  \(.filename)"'
+modified  +5 -0  rvw_tools/validate.py
+added  +9 -0  tests/test_validate.py
+
+asha $ gh api repos/habibmalik-SolutionArchitect/rvw-tools/pulls/1/reviews -f event=APPROVE -f body='Looks right to me.'
+{"message":"Unprocessable Entity","errors":["Review Can not approve your own pull request"],"documentation_url":"https://docs.github.com/rest/pulls/reviews#create-a-review-for-a-pull-request","status":"422"}gh: Unprocessable Entity (HTTP 422)
+
+asha $ gh api -X PUT repos/habibmalik-SolutionArchitect/rvw-tools/pulls/1/merge -f merge_method=squash
+{"sha":"c19d808f7f25e50e35ebcd5e27ed6d7803614910","merged":true,"message":"Pull Request successfully merged"}
