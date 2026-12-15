@@ -26,7 +26,7 @@ sub = {
  'why': [], 'experts': [['Expert frame', 'expert-frame']],
  'examples': [['A file spec', 'ex-spec'], ['A broken feed', 'ex-diagnose'], ['Choosing', 'ex-choose']],
  'decision': [],
- 'fails': [['true or false', 'f-norway'], ['Rounded IDs', 'f-precision'], ['Lost zeros', 'f-zeros'], ['Wrong month', 'f-dates']],
+ 'fails': [['true or false', 'f-norway'], ['Rounded IDs', 'f-precision'], ['Codes as dates', 'f-codes'], ['Wrong month', 'f-dates']],
  'antipatterns': [], 'assess': [], 'security-cost': [], 'project': [], 'scenarios': [], 'misconceptions': []}
 subdata = {k: {'h': H, 'label': f'Section {n}', 'items': sub[k]} for k, n, _ in secs}
 

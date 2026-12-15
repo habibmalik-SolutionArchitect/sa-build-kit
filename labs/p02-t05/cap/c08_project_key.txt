@@ -11,7 +11,7 @@ $ python -m rvw_tools.convert readings.csv --to json
     "account_number": "40012346",
     "meter_serial": "RV22000001",
     "register_litres": 118200,
-    "read_at": "2026-12-01T09:00:00Z",
+    "read_at": "2026-11-01T09:00:00Z",
     "source": "smart"
   },
   {
@@ -31,7 +31,7 @@ $ python -m rvw_tools.convert readings.csv --to yaml
 - account_number: '40012346'
   meter_serial: RV22000001
   register_litres: 118200
-  read_at: '2026-12-01T09:00:00Z'
+  read_at: '2026-11-01T09:00:00Z'
   source: smart
 - account_number: '40012350'
   meter_serial: RV22000006
@@ -49,7 +49,7 @@ $ python -m rvw_tools.convert readings.csv --to xml > out.xml && cat out.xml
   <reading account="40012346" source="smart">
     <meter>RV22000001</meter>
     <litres>118200</litres>
-    <readAt>2026-12-01T09:00:00Z</readAt>
+    <readAt>2026-11-01T09:00:00Z</readAt>
   </reading>
   <reading account="40012350" source="engineer">
     <meter>RV22000006</meter>

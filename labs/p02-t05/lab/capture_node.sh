@@ -4,4 +4,4 @@ cd /work
 out=/cap/c02_bigint.txt; : > $out
 run() { echo "\$ $*" >> $out; sh -c "$*" >> $out 2>&1; }
 run cat big.json
-run "node -e 'const d = JSON.parse(require(\"fs\").readFileSync(\"big.json\")); console.log(process.version, d.reading_id, Number.MAX_SAFE_INTEGER)'"
+run "node -e 'const d = JSON.parse(require(\"fs\").readFileSync(\"big.json\")); console.log(process.version, d.partner_ref, Number.MAX_SAFE_INTEGER, JSON.parse(\"9007199254740994\"))'"

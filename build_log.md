@@ -1808,3 +1808,61 @@ Bank:
 - The sample-file question: "ten" → "eleven".
 - The insurance and university scenario questions and the notebook judgement question were rewritten to match the new scenarios.
 - Seven questions added: `PATH` in the start command, the default rounding rule, Decimal 2.345 at default rounding (2.34, verified), the ten-0.1 loop, the replacement-meter rule, and the two new misconceptions.
+
+## 2026-12-15 · Correction: P02-T05 page and bank, after the independent review · project/p02/p02-t05-data-formats.html, project/p02/p02-t05-data-formats-questions.html
+
+The fixes for every P02-T05 finding in `claude/p02_review_t01-t05.md` are applied, together with the cross-file findings that touch P02-T05 (X-M5, X-M6, X-m2, X-m3, X-m4, X-m10, X-m13). The decisions the learner took on 15 December are applied: E+ notation for 13-digit barcodes, and lost leading zeros for accounts. The page was rebuilt from `labs/p02-t05/`. Its SHA-256 is now `56b571a26e353e0bc417356cbad521beae3abf3f0e1730fa880332c814d5cb41`, with 4,712 prose words; the old SHA-256 began `5220ab87`. The bank's SHA-256 is now `2d891f5383d6083730ae6a7155625a6ea1fcb6f1b112bd631dc2ad89273527a5`: 187 questions (Recall 152, Applied 22, Judgement 13), up from 174. Seed 2026121505; positions A–D 47/47/47/46; no correct option longer than the longest distractor by more than 3 characters; the keyboard run passes at 1440 px, at 390 px, and with storage blocked.
+
+Correction to the log entry "P02-T05 topic page": "4,305 prose words" → "4,299 prose words" (review X-m7; the figure for the page as it then stood).
+
+Lab and captures:
+- `json_traps.py` and `big.json`: `reading_id` → `partner_ref`. Two lines were added: `json.loads` reading NaN, and the 4,300-digit limit.
+- `capture_node.sh` also prints `JSON.parse("9007199254740994")`, which arrives exact.
+- `project_readings.csv`, `key/readings.csv` and `readings.xml`: RV22000001's reading at 118,200 is dated `2026-11-01T09:00:00Z`, which matches P02-T04.
+- c01, c02 and c08 were re-run and replaced. c00 and c03 to c07 were re-run and are byte-identical. c09 is unchanged.
+
+Page:
+- C1: c02 marker 2 "The last number printed is the largest whole number JavaScript can hold exactly" → "The next number printed is Number.MAX_SAFE_INTEGER, 2^53 − 1: the largest whole number up to which every whole number can be held exactly. Above it some are skipped …".
+- C2, X-M6: misconception 1 "JSON numbers are integers or floats, as in Python." → "The order of keys in a JSON object is part of the data."
+- C3: `f-norway` "yes, no, on, off, y and n, in any case" → "yes, no, true, false, on and off, in lower case, Title case or UPPER case (the YAML 1.1 specification adds y and n, though PyYAML does not)". c03 marker 1 was changed to match.
+- M1: §04 step 1 "40012345 in yesterday's file and 4.00123E+07" → "0040012345 in yesterday's file and 40012345", in the partner's own 10-digit padded file. Step 2's pattern `^4[0-9]{7}$` → `^004[0-9]{7}$`. §01 Excel: "turns numbers longer than 15 digits into scientific notation" → "shows numbers of 12 or more digits in scientific notation, keeps only 15 significant digits of longer numbers".
+- M2: Converting gains the YAML-version sentence: "A YAML 1.2 writer such as ruamel.yaml leaves NO and off unquoted …".
+- M3, X-m3: c01 and c02 use `partner_ref`. `f-precision` is now about the billing partner's payment references. §01 says RVW's own `reading_id` is a UUID string, and notes Node.js 26's `context.source`.
+- M4: `site.yaml`, `yaml_anchor.yaml`, `readings.xml`, `xxe.xml`, `reading.schema.json` and `readings.xsd` are shown beside their captures. §10 points to them.
+- M5, X-M5:
+  - `f-zeros` "Some accounts stop matching after a file was 'just checked'" → `f-codes` "Meter location codes turn into dates" (MAR10 → 10 March; pattern check; switching off "Convert continuous letters and numbers to a date").
+  - The retail scenario keeps the 5.01E+12 barcodes. Its lesson changes to a match-rate control on bulk uploads.
+- M6: spec row 1 "CSV per RFC 4180 …" → "CSV with RFC 4180's quoting rules (…), but with LF line endings". §01 says `csv.writer` writes CRLF unless given `lineterminator="\n"`.
+- m1–m15:
+  - RFC 8259's IEEE 754 guidance.
+  - `yaml.load` and its Loader, in §01 and §08.
+  - c01 markers 7–8 (NaN read; 4,300 digits). c02 marker 3 "has no limit" → "has no fixed size".
+  - "leave Python's defaults … deliberately set" → "set ensure_ascii and allow_nan deliberately rather than relying on Python's defaults".
+  - `f-dates`: "read wrongly, and the rest are rejected or read correctly by luck" → "swapped, unless day and month are equal; dates with a day above 12 are rejected".
+  - BOM cell "a phantom first column" → "a first column name that no longer matches".
+  - CSV injection: tab and carriage return added; OWASP named; the single quote's weakness stated.
+  - RFC 4180 "publishes internet standards … must be wrapped" → "an informational document … records common practice … should be wrapped".
+  - Merge key marked YAML 1.1. Anchors "expanded into copies" → "expanded into copies when converted to another format". ruamel.yaml dates as an extension.
+  - Needs line adds jsonschema and lxml.
+  - c07 marker 2 comma. The `Z$` and `"format": "date-time"` note.
+  - DTD and `cat -A` explained. lxml "Recent lxml versions" → "since version 5.0 for its parser, and since 6.1.0, April 2026, for iterparse".
+- Judgement calls and cross-file items:
+  - The compression figures are noted as from uniform sample data with synthetic serials.
+  - "the strongest schema language of the four" → "a mature, typed schema language".
+  - "P03 uses them" → "P03-T06 meets Parquet in analytics platforms, and P09-T13 meets Avro with schema registries".
+  - The CSV misconception adds "(P01-T02 covered the encoding half)".
+  - §04's flow table says "Tens of thousands of flat records a day (the lab's file holds 50,000)".
+
+Bank:
+- Q37 and Q50 explanations (C3).
+- Q75 "Which document specifies CSV?" → "Which IETF document describes CSV?".
+- Q84 rewritten on why the single quote is weak.
+- Q91 key adds tab.
+- Q105 stem adds "to JSON".
+- Q111 explanation → P09-T13.
+- Q132 and Q133: key "4.00123E+07" → "40012345", where the agreed padded form is 0040012345.
+- Q147–Q149 moved to `f-codes` and rewritten.
+- Q175 rewritten for the new misconception.
+- 13 questions were added: MAX_SAFE_INTEGER, 9007199254740994 in Node.js, `json.loads` and NaN, the 4,300-digit limit, RFC 8259, PyYAML and `n`, `yaml.load` without a Loader, YAML 1.2 writer to 1.1 reader, lxml 6.1.0 and `iterparse`, `csv.writer`'s CRLF, Excel's 12-digit threshold, `"format": "date-time"`, and the retailer's match-rate control.
+
+Register changes for this topic (C3 "(any case)", lxml boundaries, `yaml.load`) are made in the register pass that follows.
