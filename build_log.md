@@ -1650,3 +1650,20 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
 - **New rows:** "pip and pip-tools" and "uv" (Products and specifications); "Python lab tools and behaviour" (Lab and set-up tooling).
 - **Header:** 185 → 188 verified, 1 assumption, 12 to verify (201 rows).
 - **Check:** headless Chromium at 1440 px and 390 px: no script errors, no horizontal scroll, no duplicate ids, every anchor resolves.
+
+## 2026-12-15 · P02-T04 question bank · `p02-t04-python-fundamentals-questions.html`
+
+- **Built against:** the P02-T04 topic page of the same date (SHA-256 `d2fd7904…`), with `tools/bankkit/bank.py` and the P02-T03 bank as template. Built in a separate step from the page, as the learner asked.
+- **186 questions:** Recall 150, Applied 23, Judgement 13. They run across 30 sections, sub-sections and failure cards in page order. Anchors are checked by script. The first draft had 9 Judgement questions; four were added (mutable arguments, which exceptions to catch, what a failing job should report, and a uv pipeline that still used pip).
+- **Applied numbers differ from the page's:**
+  - Slices and encodings: `"RV23104567"[2:4]`, `len("m²".encode("utf-8"))` = 3, a set of four values with one repeat.
+  - Decimal: `Decimal("2.50") * 3`; 318,407 litres = 318.407 m³; 12.345 rounded half up = 12.35; `4 * 0.1` as a float.
+  - Rounding: £10.005 + £5.005 is £15.02 rounded per line and £15.01 rounded once; 4 m³ at £2.00 = £8.00; a penny across 500,000 bills ≈ £5,000.
+  - `rvw_tools.usage`: 25,000 litres in 10 days = 2,500.0 a day with a WARNING; readings in reverse order give exit 1.
+  - Pipeline time: 80 builds × 10 s ≈ 13 minutes a day; five years of support from October 2026 ends October 2031.
+  - A mutable default `add(x, seen=[])` returning `[1, 2]`; project rule cases (account, serial, time).
+  - Every computed answer was checked by running it in Python before the build.
+- **Shuffle:** seeded (2026121504), answer positions A 47, B 47, C 46, D 46. Option sets were rewritten in two passes (81, then 21). After that, no correct option is the longest by more than three characters.
+- **Checks:** keyboard-only full runs at 1440 px, at 390 px and with storage blocked. All 186 were answered with no script errors and no horizontal scroll. Every feedback link pointed at the P02-T04 page (30 distinct anchors). Alternating answers scored 93 / 186. `PAGE` and `KEY` name this topic (`sa-qb-p02-t04`).
+- **Closes** the open item in the entry "P02-T04 topic page" of the same date: the page's question-bank link now has its target.
+- **Register:** no change.

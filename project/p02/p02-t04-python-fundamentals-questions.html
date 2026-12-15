@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P02-T04 Question bank — Python fundamentals</title>
+<meta name="description" content="Solution Architecture · Question bank · P02-T04 Python fundamentals">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P02-T04 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p02-t04-python-fundamentals.html"><span class="n">←</span><span class="t">P02-T04 topic page</span></a><a href="sa_curriculum.html#p02-t04"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p02-t05-data-formats.html"><span class="n">→</span><span class="t">P02-T05</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P02-T04 · Question bank · Phase 02 — Software Engineering for Architects</div>
+  <h1><span class="grad">Python fundamentals</span></h1>
+  <div class="meta"><span class="pill"><b>186</b> questions</span><span class="pill">Recall <b>150</b></span><span class="pill">Applied <b>23</b></span><span class="pill">Judgement <b>13</b></span><span class="pill">File <b>p02-t04-python-fundamentals-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:262">
+<div class="panel" id="startview">
+<p>Answer without looking anything up, and do the arithmetic on paper. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p02-t04-python-fundamentals.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P02-T04 question bank</span>
+  <span><a href="p02-t04-python-fundamentals.html">Topic page</a> · <a href="p02-t05-data-formats.html">Next: P02-T05 Data formats</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "Which image do the page's captures use?", "options": ["python:3.15-full", "python:3.14-alpine", "python:3.15-slim", "ubuntu:26.04 with Python"], "answer": 2, "explanation": "Python 3.15.3 on Debian 13.8, with pip 26.3."}, {"id": "Q02", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "Why does the lab start command pass --user?", "options": ["To log in to Docker Hub as you", "To run as you rather than as root", "To give the container your password", "To share your shell history"], "answer": 1, "explanation": "The captures run as an ordinary user."}, {"id": "Q03", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "What does UV_LINK_MODE=copy do in the lab?", "options": ["Makes uv copy Python in from the host machine", "Stops a warning about separate file systems", "Forces uv to ignore its lock file", "Lets pip and uv share one cache"], "answer": 1, "explanation": "Its cache and the project are on different file systems."}, {"id": "Q04", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "What does the rvw_tools.usage command report?", "options": ["Every invalid row in a readings file", "Average daily use between two readings", "The bill for one month of use", "The meters replaced in a period"], "answer": 1, "explanation": "Two readings of one meter in; litres a day out."}, {"id": "Q05", "layer": "Recall", "anchor": "c-types", "label": "Values and types", "stem": "What does \"dynamically typed\" mean in Python?", "options": ["The type belongs to the value, not the name", "Types are chosen by the compiler", "Variables can change type only once", "Types are checked every time the program runs"], "answer": 0, "explanation": "A variable is a name attached to a value."}, {"id": "Q06", "layer": "Recall", "anchor": "c-types", "label": "Values and types", "stem": "What happens when a Python int grows very large?", "options": ["It wraps round to a negative number", "It keeps growing: there is no overflow", "It becomes a float automatically", "It raises an OverflowError"], "answer": 1, "explanation": "2 ** 100 prints in full."}, {"id": "Q07", "layer": "Recall", "anchor": "c-types", "label": "Values and types", "stem": "What is 0.1 + 0.2 as Python floats?", "options": ["0.29999999999999999", "0.3000000000000001", "0.30000000000000004", "0.3 exactly"], "answer": 2, "explanation": "Most decimal fractions have no exact binary form."}, {"id": "Q08", "layer": "Recall", "anchor": "c-types", "label": "Values and types", "stem": "How many characters is the str \"m³\", and how many bytes in UTF-8?", "options": ["2 characters, 2 bytes", "3 characters, 3 bytes", "2 characters, 4 bytes", "2 characters, 3 bytes"], "answer": 3, "explanation": "³ takes two bytes in UTF-8."}, {"id": "Q09", "layer": "Recall", "anchor": "c-types", "label": "Values and types", "stem": "Where should text be converted to and from bytes?", "options": ["Only when printing to the screen", "Never; Python does it for you", "At the edge, naming the encoding", "Inside every function that uses it"], "answer": 2, "explanation": "Files and networks carry bytes; programs work in text."}, {"id": "Q10", "layer": "Recall", "anchor": "c-types", "label": "Values and types", "stem": "What does True + True evaluate to?", "options": ["True", "An error", "1", "2"], "answer": 3, "explanation": "bool is a kind of int."}, {"id": "Q11", "layer": "Recall", "anchor": "c-types", "label": "Values and types", "stem": "How should a value be tested for None?", "options": ["With \"is None\"", "With \"not value\"", "With \"type(value)\"", "With \"== 0\""], "answer": 0, "explanation": "is tests identity; None is a single object."}, {"id": "Q12", "layer": "Recall", "anchor": "c-types", "label": "Values and types", "stem": "Which type maps keys to values and keeps insertion order?", "options": ["set", "tuple", "list", "dict"], "answer": 3, "explanation": "Here, account number to meter serial."}, {"id": "Q13", "layer": "Recall", "anchor": "c-types", "label": "Values and types", "stem": "Which type cannot be changed after it is made?", "options": ["tuple", "list", "set", "dict"], "answer": 0, "explanation": "Good for a fixed pair such as a reading and its date."}, {"id": "Q14", "layer": "Recall", "anchor": "c-types", "label": "Values and types", "stem": "What does a set do with duplicates?", "options": ["Raises an error", "Keeps one of each", "Counts them", "Keeps them all in order"], "answer": 1, "explanation": "Unordered, with no duplicates."}, {"id": "Q15", "layer": "Recall", "anchor": "c-types", "label": "Values and types", "stem": "Which of these types is mutable?", "options": ["list", "int", "str", "tuple"], "answer": 0, "explanation": "Lists, dicts and sets can be changed in place."}, {"id": "Q16", "layer": "Recall", "anchor": "c-types", "label": "Values and types", "stem": "What is an f-string?", "options": ["A string that is read from a text file", "A string of raw bytes", "A string with a fixed length set in advance", "A string that puts values into text"], "answer": 3, "explanation": "For example f\"line {line}: {problem}\"."}, {"id": "Q17", "layer": "Recall", "anchor": "c-types", "label": "Values and types", "stem": "What does dict.get(key, default) do when the key is missing?", "options": ["Returns the default", "Raises KeyError", "Adds the key with None", "Returns the first value"], "answer": 0, "explanation": "Instead of failing."}, {"id": "Q18", "layer": "Applied", "anchor": "c-types", "label": "Values and types", "stem": "What does \"RV23104567\"[2:4] give?", "options": ["\"231\"", "\"V2\"", "\"23\"", "\"RV\""], "answer": 2, "explanation": "Indexes start at zero; the slice stops before 4."}, {"id": "Q19", "layer": "Applied", "anchor": "c-types", "label": "Values and types", "stem": "What does len(\"m²\".encode(\"utf-8\")) give?", "options": ["4", "1", "2", "3"], "answer": 3, "explanation": "² takes two bytes in UTF-8, like ³."}, {"id": "Q20", "layer": "Applied", "anchor": "c-types", "label": "Values and types", "stem": "What does len({\"smart\", \"customer\", \"smart\", \"engineer\"}) give?", "options": ["1", "2", "4", "3"], "answer": 3, "explanation": "The repeated value counts once."}, {"id": "Q21", "layer": "Judgement", "anchor": "c-types", "label": "Values and types", "stem": "A function receives readings as a list and must not change the caller's data. Which choice is safest?", "options": ["Convert the list to a set and back", "Return a new list rather than changing it", "Make the list a global variable", "Change the list in place to save memory"], "answer": 1, "explanation": "Lists are mutable; shared references see changes."}, {"id": "Q22", "layer": "Recall", "anchor": "c-decimal", "label": "Decimal for money and meter readings", "stem": "Why can a float not hold 0.1 exactly?", "options": ["It keeps only two decimal places for each value", "It rounds every value to exactly 15 digits", "It stores numbers as text", "It stores binary fractions; 0.1 has none"], "answer": 3, "explanation": "Like 1/3 in decimal."}, {"id": "Q23", "layer": "Recall", "anchor": "c-decimal", "label": "Decimal for money and meter readings", "stem": "About how many significant digits is a float accurate to?", "options": ["Unlimited", "15 or 16", "6 or 7", "30 or 31"], "answer": 1, "explanation": "The error is tiny but shows up."}, {"id": "Q24", "layer": "Recall", "anchor": "c-decimal", "label": "Decimal for money and meter readings", "stem": "How should a Decimal be created from a known amount?", "options": ["From a string, such as Decimal(\"1.10\")", "From int(1.10 * 100)", "From round(1.10, 2)", "From a float, such as Decimal(1.10)"], "answer": 0, "explanation": "A float copies its error into the Decimal."}, {"id": "Q25", "layer": "Recall", "anchor": "c-decimal", "label": "Decimal for money and meter readings", "stem": "How does RVW's data model hold meter registers?", "options": ["As m³ floats", "As whole litres, integers", "As Decimal m³ to 6 places", "As text with units"], "answer": 1, "explanation": "Converted to m³ only for display."}, {"id": "Q26", "layer": "Recall", "anchor": "c-decimal", "label": "Decimal for money and meter readings", "stem": "What does quantize do to a Decimal?", "options": ["Removes any trailing zeros after the point", "Checks it is within a range", "Converts it to a float so it runs faster", "Rounds to stated places with a stated rule"], "answer": 3, "explanation": "For example to 0.01 with ROUND_HALF_UP."}, {"id": "Q27", "layer": "Recall", "anchor": "c-decimal", "label": "Decimal for money and meter readings", "stem": "When is a float still the right choice?", "options": ["For meter registers held in whole litres", "For money, provided it is rounded at the end", "For measurements where tiny errors are harmless", "For any value that has decimal places"], "answer": 2, "explanation": "Such as a flow rate in a model."}, {"id": "Q28", "layer": "Recall", "anchor": "c-decimal", "label": "Decimal for money and meter readings", "stem": "What is a naive datetime?", "options": ["One with no time zone", "One without a date part", "One parsed from text", "One in local time only"], "answer": 0, "explanation": "Aware datetimes carry a zone."}, {"id": "Q29", "layer": "Recall", "anchor": "c-decimal", "label": "Decimal for money and meter readings", "stem": "What does the Z in 2026-12-01T08:05:00Z mean?", "options": ["The time is in UTC", "The time is in UK local time", "The seconds are zero", "The time is approximate"], "answer": 0, "explanation": "RVW stores reading times in UTC."}, {"id": "Q30", "layer": "Recall", "anchor": "c-decimal", "label": "Decimal for money and meter readings", "stem": "What happens if Python compares a naive and an aware datetime?", "options": ["It assumes both are local", "It compares the dates only", "It assumes both are UTC", "It raises an error"], "answer": 3, "explanation": "A useful warning."}, {"id": "Q31", "layer": "Applied", "anchor": "c-decimal", "label": "Decimal for money and meter readings", "stem": "What does Decimal(\"2.50\") * 3 give?", "options": ["Decimal(\"7.50\")", "Decimal(\"7.5\")", "Decimal(\"8\")", "7.5 as a float"], "answer": 0, "explanation": "Decimal keeps the places."}, {"id": "Q32", "layer": "Applied", "anchor": "c-decimal", "label": "Decimal for money and meter readings", "stem": "A register reads 318407 litres. What is it in m³ as a Decimal?", "options": ["318.4", "318.407", "3184.07", "318407.000"], "answer": 1, "explanation": "Divide by 1,000."}, {"id": "Q33", "layer": "Applied", "anchor": "c-decimal", "label": "Decimal for money and meter readings", "stem": "What does Decimal(\"12.345\").quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP) give?", "options": ["12.3", "12.345", "12.35", "12.34"], "answer": 2, "explanation": "Half up rounds 5 upwards."}, {"id": "Q34", "layer": "Applied", "anchor": "c-decimal", "label": "Decimal for money and meter readings", "stem": "What does 4 * 0.1 give with floats?", "options": ["0.4", "0.39999999999999997", "0.40000000000000002", "0.4000000000000001"], "answer": 0, "explanation": "Some sums land on the nearest float to 0.4; others, like 3 × 0.1, do not."}, {"id": "Q35", "layer": "Recall", "anchor": "c-code", "label": "Control flow, functions and modules", "stem": "How does Python mark a block of code?", "options": ["By semicolons", "By begin and end", "By indentation", "By curly braces"], "answer": 2, "explanation": "Lines indented under if, for or def belong to it."}, {"id": "Q36", "layer": "Recall", "anchor": "c-code", "label": "Control flow, functions and modules", "stem": "What is a module?", "options": ["A compiled binary", "An installed library", "A file of Python code", "A folder of packages"], "answer": 2, "explanation": "A folder of modules with __init__.py is a package."}, {"id": "Q37", "layer": "Recall", "anchor": "c-code", "label": "Control flow, functions and modules", "stem": "What makes a folder a package?", "options": ["An __init__.py file", "A setup.py file", "A README.md file", "A .venv folder"], "answer": 0, "explanation": "Modules inside can then be imported."}, {"id": "Q38", "layer": "Recall", "anchor": "c-code", "label": "Control flow, functions and modules", "stem": "What does python -m rvw_tools.usage do?", "options": ["Measures how much memory the module uses", "Installs the module from PyPI before running", "Compiles the module to bytecode only", "Runs a module in a package by import name"], "answer": 3, "explanation": "The reliable way to run code in a package."}, {"id": "Q39", "layer": "Recall", "anchor": "c-code", "label": "Control flow, functions and modules", "stem": "What is __name__ inside a file run as the program?", "options": ["None", "\"__main__\"", "The file name", "The package name"], "answer": 1, "explanation": "When imported, it is the module's name."}, {"id": "Q40", "layer": "Recall", "anchor": "c-code", "label": "Control flow, functions and modules", "stem": "Why does usage.py end with if __name__ == \"__main__\"?", "options": ["So the file can run on Python 2", "So imports work in a virtual environment", "So main() runs when run, not when imported", "So the module loads faster when it is run"], "answer": 2, "explanation": "Tests can import it safely."}, {"id": "Q41", "layer": "Recall", "anchor": "c-code", "label": "Control flow, functions and modules", "stem": "Why does main() take its arguments as a list?", "options": ["So argparse can be avoided", "So it runs faster", "So tests can call it directly", "So it can return a list"], "answer": 2, "explanation": "For example main([\"…\", \"…\"])."}, {"id": "Q42", "layer": "Recall", "anchor": "c-code", "label": "Control flow, functions and modules", "stem": "What does enumerate(reader, start=2) give?", "options": ["The items in reverse from line 2", "Every second item from the reader, from 2", "Each item with its position, from 2", "The number of items in the reader, plus two"], "answer": 2, "explanation": "How a validator reports line numbers."}, {"id": "Q43", "layer": "Recall", "anchor": "c-code", "label": "Control flow, functions and modules", "stem": "When should a comprehension become a plain loop?", "options": ["When it has more than one if clause in it", "When it builds a dict rather than a list", "Never; comprehensions are faster", "When it needs a comment to be understood"], "answer": 3, "explanation": "Clarity first."}, {"id": "Q44", "layer": "Recall", "anchor": "c-code", "label": "Control flow, functions and modules", "stem": "What do functions that are easy to test have in common?", "options": ["They print instead of returning", "They read their own files", "Inputs as arguments, results returned", "They change global variables as they go"], "answer": 2, "explanation": "One job each."}, {"id": "Q45", "layer": "Applied", "anchor": "c-code", "label": "Control flow, functions and modules", "stem": "What does [r for r in [3, 8, 1, 9] if r > 2] give?", "options": ["[3, 8, 9]", "[1]", "[3, 8, 1, 9]", "[8, 9]"], "answer": 0, "explanation": "Keeps values greater than 2."}, {"id": "Q46", "layer": "Applied", "anchor": "c-code", "label": "Control flow, functions and modules", "stem": "What does {s: len(s) for s in [\"RV1\", \"RV22\"]} give?", "options": ["{\"RV1\": 1, \"RV22\": 2}", "{\"RV1\": 3, \"RV22\": 4}", "{3: \"RV1\", 4: \"RV22\"}", "[\"RV1\", \"RV22\"]"], "answer": 1, "explanation": "A dict comprehension."}, {"id": "Q47", "layer": "Recall", "anchor": "c-code", "label": "Control flow, functions and modules", "stem": "In usage.py, what does @dataclass(frozen=True) give Reading?", "options": ["Automatic type checking whenever it runs", "Generated methods; readings cannot change", "A faster way to parse dates", "A database table for storing the readings"], "answer": 1, "explanation": "Constructor, equality and printed form."}, {"id": "Q48", "layer": "Recall", "anchor": "c-code", "label": "Control flow, functions and modules", "stem": "In usage.py, what is Reading.parse?", "options": ["An alternative constructor from text", "A property that prints the reading", "A function that reads the CSV file", "A method that validates the date only"], "answer": 0, "explanation": "A class method."}, {"id": "Q49", "layer": "Recall", "anchor": "c-code", "label": "Control flow, functions and modules", "stem": "What does raise … from exc do?", "options": ["Hides the original error from the traceback", "Raises a new error, keeping the original", "Logs the error and continues", "Retries the code that failed"], "answer": 1, "explanation": "Low-level error to the program's own."}, {"id": "Q50", "layer": "Recall", "anchor": "c-code", "label": "Control flow, functions and modules", "stem": "How does usage.py turn a known ReadingError into a result?", "options": ["Retries with different values", "Logs it and returns exit code 1", "Prints a traceback and exits 0", "Raises it to the operating system"], "answer": 1, "explanation": "Unexpected errors still raise."}, {"id": "Q51", "layer": "Recall", "anchor": "c-errors", "label": "Exceptions, files and context managers", "stem": "What is a traceback?", "options": ["A copy of the program's output", "A log of every line the program ran", "The list of calls that led to an error", "The history of a file in Git"], "answer": 2, "explanation": "Printed when an exception is not handled."}, {"id": "Q52", "layer": "Recall", "anchor": "c-errors", "label": "Exceptions, files and context managers", "stem": "Why avoid a bare except:?", "options": ["It only catches keyboard interrupts", "It also hides programming mistakes", "It is slower than naming the error class", "It is not allowed in Python 3.15"], "answer": 1, "explanation": "Catch only what you can handle."}, {"id": "Q53", "layer": "Recall", "anchor": "c-errors", "label": "Exceptions, files and context managers", "stem": "Why define your own exception classes?", "options": ["Because built-in exceptions are much slower", "So callers can tell your failures from bugs", "So errors print in colour", "Because Python requires it for modules"], "answer": 1, "explanation": "As ReadingError does."}, {"id": "Q54", "layer": "Recall", "anchor": "c-errors", "label": "Exceptions, files and context managers", "stem": "When does the finally part of a try run?", "options": ["Only if nothing failed", "Only if an error was caught", "In every case", "Only when the program exits"], "answer": 2, "explanation": "else runs only if nothing failed."}, {"id": "Q55", "layer": "Recall", "anchor": "c-errors", "label": "Exceptions, files and context managers", "stem": "When does the else part of a try run?", "options": ["In every case, after try", "Only if nothing in try failed", "Only after an except has run", "Only before the try runs"], "answer": 1, "explanation": "finally runs in every case."}, {"id": "Q56", "layer": "Recall", "anchor": "c-errors", "label": "Exceptions, files and context managers", "stem": "Catching OSError also catches which of these?", "options": ["ValueError", "KeyError", "UnicodeDecodeError", "FileNotFoundError"], "answer": 3, "explanation": "FileNotFoundError is a kind of OSError."}, {"id": "Q57", "layer": "Recall", "anchor": "c-errors", "label": "Exceptions, files and context managers", "stem": "What does a context manager guarantee?", "options": ["The resource is released however the block ends", "The block cannot raise errors", "The resource is shared safely between threads", "The block runs faster"], "answer": 0, "explanation": "Used with \"with\"."}, {"id": "Q58", "layer": "Recall", "anchor": "c-errors", "label": "Exceptions, files and context managers", "stem": "Why name the encoding when opening a text file?", "options": ["It makes the file smaller on disk", "It is needed for binary files", "Python cannot open text files without it", "The default differs between systems"], "answer": 3, "explanation": "P01-T02 covered encodings."}, {"id": "Q59", "layer": "Recall", "anchor": "c-errors", "label": "Exceptions, files and context managers", "stem": "Why open a CSV with newline=\"\"?", "options": ["So the header row is skipped", "So blank lines are removed", "So the file is opened as read-only", "So csv handles line endings itself"], "answer": 3, "explanation": "What the csv module expects."}, {"id": "Q60", "layer": "Applied", "anchor": "c-errors", "label": "Exceptions, files and context managers", "stem": "A handler catches ValueError. Will it catch a ReadingError raised inside?", "options": ["Only if the message matches", "Only inside a finally block", "No, because the class names differ", "Yes: ReadingError is a ValueError"], "answer": 3, "explanation": "Catching the parent catches the children."}, {"id": "Q61", "layer": "Judgement", "anchor": "c-errors", "label": "Exceptions, files and context managers", "stem": "A job should continue past bad rows but stop on a full disk. How should exceptions be caught?", "options": ["Catch row errors only; let OSError stop it", "Catch Exception and log every error as it comes", "Catch nothing at all; let any error stop it", "Catch OSError only and skip all the rest"], "answer": 0, "explanation": "Catch only what you can handle."}, {"id": "Q62", "layer": "Recall", "anchor": "c-classes", "label": "Classes, dataclasses and type hints", "stem": "What does a dataclass generate?", "options": ["A JSON schema for the class", "Type checks every time the program runs", "A database table and the queries for it", "Constructor, equality and a printed form"], "answer": 3, "explanation": "From the listed fields."}, {"id": "Q63", "layer": "Recall", "anchor": "c-classes", "label": "Classes, dataclasses and type hints", "stem": "Does Python check type hints when the program runs?", "options": ["No; tools read them, Python ignores them", "Only for dataclass fields", "Only in Python 3.15 and later", "Yes; a wrong type raises an error at once"], "answer": 0, "explanation": "Reading(date.today(), \"lots\") is accepted."}, {"id": "Q64", "layer": "Recall", "anchor": "c-classes", "label": "Classes, dataclasses and type hints", "stem": "What does a type checker such as mypy do?", "options": ["Converts values to the hinted types when they arrive", "Reads the code without running it; reports mismatches", "Runs the program and checks each value as it goes", "Adds hints to existing code automatically"], "answer": 1, "explanation": "Editors use hints too."}, {"id": "Q65", "layer": "Recall", "anchor": "c-classes", "label": "Classes, dataclasses and type hints", "stem": "When is a class worth writing in a small tool?", "options": ["Whenever data comes from a file", "Whenever a file has more than one function in it", "Only when the code is going into production", "When values travel together or must stay consistent"], "answer": 3, "explanation": "Otherwise functions and plain data."}, {"id": "Q66", "layer": "Recall", "anchor": "c-classes", "label": "Classes, dataclasses and type hints", "stem": "What is a class holding only unrelated functions?", "options": ["Nothing a module does not provide", "The best way to group related functions", "Required for code to be testable", "Needed for type hints to work"], "answer": 0, "explanation": "Use a module."}, {"id": "Q67", "layer": "Recall", "anchor": "c-classes", "label": "Classes, dataclasses and type hints", "stem": "Who still has to validate data from a CSV or an API?", "options": ["The type checker at run time", "The type hints on each field", "The dataclass itself", "The program, at the edge"], "answer": 3, "explanation": "P02-T09 uses a library for it."}, {"id": "Q68", "layer": "Recall", "anchor": "c-style", "label": "Readable Python", "stem": "What is PEP 8?", "options": ["Python's style guide", "A security policy", "A packaging standard", "A version of pip"], "answer": 0, "explanation": "One of the Python Enhancement Proposals."}, {"id": "Q69", "layer": "Recall", "anchor": "c-style", "label": "Readable Python", "stem": "What does PEP stand for?", "options": ["Python Execution Profile", "Python Enhancement Proposal", "Python Error Policy", "Package Exchange Protocol"], "answer": 1, "explanation": "Documents recording design decisions and conventions."}, {"id": "Q70", "layer": "Recall", "anchor": "c-style", "label": "Readable Python", "stem": "How are constants named in PEP 8?", "options": ["CamelCase, like UnusualLitresADay", "With a leading underscore", "snake_case, like unusual_litres_a_day", "UPPER_CASE, like UNUSUAL_LITRES_A_DAY"], "answer": 3, "explanation": "Classes use CamelCase; functions snake_case."}, {"id": "Q71", "layer": "Recall", "anchor": "c-style", "label": "Readable Python", "stem": "What does a formatter do?", "options": ["Rewrites code into one consistent layout", "Checks the types of every variable", "Removes comments and docstrings", "Reports likely mistakes such as unused imports"], "answer": 0, "explanation": "A linter reports likely mistakes."}, {"id": "Q72", "layer": "Recall", "anchor": "c-style", "label": "Readable Python", "stem": "Which tool from Astral both formats and lints?", "options": ["Ruff", "tabulate", "pip-tools", "mypy"], "answer": 0, "explanation": "P02-T07 adds it to pull request checks."}, {"id": "Q73", "layer": "Recall", "anchor": "c-style", "label": "Readable Python", "stem": "What is a docstring?", "options": ["The README file at the top of a package", "A comment placed at the end of each line of code", "The string at the top of a function or module", "A string marked for translation"], "answer": 2, "explanation": "It says what the thing is for."}, {"id": "Q74", "layer": "Recall", "anchor": "c-cli", "label": "Command-line programs: arguments, logging and exit codes", "stem": "What does a scheduler act on when a job ends?", "options": ["The time it took", "The size of its log file", "Its exit code", "The last line it printed"], "answer": 2, "explanation": "P01-T03 covered exit codes."}, {"id": "Q75", "layer": "Recall", "anchor": "c-cli", "label": "Command-line programs: arguments, logging and exit codes", "stem": "Which exit code does argparse use for wrong usage?", "options": ["1", "2", "127", "0"], "answer": 1, "explanation": "Distinct from 1, bad data."}, {"id": "Q76", "layer": "Recall", "anchor": "c-cli", "label": "Command-line programs: arguments, logging and exit codes", "stem": "In the capture, which exit code did the unusual-use case return?", "options": ["1, with an ERROR", "3, with a WARNING", "2, with the usage line", "0, with a WARNING"], "answer": 3, "explanation": "The data model says flag, not reject."}, {"id": "Q77", "layer": "Recall", "anchor": "c-cli", "label": "Command-line programs: arguments, logging and exit codes", "stem": "Which logging level is shown only with --verbose in usage.py?", "options": ["WARNING", "ERROR", "INFO and above", "DEBUG"], "answer": 3, "explanation": "--verbose lowers the threshold."}, {"id": "Q78", "layer": "Recall", "anchor": "c-cli", "label": "Command-line programs: arguments, logging and exit codes", "stem": "Where does logging write by default?", "options": ["Standard error", "Standard output", "A file in /var/log", "The system journal"], "answer": 0, "explanation": "print writes to standard output."}, {"id": "Q79", "layer": "Recall", "anchor": "c-cli", "label": "Command-line programs: arguments, logging and exit codes", "stem": "Why keep results on standard output and messages on standard error?", "options": ["So errors are hidden from users", "So the program runs faster on a busy server", "Results can be saved while warnings stay visible", "Because logging cannot write to standard output"], "answer": 2, "explanation": "python -m … > result.txt."}, {"id": "Q80", "layer": "Recall", "anchor": "c-cli", "label": "Command-line programs: arguments, logging and exit codes", "stem": "Where should logging be configured?", "options": ["Once, in main()", "In the operating system", "In each module at import", "In every function"], "answer": 0, "explanation": "Modules take their own named loggers."}, {"id": "Q81", "layer": "Applied", "anchor": "c-cli", "label": "Command-line programs: arguments, logging and exit codes", "stem": "A job prints \"ERROR: file missing\" but exits with 0. What does the scheduler record?", "options": ["Nothing until rerun", "A warning", "Failure", "Success"], "answer": 3, "explanation": "It acts on the code, not the text."}, {"id": "Q82", "layer": "Applied", "anchor": "c-cli", "label": "Command-line programs: arguments, logging and exit codes", "stem": "Readings of 2026-03-01:100000 and 2026-03-11:125000. What does usage report?", "options": ["2500.0 litres a day, with no warning", "2500.0 litres a day, with a WARNING", "25000 litres, exit code 1", "250.0 litres a day, no warning"], "answer": 1, "explanation": "25,000 ÷ 10 = 2,500, above 2,000."}, {"id": "Q83", "layer": "Applied", "anchor": "c-cli", "label": "Command-line programs: arguments, logging and exit codes", "stem": "Readings of 2026-03-01:100000 and 2026-02-01:90000 are passed in that order. What happens?", "options": ["Exit 0: 357.1 litres a day reported", "A traceback from datetime", "Exit 2: the usage line is printed", "Exit 1: readings must be in order"], "answer": 3, "explanation": "The number of days is negative."}, {"id": "Q84", "layer": "Judgement", "anchor": "c-cli", "label": "Command-line programs: arguments, logging and exit codes", "stem": "A nightly job finds bad data it cannot use. Which result helps the operator most?", "options": ["Silence, with exit code 0", "A traceback and exit 0", "An ERROR log line and exit code 1", "A message on standard output, exit 0"], "answer": 2, "explanation": "The scheduler acts on the code; people read the log."}, {"id": "Q85", "layer": "Recall", "anchor": "c-venv", "label": "Virtual environments, pip and pinned dependencies", "stem": "What is PyPI?", "options": ["Python's package installer, used by pip", "The public repository of Python packages", "A Python interpreter that runs on the web", "Python's style checker"], "answer": 1, "explanation": "pip installs from it."}, {"id": "Q86", "layer": "Recall", "anchor": "c-venv", "label": "Virtual environments, pip and pinned dependencies", "stem": "What is a virtual environment?", "options": ["A folder with its own Python and packages", "A cloud service that runs Python", "A virtual machine for Python", "A container with its own operating system"], "answer": 0, "explanation": "One per project, usually .venv."}, {"id": "Q87", "layer": "Recall", "anchor": "c-venv", "label": "Virtual environments, pip and pinned dependencies", "stem": "Should .venv be committed to Git?", "options": ["Only the bin folder", "No", "Yes, so others get the same packages", "Only for libraries"], "answer": 1, "explanation": "Commit the lock file instead."}, {"id": "Q88", "layer": "Recall", "anchor": "c-venv", "label": "Virtual environments, pip and pinned dependencies", "stem": "What does activating a venv do?", "options": ["Installs all of its dependencies", "Locks its packages", "Puts its bin folder first on the path", "Starts a container for the project"], "answer": 2, "explanation": "python and pip then mean the venv's."}, {"id": "Q89", "layer": "Recall", "anchor": "c-venv", "label": "Virtual environments, pip and pinned dependencies", "stem": "What does pip install -e . do?", "options": ["Installs the project for every user on the machine", "Exports the current environment to a file", "Installs this project, editable, with its dependencies", "Installs everything listed in requirements.txt only"], "answer": 2, "explanation": "Code changes take effect without reinstalling."}, {"id": "Q90", "layer": "Recall", "anchor": "c-venv", "label": "Virtual environments, pip and pinned dependencies", "stem": "What does pip freeze produce?", "options": ["A list of outdated packages", "Every installed package with its exact version", "A lock file with hashes for every platform", "The project's direct dependencies as ranges"], "answer": 1, "explanation": "Saved as requirements.txt."}, {"id": "Q91", "layer": "Recall", "anchor": "c-venv", "label": "Virtual environments, pip and pinned dependencies", "stem": "What format is pyproject.toml written in?", "options": ["JSON", "TOML", "INI with Python syntax", "YAML"], "answer": 1, "explanation": "Sections and key = value lines."}, {"id": "Q92", "layer": "Recall", "anchor": "c-venv", "label": "Virtual environments, pip and pinned dependencies", "stem": "What does requires-python do?", "options": ["Installs the right Python version for you", "Lists the Python packages needed", "States the Python versions supported", "Pins the exact Python patch release to use"], "answer": 2, "explanation": "Installers refuse others."}, {"id": "Q93", "layer": "Recall", "anchor": "c-venv", "label": "Virtual environments, pip and pinned dependencies", "stem": "What does dependencies = [\"tabulate>=0.10\"] state?", "options": ["The newest version available on PyPI", "A version of tabulate to avoid", "A compatible range, not what is installed", "The exact version that pip will install for you"], "answer": 2, "explanation": "The lock file fixes the version."}, {"id": "Q94", "layer": "Recall", "anchor": "c-venv", "label": "Virtual environments, pip and pinned dependencies", "stem": "What is a build backend?", "options": ["The tool that makes a project installable", "The test runner that checks a project", "The Python interpreter used to build", "The server that hosts PyPI and its files"], "answer": 0, "explanation": "Here, setuptools."}, {"id": "Q95", "layer": "Recall", "anchor": "c-venv", "label": "Virtual environments, pip and pinned dependencies", "stem": "What does a lock file record?", "options": ["Exact versions, ideally with hashes", "Compatible version ranges for each package", "The Python version the project needs", "The project's licence"], "answer": 0, "explanation": "So every install is the same."}, {"id": "Q96", "layer": "Recall", "anchor": "c-venv", "label": "Virtual environments, pip and pinned dependencies", "stem": "What does pip-compile --generate-hashes produce?", "options": ["A fully pinned requirements file, hashed", "A wheel of the project, ready to install", "A pyproject.toml generated from a venv", "A list of security advisories to review"], "answer": 0, "explanation": "From a short list of top-level requirements."}, {"id": "Q97", "layer": "Recall", "anchor": "c-venv", "label": "Virtual environments, pip and pinned dependencies", "stem": "What does pip install --require-hashes do?", "options": ["Skips packages without hashes", "Calculates hashes for a lock file", "Installs only signed packages", "Refuses any file whose hash differs"], "answer": 3, "explanation": "A changed file is refused."}, {"id": "Q98", "layer": "Recall", "anchor": "c-venv", "label": "Virtual environments, pip and pinned dependencies", "stem": "What is pylock.toml?", "options": ["A TOML formatter", "A standard Python lock-file format", "pip's main configuration file", "uv's own lock file, under another name"], "answer": 1, "explanation": "pip began experimental support in 2026."}, {"id": "Q99", "layer": "Recall", "anchor": "c-venv", "label": "Virtual environments, pip and pinned dependencies", "stem": "In the capture, why did the first run of usage fail?", "options": ["tabulate was not installed for it", "The venv was not activated", "The file had a syntax error in it", "The two readings were invalid"], "answer": 0, "explanation": "ModuleNotFoundError."}, {"id": "Q100", "layer": "Judgement", "anchor": "c-venv", "label": "Virtual environments, pip and pinned dependencies", "stem": "A colleague's requirements.txt lists \"requests\" and \"tabulate\" with no versions. What is the risk?", "options": ["The venv will not activate", "The packages will be installed twice", "pip will refuse to install them", "Each install may get different versions"], "answer": 3, "explanation": "Names alone are not a lock."}, {"id": "Q101", "layer": "Recall", "anchor": "c-uv", "label": "uv: the same job as one fast tool", "stem": "Who makes uv?", "options": ["The Python Software Foundation", "GitHub", "The PyPA pip team", "Astral"], "answer": 3, "explanation": "Written in Rust; free and open source."}, {"id": "Q102", "layer": "Recall", "anchor": "c-uv", "label": "uv: the same job as one fast tool", "stem": "What does uv add do?", "options": ["Adds a new Python version to the project", "Creates a new project folder with a template", "Adds a script entry point to pyproject.toml", "Resolves, installs and records a dependency"], "answer": 3, "explanation": "One step."}, {"id": "Q103", "layer": "Recall", "anchor": "c-uv", "label": "uv: the same job as one fast tool", "stem": "What does uv sync do?", "options": ["Copies the venv to another machine", "Uploads the project to PyPI", "Makes .venv match the lock file exactly", "Updates every dependency to the newest"], "answer": 2, "explanation": "uv run syncs first."}, {"id": "Q104", "layer": "Recall", "anchor": "c-uv", "label": "uv: the same job as one fast tool", "stem": "What does uv run do?", "options": ["Runs the project's tests and nothing else", "Runs a command in the project's environment", "Runs a command inside a new container", "Starts a uv server for the whole team"], "answer": 1, "explanation": "Syncing first."}, {"id": "Q105", "layer": "Recall", "anchor": "c-uv", "label": "uv: the same job as one fast tool", "stem": "Where does uv add write the dependency?", "options": ["In requirements.txt beside the project", "In pyproject.toml, which pip also reads", "Only in uv.lock, never in pyproject.toml", "In a separate uv.toml configuration file"], "answer": 1, "explanation": "A uv project still installs with pip."}, {"id": "Q106", "layer": "Recall", "anchor": "c-uv", "label": "uv: the same job as one fast tool", "stem": "What does uv.lock contain for each package?", "options": ["The package's source code", "The package's licence text", "Exact version, source and file hashes", "Only the package name and its range"], "answer": 2, "explanation": "Commit it."}, {"id": "Q107", "layer": "Recall", "anchor": "c-uv", "label": "uv: the same job as one fast tool", "stem": "What sets .python-version in a uv project?", "options": ["uv init --lock", "uv python pin", "uv add python", "uv lock"], "answer": 1, "explanation": "The version the project uses."}, {"id": "Q108", "layer": "Recall", "anchor": "c-uv", "label": "uv: the same job as one fast tool", "stem": "Why did uv refuse to pin Python 3.14 in the capture?", "options": ["The project requires 3.15 or later", "3.14 had reached end of support", "uv cannot manage 3.14", "The download failed"], "answer": 0, "explanation": "requires-python >=3.15."}, {"id": "Q109", "layer": "Recall", "anchor": "c-uv", "label": "uv: the same job as one fast tool", "stem": "Which Python did uv choose for rvw-tools, which allows 3.14 and later?", "options": ["The system's 3.15.3", "Its managed 3.14.11", "It asked which to use", "The newest 3.16 preview"], "answer": 1, "explanation": "Pin the version to make it explicit."}, {"id": "Q110", "layer": "Recall", "anchor": "c-uv", "label": "uv: the same job as one fast tool", "stem": "What does uv sync --locked do if uv.lock is out of date?", "options": ["Installs the newest versions", "Ignores the lock file", "Updates the lock file", "Fails"], "answer": 3, "explanation": "So dependencies change only with the lock file."}, {"id": "Q111", "layer": "Recall", "anchor": "c-uv", "label": "uv: the same job as one fast tool", "stem": "What does uv export produce?", "options": ["A list of outdated packages", "A wheel of the project for upload to PyPI", "A pinned requirements.txt from uv.lock", "A Docker image of the environment"], "answer": 2, "explanation": "For platforms that accept only requirements files."}, {"id": "Q112", "layer": "Recall", "anchor": "c-uv", "label": "uv: the same job as one fast tool", "stem": "In the speed capture, how long did pip take for 28 packages without a cache?", "options": ["About 45 seconds", "About 14.5 seconds", "About 2 seconds", "About 0.2 seconds"], "answer": 1, "explanation": "uv took about 2 seconds uncached."}, {"id": "Q113", "layer": "Recall", "anchor": "c-uv", "label": "uv: the same job as one fast tool", "stem": "Why was uv fastest of all on the warm run?", "options": ["It downloads compressed source code", "It installs only the top-level packages", "It links packages from its cache", "It skips installing indirect dependencies"], "answer": 2, "explanation": "Under a quarter of a second."}, {"id": "Q114", "layer": "Recall", "anchor": "c-uv", "label": "uv: the same job as one fast tool", "stem": "How should the speed capture's numbers be treated?", "options": ["As proof that pip is broken", "As the maximum each tool can achieve", "As an order of magnitude, not a benchmark", "As exact figures for any other machine"], "answer": 2, "explanation": "Single runs on one machine."}, {"id": "Q115", "layer": "Recall", "anchor": "c-uv", "label": "uv: the same job as one fast tool", "stem": "Where does uv's speed matter most?", "options": ["Reading large CSV files", "One-off scripts with a single dependency", "Pipelines that rebuild environments often", "Programs that run for many hours"], "answer": 2, "explanation": "CI, P07."}, {"id": "Q116", "layer": "Judgement", "anchor": "c-uv", "label": "uv: the same job as one fast tool", "stem": "A team adopts uv but its pipeline still runs pip install -r requirements.txt. What should change?", "options": ["Delete uv.lock and keep requirements.txt", "Nothing; both files are equivalent", "Use uv sync --locked from uv.lock", "Run both commands, one after the other"], "answer": 2, "explanation": "One source of truth."}, {"id": "Q117", "layer": "Recall", "anchor": "key-terms", "label": "Key terms", "stem": "Which definition matches \"context manager\"?", "options": ["Manages which Python version is currently active", "Runs code in a separate process", "Holds the settings for logging in one place", "Releases a resource however a with block ends"], "answer": 3, "explanation": "Such as a file."}, {"id": "Q118", "layer": "Recall", "anchor": "build-up", "label": "From source file to a running, reproducible program: the layers", "stem": "In the layers from source to running program, what comes between project and environment?", "options": ["Package", "Container", "Lock", "Module"], "answer": 2, "explanation": "Module, package, project, lock, environment."}, {"id": "Q119", "layer": "Recall", "anchor": "build-up", "label": "From source file to a running, reproducible program: the layers", "stem": "What is every environment built from, in the layers?", "options": ["The ranges in pyproject.toml", "The newest versions on PyPI", "A copy of the author's .venv", "The lock file"], "answer": 3, "explanation": "The same on a laptop, a pipeline and a server."}, {"id": "Q120", "layer": "Recall", "anchor": "compare", "label": "pip with venv, and uv, compared", "stem": "In the comparison, what does a pipeline need for uv?", "options": ["Python only, then pip install -r", "Nothing beyond Docker itself", "A pip-tools licence and an API key", "uv installed, then uv sync --locked"], "answer": 3, "explanation": "For pip: Python, then pip install -r requirements.txt."}, {"id": "Q121", "layer": "Recall", "anchor": "compare", "label": "pip with venv, and uv, compared", "stem": "When does the comparison suggest venv and pip?", "options": ["When nothing extra may be installed", "When Python versions must be managed", "When many environments are built", "When the team wants one fast tool"], "answer": 0, "explanation": "Or a platform expects requirements files."}, {"id": "Q122", "layer": "Recall", "anchor": "why", "label": "Why it matters to an architect", "stem": "Which judgement does the page say matters more than syntax?", "options": ["Whether a failure reaches the scheduler", "Whether the code uses classes", "Whether variable names are short", "Whether the code uses list comprehensions"], "answer": 0, "explanation": "Also exact money and reproducible installs."}, {"id": "Q123", "layer": "Recall", "anchor": "why", "label": "Why it matters to an architect", "stem": "Why does a prototype need to reinstall on another machine?", "options": ["So that it runs faster on the servers", "So that it can be sold to customers", "Otherwise it is not really a prototype", "Because PyPI requires it of every project"], "answer": 2, "explanation": "AI roles expect a working one."}, {"id": "Q124", "layer": "Recall", "anchor": "experts", "label": "How experts think about it", "stem": "Which question do experts ask about a Python version?", "options": ["Is it the oldest still working?", "Is it the version in the textbook?", "Does it run on Windows XP?", "Until when is it supported?"], "answer": 3, "explanation": "A dependency with an end date."}, {"id": "Q125", "layer": "Recall", "anchor": "experts", "label": "How experts think about it", "stem": "What is the beginner's mistake in judging a script?", "options": ["Judging by its exit codes alone", "Judging by how many tests it has", "Judging by whether it worked once", "Judging by its lock file alone"], "answer": 2, "explanation": "Experts judge failure, installs and readability."}, {"id": "Q126", "layer": "Recall", "anchor": "expert-frame", "label": "Expert frame", "stem": "In the recipe frame, what is the lock file?", "options": ["The kitchen counter where it is made", "The recipe itself, step by step", "The shopping list of ingredients needed", "The receipt naming exactly what was bought"], "answer": 3, "explanation": "pyproject.toml is the shopping list."}, {"id": "Q127", "layer": "Recall", "anchor": "expert-frame", "label": "Expert frame", "stem": "Where does the recipe analogy break?", "options": ["A kitchen can hold many recipes at once", "A receipt cannot be copied or shared", "A hashed lock file checks the contents", "A recipe does not list its ingredients"], "answer": 2, "explanation": "A swapped file is refused."}, {"id": "Q128", "layer": "Recall", "anchor": "ex-bill", "label": "Calculating a charge exactly", "stem": "In the charge example, why do the two totals differ by a penny?", "options": ["The standing charge was for 31 days", "One used float and the other used Decimal", "The tariff changed mid-month", "Rounding each line first, against once"], "answer": 3, "explanation": "£27.75 against £27.74."}, {"id": "Q129", "layer": "Recall", "anchor": "ex-bill", "label": "Calculating a charge exactly", "stem": "Which total matches the tariff in the example?", "options": ["The one rounded once at the end", "Either, since both are correct", "The one rounded line by line", "The higher one, to be safe"], "answer": 0, "explanation": "The tariff rounds the bill total."}, {"id": "Q130", "layer": "Applied", "anchor": "ex-bill", "label": "Calculating a charge exactly", "stem": "A volume charge is £10.005 and a standing charge £5.005. Rounding each to 1p half up, then adding, gives what?", "options": ["£15.00", "£15.02", "£15.01", "£15.010"], "answer": 1, "explanation": "£10.01 + £5.01."}, {"id": "Q131", "layer": "Applied", "anchor": "ex-bill", "label": "Calculating a charge exactly", "stem": "The same charges, £10.005 + £5.005, added first and rounded once half up, give what?", "options": ["£15.010", "£15.00", "£15.01", "£15.02"], "answer": 2, "explanation": "£15.010 rounds to £15.01: a penny less."}, {"id": "Q132", "layer": "Applied", "anchor": "ex-bill", "label": "Calculating a charge exactly", "stem": "Readings of 210,500 and 214,500 litres over 20 days at £2.00 per m³. What is the volume charge?", "options": ["£4.00", "£0.80", "£8.00", "£80.00"], "answer": 2, "explanation": "4 m³ × £2.00."}, {"id": "Q133", "layer": "Judgement", "anchor": "ex-bill", "label": "Calculating a charge exactly", "stem": "A penny difference per bill is reported across 500,000 customers. How should it be judged?", "options": ["A tariff error, not a code error", "Negligible, since each bill is close", "Only a display issue", "About £5,000 a run: worth fixing"], "answer": 3, "explanation": "Small errors multiply."}, {"id": "Q134", "layer": "Recall", "anchor": "ex-review", "label": "Reading a supplier's script", "stem": "In the supplier's script, which finding makes the scheduler record success after failure?", "options": ["The file opened without with", "The bare except: that only prints", "The missing timeout on the request", "The float arithmetic for money"], "answer": 1, "explanation": "The script then exits with 0."}, {"id": "Q135", "layer": "Recall", "anchor": "ex-review", "label": "Reading a supplier's script", "stem": "What rounding rule does Python's round() use for floats?", "options": ["Half up", "Half away from zero", "Always down", "Half to even"], "answer": 3, "explanation": "It may not be the tariff's rule."}, {"id": "Q136", "layer": "Recall", "anchor": "ex-review", "label": "Reading a supplier's script", "stem": "Which supplier-script finding concerns a credential?", "options": ["An API key written in the code", "A file opened without an encoding", "No entry point for the script", "A float used for a total"], "answer": 0, "explanation": "Revoke it; read from the environment."}, {"id": "Q137", "layer": "Recall", "anchor": "ex-review", "label": "Reading a supplier's script", "stem": "What was the page's answer to \"can it go into the schedule?\"", "options": ["Yes, once it has been reformatted", "Yes, with a warning in the log", "No, it must be rewritten in Java", "Not yet: three findings are blocking"], "answer": 3, "explanation": "None of them about style."}, {"id": "Q138", "layer": "Judgement", "anchor": "ex-review", "label": "Reading a supplier's script", "stem": "A script's only defect is that it uses tabs, not four spaces. How should a reviewer treat it?", "options": ["As a reason to reject the supplier", "As a blocking defect", "As a security finding", "As a formatter fix, not a blocker"], "answer": 3, "explanation": "Style a formatter fixes is not worth a human argument."}, {"id": "Q139", "layer": "Recall", "anchor": "ex-handover", "label": "Making a script reproducible for handover", "stem": "What is the final step in making a script reproducible?", "options": ["Rebuild it on a clean machine, from the README", "Email the venv to the new owner to unpack", "Convert it to a notebook with notes", "Add type hints to every function in the script"], "answer": 0, "explanation": "If a step needs the author, it is not finished."}, {"id": "Q140", "layer": "Recall", "anchor": "ex-handover", "label": "Making a script reproducible for handover", "stem": "In a handover, what gets committed: the venv or the lock file?", "options": ["Neither of them", "The lock file", "The venv", "Both of them"], "answer": 1, "explanation": "Environments are rebuilt from it."}, {"id": "Q141", "layer": "Recall", "anchor": "ex-handover", "label": "Making a script reproducible for handover", "stem": "In the handover steps, what replaces print for problems?", "options": ["logging, with a non-zero exit code", "An email to the script's author", "Writing to a text file by hand", "A pop-up message box on screen"], "answer": 0, "explanation": "Failure becomes visible."}, {"id": "Q142", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "What should be chosen first in the decision steps?", "options": ["The editor", "The cloud provider", "The Python version", "The test framework"], "answer": 2, "explanation": "With its end-of-support date."}, {"id": "Q143", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "Why not mix pip and uv in one repository?", "options": ["uv cannot read pip's files", "pip refuses to run beside uv", "They install different packages", "It creates two sources of truth"], "answer": 3, "explanation": "Pick one and document it."}, {"id": "Q144", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "Until when is Python 3.15 supported?", "options": ["October 2031", "October 2030", "October 2029", "October 2035"], "answer": 0, "explanation": "Five years per version."}, {"id": "Q145", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "Pipelines build 80 environments a day and uv saves 10 seconds each. How much a day?", "options": ["About 8 minutes", "About 13 minutes", "About 80 minutes", "About 1 minute"], "answer": 1, "explanation": "800 seconds."}, {"id": "Q146", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "A version supported for five years is released in October 2026. When does support end?", "options": ["October 2031", "October 2028", "October 2036", "October 2030"], "answer": 0, "explanation": "Five years later."}, {"id": "Q147", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A platform team may install nothing beyond the Python image. Which approach fits?", "options": ["venv and pip with hashed requirements", "Copying a developer's .venv", "No venv; install into the image's Python", "uv, installed at build time anyway"], "answer": 0, "explanation": "The page's guidance for that constraint."}, {"id": "Q148", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "Pip works well for a team that builds few environments. Is uv's speed alone a reason to switch?", "options": ["Yes; pip is being withdrawn", "No; speed alone is not enough", "Yes; faster is always better", "No; uv is not free"], "answer": 1, "explanation": "A saving, not a reason on its own."}, {"id": "Q149", "layer": "Recall", "anchor": "f-float", "label": "Totals are a penny out, now and then", "stem": "What causes reconciliation differences of a penny on a few accounts?", "options": ["Customers paying by card instead of debit", "Floats landing either side of a half-penny", "The billing system rounding in the wrong way", "Timezone errors in the dates"], "answer": 1, "explanation": "Exact decimal values are stored inexactly."}, {"id": "Q150", "layer": "Recall", "anchor": "f-float", "label": "Totals are a penny out, now and then", "stem": "What test does the page recommend against float errors?", "options": ["A test with negative values", "A value exactly on a half-penny", "A test with very large values", "A test with empty input"], "answer": 1, "explanation": "Where floats round differently."}, {"id": "Q151", "layer": "Recall", "anchor": "f-venv", "label": "Works when you run it, fails when the scheduler does", "stem": "Why does a job fail under the scheduler but work in a terminal?", "options": ["The terminal uses an older Python 2", "The scheduler runs as the root user", "The scheduler has no network access", "The scheduler uses the system Python"], "answer": 3, "explanation": "Activation does not carry over."}, {"id": "Q152", "layer": "Recall", "anchor": "f-venv", "label": "Works when you run it, fails when the scheduler does", "stem": "How do you confirm which Python a job runs?", "options": ["Log sys.executable and sys.version", "Run pip freeze in the terminal", "Look at the script's first line", "Check the venv folder's size"], "answer": 0, "explanation": "It names the system path."}, {"id": "Q153", "layer": "Recall", "anchor": "f-venv", "label": "Works when you run it, fails when the scheduler does", "stem": "What is the fix for a scheduled job using the wrong Python?", "options": ["Call the venv's python by its full path", "Activate the venv in the crontab line", "Install the packages system-wide instead", "Copy the venv folder to /usr/local"], "answer": 0, "explanation": "Or uv run with the project folder set."}, {"id": "Q154", "layer": "Recall", "anchor": "f-naive", "label": "Readings are an hour out, twice a year", "stem": "Why are readings an hour out twice a year?", "options": ["Leap seconds are added in those months", "The meters' clocks drift by an hour", "Naive local times break at clock changes", "The server is hosted in another country"], "answer": 2, "explanation": "One hour does not exist; one happens twice."}, {"id": "Q155", "layer": "Recall", "anchor": "f-naive", "label": "Readings are an hour out, twice a year", "stem": "What is the fix for naive datetimes?", "options": ["Store all the times as plain text strings", "Add an hour in summer by hand in the code", "Store aware UTC times; convert for display", "Store dates only, without any times"], "answer": 2, "explanation": "As RVW's data model requires."}, {"id": "Q156", "layer": "Applied", "anchor": "f-naive", "label": "Readings are an hour out, twice a year", "stem": "In which month does the UK autumn clock change, when an hour happens twice?", "options": ["December", "September", "October", "November"], "answer": 2, "explanation": "The last Sunday in October."}, {"id": "Q157", "layer": "Recall", "anchor": "f-default", "label": "A list fills up with readings from earlier calls", "stem": "Why does def check(row, warnings=[]) keep old warnings?", "options": ["The default list is made once and shared", "The warnings are written to disk", "The list is global by default in Python", "Python caches the results of the function"], "answer": 0, "explanation": "Every call omitting it shares the same list."}, {"id": "Q158", "layer": "Recall", "anchor": "f-default", "label": "A list fills up with readings from earlier calls", "stem": "What is the fix for a mutable default argument?", "options": ["Default to None; make a new list inside", "Make the list a global variable instead", "Use a tuple and convert it to a list", "Clear the list at the end of each call"], "answer": 0, "explanation": "if warnings is None: warnings = []."}, {"id": "Q159", "layer": "Applied", "anchor": "f-default", "label": "A list fills up with readings from earlier calls", "stem": "def add(x, seen=[]): seen.append(x); return seen. What does a second call add(2), after add(1), return?", "options": ["[1, 2]", "[2]", "[1]", "[]"], "answer": 0, "explanation": "The same list is shared."}, {"id": "Q160", "layer": "Recall", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "What does Debian do if pip installs into the system Python?", "options": ["Installs it for root only", "Refuses the install", "Installs into a venv silently", "Asks for a password"], "answer": 1, "explanation": "Teams then add --break-system-packages."}, {"id": "Q161", "layer": "Recall", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "What is the fix for a 2,000-line script grown into a service?", "options": ["Rewrite it in another language entirely", "Split it into a package with a main()", "Convert it to a notebook with sections", "Add more comments throughout the file"], "answer": 1, "explanation": "One piece at a time."}, {"id": "Q162", "layer": "Recall", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "What does \"hints as checks\" assume wrongly?", "options": ["That hints slow the program", "That hints work only in classes", "That annotations stop bad data", "That hints need a licence"], "answer": 2, "explanation": "Validate at the edge instead."}, {"id": "Q163", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "A team wants to fix version clashes with sudo pip and --break-system-packages. What should you advise?", "options": ["Move to a different Linux distribution", "Pin every package system-wide with sudo", "Uninstall Python and then reinstall it", "One venv per project, from its lock file"], "answer": 3, "explanation": "Debian refuses for a reason."}, {"id": "Q164", "layer": "Recall", "anchor": "assess", "label": "How to assess and investigate", "stem": "When reviewing a repository, where is the Python version stated?", "options": ["The README's title and its first paragraph", "requires-python, .python-version or the image", "The licence file at the top of the repository", "The Git commit messages for each release"], "answer": 1, "explanation": "In one place, supported."}, {"id": "Q165", "layer": "Recall", "anchor": "assess", "label": "How to assess and investigate", "stem": "What do you search for to judge money handling?", "options": ["print( and input( calls", "import os and import sys", "float( and sums on amounts", "class definitions and methods"], "answer": 2, "explanation": "Decimal or integer units expected."}, {"id": "Q166", "layer": "Recall", "anchor": "assess", "label": "How to assess and investigate", "stem": "Why is code that runs on import a finding?", "options": ["It cannot be tested", "It is slower to start", "It uses more memory", "It breaks type hints"], "answer": 0, "explanation": "One documented way to run it."}, {"id": "Q167", "layer": "Judgement", "anchor": "assess", "label": "How to assess and investigate", "stem": "A prototype has no lock file but runs well today. What is the right assessment?", "options": ["Not yet rebuildable: it needs a lock file", "Not acceptable in any form at all", "Ready, if the README lists the packages", "Ready, since it runs well today"], "answer": 0, "explanation": "The next install may differ."}, {"id": "Q168", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What is typosquatting?", "options": ["Squatting on unused cloud resources", "Inserting deliberate errors into documents", "Taking over an expired domain name", "Publishing packages with near-miss names"], "answer": 3, "explanation": "An attacker's package with a near-miss name."}, {"id": "Q169", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What is a PyPI attestation?", "options": ["A count of how often it was downloaded", "A licence approval issued by PyPI", "A virus scan result for each file", "A signed record of where a file was built"], "answer": 3, "explanation": "pip 26.3 has one."}, {"id": "Q170", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Which Cyber Essentials requirement does an old Python version fail?", "options": ["Software must be supported and updated", "Firewalls must be on every device", "Passwords must be twelve characters", "Backups must be kept off site"], "answer": 0, "explanation": "Removed when unsupported."}, {"id": "Q171", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What are the larger costs of Python, according to the page?", "options": ["Paid support contracts for pip", "Planned upgrades and tested updates", "Licence fees for the interpreter", "Fees charged for PyPI downloads"], "answer": 1, "explanation": "The tools themselves are free."}, {"id": "Q172", "layer": "Judgement", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "A build server holds a deployment token and can reach any address. What reduces the typosquat risk most?", "options": ["A faster installer for the build server", "More type hints throughout all the code", "Hashed lock files; limited egress and secrets", "A newer Python version on the build server"], "answer": 2, "explanation": "As in the telecoms case."}, {"id": "Q173", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "In the project, which exit code means \"the file cannot be read\"?", "options": ["1", "2", "0", "127"], "answer": 1, "explanation": "1 means invalid rows."}, {"id": "Q174", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "Which rule does v0 deliberately leave out?", "options": ["Lower readings", "Register wrap-around", "The UTC Z rule", "The account number format"], "answer": 1, "explanation": "Duplicates too."}, {"id": "Q175", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "Why is the first data row line 2?", "options": ["The first row is blank", "Python counts from 2", "Line 1 is the header", "Line numbers start at 2 in CSV"], "answer": 2, "explanation": "enumerate(reader, start=2)."}, {"id": "Q176", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "How many of the sample file's ten data rows are invalid?", "options": ["Five", "Four", "Six", "Seven"], "answer": 2, "explanation": "Exit code 1."}, {"id": "Q177", "layer": "Applied", "anchor": "project", "label": "Hands-on project", "stem": "Which value breaks the account_number rule?", "options": ["5001234", "40000001", "49999999", "40012345"], "answer": 0, "explanation": "8 digits starting with 4."}, {"id": "Q178", "layer": "Applied", "anchor": "project", "label": "Hands-on project", "stem": "Which read_at value passes the v0 rules?", "options": ["2026-12-01T08:05:00+01:00", "01/12/2026 08:05", "2026-12-01 08:05", "2026-12-01T08:05:00Z"], "answer": 3, "explanation": "UTC ending in Z."}, {"id": "Q179", "layer": "Applied", "anchor": "project", "label": "Hands-on project", "stem": "Which meter_serial passes the v0 rule?", "options": ["RX22000007", "rv22000007", "RV2200007", "RV22000007"], "answer": 3, "explanation": "RV and 8 digits."}, {"id": "Q180", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "What did the insurer's audit find?", "options": ["A Python version past end of support", "A float in a premium calculation", "A leaked password in the Git history", "A typosquatted package"], "answer": 0, "explanation": "Two years past."}, {"id": "Q181", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "How was the telecoms typosquat found?", "options": ["A complaint from a customer", "An alert on unusual outbound traffic", "A comment in a code review", "A failing unit test in the pipeline"], "answer": 1, "explanation": "Six days after."}, {"id": "Q182", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Why could nobody reproduce the university's report?", "options": ["The laptop was encrypted and then lost", "Python 3 had removed a function it used", "The notebook's libraries were never recorded", "The source data had been deleted by mistake"], "answer": 2, "explanation": "Only one person could run it."}, {"id": "Q183", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "An analyst's notebook now feeds a monthly board report. What should happen first?", "options": ["Leave it alone, since it already works every month", "Give it a project, lock file, entry point and README", "Rewrite it as a spreadsheet with macros and formulas", "Move it to a bigger laptop with more memory"], "answer": 1, "explanation": "The handover treatment."}, {"id": "Q184", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Is a virtual environment a kind of container?", "options": ["Yes; it has its own kernel", "No; it isolates only libraries", "Yes; it isolates the file system", "Only on Linux"], "answer": 1, "explanation": "A folder with its own Python and packages."}, {"id": "Q185", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "When is requirements.txt a real lock file?", "options": ["When it is generated with a text editor", "Whenever it exists in the repository at all", "When it lists the direct dependencies only", "When every package, even indirect, is pinned"], "answer": 3, "explanation": "Ideally with hashes."}, {"id": "Q186", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Do pip and uv install packages from different places?", "options": ["Yes; pip uses PyPI, uv uses GitHub", "Only for packages written in Rust", "No; both use PyPI and pyproject.toml", "Yes; uv has its own package index"], "answer": 2, "explanation": "A uv project still installs with pip."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p02-t04-python-fundamentals.html';
+    var KEY='sa-qb-p02-t04';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id];
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>

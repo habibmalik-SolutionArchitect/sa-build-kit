@@ -9,4 +9,4 @@ Everything used to build `project/p02/p02-t04-python-fundamentals.html` (15 Dece
 - `build/`: `kit.py`, `s01.py` (Section 01), `s02.py` (Sections 02–12), `page.py`. Rebuild: `cd build && P02T04_CAP=../cap/ P02T04_LAB=../lab/ python3 page.py` (writes to `/home/claude/p02t04/out/`).
 - `render.py`: the headless Chromium check at 1440 px and 390 px.
 - `register/apply_register.py`: the P02-T04 changes to `volatile_facts.html`.
-- The question bank is built in a separate step.
+- `bank/questions.py`: the bank source (seed 2026121504 with `tools/bankkit/bank.py`, template the P02-T03 bank). `bank/bank_test.py`: keyboard runs at 1440 px, 390 px and with storage blocked.
