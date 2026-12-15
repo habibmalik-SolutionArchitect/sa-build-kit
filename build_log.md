@@ -1731,3 +1731,22 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
   - In Lab and set-up tooling: Data-format lab tools and behaviour.
 - **Header:** 188 → 193 verified, 1 assumption, 12 to verify (206 rows).
 - **Check:** headless Chromium at 1440 px and 390 px: no script errors, no horizontal scroll, no duplicate ids, every anchor resolves.
+
+## 2026-12-15 · P02-T05 question bank · `p02-t05-data-formats-questions.html`
+
+- **Built against:** the P02-T05 topic page of the same date (SHA-256 `5220ab87…`), with `tools/bankkit/bank.py` and the P02-T04 bank as template. Built in a separate step from the page, as the learner asked.
+- **174 questions:** Recall 142, Applied 20, Judgement 12. They run across 30 sections, sub-sections and failure cards in page order. Anchors are checked by script. The first draft had 7 Judgement questions; five were added (money in an API, exports opened in Excel, a new field under a strict schema, converter design, and checking partner files in Excel).
+- **Applied numbers and cases differ from the page's:**
+  - Large numbers: 9007199254740995 read by JavaScript as …996; 18014398509481985, above 2^53.
+  - YAML: `0644` read as 420 by PyYAML; `enabled: Yes` read as True; a release tag of 2.10.
+  - CSV: a field with a comma and quotes, as written by `csv.writer`; `int("0040012346")`; line count for a record with two line breaks.
+  - Schemas: pattern and enum cases.
+  - Sizes: 6.8 MB × 3; 400 KB × 1.15; 60 KB × 365; 500 GB at £0.02.
+  - Dates: 07/03/2026 read month first.
+  - XML: a namespace lookup and an XPath filter.
+  - Each computed answer was checked by running it in Python before the build.
+- **Shuffle:** seeded (2026121505), answer positions A 44, B 44, C 43, D 43. Option sets were rewritten in three passes (72, then 26, then 8). After that, no correct option is the longest by more than three characters.
+- **Checks:** keyboard-only full runs at 1440 px, at 390 px and with storage blocked. All 174 were answered with no script errors and no horizontal scroll. Every feedback link pointed at the P02-T05 page (30 distinct anchors). Alternating answers scored 87 / 174. `PAGE` and `KEY` name this topic (`sa-qb-p02-t05`).
+- **Closes** the open item in the entry "P02-T05 topic page" of the same date: the page's question-bank link now has its target.
+- **Review:** the learner will run the independent review of P02-T01 to T05 (build plan §8 step 4) in a separate chat; it was not started here.
+- **Register:** no change.

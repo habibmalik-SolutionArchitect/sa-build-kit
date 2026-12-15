@@ -8,4 +8,4 @@ Everything used to build `project/p02/p02-t05-data-formats.html` (15 December 20
 - `key/`: the reference converter for the project (`rvw_tools/convert.py`), `run_key.sh` (capture c08, plus round-trip and schema checks) and `sizes.sh` (capture c09: 50,000 readings in each format). The page shows c08's output, not the code.
 - `build/`: `kit.py`, `s01.py`, `s02.py`, `page.py`. Rebuild: `cd build && P02T05_CAP=../cap/ P02T05_LAB=../lab/ python3 page.py` (writes to `/home/claude/p02t05/out/`).
 - `render.py`: the headless Chromium check; `register/apply_register.py`: the P02-T05 register changes.
-- The question bank is built in a separate step.
+- `bank/questions.py`: the bank source (seed 2026121505 with `tools/bankkit/bank.py`, template the P02-T04 bank). `bank/bank_test.py`: keyboard runs at 1440 px, 390 px and with storage blocked.

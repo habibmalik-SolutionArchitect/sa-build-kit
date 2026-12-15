@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P02-T05 Question bank — Data formats</title>
+<meta name="description" content="Solution Architecture · Question bank · P02-T05 Data formats">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+
+/* question bank */
+.content{max-width:980px}
+.hero{max-width:980px}
+.panel{border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow);padding:22px 24px;margin:0 0 24px}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0 6px}
+.setbtn{text-align:left;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:14px;padding:14px 16px;cursor:pointer;font:500 15px "Inter",sans-serif}
+.setbtn:hover{border-color:var(--acc)}
+.setbtn:focus-visible,.opt:focus-visible,.navbtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.setbtn b{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-bottom:2px}
+.setbtn .best{display:block;margin-top:6px;font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.qmeta .lay{color:var(--acc)}
+.qbar{height:4px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:16px}
+.qbar span{display:block;height:100%;background:var(--acc);width:0}
+.stem{font:600 19px/1.5 "Inter",sans-serif;color:var(--text-strong);margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1px solid var(--border-2);background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px 14px;cursor:pointer;font:500 15.5px/1.5 "Inter",sans-serif}
+.opt:hover:not([disabled]){border-color:var(--acc)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px "JetBrains Mono",monospace;background:var(--surface-3);color:var(--muted)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--teal);background:var(--teal-bg)}
+.opt.right .k{background:var(--teal);color:var(--bg)}
+.opt.wrong{border-color:hsl(0 70% 60%);background:hsl(0 70% 50% / .12)}
+.opt.wrong .k{background:hsl(0 70% 60%);color:var(--bg)}
+.fb{margin-top:16px;border-radius:12px;padding:12px 16px;background:var(--surface-2);border:1px solid var(--border)}
+.fb .verdict{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fb .verdict.ok{color:var(--teal)} .fb .verdict.no{color:hsl(0 75% 66%)}
+.fb .src{font-size:14px;color:var(--muted);margin:8px 0 0}
+.navrow{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:16px;flex-wrap:wrap}
+.navbtn{font:600 14px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .12);color:var(--text);border-radius:10px;padding:8px 16px;cursor:pointer}
+.navbtn.ghost{background:transparent;border-color:var(--border-2);color:var(--muted)}
+.hint{font-size:13px;color:var(--faint)}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.score{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--surface-2)}
+.score .n{font:700 26px "Inter",sans-serif;color:var(--text-strong)}
+.score .l{font:600 12px "JetBrains Mono",monospace;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.missed{margin:10px 0 0;padding:0;list-style:none}
+.missed li{border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--surface-2);font-size:15px}
+.missed .ms{font-weight:600;color:var(--text-strong);margin-bottom:4px}
+.note{font-size:14px;color:var(--muted)}
+[hidden]{display:none!important}
+@media print{.navrow,.sets{display:none}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P02-T05 question bank</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="p02-t05-data-formats.html"><span class="n">←</span><span class="t">P02-T05 topic page</span></a><a href="sa_curriculum.html#p02-t05"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p02-t06-calling-apis-from-code.html"><span class="n">→</span><span class="t">P02-T06</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+</div>
+<main>
+<div class="hero">
+  <div class="kicker">P02-T05 · Question bank · Phase 02 — Software Engineering for Architects</div>
+  <h1><span class="grad">Data formats</span></h1>
+  <div class="meta"><span class="pill"><b>174</b> questions</span><span class="pill">Recall <b>142</b></span><span class="pill">Applied <b>20</b></span><span class="pill">Judgement <b>12</b></span><span class="pill">File <b>p02-t05-data-formats-questions.html</b></span></div>
+</div>
+<div class="content">
+<section class="sec" style="--h:262">
+<div class="panel" id="startview">
+<p>Answer without looking anything up, and do the arithmetic on paper. <strong>Recall</strong> tests mechanisms, limits and terms; <strong>Applied</strong> tests reading outputs and doing the topic's arithmetic; <strong>Judgement</strong> tests the design decisions the page trains. Every question names the section of the <a href="p02-t05-data-formats.html">topic page</a> it comes from. For each one you miss, write in your practice log why the right answer is right and yours was wrong, then retest a few days later.</p>
+<p class="note">Keys: <kbd>1</kbd>–<kbd>4</kbd> answer, <kbd>Enter</kbd> goes to the next question.</p>
+<div class="sets" id="sets"></div>
+<p class="note" id="storenote"></p>
+</div>
+<div class="panel" id="qview" hidden>
+<div class="qmeta"><span id="qcount"></span><span>·</span><span class="lay" id="qlayer"></span><span>·</span><span id="qid"></span></div>
+<div class="qbar"><span id="qbarfill"></span></div>
+<p class="stem" id="stem" tabindex="-1"></p>
+<div class="opts" id="opts" role="group" aria-label="Answer options"></div>
+<div class="fb" id="fb" hidden aria-live="polite"></div>
+<div class="navrow"><button class="navbtn ghost" type="button" id="quit">End set</button><span class="hint">1–4 to answer · Enter for next</span><button class="navbtn" type="button" id="next" hidden>Next question</button></div>
+</div>
+<div class="panel" id="rview" hidden>
+<h3 id="rtitle" style="margin-top:0">Results</h3>
+<div class="scores" id="scores"></div>
+<div id="missedwrap"></div>
+<div class="navrow"><button class="navbtn" type="button" id="again">Back to the sets</button></div>
+</div>
+</section>
+</div>
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P02-T05 question bank</span>
+  <span><a href="p02-t05-data-formats.html">Topic page</a> · <a href="p02-t06-calling-apis-from-code.html">Next: P02-T06 Calling APIs from code</a></span>
+</div>
+</main>
+<script type="application/json" id="qdata">[{"id": "Q01", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "Which library in the lab follows the older YAML 1.1 rules?", "options": ["lxml", "jsonschema", "ruamel.yaml", "PyYAML"], "answer": 3, "explanation": "ruamel.yaml follows YAML 1.2."}, {"id": "Q02", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "What is defusedxml for?", "options": ["Making XML parsers refuse dangerous input", "Formatting XML neatly with indentation", "Converting XML documents into JSON documents", "Validating XML against an XSD schema file"], "answer": 0, "explanation": "Used for XML from outside."}, {"id": "Q03", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "Why does one capture use node:26-slim?", "options": ["To convert the JSON file into YAML", "To show how JavaScript reads JSON", "To validate the JSON against a schema", "Because Python cannot read JSON files"], "answer": 1, "explanation": "The large-integer capture."}, {"id": "Q04", "layer": "Recall", "anchor": "c-lab", "label": "The lab used on this page", "stem": "Which earlier topic covers bytes becoming text?", "options": ["P02-T03", "P01-T02", "P01-T12", "P02-T09"], "answer": 1, "explanation": "Encodings, byte order marks, line endings."}, {"id": "Q05", "layer": "Recall", "anchor": "c-four", "label": "Four formats, one record", "stem": "What does CSV stand for?", "options": ["Common structured values", "Comma-separated values", "Comma-structured variables", "Character-separated vectors"], "answer": 1, "explanation": "A flat table of text."}, {"id": "Q06", "layer": "Recall", "anchor": "c-four", "label": "Four formats, one record", "stem": "What does JSON stand for?", "options": ["Joint Standard Object Notation", "Java Serialised Object Network", "JavaScript Online Notation", "JavaScript Object Notation"], "answer": 3, "explanation": "The default for web APIs."}, {"id": "Q07", "layer": "Recall", "anchor": "c-four", "label": "Four formats, one record", "stem": "What does XML stand for?", "options": ["External Modelling Language", "Extended Machine Language", "Extensible Markup Language", "Exchange Markup Layer"], "answer": 2, "explanation": "Elements, attributes and namespaces."}, {"id": "Q08", "layer": "Recall", "anchor": "c-four", "label": "Four formats, one record", "stem": "Which format is most used for configuration such as pipelines?", "options": ["JSON Lines", "CSV", "XML", "YAML"], "answer": 3, "explanation": "Including Kubernetes and GitHub Actions."}, {"id": "Q09", "layer": "Recall", "anchor": "c-four", "label": "Four formats, one record", "stem": "What does CSV itself know about a value's type?", "options": ["Strings, numbers and booleans", "Whatever the header row says", "Nothing: everything is text", "Numbers and text only"], "answer": 2, "explanation": "The header is a convention."}, {"id": "Q10", "layer": "Recall", "anchor": "c-four", "label": "Four formats, one record", "stem": "Which format holds only one flat table?", "options": ["CSV", "JSON", "YAML", "XML"], "answer": 0, "explanation": "The other three hold trees."}, {"id": "Q11", "layer": "Recall", "anchor": "c-four", "label": "Four formats, one record", "stem": "Which format guesses a value's type from how it looks?", "options": ["CSV", "YAML", "XML", "JSON"], "answer": 1, "explanation": "Unless the value is quoted."}, {"id": "Q12", "layer": "Recall", "anchor": "c-four", "label": "Four formats, one record", "stem": "Where do XML values get their types from?", "options": ["The XML declaration", "The element's name", "A schema", "The parser's defaults"], "answer": 2, "explanation": "Without one, everything is text."}, {"id": "Q13", "layer": "Recall", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "How many kinds of value does JSON have?", "options": ["Six", "Four", "Eight", "Twelve"], "answer": 0, "explanation": "Object, array, string, number, true/false, null."}, {"id": "Q14", "layer": "Recall", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "Does JSON have a date type?", "options": ["Yes; Unix timestamps in seconds", "No; dates are agreed strings", "Only inside JSON Schema files", "Yes; ISO 8601 date values"], "answer": 1, "explanation": "Every interface must agree how."}, {"id": "Q15", "layer": "Recall", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "How does Python's json module read the number 27.74?", "options": ["As a Decimal", "As a string", "As a float", "As an int"], "answer": 2, "explanation": "Unless parse_float=Decimal is used."}, {"id": "Q16", "layer": "Recall", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "What does parse_float=Decimal do?", "options": ["Reads fractions as exact Decimals", "Converts integers to Decimals as well", "Rounds every number to two places", "Writes Decimals out as JSON strings"], "answer": 0, "explanation": "Instead of binary floats."}, {"id": "Q17", "layer": "Recall", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "What does ensure_ascii=False change in json.dumps?", "options": ["Writes the file in Windows-1252 instead", "Writes non-ASCII text as readable UTF-8", "Refuses any non-ASCII characters at all", "Escapes every character as \\u codes"], "answer": 1, "explanation": "The default escapes them."}, {"id": "Q18", "layer": "Recall", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "Is NaN valid JSON?", "options": ["No", "Yes, in every parser", "Only inside arrays", "Only as a string"], "answer": 0, "explanation": "Python writes it by default; strict parsers reject it."}, {"id": "Q19", "layer": "Recall", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "Which option stops Python writing NaN into JSON?", "options": ["allow_nan=False", "ensure_ascii=False", "parse_float=Decimal", "sort_keys=True"], "answer": 0, "explanation": "It raises ValueError instead."}, {"id": "Q20", "layer": "Recall", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "What does json.dumps do with a datetime?", "options": ["Writes null", "Writes a Unix timestamp", "Raises TypeError", "Writes an ISO 8601 string"], "answer": 2, "explanation": "Convert it to text first."}, {"id": "Q21", "layer": "Recall", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "Up to what size can JavaScript hold whole numbers exactly?", "options": ["2 to the power 53", "2 to the power 64", "10 to the power 18", "2 to the power 31"], "answer": 0, "explanation": "About 9 × 10¹⁵."}, {"id": "Q22", "layer": "Recall", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "Why does Python read 9007199254740993 exactly?", "options": ["Python's int has no size limit", "The json module rounds correctly", "Python stores numbers as text", "Python uses 128-bit floats"], "answer": 0, "explanation": "JavaScript reads it one less."}, {"id": "Q23", "layer": "Recall", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "What is the rule for identifiers in JSON?", "options": ["Send them as numbers", "Send them as floats", "Send them as arrays", "Send them as strings"], "answer": 3, "explanation": "No reader can round or reformat them."}, {"id": "Q24", "layer": "Recall", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "What is JSON Lines?", "options": ["JSON split into fixed-length lines", "JSON with line numbers added", "JSON with one key per line", "One complete JSON object per line"], "answer": 3, "explanation": "For large streams of records."}, {"id": "Q25", "layer": "Recall", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "Which json functions work on strings rather than files?", "options": ["load and dump", "loads and dumps", "parse and stringify", "read and write"], "answer": 1, "explanation": "load and dump take files."}, {"id": "Q26", "layer": "Recall", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "What is object_hook used for?", "options": ["Sorting the keys in the written output", "Writing values that dumps cannot handle", "Applying type rules as objects are read", "Validating each object against a schema"], "answer": 2, "explanation": "For example, parsing times in one place."}, {"id": "Q27", "layer": "Applied", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "JavaScript reads 9007199254740995 from JSON. What value does it hold?", "options": ["9007199254740994", "9007199254740996", "9007199254741000", "9007199254740995"], "answer": 1, "explanation": "Above 2⁵³ only even numbers are held; it rounds to the nearest."}, {"id": "Q28", "layer": "Applied", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "An API sends {\"meter_id\": 18014398509481985}. Which client reads it exactly?", "options": ["Node.js JSON.parse", "Any client that reads JSON", "A browser's JSON.parse", "Python's json module"], "answer": 3, "explanation": "It is above 2⁵³; JavaScript rounds it."}, {"id": "Q29", "layer": "Applied", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "Which JSON keeps an account number safe for every reader?", "options": ["{\"account_number\": 40012345.0}", "{\"account_number\": \"40012345\"}", "{\"account_number\": 4.0012345e7}", "{\"account_number\": 40012345}"], "answer": 1, "explanation": "As a string."}, {"id": "Q30", "layer": "Judgement", "anchor": "c-json", "label": "JSON: few types, and numbers without limits", "stem": "A new API must return charges in pounds. Which representation is safest for every client?", "options": ["A float rounded to two places", "A string \"27.74\", or integer pence", "An array holding pounds and pence", "A JSON number such as 27.74"], "answer": 1, "explanation": "No reader can turn it into a binary float."}, {"id": "Q31", "layer": "Recall", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "What must YAML indentation use?", "options": ["Spaces, never tabs", "Either, mixed freely", "Exactly four spaces", "Tabs, never spaces"], "answer": 0, "explanation": "A wrong indent changes the meaning."}, {"id": "Q32", "layer": "Recall", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "What is the current YAML specification?", "options": ["YAML 1.3 (2023)", "YAML 2.0 (2024)", "YAML 1.2 (1.2.2)", "YAML 1.1 (2005)"], "answer": 2, "explanation": "2009, revised in 2021."}, {"id": "Q33", "layer": "Recall", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "What is the \"Norway problem\"?", "options": ["YAML cannot hold non-ASCII text", "YAML reads NO as null", "YAML 1.1 reads NO as false", "YAML drops keys named NO"], "answer": 2, "explanation": "Norway's country code becomes a boolean."}, {"id": "Q34", "layer": "Recall", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "Which of these does YAML 1.1 read as a boolean?", "options": ["zero", "off", "none", "null"], "answer": 1, "explanation": "Also yes, no, on, y and n."}, {"id": "Q35", "layer": "Recall", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "How do both YAML versions read an unquoted 3.10?", "options": ["As the integer 310", "As the float 3.1", "As a version object", "As the string \"3.10\""], "answer": 1, "explanation": "Quote version numbers."}, {"id": "Q36", "layer": "Recall", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "How does PyYAML read an unquoted 0755?", "options": ["As the text \"0755\"", "As 755", "As octal: 493", "As an error"], "answer": 2, "explanation": "YAML 1.2 reads 755."}, {"id": "Q37", "layer": "Recall", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "How do both parsers read an unquoted 2026-12-01?", "options": ["As the number 2014", "As the text \"2026-12-01\"", "As a datetime in UTC", "As a date object"], "answer": 3, "explanation": "Not a string."}, {"id": "Q38", "layer": "Recall", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "What does &name do in YAML?", "options": ["Marks a key as required in the file", "Escapes a special character in a value", "Inserts another file by its name", "Names a block so it can be reused"], "answer": 3, "explanation": "*name reuses it."}, {"id": "Q39", "layer": "Recall", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "What does <<: do in YAML?", "options": ["Includes another YAML file here", "Appends text to the end of a string", "Merges a named block into this one", "Starts a multi-line block string"], "answer": 2, "explanation": "The local values win."}, {"id": "Q40", "layer": "Recall", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "What does yaml.safe_load do with !!python/object tags?", "options": ["Ignores them silently", "Converts them to strings", "Refuses them", "Builds the object"], "answer": 2, "explanation": "ConstructorError."}, {"id": "Q41", "layer": "Recall", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "Why is yaml.unsafe_load dangerous on outside data?", "options": ["A file can make it run code", "It changes key order", "It is slower than safe_load", "It drops comments"], "answer": 0, "explanation": "It ran os.getcwd() in the capture."}, {"id": "Q42", "layer": "Recall", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "Which YAML block marker keeps line breaks exactly?", "options": [">", "#", "|", "---"], "answer": 2, "explanation": "> folds lines."}, {"id": "Q43", "layer": "Recall", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "What separates several documents in one YAML file?", "options": [">>", "...", "---", "|"], "answer": 2, "explanation": "Read with safe_load_all."}, {"id": "Q44", "layer": "Recall", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "Where does an architect mostly meet YAML?", "options": ["Responses from public web APIs", "Bulk data exchange with partners", "Pipelines, Kubernetes and settings", "Payment messages between banks"], "answer": 2, "explanation": "Its traps appear in deployments."}, {"id": "Q45", "layer": "Recall", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "What is the simplest defence against YAML's type guessing?", "options": ["Quote every value that must stay text", "Use tabs instead of spaces to indent", "Write all the keys in capital letters", "Put each value in a file of its own"], "answer": 0, "explanation": "Codes, versions, identifiers."}, {"id": "Q46", "layer": "Applied", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "How does PyYAML read an unquoted file_mode: 0644?", "options": ["420", "\"0644\"", "0644.0", "644"], "answer": 0, "explanation": "6×64 + 4×8 + 4 = 420, as octal."}, {"id": "Q47", "layer": "Applied", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "A YAML file sets enabled: Yes. What does PyYAML return?", "options": ["True", "\"Yes\"", "1", "None"], "answer": 0, "explanation": "Yes is a YAML 1.1 boolean, in any case."}, {"id": "Q48", "layer": "Applied", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "How should a release tag of 2.10 be written so it stays \"2.10\"?", "options": ["release: 2.1", "release: 2.10", "release: 2_10", "release: \"2.10\""], "answer": 3, "explanation": "Quoted, it stays text."}, {"id": "Q49", "layer": "Judgement", "anchor": "c-yaml", "label": "YAML: readable, and too clever with plain values", "stem": "A team's pipeline reads country codes from YAML. Which change prevents the Norway problem best?", "options": ["Add a comment beside each of the codes", "Write all the codes in lower case", "Quote the codes; validate them as strings", "Switch to tabs for the indentation"], "answer": 2, "explanation": "Lower case no is still a boolean in 1.1."}, {"id": "Q50", "layer": "Recall", "anchor": "c-xml", "label": "XML: elements, attributes and namespaces", "stem": "How many root elements can an XML document have?", "options": ["At least two", "None", "Any number", "Exactly one"], "answer": 3, "explanation": "Everything else nests inside it."}, {"id": "Q51", "layer": "Recall", "anchor": "c-xml", "label": "XML: elements, attributes and namespaces", "stem": "When does an attribute suit a value better than an element?", "options": ["For a short, single descriptive value", "For a long block of free text", "For a value that may repeat later", "For a value with its own structure"], "answer": 0, "explanation": "Elements suit repeating or growing values."}, {"id": "Q52", "layer": "Recall", "anchor": "c-xml", "label": "XML: elements, attributes and namespaces", "stem": "What does an XML namespace do?", "options": ["Lists the allowed elements", "Compresses repeated element names", "Declares the document's encoding", "Gives element names a unique owner"], "answer": 3, "explanation": "Declared with xmlns, usually as a URI."}, {"id": "Q53", "layer": "Recall", "anchor": "c-xml", "label": "XML: elements, attributes and namespaces", "stem": "What is a URI in a namespace declaration?", "options": ["The name of the XML parser used", "A unique name in web-address form", "The location of the schema file", "A web page that must be reachable"], "answer": 1, "explanation": "It need not point anywhere."}, {"id": "Q54", "layer": "Recall", "anchor": "c-xml", "label": "XML: elements, attributes and namespaces", "stem": "What did root.findall(\"reading\") return in the capture?", "options": ["The root element", "Two elements", "An error", "An empty list"], "answer": 3, "explanation": "The namespace miss: no error, no data."}, {"id": "Q55", "layer": "Recall", "anchor": "c-xml", "label": "XML: elements, attributes and namespaces", "stem": "How does Python show an element's full namespaced name?", "options": ["{urn:rvw:readings:1}readings", "urn:rvw:readings:1/readings", "readings@urn:rvw:readings:1", "rvw:readings"], "answer": 0, "explanation": "Namespace in braces, then the local name."}, {"id": "Q56", "layer": "Recall", "anchor": "c-xml", "label": "XML: elements, attributes and namespaces", "stem": "What does // mean in XPath?", "options": ["Search at any depth", "Step to a direct child", "Start a comment", "Select an attribute"], "answer": 0, "explanation": "/ steps to a child."}, {"id": "Q57", "layer": "Recall", "anchor": "c-xml", "label": "XML: elements, attributes and namespaces", "stem": "What does @source select in XPath?", "options": ["The element named source", "The text of source", "Every child of source", "The attribute named source"], "answer": 3, "explanation": "@ selects attributes."}, {"id": "Q58", "layer": "Recall", "anchor": "c-xml", "label": "XML: elements, attributes and namespaces", "stem": "Which library supports XPath 1.0 in full?", "options": ["lxml", "defusedxml", "ElementTree", "json"], "answer": 0, "explanation": "ElementTree supports a subset."}, {"id": "Q59", "layer": "Recall", "anchor": "c-xml", "label": "XML: elements, attributes and namespaces", "stem": "What makes an XML document well-formed?", "options": ["It uses a namespace for its elements", "It follows XML's own syntax rules", "It has a declaration on the first line", "It matches a schema for the data"], "answer": 1, "explanation": "Valid means it also matches a schema."}, {"id": "Q60", "layer": "Recall", "anchor": "c-xml", "label": "XML: elements, attributes and namespaces", "stem": "What makes an XML document valid?", "options": ["It has exactly one root", "It is encoded in UTF-8", "It also matches a schema", "It parses without error"], "answer": 2, "explanation": "Well-formed is the lower bar."}, {"id": "Q61", "layer": "Recall", "anchor": "c-xml", "label": "XML: elements, attributes and namespaces", "stem": "What is SOAP?", "options": ["A compression format designed for XML", "A YAML parser for the Python language", "A schema language used for JSON documents", "An XML-based protocol for calling services"], "answer": 3, "explanation": "Still met in enterprise systems."}, {"id": "Q62", "layer": "Applied", "anchor": "c-xml", "label": "XML: elements, attributes and namespaces", "stem": "Elements are in the namespace urn:rvw:meters:2, held in NS. Which ElementTree call finds the meter elements?", "options": ["findall(\"{meter}\" + NS, {})", "findall(\"urn:meter\", {})", "findall(\"meter\") with no map", "findall(\"m:meter\", {\"m\": NS})"], "answer": 3, "explanation": "Map a prefix to the namespace."}, {"id": "Q63", "layer": "Applied", "anchor": "c-xml", "label": "XML: elements, attributes and namespaces", "stem": "Which XPath selects the litres of readings whose source is engineer?", "options": ["//r:reading[@source='engineer']/r:litres", "//r:reading[source='engineer']/litres", "//r:litres[@source='engineer']", "/r:reading/engineer/r:litres"], "answer": 0, "explanation": "The condition filters reading by its attribute."}, {"id": "Q64", "layer": "Recall", "anchor": "c-xxe", "label": "XML external entities, and defusedxml", "stem": "What is an external entity in XML?", "options": ["An element that comes from another namespace", "An attribute whose value is set from outside", "Named text the parser takes from a file or URL", "A link from the document to another schema"], "answer": 2, "explanation": "Substituted when the parser meets &name;."}, {"id": "Q65", "layer": "Recall", "anchor": "c-xxe", "label": "XML external entities, and defusedxml", "stem": "What can an XXE attack do?", "options": ["Change the encoding of the document", "Make the parser read server files or URLs", "Remove the namespace from the document", "Slow the network between the two systems"], "answer": 1, "explanation": "Copying the file into the data."}, {"id": "Q66", "layer": "Recall", "anchor": "c-xxe", "label": "XML external entities, and defusedxml", "stem": "What is the \"billion laughs\"?", "options": ["A YAML file with a billion keys in it", "A JSON number larger than 2⁵³", "Nested entities expanding into gigabytes", "A CSV file with a billion rows in it"], "answer": 2, "explanation": "Exhausting memory."}, {"id": "Q67", "layer": "Recall", "anchor": "c-xxe", "label": "XML external entities, and defusedxml", "stem": "In the capture, which parser leaked the secret file?", "options": ["Python's built-in ElementTree", "lxml with its default settings", "defusedxml with its defaults", "lxml with resolve_entities=True"], "answer": 3, "explanation": "The other three refused."}, {"id": "Q68", "layer": "Recall", "anchor": "c-xxe", "label": "XML external entities, and defusedxml", "stem": "What did defusedxml raise for the XXE document?", "options": ["EntitiesForbidden", "ParseError", "UnicodeDecodeError", "XMLSyntaxError"], "answer": 0, "explanation": "It refuses any entity declaration."}, {"id": "Q69", "layer": "Recall", "anchor": "c-xxe", "label": "XML external entities, and defusedxml", "stem": "What is the rule for XML that crosses a trust boundary?", "options": ["Parse with lxml and its defaults only", "Remove the namespace before parsing", "Convert it to JSON before parsing", "Parse with defusedxml and reject DTDs"], "answer": 3, "explanation": "Modern defaults are not the whole defence."}, {"id": "Q70", "layer": "Recall", "anchor": "c-xxe", "label": "XML external entities, and defusedxml", "stem": "Besides entities, what limits should a parser of outside data have?", "options": ["Size, nesting depth and time", "Comments, quotes and tabs", "Key names, case and spacing", "Encoding, namespace and order"], "answer": 0, "explanation": "Set before parsing."}, {"id": "Q71", "layer": "Judgement", "anchor": "c-xxe", "label": "XML external entities, and defusedxml", "stem": "A developer enables entity resolution \"to make the partner file parse\". What should you advise?", "options": ["Refuse; ask the partner to drop the entities", "Convert the partner's file to CSV instead", "Accept it, since lxml is safe by default", "Accept it, but log each entity resolved"], "answer": 0, "explanation": "That is how XXE is let in."}, {"id": "Q72", "layer": "Recall", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "Which document specifies CSV?", "options": ["RFC 9457", "ISO 8601", "ECMA-404", "RFC 4180"], "answer": 3, "explanation": "Followed only loosely."}, {"id": "Q73", "layer": "Recall", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "When must a CSV field be wrapped in double quotes?", "options": ["When it holds a comma, quote or line break", "When it is the first field in the record", "When it holds spaces at either end", "When it holds a number with decimals"], "answer": 0, "explanation": "Otherwise quoting is optional."}, {"id": "Q74", "layer": "Recall", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "How is a double quote written inside a quoted CSV field?", "options": ["Twice: \"\"", "As &quot;", "With a backslash: \\\"", "It cannot be written"], "answer": 0, "explanation": "RFC 4180."}, {"id": "Q75", "layer": "Recall", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "Why does counting lines not count CSV records?", "options": ["Commas inside fields count as line breaks", "A quoted field can contain line breaks", "The header row is always two lines long", "Every record ends with a blank line"], "answer": 1, "explanation": "Four lines, two records in the capture."}, {"id": "Q76", "layer": "Recall", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "What happened when the address line was split on commas?", "options": ["The csv module raised an error at once", "The quotes were removed correctly", "The address split in two, shifting columns", "The whole row was dropped from the result"], "answer": 2, "explanation": "Silent column shifts."}, {"id": "Q77", "layer": "Recall", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "Which delimiter is common in countries using a decimal comma?", "options": ["Semicolon", "Pipe", "Colon", "Full stop"], "answer": 0, "explanation": "Specify the delimiter."}, {"id": "Q78", "layer": "Recall", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "What does Excel do to a 16-digit number when opening a CSV?", "options": ["Keeps it exactly as it is, as plain text", "Rounds it to the nearest thousand", "Splits it across two cells in the row", "Shows it as 1.2E+15, losing digits"], "answer": 3, "explanation": "Excel holds 15 significant digits."}, {"id": "Q79", "layer": "Recall", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "Can Excel's automatic conversions be switched off?", "options": ["Only for date-like values only", "Yes, but the defaults stay on", "No, never, in any version", "Only in Excel for Mac"], "answer": 1, "explanation": "Microsoft 365 and Excel 2024."}, {"id": "Q80", "layer": "Recall", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "What is CSV injection?", "options": ["An extra column added by an attacker", "A CSV file with a virus attached", "A comma inserted into an identifier", "A field that runs a formula when opened"], "answer": 3, "explanation": "Fields beginning =, +, - or @."}, {"id": "Q81", "layer": "Recall", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "How can an export for people neutralise CSV injection?", "options": ["Remove every comma from the whole file", "Prefix risky fields with a single quote", "Quote every field twice over", "Save the whole file as UTF-16 text"], "answer": 1, "explanation": "So spreadsheets treat them as text."}, {"id": "Q82", "layer": "Recall", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "Why use csv.DictReader?", "options": ["It converts numbers automatically", "Values come by column name, not position", "It ignores quoting rules", "It reads files faster than csv.reader"], "answer": 1, "explanation": "A reordered column does not shift values."}, {"id": "Q83", "layer": "Recall", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "What does quoting=csv.QUOTE_ALL do?", "options": ["Quotes every field", "Quotes only numeric fields", "Quotes only the header", "Removes all quotes"], "answer": 0, "explanation": "Some receivers prefer it."}, {"id": "Q84", "layer": "Recall", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "What is csv.Sniffer?", "options": ["A detector of CSV injection", "A tool that finds the bad rows", "A guesser of a file's dialect", "A validator against a schema"], "answer": 2, "explanation": "No substitute for an agreement."}, {"id": "Q85", "layer": "Applied", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "A field holds: Unit 3, \"The Old Mill\". How does csv.writer write it?", "options": ["\"Unit 3, \\\"The Old Mill\\\"\"", "'Unit 3, \"The Old Mill\"'", "\"Unit 3, \"\"The Old Mill\"\"\"", "Unit 3, \"The Old Mill\""], "answer": 2, "explanation": "Wrapped in quotes, inner quotes doubled."}, {"id": "Q86", "layer": "Applied", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "A partner pads account numbers to 10 digits. What does int(\"0040012346\") give?", "options": ["4001234600", "\"0040012346\"", "0040012346", "40012346"], "answer": 3, "explanation": "The zeros are lost."}, {"id": "Q87", "layer": "Applied", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "A CSV of 3 records has one note with two line breaks. With a header, how many lines?", "options": ["4", "6", "5", "3"], "answer": 1, "explanation": "1 header + 3 records + 2 extra lines."}, {"id": "Q88", "layer": "Judgement", "anchor": "c-csv", "label": "CSV: simple to write, easy to break", "stem": "Customer-entered names are exported to CSV for staff to open in Excel. What should the export do?", "options": ["Neutralise fields that start =, +, - or @", "Save the export as a JSON file instead", "Convert all the names to upper case", "Remove every comma from the customer names"], "answer": 0, "explanation": "CSV injection."}, {"id": "Q89", "layer": "Recall", "anchor": "c-schema", "label": "Schemas: JSON Schema and XSD", "stem": "What is a schema?", "options": ["A sample file that both sides have agreed on", "The parser that reads one particular format", "A machine-checkable description of valid data", "A diagram of the tables in a database"], "answer": 2, "explanation": "Fields, types, patterns and allowed values."}, {"id": "Q90", "layer": "Recall", "anchor": "c-schema", "label": "Schemas: JSON Schema and XSD", "stem": "What is the current published JSON Schema version?", "options": ["2019-09", "Draft 7", "2020-12", "v1/2026"], "answer": 2, "explanation": "IETF standardisation is under way."}, {"id": "Q91", "layer": "Recall", "anchor": "c-schema", "label": "Schemas: JSON Schema and XSD", "stem": "What does XSD stand for?", "options": ["XML Syntax Description", "Extended Schema Data", "XML Schema Definition", "XML Standard Document"], "answer": 2, "explanation": "It adds real types such as xs:dateTime."}, {"id": "Q92", "layer": "Recall", "anchor": "c-schema", "label": "Schemas: JSON Schema and XSD", "stem": "Which format has no common schema language?", "options": ["YAML", "CSV", "XML", "JSON"], "answer": 1, "explanation": "One reason it suits only simple tables."}, {"id": "Q93", "layer": "Recall", "anchor": "c-schema", "label": "Schemas: JSON Schema and XSD", "stem": "What can a schema not check?", "options": ["Whether a reading is lower than the last", "Whether a serial matches a set pattern", "Whether a field is required in a record", "Whether a field is an integer value"], "answer": 0, "explanation": "Business rules stay in code."}, {"id": "Q94", "layer": "Recall", "anchor": "c-schema", "label": "Schemas: JSON Schema and XSD", "stem": "What does \"additionalProperties\": false do?", "options": ["Allows any extra fields to be sent", "Makes any unexpected field an error", "Makes every field in it optional", "Removes extra fields without a warning"], "answer": 1, "explanation": "Strict, and every new field needs a new version."}, {"id": "Q95", "layer": "Recall", "anchor": "c-schema", "label": "Schemas: JSON Schema and XSD", "stem": "Which schema change is usually safe for existing readers?", "options": ["Removing a field", "Making a field required", "Adding an optional field", "Renaming a field"], "answer": 2, "explanation": "If readers ignore unknown fields."}, {"id": "Q96", "layer": "Recall", "anchor": "c-schema", "label": "Schemas: JSON Schema and XSD", "stem": "Which XSD type rejected 118200.5?", "options": ["xs:decimal", "xs:normalizedString", "xs:nonNegativeInteger", "xs:dateTimeStamp"], "answer": 2, "explanation": "Litres must be whole."}, {"id": "Q97", "layer": "Applied", "anchor": "c-schema", "label": "Schemas: JSON Schema and XSD", "stem": "A schema says \"type\": \"string\", \"pattern\": \"^4[0-9]{7}$\". Which value passes?", "options": ["40054321", "\"5005432\"", "\"40054321\"", "\"4005432A\""], "answer": 2, "explanation": "A string, 4 then seven digits."}, {"id": "Q98", "layer": "Applied", "anchor": "c-schema", "label": "Schemas: JSON Schema and XSD", "stem": "A schema has \"enum\": [\"customer\", \"smart\", \"engineer\", \"estimated\"]. Which value fails?", "options": ["\"engineer\"", "\"meter\"", "\"estimated\"", "\"smart\""], "answer": 1, "explanation": "Not one of the four."}, {"id": "Q99", "layer": "Judgement", "anchor": "c-schema", "label": "Schemas: JSON Schema and XSD", "stem": "A partner wants to add an optional field to a strict schema with additionalProperties false. What is needed?", "options": ["Sending the field as a comment", "Removing the schema check for a week", "Nothing; optional fields are always allowed", "A new schema version before sending it"], "answer": 3, "explanation": "Strictness means every new field needs a version."}, {"id": "Q100", "layer": "Recall", "anchor": "c-convert", "label": "Converting between formats", "stem": "What must a converter decide when reading CSV?", "options": ["Which delimiter the JSON output uses", "Each column's type, explicitly", "Nothing; CSV already carries types", "Which namespace the CSV columns use"], "answer": 1, "explanation": "Everything arrives as text."}, {"id": "Q101", "layer": "Recall", "anchor": "c-convert", "label": "Converting between formats", "stem": "Which of these usually does not survive a round trip?", "options": ["Comments in YAML and XML", "String values", "Integer values", "The number of records"], "answer": 0, "explanation": "Most libraries drop them."}, {"id": "Q102", "layer": "Recall", "anchor": "c-convert", "label": "Converting between formats", "stem": "What happens to YAML anchors when data is converted?", "options": ["They are expanded into copies", "They become JSON references", "They are kept as anchors", "They become XML entities"], "answer": 0, "explanation": "The sharing is lost."}, {"id": "Q103", "layer": "Recall", "anchor": "c-convert", "label": "Converting between formats", "stem": "What is the safest design for converting between formats?", "options": ["A direct converter for every pair of formats", "Converting everything to CSV as a first step", "One internal model, read and written per format", "Text replacement between the formats directly"], "answer": 2, "explanation": "With round-trip tests."}, {"id": "Q104", "layer": "Recall", "anchor": "c-convert", "label": "Converting between formats", "stem": "In the diagram, where do most format traps live?", "options": ["Where business rules run", "Where the schema is checked", "Where text is given a type", "Where bytes become text"], "answer": 2, "explanation": "Lost zeros, NO → false."}, {"id": "Q105", "layer": "Judgement", "anchor": "c-convert", "label": "Converting between formats", "stem": "A team plans six direct converters between four formats. What would you suggest?", "options": ["Six direct converters, each tested once each", "Converting every one of the formats to XML first", "Copying the text between the formats by hand", "One internal model, read and written per format"], "answer": 3, "explanation": "Fewer paths, one type decision."}, {"id": "Q106", "layer": "Recall", "anchor": "c-other", "label": "Other formats you will meet", "stem": "Which configuration format has explicit types and no indentation rules?", "options": ["YAML", "TOML", "JSON Lines", "Avro"], "answer": 1, "explanation": "Used by pyproject.toml."}, {"id": "Q107", "layer": "Recall", "anchor": "c-other", "label": "Other formats you will meet", "stem": "How does Parquet store a table?", "options": ["As nested JSON objects", "Column by column, compressed", "Row by row, as plain text", "As XML with an XSD schema"], "answer": 1, "explanation": "Analytics read only the columns needed."}, {"id": "Q108", "layer": "Recall", "anchor": "c-other", "label": "Other formats you will meet", "stem": "Which binary format stores records with their schema and is common on event streams?", "options": ["Parquet", "TOML", "Avro", "CSV"], "answer": 2, "explanation": "P03 uses it."}, {"id": "Q109", "layer": "Recall", "anchor": "c-other", "label": "Other formats you will meet", "stem": "Which framework uses Protocol Buffers?", "options": ["Kubernetes", "OpenAPI", "gRPC", "SOAP"], "answer": 2, "explanation": "P02-T08."}, {"id": "Q110", "layer": "Recall", "anchor": "c-other", "label": "Other formats you will meet", "stem": "What does a fixed-width file need written down?", "options": ["The YAML version the file follows", "The character positions of each field", "The namespace that each field uses", "The delimiter used between fields"], "answer": 1, "explanation": "As carefully as a CSV dialect."}, {"id": "Q111", "layer": "Recall", "anchor": "key-terms", "label": "Key terms", "stem": "What is a plain scalar in YAML?", "options": ["A value written inside a block string", "A key that has no value after it", "An unquoted value whose type is guessed", "A value that has an anchor attached"], "answer": 2, "explanation": "Quoting stops the guessing."}, {"id": "Q112", "layer": "Recall", "anchor": "build-up", "label": "From bytes to a trusted record: the layers", "stem": "In the layers from bytes to a trusted record, what comes after the schema?", "options": ["Business rules", "Bytes to text", "Syntax", "Types"], "answer": 0, "explanation": "Meaning checked in code."}, {"id": "Q113", "layer": "Recall", "anchor": "build-up", "label": "From bytes to a trusted record: the layers", "stem": "Which layer decodes bytes with the agreed encoding?", "options": ["The first", "The last", "The second", "The third"], "answer": 0, "explanation": "Bytes to text."}, {"id": "Q114", "layer": "Recall", "anchor": "compare", "label": "The four formats compared", "stem": "Which format's main traps are namespaces and external entities?", "options": ["CSV", "XML", "JSON", "YAML"], "answer": 1, "explanation": "From the comparison table."}, {"id": "Q115", "layer": "Recall", "anchor": "compare", "label": "The four formats compared", "stem": "Which format's main traps are large numbers, NaN and no dates?", "options": ["JSON", "CSV", "YAML", "XML"], "answer": 0, "explanation": "From the comparison table."}, {"id": "Q116", "layer": "Recall", "anchor": "compare", "label": "The four formats compared", "stem": "Which typical use does the comparison give for XML?", "options": ["Web APIs and their event messages", "Bulk exports opened in spreadsheets", "Configuration and pipeline settings", "Standards in finance and government"], "answer": 3, "explanation": "Where a standard defines it."}, {"id": "Q117", "layer": "Recall", "anchor": "why", "label": "Why it matters to an architect", "stem": "What does the page say most integration failures are?", "options": ["Network failures and timeouts", "Hardware faults in servers", "Disagreements about data", "Expired certificates on links"], "answer": 2, "explanation": "A number or a label, a date or a string."}, {"id": "Q118", "layer": "Recall", "anchor": "why", "label": "Why it matters to an architect", "stem": "Why are formats security boundaries?", "options": ["Formats encrypt the data that they carry", "Formats decide which users may log in", "Formats are all checked by the firewalls", "Parsers are the first code to see data"], "answer": 3, "explanation": "Entities, unsafe loaders, formulas."}, {"id": "Q119", "layer": "Recall", "anchor": "experts", "label": "How experts think about it", "stem": "What do experts ask about identifiers first?", "options": ["How long they are in bytes on disk", "How they are written: as strings or not", "Whether they are sorted in the file", "Which database or system creates them"], "answer": 1, "explanation": "Labels should be strings."}, {"id": "Q120", "layer": "Recall", "anchor": "experts", "label": "How experts think about it", "stem": "What is the beginner's mistake with a sample file?", "options": ["Seeing it parses and moving on", "Opening it in a text editor", "Testing with awkward cases", "Asking for a schema"], "answer": 0, "explanation": "Experts ask what the awkward record looks like."}, {"id": "Q121", "layer": "Recall", "anchor": "expert-frame", "label": "Expert frame", "stem": "In the manifest frame, what is the schema?", "options": ["The customs form every manifest must match", "The inspector who checks the goods", "The goods packed in the container", "The ship that carries the container across"], "answer": 0, "explanation": "Business rules are the inspector."}, {"id": "Q122", "layer": "Recall", "anchor": "expert-frame", "label": "Expert frame", "stem": "Where does the manifest analogy break?", "options": ["A manifest has no structure", "A manifest can be in any language", "A schema can be lost at sea", "A hostile file can act on the parser"], "answer": 3, "explanation": "A manifest cannot open the warehouse door."}, {"id": "Q123", "layer": "Recall", "anchor": "ex-spec", "label": "Specifying a file for a partner", "stem": "How should missing values be written in the agreed partner file?", "options": ["As an empty field", "As the number 0", "As the text N/A", "As the word null"], "answer": 0, "explanation": "Zero readings that were really missing are avoided."}, {"id": "Q124", "layer": "Recall", "anchor": "ex-spec", "label": "Specifying a file for a partner", "stem": "What happens to the whole file if one row fails validation?", "options": ["It is rejected", "The bad row is skipped", "The bad row is fixed by hand", "The file is loaded with a warning"], "answer": 0, "explanation": "No partly loaded files."}, {"id": "Q125", "layer": "Recall", "anchor": "ex-spec", "label": "Specifying a file for a partner", "stem": "Which time format did the agreement choose?", "options": ["Month/day/year in UTC", "Unix seconds since 1970", "Day/month/year in UK time", "ISO 8601 in UTC with Z"], "answer": 3, "explanation": "One reading only."}, {"id": "Q126", "layer": "Recall", "anchor": "ex-spec", "label": "Specifying a file for a partner", "stem": "What should the agreed sample file contain?", "options": ["The largest file ever sent", "The awkward cases: commas, empties", "One record of each account type", "Only typical, well-behaved records"], "answer": 1, "explanation": "So both parsers are tested."}, {"id": "Q127", "layer": "Judgement", "anchor": "ex-spec", "label": "Specifying a file for a partner", "stem": "A partner proposes \"a CSV with the usual columns\". What is the right response?", "options": ["Ask the partner for a larger sample file", "Accept it, since CSV is a standard", "Insist on XML with an XSD instead", "Turn it into written decisions and a schema"], "answer": 3, "explanation": "Eight decisions closed eight traps."}, {"id": "Q128", "layer": "Recall", "anchor": "ex-diagnose", "label": "Diagnosing a broken partner feed", "stem": "What was the first step in diagnosing the broken feed?", "options": ["Open the file in Excel to inspect it", "Restart the reconciliation job", "Ask the partner to resend the file", "Look at the raw text, not a spreadsheet"], "answer": 3, "explanation": "Excel would hide the problem."}, {"id": "Q129", "layer": "Recall", "anchor": "ex-diagnose", "label": "Diagnosing a broken partner feed", "stem": "What had caused the scientific-notation account numbers?", "options": ["A change in the partner's database", "A YAML parser reading the file", "A spreadsheet edit saved back as CSV", "A JSON conversion at RVW"], "answer": 2, "explanation": "Accounts corrected by hand."}, {"id": "Q130", "layer": "Applied", "anchor": "ex-diagnose", "label": "Diagnosing a broken partner feed", "stem": "Which value in an account column shows a spreadsheet resave?", "options": ["0040012345", "4.00123E+07", "\"40012345\"", "40012345"], "answer": 1, "explanation": "Scientific notation."}, {"id": "Q131", "layer": "Recall", "anchor": "ex-choose", "label": "Choosing a format for each job", "stem": "Which format did RVW choose for pipeline settings?", "options": ["YAML, with text values quoted", "XML, with an XSD to validate it", "CSV, with one setting per row", "JSON Lines, one setting per line"], "answer": 0, "explanation": "Edited by people, reviewed in pull requests."}, {"id": "Q132", "layer": "Recall", "anchor": "ex-choose", "label": "Choosing a format for each job", "stem": "When would XML have been the right choice for the billing partner?", "options": ["If an industry standard defined the message", "If the data in the file had no dates at all", "If the file had more than 50,000 rows", "If the partner wrote its code in Python"], "answer": 0, "explanation": "The standard decides."}, {"id": "Q133", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "What is the first step in choosing a format?", "options": ["Choose the newest format available", "Choose the format the team prefers", "Choose the format that is smallest", "Follow any existing standard first"], "answer": 3, "explanation": "The receiver, industry or regulator may decide."}, {"id": "Q134", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "Why is JSON about three times the size of CSV for the readings?", "options": ["JSON uses UTF-16 encoding", "JSON adds a checksum to each record", "JSON stores numbers as text", "Every record repeats every key"], "answer": 3, "explanation": "CSV names columns once."}, {"id": "Q135", "layer": "Recall", "anchor": "decision", "label": "Making the decision", "stem": "Why does compression nearly close the size gap?", "options": ["Repeated keys compress very well", "JSON is binary when compressed", "gzip removes all the key names", "CSV cannot be compressed"], "answer": 0, "explanation": "15% larger compressed."}, {"id": "Q136", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "A CSV of 120,000 records is 6.8 MB; the same data as JSON is three times the size. About how large is the JSON?", "options": ["2.3 MB", "13.6 MB", "6.8 MB", "20.4 MB"], "answer": 3, "explanation": "6.8 × 3."}, {"id": "Q137", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "Compressed CSV is 400 KB and compressed JSON 15% larger. How large is the JSON?", "options": ["460 KB", "415 KB", "600 KB", "340 KB"], "answer": 0, "explanation": "400 × 1.15."}, {"id": "Q138", "layer": "Applied", "anchor": "decision", "label": "Making the decision", "stem": "A daily file grows by 60 KB when moved to compressed JSON. About how much more a year?", "options": ["About 22 MB", "About 60 MB", "About 220 MB", "About 2 MB"], "answer": 0, "explanation": "60 KB × 365 ≈ 21.9 MB."}, {"id": "Q139", "layer": "Judgement", "anchor": "decision", "label": "Making the decision", "stem": "A feed is sent every minute to 40 receivers and kept for seven years. What does the page suggest?", "options": ["Size never matters for text formats", "Always choose XML for long retention", "Size matters: compress, or use a lean format", "Send it as YAML so that people can read it"], "answer": 2, "explanation": "Frequency, receivers and retention multiply size."}, {"id": "Q140", "layer": "Recall", "anchor": "f-norway", "label": "A configuration value turns into true or false", "stem": "How do you confirm the Norway problem in code?", "options": ["Count the keys in the loaded file", "Validate the file as if it were XML", "Print type() of the loaded value", "Check the file's character encoding"], "answer": 2, "explanation": "bool confirms it."}, {"id": "Q141", "layer": "Recall", "anchor": "f-norway", "label": "A configuration value turns into true or false", "stem": "What is the fix for country: NO read as false?", "options": ["Move it into a comment", "Write it as country: no", "Use a tab before the NO", "Quote it: country: \"NO\""], "answer": 3, "explanation": "Quoted, it stays text."}, {"id": "Q142", "layer": "Recall", "anchor": "f-precision", "label": "Identifiers change by one in the browser", "stem": "Why do 64-bit IDs change in the browser?", "options": ["The server rounds them before sending them", "JavaScript reads numbers as 64-bit floats", "JSON limits numbers to 32 bits", "Browsers truncate any long strings"], "answer": 1, "explanation": "Exact only to 2⁵³."}, {"id": "Q143", "layer": "Recall", "anchor": "f-precision", "label": "Identifiers change by one in the browser", "stem": "How do you confirm the rounding happens in the browser?", "options": ["Clear the browser cache and reload", "Compare the raw response with the page", "Check the database for duplicate IDs", "Restart the API server and retry"], "answer": 1, "explanation": "The text is right; the display is not."}, {"id": "Q144", "layer": "Recall", "anchor": "f-zeros", "label": "Some accounts stop matching after a file was \"just checked\"", "stem": "What should never be done to repair an interface file?", "options": ["Validate it against a pattern", "Regenerate it from the source system", "Compare it with yesterday's file", "Resave it from a spreadsheet"], "answer": 3, "explanation": "Excel writes its conversions back."}, {"id": "Q145", "layer": "Recall", "anchor": "f-zeros", "label": "Some accounts stop matching after a file was \"just checked\"", "stem": "Which tools show a file's raw text?", "options": ["A web browser's print view", "A PDF viewer", "head, diff or a text editor", "Excel or Numbers"], "answer": 2, "explanation": "Not the program that caused it."}, {"id": "Q146", "layer": "Judgement", "anchor": "f-zeros", "label": "Some accounts stop matching after a file was \"just checked\"", "stem": "Operations staff want to check partner files in Excel each morning. What is the safest arrangement?", "options": ["Open and resave it to tidy the columns", "Import as text columns; never resave", "Convert it to YAML before opening it", "Email it back to the partner after checking"], "answer": 1, "explanation": "The file must stay untouched."}, {"id": "Q147", "layer": "Recall", "anchor": "f-dates", "label": "Readings dated in the wrong month", "stem": "Why are some readings dated in the wrong month?", "options": ["The server was in another time zone", "The year was written with only two digits", "The clocks changed that weekend", "Day/month and month/day orders were mixed"], "answer": 3, "explanation": "Days of 12 or less are misread."}, {"id": "Q148", "layer": "Applied", "anchor": "f-dates", "label": "Readings dated in the wrong month", "stem": "A UK system writes 07/03/2026. A US-style parser reads it as which date?", "options": ["7 March 2026", "3 July 2026", "3 March 2026", "7 July 2026"], "answer": 1, "explanation": "Month first."}, {"id": "Q149", "layer": "Applied", "anchor": "f-dates", "label": "Readings dated in the wrong month", "stem": "Which date cannot be read in the wrong order?", "options": ["01/02/2026", "25/03/2026", "05/03/2026", "12/11/2026"], "answer": 1, "explanation": "There is no month 25."}, {"id": "Q150", "layer": "Recall", "anchor": "f-dates", "label": "Readings dated in the wrong month", "stem": "What prevents ambiguous dates?", "options": ["Adding a time zone name", "Writing the year first in words", "Using two-digit years", "Exchanging only ISO 8601 dates"], "answer": 3, "explanation": "2026-12-02 has one reading."}, {"id": "Q151", "layer": "Recall", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "What is wrong with parsing XML with regular expressions?", "options": ["It is not allowed by the XML standard", "It fails silently on prefixes and order", "It is slower than any XML parser", "It cannot read text encoded in UTF-8"], "answer": 1, "explanation": "Use a maintained parser."}, {"id": "Q152", "layer": "Recall", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "What is wrong with \"the sample file is the specification\"?", "options": ["Sample files cannot be shared", "Each side guesses the cases it omits", "Sample files are always too large", "Sample files expire after a month"], "answer": 1, "explanation": "The guesses meet in production."}, {"id": "Q153", "layer": "Recall", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "What should an organisation standardise instead of one format?", "options": ["The tool that people use to open files", "The file names used for every interface", "The size limit of every file that is sent", "The rules: identifiers, times, validation"], "answer": 3, "explanation": "Choose the format per flow."}, {"id": "Q154", "layer": "Judgement", "anchor": "antipatterns", "label": "Anti-patterns", "stem": "A team insists every flow, including bulk exports, must be JSON. What is the strongest objection?", "options": ["Each flow's shape and reader should decide", "JSON files cannot be compressed with gzip", "JSON cannot hold more than 1,000 records", "JSON is not an open, published standard"], "answer": 0, "explanation": "One format for everything."}, {"id": "Q155", "layer": "Recall", "anchor": "assess", "label": "How to assess and investigate", "stem": "What is a finding when reviewing an interface specification?", "options": ["Times written in UTC, ending in Z", "\"See the sample\" instead of type rules", "A published JSON Schema for each record", "Identifiers written as strings throughout"], "answer": 1, "explanation": "Every field needs a type rule."}, {"id": "Q156", "layer": "Recall", "anchor": "assess", "label": "How to assess and investigate", "stem": "What do you search code for when assessing parser safety?", "options": ["print, input and open function calls", "import json and import csv statements", "class, def and return statements only", "yaml.load, resolve_entities, split(\",\")"], "answer": 3, "explanation": "Unsafe loaders and hand parsing."}, {"id": "Q157", "layer": "Judgement", "anchor": "assess", "label": "How to assess and investigate", "stem": "A supplier validates files on receipt but not before sending. How do you judge it?", "options": ["A failure needing a new supplier", "Fine, since one check is enough", "A gap: both sides should validate", "Fine, if the files are small"], "answer": 2, "explanation": "One schema, checked at both ends."}, {"id": "Q158", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Which fields often hold personal data unnoticed?", "options": ["Meter serial numbers", "Numeric reading fields", "Free-text fields such as notes", "The names in the header row"], "answer": 2, "explanation": "Every export copies it."}, {"id": "Q159", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Which format standard do payments use?", "options": ["YAML 1.2 documents", "ISO 20022 XML messages", "RFC 4180 CSV files", "JSON Lines event feeds"], "answer": 1, "explanation": "Regulated industries add formats."}, {"id": "Q160", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "What does UK government guidance ask for in APIs?", "options": ["YAML over plain HTTP with a schema", "XML over FTP, described with an XSD", "CSV sent by email with a header row", "JSON over HTTPS, with OpenAPI"], "answer": 3, "explanation": "And the Data Standards Catalogue."}, {"id": "Q161", "layer": "Recall", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "Why compress a large, frequent feed as a matter of course?", "options": ["Uncompressed JSON is invalid", "Providers charge per GB leaving a region", "Compression adds a schema check", "Compressed files cannot be read by attackers"], "answer": 1, "explanation": "Egress costs."}, {"id": "Q162", "layer": "Applied", "anchor": "security-cost", "label": "Security, cost and compliance", "stem": "A cloud region charges £0.02 per GB leaving it. Sending 500 GB a month costs what?", "options": ["£25 a month", "£100 a month", "£1 a month", "£10 a month"], "answer": 3, "explanation": "500 × £0.02."}, {"id": "Q163", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "In the project, which field becomes an int?", "options": ["account_number", "read_at", "register_litres", "meter_serial"], "answer": 2, "explanation": "The others stay strings."}, {"id": "Q164", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "Why does yaml.safe_dump quote the account number?", "options": ["Unquoted, it would read back as an integer", "Quotes make the YAML file smaller", "YAML requires every string to be quoted", "The number is too long for YAML to hold"], "answer": 0, "explanation": "It quotes the time for the same reason."}, {"id": "Q165", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "What namespace does the project's XML use?", "options": ["xmlns:readings", "http://rvw.example/readings", "urn:rvw:meters:2", "urn:rvw:readings:1"], "answer": 3, "explanation": "Matching readings.xsd."}, {"id": "Q166", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "How does argparse reject an unsupported --to value?", "options": ["With required=", "With default=", "With choices=", "With nargs="], "answer": 2, "explanation": "It exits with 2."}, {"id": "Q167", "layer": "Recall", "anchor": "project", "label": "Hands-on project", "stem": "Which check proves the converter round-trips?", "options": ["Comparing the sizes of the output files", "JSON and YAML outputs load back equal", "Opening each output in a web browser", "Counting the lines in each of the outputs"], "answer": 1, "explanation": "Plus schema and XSD checks."}, {"id": "Q168", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "What did the retailer's spreadsheet do to barcodes?", "options": ["Encoded them all as UTF-16 text", "Turned some into scientific notation", "Sorted them into a different order", "Added a check digit to each of them"], "answer": 1, "explanation": "Others lost leading zeros."}, {"id": "Q169", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Why did the credit union's reconciliation find no payments?", "options": ["The XML in the files was not well-formed", "The payments were never generated at all", "The bank rejected every one of the files", "The new files used a different namespace"], "answer": 3, "explanation": "Zero results without error."}, {"id": "Q170", "layer": "Recall", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "Why did the whole public dashboard go blank?", "options": ["One chart used too much of the memory", "The browser blocked the dashboard site", "A NaN made the JSON invalid", "The server sending the feed was down"], "answer": 2, "explanation": "One invalid token rejects the document."}, {"id": "Q171", "layer": "Judgement", "anchor": "scenarios", "label": "Real-world scenarios", "stem": "A reader finds zero records where some were expected, and exits successfully. What should change?", "options": ["Log the count of records at DEBUG level", "Make it fail loudly when nothing is found", "Retry until some records appear in it", "Accept zero records as a valid result"], "answer": 1, "explanation": "As in the credit union case."}, {"id": "Q172", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Does JSON have separate integer and float types?", "options": ["No; one number type, read per reader", "Yes, exactly as Python does", "Yes, plus a separate decimal type", "Only in JSON Schema 2020-12"], "answer": 0, "explanation": "Each reader decides."}, {"id": "Q173", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Is XML obsolete?", "options": ["Only for web pages", "Yes, since YAML 1.2", "Yes, replaced by JSON everywhere", "No; many standards still use it"], "answer": 3, "explanation": "Including payments."}, {"id": "Q174", "layer": "Recall", "anchor": "misconceptions", "label": "Common misconceptions", "stem": "Does passing a schema make a file correct?", "options": ["Only for XSD, not for JSON Schema", "Yes, in every case it is correct", "No; business rules still need checking", "Yes, if the schema is strict enough"], "answer": 2, "explanation": "Schemas check shape and types."}]</script>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    root.style.setProperty('--stickh',stick.offsetHeight+'px');
+
+    var Q=JSON.parse(document.getElementById('qdata').textContent);
+    var PAGE='p02-t05-data-formats.html';
+    var KEY='sa-qb-p02-t05';
+    var LAYERS=['Recall','Applied','Judgement'];
+    /* storage with in-memory fallback */
+    var mem={}, persistent=true;
+    try{var tk='__sa_t'; localStorage.setItem(tk,'1'); localStorage.removeItem(tk);}catch(e){persistent=false;}
+    function loadBest(){ if(!persistent) return mem; try{return JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){return {};} }
+    function saveBest(b){ mem=b; if(!persistent) return; try{localStorage.setItem(KEY,JSON.stringify(b));}catch(e){} }
+    document.getElementById('storenote').textContent=persistent?'Best scores are kept in this browser.':'This browser is not keeping data, so best scores last only until you close the page.';
+
+    var SETS=[{id:'Recall',name:'Recall',desc:'Mechanisms, limits and terms'},{id:'Applied',name:'Applied',desc:'Reading outputs and doing the arithmetic'},{id:'Judgement',name:'Judgement',desc:'Design decisions and trade-offs'},{id:'All',name:'Full run',desc:'Every question, in page order'}];
+    var $=function(id){return document.getElementById(id);};
+    var startv=$('startview'), qv=$('qview'), rv=$('rview');
+    function renderSets(){
+      var best=loadBest(), box=$('sets'); box.innerHTML='';
+      SETS.forEach(function(s){
+        var n=Q.filter(function(q){return s.id==='All'||q.layer===s.id;}).length;
+        var b=document.createElement('button'); b.type='button'; b.className='setbtn';
+        var bs=best[s.id];
+        b.innerHTML='<b></b><span></span><span class="best"></span>';
+        b.children[0].textContent=s.name+' · '+n;
+        b.children[1].textContent=s.desc;
+        b.children[2].textContent=bs?('Best: '+bs.score+' / '+bs.total):'Not yet attempted';
+        b.addEventListener('click',function(){start(s);});
+        box.appendChild(b);
+      });
+    }
+    var cur=null;
+    function start(s){
+      cur={set:s, list:Q.filter(function(q){return s.id==='All'||q.layer===s.id;}), i:0, answers:[]};
+      startv.hidden=true; rv.hidden=true; qv.hidden=false; show();
+    }
+    function show(){
+      var q=cur.list[cur.i];
+      $('qcount').textContent='Question '+(cur.i+1)+' of '+cur.list.length;
+      $('qlayer').textContent=q.layer; $('qid').textContent=q.id;
+      $('qbarfill').style.width=(cur.i/cur.list.length*100)+'%';
+      $('stem').textContent=q.stem;
+      var box=$('opts'); box.innerHTML='';
+      q.options.forEach(function(o,k){
+        var b=document.createElement('button'); b.type='button'; b.className='opt';
+        b.innerHTML='<span class="k"></span><span></span>';
+        b.children[0].textContent='ABCD'[k]; b.children[1].textContent=o;
+        b.setAttribute('aria-label','Option '+'ABCD'[k]+' (key '+(k+1)+'): '+o);
+        b.addEventListener('click',function(){answer(k);});
+        box.appendChild(b);
+      });
+      $('fb').hidden=true; $('next').hidden=true; cur.done=false;
+      $('stem').focus({preventScroll:true});
+      window.scrollTo({top:qv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function answer(k){
+      if(cur.done) return; cur.done=true;
+      var q=cur.list[cur.i], ok=k===q.answer;
+      cur.answers.push({q:q,chosen:k,ok:ok});
+      var bs=$('opts').children;
+      for(var j=0;j<bs.length;j++){ bs[j].disabled=true; if(j===q.answer) bs[j].classList.add('right'); else if(j===k) bs[j].classList.add('wrong'); }
+      var fb=$('fb'); fb.innerHTML='<div class="verdict"></div><p style="margin:0"></p><p class="src">Section: <a></a></p>';
+      fb.children[0].className='verdict '+(ok?'ok':'no');
+      fb.children[0].textContent=ok?'Correct':'Not quite: the answer is '+'ABCD'[q.answer];
+      fb.children[1].textContent=q.explanation;
+      var a=fb.querySelector('a'); a.href=PAGE+'#'+q.anchor; a.textContent=q.label;
+      fb.hidden=false;
+      var nx=$('next'); nx.hidden=false; nx.textContent=cur.i+1<cur.list.length?'Next question':'See results'; nx.focus({preventScroll:true});
+    }
+    function next(){ if(!cur||!cur.done) return; cur.i++; if(cur.i<cur.list.length) show(); else results(); }
+    function results(){
+      qv.hidden=true; rv.hidden=false;
+      var total=cur.answers.length, score=cur.answers.filter(function(a){return a.ok;}).length;
+      $('rtitle').textContent=cur.set.name+': '+score+' / '+total;
+      var sc=$('scores'); sc.innerHTML='';
+      function tile(label,s,t){ var d=document.createElement('div'); d.className='score'; d.innerHTML='<div class="n"></div><div class="l"></div>'; d.children[0].textContent=s+' / '+t; d.children[1].textContent=label; sc.appendChild(d); }
+      tile('Total',score,total);
+      LAYERS.forEach(function(L){ var xs=cur.answers.filter(function(a){return a.q.layer===L;}); if(xs.length) tile(L,xs.filter(function(a){return a.ok;}).length,xs.length); });
+      var best=loadBest(), prev=best[cur.set.id];
+      if(total===cur.list.length && (!prev || score>prev.score)){ best[cur.set.id]={score:score,total:total}; saveBest(best); }
+      var miss=cur.answers.filter(function(a){return !a.ok;}), w=$('missedwrap'); w.innerHTML='';
+      var h=document.createElement('h4'); h.textContent=miss.length?'Review the questions you missed':'Nothing missed in this set'; w.appendChild(h);
+      if(miss.length){
+        var ul=document.createElement('ul'); ul.className='missed';
+        miss.forEach(function(a){
+          var li=document.createElement('li');
+          li.innerHTML='<div class="ms"></div><div></div><div></div><div class="note"></div>';
+          li.children[0].textContent=a.q.id+' · '+a.q.layer+' · '+a.q.stem;
+          li.children[1].textContent='Your answer: '+'ABCD'[a.chosen]+'. '+a.q.options[a.chosen];
+          li.children[2].textContent='Correct: '+'ABCD'[a.q.answer]+'. '+a.q.options[a.q.answer]+' — '+a.q.explanation;
+          var s=li.children[3]; s.textContent='Section: '; var l=document.createElement('a'); l.href=PAGE+'#'+a.q.anchor; l.textContent=a.q.label; s.appendChild(l);
+          ul.appendChild(li);
+        });
+        w.appendChild(ul);
+      }
+      window.scrollTo({top:rv.getBoundingClientRect().top+window.scrollY-110});
+    }
+    function home(){ cur=null; qv.hidden=true; rv.hidden=true; startv.hidden=false; renderSets(); }
+    $('next').addEventListener('click',next);
+    $('again').addEventListener('click',home);
+    $('quit').addEventListener('click',function(){ if(cur&&cur.answers.length) results(); else home(); });
+    document.addEventListener('keydown',function(e){
+      if(qv.hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if(e.key>='1'&&e.key<='4'&&!cur.done){ e.preventDefault(); answer(+e.key-1); }
+      else if(e.key==='Enter'&&cur.done){ e.preventDefault(); next(); }
+    });
+    renderSets();
+    var bar=$('progress');
+    window.addEventListener('scroll',function(){var h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100).toFixed(2)+'%';},{passive:true});
+  });
+})();
+</script>
+</body>
+</html>
