@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<readings xmlns="urn:rvw:readings:1">
+  <reading account="40012345" source="customer">
+    <meter>RV2310456</meter>
+    <litres>481345</litres>
+    <readAt>2026-12-01T08:05:00Z</readAt>
+  </reading>
+  <reading account="40012346" source="smart">
+    <meter>RV22000001</meter>
+    <litres>118200.5</litres>
+    <readAt>2026-12-01T09:00:00Z</readAt>
+  </reading>
+</readings>

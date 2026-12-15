@@ -1,0 +1,59 @@
+$ python -m rvw_tools.convert readings.csv --to json
+[
+  {
+    "account_number": "40012345",
+    "meter_serial": "RV23104567",
+    "register_litres": 481345,
+    "read_at": "2026-12-01T08:05:00Z",
+    "source": "customer"
+  },
+  {
+    "account_number": "40012346",
+    "meter_serial": "RV22000001",
+    "register_litres": 118200,
+    "read_at": "2026-12-01T09:00:00Z",
+    "source": "smart"
+  },
+  {
+    "account_number": "40012350",
+    "meter_serial": "RV22000006",
+    "register_litres": 8800,
+    "read_at": "2026-12-01T10:30:00Z",
+    "source": "engineer"
+  }
+]
+$ python -m rvw_tools.convert readings.csv --to yaml
+- account_number: '40012345'
+  meter_serial: RV23104567
+  register_litres: 481345
+  read_at: '2026-12-01T08:05:00Z'
+  source: customer
+- account_number: '40012346'
+  meter_serial: RV22000001
+  register_litres: 118200
+  read_at: '2026-12-01T09:00:00Z'
+  source: smart
+- account_number: '40012350'
+  meter_serial: RV22000006
+  register_litres: 8800
+  read_at: '2026-12-01T10:30:00Z'
+  source: engineer
+$ python -m rvw_tools.convert readings.csv --to xml > out.xml && cat out.xml
+<?xml version='1.0' encoding='utf-8'?>
+<readings xmlns="urn:rvw:readings:1">
+  <reading account="40012345" source="customer">
+    <meter>RV23104567</meter>
+    <litres>481345</litres>
+    <readAt>2026-12-01T08:05:00Z</readAt>
+  </reading>
+  <reading account="40012346" source="smart">
+    <meter>RV22000001</meter>
+    <litres>118200</litres>
+    <readAt>2026-12-01T09:00:00Z</readAt>
+  </reading>
+  <reading account="40012350" source="engineer">
+    <meter>RV22000006</meter>
+    <litres>8800</litres>
+    <readAt>2026-12-01T10:30:00Z</readAt>
+  </reading>
+</readings>

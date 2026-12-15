@@ -1,0 +1,7 @@
+$ cat secret.txt
+rvw-integration-db-password=Example-Not-Real-42
+$ python xml_xxe.py
+lxml, entities on : 'rvw-integration-db-password=Example-Not-Real-42\n'
+lxml, default     : XMLSyntaxError - Entity 'leak' not defined, line 3, column 23 (<string>, line 3)
+ElementTree       : ParseError - undefined entity &leak;: line 3, column 16
+defusedxml        : EntitiesForbidden - EntitiesForbidden(name='leak', system_id='file:///work/secret.txt', public_id=None)

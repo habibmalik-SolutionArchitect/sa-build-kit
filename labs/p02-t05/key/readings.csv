@@ -1,0 +1,4 @@
+account_number,meter_serial,register_litres,read_at,source
+40012345,RV23104567,481345,2026-12-01T08:05:00Z,customer
+40012346,RV22000001,118200,2026-12-01T09:00:00Z,smart
+40012350,RV22000006,8800,2026-12-01T10:30:00Z,engineer

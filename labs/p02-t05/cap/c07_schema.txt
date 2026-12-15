@@ -1,0 +1,9 @@
+$ python schemas.py
+JSON  account_number   40012345 is not of type 'string'
+JSON  meter_serial     'rv22000003' does not match '^RV[0-9]{8}$'
+JSON  read_at          '2026-11-01 09:20' does not match 'Z$'
+JSON  register_litres  72000.5 is not of type 'integer'
+JSON  source           'guess' is not one of ['customer', 'smart', 'engineer', 'estimated']
+XML   valid: False
+XML   line 4: Element '{urn:rvw:readings:1}meter': [facet 'pattern'] The value 'RV2310456' is not accepted by the pattern 'RV[0-9]{8}'.
+XML   line 10: Element '{urn:rvw:readings:1}litres': '118200.5' is not a valid value of the atomic type 'xs:nonNegativeInteger'.

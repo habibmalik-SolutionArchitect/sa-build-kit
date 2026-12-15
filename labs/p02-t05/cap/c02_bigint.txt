@@ -1,0 +1,6 @@
+$ cat big.json
+{"reading_id": 9007199254740993}
+$ node -e 'const d = JSON.parse(require("fs").readFileSync("big.json")); console.log(process.version, d.reading_id, Number.MAX_SAFE_INTEGER)'
+v26.15.0 9007199254740992 9007199254740991
+$ python3 -c "import json; print(json.load(open(\"big.json\"))[\"reading_id\"])"
+9007199254740993

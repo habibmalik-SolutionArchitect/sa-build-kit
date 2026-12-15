@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RVW meter reading",
+  "type": "object",
+  "required": ["account_number", "meter_serial", "register_litres", "read_at"],
+  "properties": {
+    "account_number": {"type": "string", "pattern": "^4[0-9]{7}$"},
+    "meter_serial": {"type": "string", "pattern": "^RV[0-9]{8}$"},
+    "register_litres": {"type": "integer", "minimum": 0, "maximum": 99999999},
+    "read_at": {"type": "string", "pattern": "Z$"},
+    "source": {"enum": ["customer", "smart", "engineer", "estimated"]}
+  },
+  "additionalProperties": false
+}

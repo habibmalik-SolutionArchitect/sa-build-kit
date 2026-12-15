@@ -1,0 +1,9 @@
+defaults: &meter_defaults
+  read_interval_days: 30
+  unit: litres
+RV23104567:
+  <<: *meter_defaults
+  site: 12 Mill Lane
+RV22000001:
+  <<: *meter_defaults
+  read_interval_days: 1

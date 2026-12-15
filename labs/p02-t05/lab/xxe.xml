@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE reading [ <!ENTITY leak SYSTEM "file:///work/secret.txt"> ]>
+<reading><meter>&leak;</meter></reading>

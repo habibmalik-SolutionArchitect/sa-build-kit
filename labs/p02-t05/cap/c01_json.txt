@@ -1,0 +1,10 @@
+$ python json_traps.py
+parsed      : {'account_number': '40012345', 'register_litres': 472345, 'charge': 27.74, 'reading_id': 9007199254740993}
+types       : {'account_number': 'str', 'register_litres': 'int', 'charge': 'float', 'reading_id': 'int'}
+Decimal     : Decimal('27.74')
+text default: {"unit": "m\u00b3"}
+text UTF-8  : {"unit": "m³"}
+NaN         : {"flow": NaN}
+strict NaN  : Out of range float values are not JSON compliant: nan
+datetime    : Object of type datetime is not JSON serializable
+as ISO text : {"read_at": "2026-12-01T08:05:00Z"}

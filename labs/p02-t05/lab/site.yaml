@@ -1,0 +1,7 @@
+site: Ribble Vale treatment works
+country: NO
+standby_pump: off
+telemetry: yes
+firmware: 3.10
+file_mode: 0755
+commissioned: 2026-12-01

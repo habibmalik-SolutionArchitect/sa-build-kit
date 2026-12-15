@@ -1,0 +1,12 @@
+$ wc -c readings50k.csv readings50k.json readings50k.yaml readings50k.xml
+ 2850059 readings50k.csv
+ 8600003 readings50k.json
+ 6750000 readings50k.yaml
+ 8100089 readings50k.xml
+26300151 total
+$ gzip -9 -k readings50k.csv readings50k.json readings50k.yaml readings50k.xml && wc -c readings50k.*.gz
+ 370664 readings50k.csv.gz
+ 425326 readings50k.json.gz
+ 427197 readings50k.xml.gz
+ 420931 readings50k.yaml.gz
+1644118 total

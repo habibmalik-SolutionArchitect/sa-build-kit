@@ -1667,3 +1667,67 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
 - **Checks:** keyboard-only full runs at 1440 px, at 390 px and with storage blocked. All 186 were answered with no script errors and no horizontal scroll. Every feedback link pointed at the P02-T04 page (30 distinct anchors). Alternating answers scored 93 / 186. `PAGE` and `KEY` name this topic (`sa-qb-p02-t04`).
 - **Closes** the open item in the entry "P02-T04 topic page" of the same date: the page's question-bank link now has its target.
 - **Register:** no change.
+
+## 2026-12-15 · P02-T05 topic page · `p02-t05-data-formats.html`
+
+- **Template and length:** template v1.3-SA, phase hue 262. Sections 01–12, ending at Common misconceptions; no build footer. 4,305 prose words (`tools/wordcount.py`; first full draft 3,318, then 4,085, then extended). Hero estimate ≈ 3 h. Prerequisites P02-T04, P01-T02 and P01-T12. Next topic P02-T06.
+- **Scope (build plan §6, all items):**
+  - JSON: types, number precision (2^53 in JavaScript), NaN, dates as strings, the `json` module, `parse_float=Decimal`, JSON Lines.
+  - YAML: indentation, the Norway problem in YAML 1.1 against 1.2, `3.10` and `0755`, anchors and merge keys, block strings, `safe_load` against `unsafe_load`.
+  - XML: elements, attributes, namespaces, well-formed against valid, XPath basics; XXE with `defusedxml`, and parser limits.
+  - CSV: RFC 4180 quoting, embedded line breaks, delimiters, the `csv` module, Excel's automatic conversions, CSV injection.
+  - Schemas at concept level (JSON Schema 2020-12, XSD), and schema change.
+  - Converting between the four; other formats (TOML, JSON Lines, Parquet, Avro, Protocol Buffers, fixed width).
+- **Not repeated:** UTF-8, BOM and line endings, and Base64, which are referred to P01-T02.
+- **Defer:** data modelling and schemas in depth (P03), message formats and contracts (P09).
+- **Sections:**
+  - Worked examples: an eight-decision file specification for the billing partner; diagnosing a broken partner feed (2,031 of 50,000 account numbers in scientific notation after a spreadsheet resave; illustrative); choosing a format for three flows.
+  - Decision: from capture c09, 50,000 readings are 2.85 MB as CSV and 8.60 MB as JSON; gzip makes them 371 KB and 425 KB (+15%), a difference of about 54 KB a day.
+  - Failure cards: YAML booleans (`f-norway`); identifiers rounded in JavaScript (`f-precision`); zeros lost in a spreadsheet resave (`f-zeros`); ambiguous day/month dates (`f-dates`).
+  - Anti-patterns: hand parsing; the sample file as the specification; one format for everything.
+  - Scenarios: retail (barcodes converted by a spreadsheet); financial services (a credit union's payment-file namespace change, so the reconciliation found nothing); public sector (a NaN in a JSON feed blanked a dashboard).
+  - Five misconceptions. One diagram: from bytes to a trusted record, with each stage's typical failure.
+- **Distinct from P01, P02-T01 to P02-T04:** checked against P01-T02's cards (mojibake, length, CRLF, text mode, BOM, overflow) and its "It's just a CSV" anti-pattern (encoding), and against P02-T04's `f-naive` (time zones; this page's `f-dates` is about format order). The financial-services scenario was first written as a building society, like P02-T03's, and was changed to a credit union.
+- **Lab (15 Dec 2026):**
+  - `python:3.15-slim` (Python 3.15.3) as uid 1001, with a venv from a pinned `requirements.txt`: PyYAML 6.0.5, ruamel.yaml 0.19.1, lxml 6.2.1, defusedxml 0.7.1 and jsonschema 4.26.0 (which brought attrs, jsonschema-specifications, referencing and rpds-py). `node:26-slim` (v26.15.0) for one capture. Docker Engine 29.10.1.
+  - Sandbox detail: `dockerd` stopped when the start script's shell ended in this session. It was restarted with `setsid nohup dockerd`, so it survives between commands; `tools/start_docker.sh` may need the same change.
+- **Captures** (real, `labs/p02-t05/cap/`):
+  - c00: installed packages. c01: JSON types, Decimal, `ensure_ascii`, NaN, datetime.
+  - c02: 9007199254740993 read as …992 by Node.js and exactly by Python.
+  - c03: one YAML file through PyYAML and ruamel.yaml (NO, off, yes, 3.10, 0755, a date), an anchor and merge, and `safe_load` refusing what `unsafe_load` runs.
+  - c04: a namespace miss and fix, and XPath.
+  - c05: XXE against lxml with entities on (file read), lxml default and ElementTree (both fail), and defusedxml (`EntitiesForbidden`).
+  - c06: CSV split by hand against the `csv` module; a 10-digit padded identifier through `int`; `csv.writer` quoting.
+  - c07: JSON Schema and XSD errors.
+  - c08: the project's expected output (reference solution).
+  - c09: sizes of 50,000 readings (data-model pattern), raw and gzip -9.
+- **Fixes during capture:**
+  - The YAML table's columns were widened.
+  - lxml's default refusal printed a traceback; it is now caught and shown as one line.
+  - c09 first showed `ls -l` while printing through `awk`; it was replaced by `wc -c`, so the command shown is the command run.
+  - c02's Python half was first appended by an ad hoc command; it is now `capture_bigint_py.sh`.
+  - The YAML sample's "WTW" was written out in full and the captures were re-run.
+- **Project:** a converter in `rvw-tools` (`--to json|yaml|xml`), 60 minutes, £0 (the build plan sets no time). The expected output is a real run of a reference solution kept in `labs/p02-t05/key/`. Its JSON and YAML outputs load back equal, all three records pass the JSON Schema, and its XML passes the XSD.
+- **Sources checked 15 Dec 2026:**
+  - PyPI for the five libraries;
+  - json-schema.org (2020-12 current) and the IETF datatracker (draft-ietf-jsonschema-json-schema, -04 in October 2026);
+  - Microsoft Support on Excel's automatic data conversions and on keeping leading zeros and large numbers;
+  - the YAML 1.2.2 specification.
+- **Checks:**
+  - First-use sweep in reading order. Fixed: the hero chips (JSON, YAML, XML, CSV and XSD spelled out), RFC and IETF, ASCII, BOM, LF, OpenAPI, SOAP, gRPC, Kubernetes, penetration test, regular expression and gzip; the diagram's "mojibake" became "garbled text".
+  - A compliance sentence first said the government's data standards include ISO 8601. The register row does not record that, so the sentence now refers only to the Data Standards Catalogue.
+  - Headless Chromium at 1440 px and 390 px: no script errors (fonts request only), no horizontal scroll, no duplicate ids, all anchors and sub-navigation ids resolve, no SVG overflow. The diagram was inspected.
+  - 10 marker tables, 0 mismatches. The page rebuilds byte for byte from `labs/p02-t05/` (SHA-256 `5220ab87…`).
+- **Open:** the question-bank link has no target until the bank is built in the next step. Build plan §8 step 4 asks for an independent review of P02-T01 to T05 after T05; not started, pending the learner's go-ahead.
+
+## 2026-12-15 · Register rows for P02-T05 · `volatile_facts.html`
+
+- **Applied by** `labs/p02-t05/register/apply_register.py`.
+- **Updated:**
+  - Python, Docker, GDS API technical and data standards, and Azure inter-region data transfer prices: Used in + P02-T05.
+  - Node.js release lines: `node:26-slim` ran v26.15.0 (Used in + P02-T05).
+- **New rows:**
+  - In Products and specifications: JSON Schema version; YAML specification and Python parsers; XML parser defaults and defusedxml; Excel automatic data conversion.
+  - In Lab and set-up tooling: Data-format lab tools and behaviour.
+- **Header:** 188 → 193 verified, 1 assumption, 12 to verify (206 rows).
+- **Check:** headless Chromium at 1440 px and 390 px: no script errors, no horizontal scroll, no duplicate ids, every anchor resolves.

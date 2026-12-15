@@ -1,0 +1,7 @@
+$ python xml_ns.py
+root tag              : {urn:rvw:readings:1}readings
+findall('reading')    : []
+findall('r:reading')  : 2 elements
+   40012345 RV23104567 481345
+   40012346 RV22000001 118200
+XPath smart litres    : ['118200']

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="urn:rvw:readings:1" xmlns="urn:rvw:readings:1"
+           elementFormDefault="qualified">
+  <xs:element name="readings">
+    <xs:complexType><xs:sequence>
+      <xs:element name="reading" maxOccurs="unbounded">
+        <xs:complexType>
+          <xs:sequence>
+            <xs:element name="meter"><xs:simpleType><xs:restriction base="xs:string">
+              <xs:pattern value="RV[0-9]{8}"/></xs:restriction></xs:simpleType></xs:element>
+            <xs:element name="litres" type="xs:nonNegativeInteger"/>
+            <xs:element name="readAt" type="xs:dateTime"/>
+          </xs:sequence>
+          <xs:attribute name="account" use="required"/>
+          <xs:attribute name="source"/>
+        </xs:complexType>
+      </xs:element>
+    </xs:sequence></xs:complexType>
+  </xs:element>
+</xs:schema>
