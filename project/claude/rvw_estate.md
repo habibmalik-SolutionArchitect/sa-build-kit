@@ -9,6 +9,7 @@ The facts about Ribble Vale Water (RVW) that later phases build on, taken from t
 - Sites: head office with the contact centre and the on-premises data centre; regional depots; water and wastewater treatment works with operational technology (OT).
 - Applications: SAP S/4HANA (finance, procurement, assets); an older SAP billing system due for replacement; Salesforce Service Cloud; legacy field-work scheduling on an on-premises Oracle database at 172.19.40.12 (nightly file transfers); Workday; ServiceNow; Microsoft 365. OT telemetry on a separate network, published read-only through a data historian in a DMZ (192.168.50.0/24).
 - Telemetry outstations report over a mobile operator's private network, addresses from 100.64.0.0/20.
+- Field engineers replace about 900 meters a month (P02-T03's worked example; P02-T02's pull request cites the same figure). A replaced meter has a new serial and its register starts again near 0 (`rvw_data_model.md` rule 1).
 
 ## Connectivity
 - Head office, depots and data centre on a provider-managed WAN.

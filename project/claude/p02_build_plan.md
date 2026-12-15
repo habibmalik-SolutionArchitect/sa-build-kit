@@ -7,6 +7,7 @@ Planning document for every P02 output, written 6 December 2026 against `sa_curr
 ## 1. Where things stand
 
 - **P01:** all 15 topic pages and question banks are built, reviewed and cross-checked (S16 cross-file check done 5 Dec). P01's other S3 outputs are built too (drill pack through capstone brief, runs 1–11c in the build log, 6 Dec 2026), so P02 can start (D1). Carry-overs from those runs: the Phase 01 critique threshold (at least 5 of 6 flaws, all criticals, at most one false alarm, 13 of 18) is not yet in the syllabus; the T01–T12 banks were not checked for the PAGE/KEY fault; T06's `c-plan` anchor is unconfirmed; the register needs a managed-disk price row. Three items are still unconfirmed: the procps-ng upstream version, the Welsh toolkit's priority, and the AWS WAF 2027 fees.
+- **Carry-overs as of 15 Dec 2026 (independent review of P02-T01 to T05):** closed: the PAGE/KEY check (all 15 P01 banks name their own page and key), T06's `c-plan` anchor (present; the cheat-sheet and reference links resolve), and the procps-ng upstream version (4.0.7, 12 August 2026, now in the register). Still open: the critique thresholds in the syllabus (P01: 5 of 6 …; P02: D10), to be added before `p02-critiques.html`; the managed-disk price row; the Welsh toolkit's priority; the AWS WAF 2027 fees.
 - **Links already pointing into P02:** the P01-T15 page and bank footers link to `p02-t01-programs-languages-and-runtimes.html`.
 
 ## 2. Phase facts
@@ -59,7 +60,7 @@ These keep eleven pages, five labs, three tickets and the critique consistent.
    - `reading_id`
    - `account_number`, with its format
    - `meter_serial`, with its format
-   - `reading_m3`: decimal, 3 places
+   - `register_litres`: integer litres, shown as m³ to 3 places (see `rvw_data_model.md`)
    - `read_at`: ISO 8601 UTC
    - `source`: customer, smart or estimated
    - `submitted_at`

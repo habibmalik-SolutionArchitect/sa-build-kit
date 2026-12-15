@@ -2009,3 +2009,46 @@ Bank:
 - Six questions added: Royce and the word, WIP control and the SLE in the definition of workflow, Little's law's conditions, P06-T04 for threat modelling, what makes an abuse case, and duration from throughput.
 
 Register date corrections for this topic (review m8) are made in the register pass.
+
+## 2026-12-15 · Correction: register, plan, data model, estate, meta descriptions and kit script, after the independent review · volatile_facts.html, claude/p02_build_plan.md, claude/rvw_data_model.md, claude/rvw_estate.md, project/p02/ (five topic pages), tools/start_docker.sh
+
+This entry closes the register and cross-file findings of `claude/p02_review_t01-t05.md`. The changes are made by `labs/p02-review/apply_register.py`, where each replacement must match once.
+
+Register (`volatile_facts.html`): 206 → 208 rows; 193 → 195 verified, 1 assumption, 12 to verify.
+- **New row "Oracle JDK licence terms"** (T01-C1): JDK 25 under NFTC to September 2028; JDK 21 from 21.0.13 and JDK 17 from 17.0.13 under the OTN licence. Checked today against Oracle's Java SE Licensing FAQ.
+- **New row "Python code-quality tools"** (T04-M8): Ruff 0.17.7 (lab image), mypy 2.4.1 (PyPI, 28 October 2026, checked today), setuptools 84.2.1.
+- **Git lab tools** (T02-C1): adds the 30-day `gc.reflogExpireUnreachable` window.
+- **Cyber Essentials** (T01-M2, T02-m10, T04-M8): the 14-day rule now states its CVSS and severity conditions, and says bespoke web-application components are out of scope. Used in adds P02-T02 and P02-T04.
+- **Used in, dates and flags** (X-M10, X-m14):
+  - D-series prices adds P02-T01.
+  - Official runtime images adds P02-T03, P02-T04 and P02-T05.
+  - Docker's Last checked "1 Dec 2026" → "15 Dec 2026".
+  - The two Docker network flags now read "recheck due": P02 runs on 29.10.1 but did not exercise them.
+- **YAML** (T05-C3, T05-m2): "(any case)" → "(lower, Title or UPPER case; PyYAML does not treat y/n as booleans …)". Adds `yaml.load`'s required Loader, and ruamel.yaml writing `NO` unquoted.
+- **XML** (T05-m15): adds lxml 5.0's parser default and 6.1.0 for `iterparse` (CVE-2026-41066, 22 April 2026), with sources.
+- **GOV.UK** (T03-m8): "14 July 2026: GDS announced" → "2 July 2026 (GDS blog; reported by Civil Service World 14 July)"; GDS blog source added.
+- **SAFe** (T03-m8): "released 23 June 2026" → "unveiled 16 June 2026 (blog 23 June)".
+- **Python** (T04-M8): "3.14 in bugfix" → "3.14 in bugfix, supported to October 2030".
+- **pip** (T04-M8, T04-m1): `pylock.toml` history corrected (`pip lock` in 25.1, April 2025; installing in 26.1, April 2026). pip 26.3's PyPI provenance attestations noted.
+- **Lab tools in the Ubuntu 26.04 archive** (X-m17): "procps-ng 4.0.4 (4.0.6)" → "(4.0.7, 12 August 2026, checked 15 Dec 2026)".
+
+Plan, data model and estate:
+- `claude/p02_build_plan.md` §1 records the carry-overs as of today. Closed: PAGE/KEY, T06 `c-plan` and procps-ng. Open: the critique thresholds in the syllabus, the managed-disk price row, the Welsh toolkit priority and the AWS WAF 2027 fees. §5.1 "`reading_m3`: decimal, 3 places" → "`register_litres`: integer litres, shown as m³ to 3 places" (X-m15).
+- `claude/rvw_data_model.md` sample-data section (X-m4) notes three things: pages may use later-dated samples, 40012345 pairs with RV23104567, and large size-test files may use synthetic serials.
+- `claude/rvw_estate.md` adds "about 900 meter replacements a month" (X-m1).
+
+Pages (X-m6): the five P02 meta descriptions change from "Solution Architecture · P02-T0n … · Phase 02 Software Engineering for Architects · Working tier" to "Solution Architecture · Topic page · P02-T0n … · template v1.3-SA", which matches P01 and the template. Nothing else changed: each page differs from today's corrected build only in that line, and word counts are unchanged. New SHA-256s:
+- P02-T01: `39605c27b5e941653974a7d6937390f80e436c642a7505b3eb8bff4a5144e8aa`
+- P02-T02: `1f5c9b51ed98a1bc3cc75b3633f94096ada53914abff8cd1a967ec3a22ee5b51`
+- P02-T03: `67f83656a1319d8d96ab071be89aab8a5b4f0ef52292806ceff635e7a3e6fc49`
+- P02-T04: `6a0984d32cd8da510e5704255a26b560e82955eed681e388fc4ae49f30207ac2`
+- P02-T05: `7ecaae6364340dca30f686d0a273a351b4e4b65b6af37ec576fe940e1780f876`
+
+These supersede the page hashes in today's five correction entries. The banks are unchanged.
+
+Kit (X-m9): `tools/start_docker.sh` now starts `dockerd` with `setsid nohup … < /dev/null &` and `disown`, which closes the open item from the T05 page entry. T01's and T02's `page.py` were corrected in their own entries.
+
+Left as they are, by decision or for later:
+- RVW-203's overlap with the T02 and T04 reviews is deferred to the phase outputs (the learner's decision, 15 Dec 2026).
+- The cross-file judgement calls are recorded for the phase outputs: break-fix candidates that now duplicate page cards, the `RVWT-` backlog prefix, ADR numbering, the hero-chip hue and the bank layer mix.
+- GitHub pull request 3 in `rvw-tools` stays open.

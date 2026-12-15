@@ -9,7 +9,9 @@ if docker info >/dev/null 2>&1; then
 fi
 
 if ! pgrep -x dockerd >/dev/null; then
-  nohup dockerd >/tmp/dockerd.log 2>&1 &
+  # setsid and disown keep dockerd running after this script's shell exits (needed in the build sandbox).
+  setsid nohup dockerd >/tmp/dockerd.log 2>&1 < /dev/null &
+  disown || true
 fi
 
 for _ in $(seq 1 30); do
