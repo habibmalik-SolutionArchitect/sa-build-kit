@@ -1969,3 +1969,43 @@ Bank:
 - M6: Q132 key "Remove it from scope" → "Remove it from in-scope devices"; distractor "Isolate it on its own network" → "Keep it, if a support contract is planned".
 - Duplicate points: Q145 now tests what Python lacks (a build step and a type check). Q146 now tests that input must be validated at run time.
 - Nine questions added: Oracle JDK 25's free period, JDK 21.0.13, requirements.txt without hashes, `pylock.toml`, workstation GC on one CPU, ReadyToRun at publish time, bespoke code outside Cyber Essentials, the 25% CPU sign, and the ADR's 1-CPU figure.
+
+## 2026-12-15 · Correction: P02-T03 page and bank, after the independent review · project/p02/p02-t03-delivery-lifecycles-and-agile-working.html, project/p02/p02-t03-delivery-lifecycles-and-agile-working-questions.html
+
+The fixes for every P02-T03 finding in `claude/p02_review_t01-t05.md` are applied. T03-C1 is treated as major, as the learner decided on 15 December. The page was rebuilt from `labs/p02-t03/`; capture c01 is unchanged. Its SHA-256 is now `33597cd5547f6c914faca9ae7fd04bbe8713e674785ed1a3ba77be948638b77a`, with 5,048 prose words; the old SHA-256 began `c09ef253`. The bank's SHA-256 is now `51c42e70aba324c15e49797da4a938da4cd1109aaab66d9b9fffd73c022984e2`: 181 questions (Recall 151, Applied 19, Judgement 11). Three overlapping questions were dropped and six added, so the count moves from 178 to 181. Seed 2026121503; positions A–D 46/45/45/45; no correct option longer than the longest distractor by more than 3 characters; the keyboard run passes at 1440 px, at 390 px, and with storage blocked.
+
+Corrections to the log entry "P02-T03 topic page":
+- Scope line "(Royce, 1970)" → "(usually traced to Royce, 1970, whose paper never uses the word "waterfall")".
+- Defer list "threat modelling (P04)" → "threat modelling (P06-T04)".
+
+Page:
+- C1: "The name comes from a 1970 paper by Winston Royce, which, often forgotten, described the pure sequence as risky" → "The model is usually traced to a 1970 paper by Winston Royce, which never uses the word "waterfall" (the name came later) and, often forgotten, described the pure sequence as risky".
+- M1: definition of workflow "the states between, and the policies for moving between them" → "the states between, how WIP will be controlled, the policies for moving between states, and a service level expectation". "A team can also publish a service level expectation" → "The definition of workflow also includes a service level expectation".
+- M2: §09 "Given a reading 100 times the previous one, Then it is held for review" → "Given I am signed in as the customer for account 40012345, When I submit a reading for a meter that is not on my account, Then it is refused and the attempt is logged".
+- M3: "(working out how it could be attacked, P04)" → "(…, P06-T04)".
+- M4: §01 Estimation adds "when a size falls between two numbers, teams usually pick the larger, because the uncertainty is the reason it does not fit".
+- M5: misconception 2 reality "… Converting them to hours, or comparing teams by them, turns them into a target and inflates them." → "… a 5 for one person may take a day and for another a week, and an uncertain 3 may take longer than a well-understood 5. Duration comes from the team's throughput, not from the points."
+- m1: "Two days of the spike" → "Three days of the spike".
+- m2: Little's law adds "(met in P01-T01 for disk queues)". Judgement call: the practical conditions were added, with the lab's 48 arrivals against 50 departures and WIP 27 → 24.
+- m3: point 9 "that" → "which".
+- m4: timebox sentence → "the planning, review and retrospective timeboxes are usually shorter for shorter sprints".
+- m5: c01 marker 2 adds "(50 ÷ 8 = 6.25 exactly; Python prints it as 6.2)".
+- m9: the SAFe column says "then iterations (SAFe's word for sprints)" and "within teams' iterations".
+- m10:
+  - "the new meter's first readings are rejected as impossibly low" → "a new meter's first reading can be rejected as impossibly low and sent to manual review".
+  - Story 2 "As the billing system" → "As a billing officer".
+  - Product Goal and Product Management glossed.
+- Judgement calls taken:
+  - The anti-pattern "Framework first" moves from 30 people (60 person-days) to a 120-person group adopting the portfolio layer before its trains run well (240 person-days).
+  - Project step 4 points to the validation rules in `rvw_data_model.md`.
+  - Leak-alert scenario 2's When → "the old meter's last reading and the new meter's first are both on my account".
+  - The Scrum Guide paragraph says the 2025 Expansion Pack is not the official guide.
+
+Bank:
+- M4: Q83 "about twice as big, with more uncertainty" → "about two and a half times as big"; the key stays 8, and the explanation cites the new rule.
+- m6: Q21 distractor "Everyone except testers and designers" → "Only people with 'developer' in their job title". Q96 distractor "The path from development to production" → "The budget set aside for technical debt".
+- m7: Q114 (cycle time), Q138 (Kanban for varied requests) and Q178 (points to hours) dropped.
+- Q7 explanation adds that the paper never uses the word.
+- Six questions added: Royce and the word, WIP control and the SLE in the definition of workflow, Little's law's conditions, P06-T04 for threat modelling, what makes an abuse case, and duration from throughput.
+
+Register date corrections for this topic (review m8) are made in the register pass.

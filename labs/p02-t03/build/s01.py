@@ -9,7 +9,7 @@ A('''<h3 id="c-lifecycle">What a delivery lifecycle is</h3>
 ''')
 
 A('''<h3 id="c-waterfall">Waterfall and its gates</h3>
-<p>In a <dfn class="term">waterfall</dfn> lifecycle, the work runs in sequence: all the requirements are written and signed off, then the whole design, then the build, then testing, then release. Each step ends at a <dfn class="term">stage gate</dfn>, a formal review where a board accepts the step's documents before money is released for the next one. The name comes from a 1970 paper by Winston Royce, which, often forgotten, described the pure sequence as risky and recommended feedback between the steps.</p>
+<p>In a <dfn class="term">waterfall</dfn> lifecycle, the work runs in sequence: all the requirements are written and signed off, then the whole design, then the build, then testing, then release. Each step ends at a <dfn class="term">stage gate</dfn>, a formal review where a board accepts the step's documents before money is released for the next one. The model is usually traced to a 1970 paper by Winston Royce, which never uses the word "waterfall" (the name came later) and, often forgotten, described the pure sequence as risky and recommended feedback between the steps.</p>
 <p>Waterfall's strength is predictability on paper: scope, cost and dates are agreed early, which suits fixed-price contracts, work where a change is physically expensive (hardware, civil engineering, a treatment works' control system), and regulators who expect signed documents at each step. Its weakness is the feedback loop. Users see working software only near the end, so a misunderstanding in requirements is discovered after it has been designed, built and tested, when it costs most to fix. Many organisations, including RVW's capital programme, still govern spending with gates even when the teams inside work iteratively; that mix is common, and Section 07 shows how it goes wrong.</p>
 ''')
 
@@ -19,18 +19,18 @@ A('''<h3 id="c-agile">Agile: values before methods</h3>
 ''')
 
 A('''<h3 id="c-scrum">Scrum: a framework of fixed-length sprints</h3>
-<p><dfn class="term">Scrum</dfn> is a lightweight framework defined by the Scrum Guide, written by Ken Schwaber and Jeff Sutherland. The current official version is still the one published in November 2020. Work happens in <dfn class="term">sprints</dfn>: fixed-length periods of one month or less, usually two weeks, each producing at least one usable <em>increment</em>. A Scrum team is small, typically ten people or fewer, and holds three accountabilities:</p>
+<p><dfn class="term">Scrum</dfn> is a lightweight framework defined by the Scrum Guide, written by Ken Schwaber and Jeff Sutherland. The current official version is still the one published in November 2020; community additions such as the 2025 Scrum Guide Expansion Pack are not the official guide. Work happens in <dfn class="term">sprints</dfn>: fixed-length periods of one month or less, usually two weeks, each producing at least one usable <em>increment</em>. A Scrum team is small, typically ten people or fewer, and holds three accountabilities:</p>
 <ul>
 <li>the <strong>Product Owner</strong> maximises the value of the product, and owns and orders the Product Backlog;</li>
 <li>the <strong>Developers</strong> (everyone who builds the increment, whatever their specialism) plan the sprint and are accountable for its quality;</li>
 <li>the <strong>Scrum Master</strong> makes Scrum work: coaching the team and the organisation, and removing obstacles. A Scrum Master is not the team's manager.</li>
 </ul>
-<p>Five events give the rhythm, each with a maximum length (a <em>timebox</em>) for a one-month sprint, shorter for shorter sprints. The <strong>Sprint</strong> contains the others. <strong>Sprint Planning</strong> (up to 8 hours) sets a <em>Sprint Goal</em> and selects the work. The <strong>Daily Scrum</strong> (15 minutes) is the Developers' daily re-plan towards the goal, not a status report to a manager. The <strong>Sprint Review</strong> (up to 4 hours) shows the increment to stakeholders and adapts the backlog. The <strong>Sprint Retrospective</strong> (up to 3 hours) improves how the team works.</p>
-<p>Three artefacts each carry a commitment. The <strong>Product Backlog</strong>, the ordered list of everything the product might need, commits to a <em>Product Goal</em>. The <strong>Sprint Backlog</strong>, the selected items and the plan for them, commits to the Sprint Goal. The <strong>Increment</strong> commits to the <em>Definition of Done</em> (below). Anything not in the guide, such as story points, user stories or a sprint board, is a practice teams add, not part of Scrum.</p>
+<p>Five events give the rhythm, each with a maximum length (a <em>timebox</em>) for a one-month sprint; the planning, review and retrospective timeboxes are usually shorter for shorter sprints. The <strong>Sprint</strong> contains the others. <strong>Sprint Planning</strong> (up to 8 hours) sets a <em>Sprint Goal</em> and selects the work. The <strong>Daily Scrum</strong> (15 minutes) is the Developers' daily re-plan towards the goal, not a status report to a manager. The <strong>Sprint Review</strong> (up to 4 hours) shows the increment to stakeholders and adapts the backlog. The <strong>Sprint Retrospective</strong> (up to 3 hours) improves how the team works.</p>
+<p>Three artefacts each carry a commitment. The <strong>Product Backlog</strong>, the ordered list of everything the product might need, commits to a <em>Product Goal</em> (the long-term objective the backlog works towards). The <strong>Sprint Backlog</strong>, the selected items and the plan for them, commits to the Sprint Goal. The <strong>Increment</strong> commits to the <em>Definition of Done</em> (below). Anything not in the guide, such as story points, user stories or a sprint board, is a practice teams add, not part of Scrum.</p>
 ''')
 
 A('''<h3 id="c-kanban">Kanban: managing the flow of work</h3>
-<p><dfn class="term">Kanban</dfn> (Japanese for "signboard"; it began in Toyota's factories) takes a different route. There are no sprints and no fixed roles; the team makes its work visible and manages how it flows. The Kanban Guide (May 2025) defines three practices: defining and visualising the workflow, usually as a board with one column per state; actively managing the items in it; and improving the workflow. The team writes down its <em>definition of workflow</em>: what an item is, when it counts as started and finished, the states between, and the policies for moving between them.</p>
+<p><dfn class="term">Kanban</dfn> (Japanese for "signboard"; it began in Toyota's factories) takes a different route. There are no sprints and no fixed roles; the team makes its work visible and manages how it flows. The Kanban Guide (May 2025) defines three practices: defining and visualising the workflow, usually as a board with one column per state; actively managing the items in it; and improving the workflow. The team writes down its <em>definition of workflow</em>: what an item is, when it counts as started and finished, the states between, how WIP will be controlled, the policies for moving between states, and a service level expectation.</p>
 <p>The central control is a <dfn class="term">work-in-progress limit</dfn> (WIP limit): a maximum number of items allowed in a state at once. When "In progress" is full, nobody starts anything new; they help finish what is there. That feels slower and is faster, for a reason Little's law makes exact. The guide names four measures of flow:</p>
 <ul>
 <li><strong>WIP</strong>: the number of items started and not yet finished;</li>
@@ -38,7 +38,7 @@ A('''<h3 id="c-kanban">Kanban: managing the flow of work</h3>
 <li><strong>cycle time</strong>: the time from an item's start to its finish;</li>
 <li><strong>work item age</strong>: how long an unfinished item has been in progress, which warns early that an item is stuck.</li>
 </ul>
-<p>Teams also use <dfn class="term">lead time</dfn>, from the moment something is requested to its delivery, which includes time waiting in the backlog. Cycle time is what the team controls; lead time is what the person asking experiences. A team can also publish a <em>service level expectation</em> (SLE), such as "85% of items finish within 21 days", taken from its own history.</p>
+<p>Teams also use <dfn class="term">lead time</dfn>, from the moment something is requested to its delivery, which includes time waiting in the backlog. Cycle time is what the team controls; lead time is what the person asking experiences. The definition of workflow also includes a <em>service level expectation</em> (SLE), such as "85% of items finish within 21 days", taken from its own history.</p>
 <figure class="diagram" id="dg-board">
 <svg viewBox="0 0 960 300" role="img" aria-labelledby="dgb-t dgb-d"><title id="dgb-t">A Kanban board with work-in-progress limits</title><desc id="dgb-d">Four columns: Ready, In progress with a limit of 6, Review with a limit of 3, and Done. Cards sit in each column. Below, cycle time is measured from entering In progress to reaching Done, and lead time from the request entering Ready to reaching Done.</desc>
 <rect class="svg-box" x="20" y="20" width="215" height="190" rx="10"/><text class="svg-tb" x="36" y="46">Ready</text><text class="svg-tm" x="36" y="66">ordered, not started</text>
@@ -58,14 +58,14 @@ A('''<h3 id="c-kanban">Kanban: managing the flow of work</h3>
 ''')
 
 A('''<h3 id="c-little">Little's law: why limiting work in progress shortens delivery</h3>
-<p>In 1961 John Little proved a relationship that holds for any stable system, a queue at a bank as much as a team's board: <strong>average WIP = average throughput × average cycle time</strong>. Rearranged, <strong>cycle time = WIP ÷ throughput</strong>. A team cannot quickly change how many items it finishes a week, but it can decide how many it has open. Halve the WIP at the same throughput and each item, on average, finishes in half the time. Starting more work does not make anything faster; it makes everything slower.</p>
-<p>The law holds for averages over a period in which the system is roughly stable, so it is a check, not a forecast to the day. The capture below runs a short Python script, <code>flow.py</code>, over eight weeks of the RVW team's illustrative board export. It counts the open items on each day for WIP, the items finished for throughput, and measures the cycle time of each finished item directly; then compares the measured cycle time with Little's prediction.</p>
+<p>In 1961 John Little proved a relationship (met in P01-T01 for disk queues) that holds for any stable system, a queue at a bank as much as a team's board: <strong>average WIP = average throughput × average cycle time</strong>. Rearranged, <strong>cycle time = WIP ÷ throughput</strong>. A team cannot quickly change how many items it finishes a week, but it can decide how many it has open. Halve the WIP at the same throughput and each item, on average, finishes in half the time. Starting more work does not make anything faster; it makes everything slower.</p>
+<p>The law holds for averages over a period in which the system is roughly stable, so it is a check, not a forecast to the day. In practice that means items arrive at about the rate they leave, WIP is about the same at the start and end of the window, the same units are used throughout, and items that start eventually finish. The lab data meets them: 48 arrivals against 50 departures, and WIP of 27 at the start of the window and 24 at the end. The capture below runs a short Python script, <code>flow.py</code>, over eight weeks of the RVW team's illustrative board export. It counts the open items on each day for WIP, the items finished for throughput, and measures the cycle time of each finished item directly; then compares the measured cycle time with Little's prediction.</p>
 ''' + block('Flow measures from a board export · real capture, python:3.15-slim, 15 Dec 2026 (illustrative data)', 'shell',
             cap('c01_flow.txt', marks={'id,type,started,finished': 1, 'Throughput:': 2, 'Average WIP': 3, 'Average cycle time': 4,
                                        "Little's law": 5, '85th percentile': 6, 'RVW-371': 7})) + \
   mtable([
       (1, 'The export', 'One row per item: its type and the dates it entered "In progress" and "Done". An empty finish date means still in progress'),
-      (2, 'Throughput', '50 items finished in 8 weeks: about 6 a week'),
+      (2, 'Throughput', '50 items finished in 8 weeks: about 6 a week (50 ÷ 8 = 6.25 exactly; Python prints it as 6.2)'),
       (3, 'Average WIP', 'On an average day, 25 items were open: four times the weekly output'),
       (4, 'Measured cycle time', 'The finished items took 29 days on average, about four weeks'),
       (5, 'Little\'s law', '25.1 ÷ 6.2 = 4.0 weeks, close to the 4.2 measured. The small gap is the edge of the window: items started before it or still open after it'),
@@ -94,7 +94,7 @@ Scenario: a sustained jump triggers an alert
 
 Scenario: a new meter does not trigger an alert
   Given my meter was replaced yesterday
-  When its first reading is lower than the old meter's last
+  When the old meter's last reading and the new meter's first are both on my account
   Then no alert is sent''', marks={'Story:': 1, 'Given my average use': 2, 'When my readings show': 3, 'Then I am sent': 4, 'Scenario: a new meter': 5}, all_out=True)) + \
   mtable([
       (1, 'The story', 'Who, what and why. The "so that" is what lets the team judge alternatives'),
@@ -119,7 +119,7 @@ A('''<h3 id="c-ready-done">The definition of ready and the definition of done</h
 ''')
 
 A('''<h3 id="c-estimation">Estimation, and how it is abused</h3>
-<p>Teams estimate to decide how much to take on and to forecast when something might be ready. Many use <dfn class="term">story points</dfn>: a relative size, combining effort, complexity and uncertainty, compared against a reference story rather than measured in hours. The scale is usually a rough Fibonacci sequence (1, 2, 3, 5, 8, 13) because the gaps widen as uncertainty grows. In <em>planning poker</em>, each developer shows a number at once; the highest and lowest explain their reasoning, which surfaces misunderstandings, and that conversation is most of the value. A team's <dfn class="term">velocity</dfn> is the points it completes per sprint, used to judge how much to plan next.</p>
+<p>Teams estimate to decide how much to take on and to forecast when something might be ready. Many use <dfn class="term">story points</dfn>: a relative size, combining effort, complexity and uncertainty, compared against a reference story rather than measured in hours. The scale is usually a rough Fibonacci sequence (1, 2, 3, 5, 8, 13) because the gaps widen as uncertainty grows; when a size falls between two numbers, teams usually pick the larger, because the uncertainty is the reason it does not fit. In <em>planning poker</em>, each developer shows a number at once; the highest and lowest explain their reasoning, which surfaces misunderstandings, and that conversation is most of the value. A team's <dfn class="term">velocity</dfn> is the points it completes per sprint, used to judge how much to plan next.</p>
 <p>Points are only meaningful inside one team, compared against its own history. They are abused when they are compared between teams, used as a productivity target, or converted into hours for a contract: the team then, quite rationally, gives larger numbers, velocity rises and nothing more is delivered (<a href="#f-velocity">Section 06</a>). Some teams drop points altogether, split items to a similar small size, and forecast from throughput instead: if the team finishes about six items a week, 30 items take about five weeks, with the 85th percentile as the cautious figure.</p>
 ''')
 
@@ -147,7 +147,7 @@ A('''<h3 id="c-gds">Public sector: discovery, alpha, beta and live</h3>
 </svg>
 <figcaption>Each phase answers a different question. Assessments against the Service Standard sit at the transitions, not at the end.</figcaption>
 </figure>
-<p>Services are assessed against the 14-point <dfn class="term">Service Standard</dfn>. Points an architect owns or shares include point 7 (use agile ways of working), 9 (create a secure service that protects users' privacy), 11 (choose the right tools and technology), 12 (make new source code open), 13 (use and contribute to open standards, common components and patterns) and 14 (operate a reliable service). An assessment panel reviews the service at the end of alpha, before public beta, and before live; passing is a condition of spending approval for many services. In July 2026 GDS announced it would rework the standard into what it called a living system for the whole lifecycle, but it gave no date, and the 14 points remain in force (register). Devolved governments and many local authorities and arm's-length bodies use the same phases.</p>
+<p>Services are assessed against the 14-point <dfn class="term">Service Standard</dfn>. Points an architect owns or shares include point 7 (use agile ways of working), 9 (create a secure service which protects users' privacy), 11 (choose the right tools and technology), 12 (make new source code open), 13 (use and contribute to open standards, common components and patterns) and 14 (operate a reliable service). An assessment panel reviews the service at the end of alpha, before public beta, and before live; passing is a condition of spending approval for many services. In July 2026 GDS announced it would rework the standard into what it called a living system for the whole lifecycle, but it gave no date, and the 14 points remain in force (register). Devolved governments and many local authorities and arm's-length bodies use the same phases.</p>
 ''')
 
 A('''<h3 id="key-terms">Key terms</h3>
@@ -174,9 +174,9 @@ A('''<h3 id="key-terms">Key terms</h3>
 </ol>
 <h3 id="compare">Lifecycles compared</h3>
 ''' + table(['', 'Waterfall', 'Scrum', 'Kanban', 'SAFe'], [
-    ['Planning unit', 'The whole project, up front', 'The sprint (up to a month)', 'Each item, as capacity frees', 'The Planning Interval (8–12 weeks), then sprints'],
-    ['Change accepted', 'Through formal change control', 'Between sprints, through the backlog', 'At any time, for items not yet started', 'Between intervals; within teams' + "'" + ' sprints'],
-    ['Roles', 'Project manager, analysts, testers by phase', 'Product Owner, Scrum Master, Developers', 'None required', 'Team roles plus train roles: RTE, System Architect, Product Management'],
+    ['Planning unit', 'The whole project, up front', 'The sprint (up to a month)', 'Each item, as capacity frees', 'The Planning Interval (8–12 weeks), then iterations (SAFe\'s word for sprints)'],
+    ['Change accepted', 'Through formal change control', 'Between sprints, through the backlog', 'At any time, for items not yet started', 'Between intervals; within teams' + "'" + ' iterations'],
+    ['Roles', 'Project manager, analysts, testers by phase', 'Product Owner, Scrum Master, Developers', 'None required', 'Team roles plus train roles: RTE, System Architect, Product Management (who owns the train\'s backlog of features)'],
     ['Main measure', 'Milestones against the plan', 'Sprint Goal met; increments delivered', 'Cycle time, throughput, WIP, item age', 'PI objectives met'],
     ['Suits', 'Fixed scope, costly change, contract or regulator needs gates', 'A product team learning what users need', 'Flowing work: support, operations, platform teams', 'Many teams on one product with real dependencies'],
 ], cls='tw wide'))
