@@ -1,0 +1,20 @@
+$ python reading.py
+472.345
+$ python -c "import dis, reading; dis.dis(reading.to_m3)"
+472.345
+  1           RESUME                   0
+
+  2           LOAD_FAST_BORROW         0 (litres)
+              LOAD_CONST               0 (1000)
+              BINARY_OP                2 (//)
+              FORMAT_SIMPLE
+              LOAD_CONST               1 ('.')
+              LOAD_FAST_BORROW         0 (litres)
+              LOAD_CONST               0 (1000)
+              BINARY_OP                6 (%)
+              LOAD_CONST               2 ('03d')
+              FORMAT_WITH_SPEC
+              BUILD_STRING             3
+              RETURN_VALUE
+$ ls __pycache__
+reading.cpython-315.pyc

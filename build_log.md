@@ -1283,3 +1283,73 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
   - "m6: P04-T15 links to P03-T10" → "m6: P04-T15 names P03-T10" (prose IDs are not links).
   - ""After P16" → "After P17" (3 places)" → ""After P16" → "After P17" (3 places; a fourth, lower-case instance was missed and is fixed in the entry above)".
 - **Same entry:** small additions it did not itemise: RVW-1604's "consistent with RVW-1601 and RVW-1503", the P16 tender lab and the P16 whiteboard.
+
+## 2026-12-15 · P02-T01 topic page · `p02-t01-programs-languages-and-runtimes.html`
+
+- **Built as "content file only" at the learner's request.** The question bank and the register rows were not built (see "Register rows prepared, not applied" below).
+- **Template and length:** template v1.3-SA, phase hue 262. Sections 01–12, ending at Common misconceptions; no build footer. 5,187 prose words (`tools/wordcount.py`, Working range 4,000–6,000). Hero estimate ≈ 3 h. Prerequisites P01-T03 and P01-T04. Next topic P02-T02. The page's CSS and scripts come from the P01-T15 page.
+- **Scope:**
+  - source code, machine code, compilers and interpreters, AOT, bytecode, virtual machines, runtimes, JIT and warm-up;
+  - the four ecosystems: CPython and the GIL; Java, the JVM, JDK/JRE and Temurin; C#, .NET, IL, shared frameworks and .NET Framework; JavaScript, TypeScript and Node.js with its event loop;
+  - LTS and STS policies;
+  - libraries, direct and transitive dependencies, registries, package managers, manifests, lock files, semantic versioning and SBOM (pointer to P07-T06);
+  - reading an unfamiliar project: entry point, build file, dependencies, configuration and precedence;
+  - reading Java, C# and TypeScript at reading level;
+  - hosting implications (image size, start-up, memory) and application performance and runtimes (warm-up, garbage collection, concurrency model, memory per copy), which P01-T15 deferred to P02.
+- **Cut to later topics:** container hosting (P01-T04), building and publishing images (P07-T07), SBOM and supply chain (P07-T06), Python itself (P02-T04), testing and type-checking tools (P02-T07), AI assistants and invented package names (P02-T11). **Cut as out of scope:** language syntax beyond reading level, garbage-collector tuning, GraalVM Native Image and .NET Native AOT beyond a mention.
+- **Sections:**
+  - Worked examples: reading the .NET service as a stranger, including the image's `ASPNETCORE_HTTP_PORTS` and the project's `Urls`; ADR-021 choosing Python 3.15 and FastAPI for RVW's meter-reading API (illustrative); Container Apps sizing from the measurements.
+  - Failure cards: TypeScript run by Node.js type stripping (`f-ts`); Java cold start after scaling from zero (`f-cold`); exit 137 with the heap set to the container limit (`f-oom`); port set in two places (`f-port`); drifting build without a lock file (`f-lock`).
+  - Anti-patterns: SDK image in production; stack sprawl; Oracle JDK by default.
+  - Scenarios: health (.NET Framework 4.8 needing Windows); public sector (supplier-built Node.js 18 services nobody could maintain); utilities (Python decoder given 4 vCPU and no faster).
+  - Five misconceptions. One diagram (four paths from source to CPU).
+- **Distinct from P01:** checked against the P01-T03, T04, T12 and T15 cards, anti-patterns and misconceptions. A draft misconception about base-image tags moving was replaced, because it repeated P01-T04's floating-tag anti-pattern. The warm-up text points to P01-T15's "slow for the first users" card rather than repeating its fix.
+- **Lab (15 Dec 2026):**
+  - Build sandbox: Docker Engine 29.10.1, Firecracker microVM with kernel 6.18.44 and 2 vCPUs.
+  - Images pulled on the day: `python:3.15-slim` (Python 3.15.3, pip 26.3); `eclipse-temurin:25-jdk` and `25-jre` (Temurin 25.0.5.1+2, Ubuntu 26.04.1); `maven:3-eclipse-temurin-25`; `mcr.microsoft.com/dotnet/sdk:10.0` (SDK 10.0.405, runtime 10.0.16, Ubuntu 24.04 base) and `aspnet:10.0`; `node:26-slim` (Node.js 26.15.0, npm 11.21.3, Debian 13).
+  - Four hello-meter-reading services: FastAPI 0.168.1 with Uvicorn 0.57.0 (14 packages locked in `requirements.txt`); Spring Boot 4.2.0 on Java 25 (Maven, 39 libraries in the tree, 34 jars packed); ASP.NET Core minimal API on .NET 10 (no NuGet packages); Express 5.3.0 with TypeScript 7.0.2 (65 production npm packages, 78 in all).
+  - Every Dockerfile has a build stage and a runtime-only stage, and runs as `USER 10001`.
+  - Sandbox detail, not a learner step: the images were built with `sbuild.sh`, which passes the session proxy's CA as a BuildKit secret and proxy build arguments. The learner's Dockerfiles are unchanged, and the secrets leave no file in the image.
+- **Findings while building, fixed before the captures used on the page:**
+  - TypeScript 7.0 refuses to build without `rootDir` when `outDir` is set (TS5011). `rootDir: "src"` was added to `tsconfig.json`.
+  - Node.js 26 running `server.ts` directly failed on `import express, { Request, Response }`. The lab source now uses `import type`, and the image was rebuilt and re-measured. The failure is kept as card `f-ts` with its capture.
+  - The first `javap` and `dis` captures were re-taken with accurate command lines, and only `to_m3` was disassembled.
+  - The first Spring start-line capture had been reformatted by `sed`. It was re-taken raw.
+- **Captures** (real, `labs/p02-t01/cap/` in this repository):
+  - `c01` `javac`, `od` and `javap -c` (class-file version 0x45 = 69, Java 25).
+  - `c02` Python `dis` of `to_m3` and the `.pyc` name.
+  - `c03` .NET publish output, `runtimeconfig.json` and `--list-runtimes`.
+  - `c04` Node.js type-stripping failure (six stack lines omitted on the page) and `c04b`, its fix.
+  - Dependency trees: `c05` `pipdeptree`, `c06` `npm ls` (12 of 126 tree lines shown, plus counts), `c07` `mvn dependency:tree` (Maven's surrounding lines omitted) and `c08` `dotnet list package`.
+  - `c09` `docker stats`.
+  - `c10` the JVM's default heap under a 512 MiB limit (128 MiB, `MaxRAMPercentage` 25).
+  - `c12` .NET's "Overriding HTTP_PORTS" warning.
+  - `c13` the Spring start line at 1 and 2 CPUs (3.395 s and 1.768 s).
+  - `c14` the reading steps on Spring PetClinic at commit `3be767b` (14 December 2026).
+  - Code blocks are rendered from these files by `build/kit.py`. 15 marker tables, each matched to its blocks' markers by script. The page rebuilds byte for byte from the repository copy (SHA-256 `7b8e6a95…`).
+- **Measurements:** `tools/measure.py`, 5 starts per image at `--cpus=1 --memory=512m`, then 4,000 requests on 4 connections from the same host. Start to first answer (median): Python 0.58 s, Java 4.54 s, .NET 0.42 s, Node.js 0.30 s. First request: 14.9, 214.6, 100.3 and 7.5 ms. Warm median: 1.81, 2.05, 1.41 and 0.44 ms; Java's 99th percentile was 40.8 ms. Memory idle → loaded: 38.5 → 38.8, 118.6 → 128.1, 18.5 → 33.4 and 22.0 → 38.7 MiB. Download (compressed): 64, 136, 98 and 92 MB; disk usage 259, 514, 342 and 380 MB (the containerd image store counts the stored layers and the unpacked copy). The page labels these figures as one small service's, on a shared two-core host.
+- **Not executed:**
+  - Building or running Spring PetClinic. A build of the cloned third-party repository was blocked by this session's safety controls, so the project's optional step 8 is marked "not executed for this page". Steps 1 and 3–6 (clone and read-only commands) were run.
+  - Container Apps, Azure and Windows behaviour is described from documentation.
+  - ADR-021 is illustrative.
+  - Java start-up at 0.25 and 0.5 vCPU is stated as an extrapolation from the 1- and 2-CPU runs and labelled so.
+  - The JVM non-heap OOM in `f-oom`, Java's AOT cache, ReadyToRun and Native AOT were not measured.
+- **Figures (`build/calc.py`):**
+  - Container Apps per replica-month at 730 h: active 0.25 vCPU with 0.5 GiB US$27.59 ≈ £21.23; 0.5/1 US$55.19 ≈ £42.45; 1/2 US$110.38 ≈ £84.90. Idle: £6.06, £12.13 and £24.26. Register row of 1 Dec 2026, £1 = US$1.30, free grant ignored.
+  - 24 replicas £509.43 against £1,018.86 a month: £509.43 more, £6,113 a year.
+  - Oracle Java SE Universal Subscription (Oracle pricing of 8 October 2026) for 1,500 employees: US$10,000 + 1,000 × US$147.20 = US$157,200 ≈ £120,923 a year.
+  - Utilities scenario: 3,500 × 96 × 2 = 672,000 frames × 2 ms = 1,344 s; with four processes about 336 s.
+  - Health scenario: the P01-T03 Windows premium (£102.42 a month per D4s_v5) × 3 × 12 ≈ £3,687 a year.
+  - SDK against runtime image: 357 MB against 98 MB compressed.
+- **Sources checked 15 Dec 2026:** Node.js release schedule (26 Active LTS from 28 October 2026, end of life April 2029); .NET support policy and .NET 11 announcement (10 November 2026; .NET 8 and 9 out of support the same day; .NET 10 and 11 supported to November 2028); endoflife.date for Temurin (25 LTS, 27 to March 2027); python.org (3.15.0 on 9 October 2026, 3.15.3 on 8 December 2026); NCSC Cyber Essentials v3.3 requirements (supported software, critical and high-risk updates within 14 days); Oracle Java SE pricing blog of 8 October 2026; PyPI, npm and Maven Central for library versions.
+- **Checks:**
+  - First-use sweep in reading order, by an automatic acronym sweep and a read-through. Fixed: HTTP, CPU, MiB, the diagram's JVM, IL, V8, CPython and compiler names (now named before the diagram), JDK before `javap`, Temurin, SAP, SDK, API (minimal API), the tree commands, `docker stats`, serverless, Cyber Essentials in Section 02, Container Apps and vCPU in the ADR, OOMKilled, GPL, README, pip and uv. The hero chips now spell out just-in-time compilation and long-term support.
+  - Marker cross-check per code block: 15 tables, 0 mismatches.
+  - Headless Chromium at 1440 px and 390 px: no script errors (only the fonts request, blocked in the test), no horizontal scroll, no duplicate ids, every anchor and sub-navigation id resolves, no SVG text outside its viewBox. The diagram and the hosting table were inspected; the table was widened after its first column wrapped.
+- **Build kit:** `tools/wordcount.py` rebuilt (S5 method). It reproduces the logged counts exactly for P01-T10 (5,786), T12 (4,713) and T15 (4,365); section taglines count, as they did in those figures. The page's build files are in `labs/p02-t01/` with a README.
+- **Register rows prepared, not applied (content file only):**
+  - Python row: 3.15.3 (8 December 2026), and `python:3.15-slim` now gives 3.15.3.
+  - New rows: Java LTS and Temurin 25.0.5.1 support dates; .NET support policy (.NET 10 LTS, .NET 11 STS, .NET 8 and 9 out of support 10 November 2026; aspnet:10.0 runtime 10.0.16); Node.js 26 LTS and the new annual release schedule from Node.js 27; Oracle Java SE Universal Subscription pricing (8 October 2026); runtime lab tools and behaviour (the measurements above, TypeScript 7.0.2 `rootDir`, Node.js type stripping, JVM `MaxRAMPercentage` 25, the ASP.NET Core `HTTP_PORTS` override, Spring Boot 4.2.0, FastAPI 0.168.1, Express 5.3.0).
+  - Cyber Essentials row: add the security update management requirements.
+  - Docker row: P02-T01 captured on Engine 29.10.1.
+- **Next:** the P02-T01 question bank, then apply the register rows.

@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P02-T01 Programs, languages and runtimes — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · P02-T01 Programs, languages and runtimes · Phase 02 Software Engineering for Architects · Working tier">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P02-T01</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="sa_curriculum.html#phase-p02-software-engineering-for-architects"><span class="n">P02</span><span class="t">Phase overview</span></a><a class="on" href="sa_curriculum.html#p02-t01"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p02-t01-programs-languages-and-runtimes-questions.html"><span class="n">QB</span><span class="t">Question bank</span></a><a href="p02-t02-git-and-collaborative-development.html"><span class="n">→</span><span class="t">P02-T02 Git and collaborative development</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#concept" data-id="concept" style="--h:262"><span class="no">01</span>The concept</a><a href="#why" data-id="why" style="--h:262"><span class="no">02</span>Why it matters</a><a href="#experts" data-id="experts" style="--h:262"><span class="no">03</span>How experts think</a><a href="#examples" data-id="examples" style="--h:262"><span class="no">04</span>Worked examples</a><a href="#decision" data-id="decision" style="--h:262"><span class="no">05</span>Making the decision</a><a href="#fails" data-id="fails" style="--h:262"><span class="no">06</span>How it fails</a><a href="#antipatterns" data-id="antipatterns" style="--h:262"><span class="no">07</span>Anti-patterns</a><a href="#assess" data-id="assess" style="--h:262"><span class="no">08</span>Assess and investigate</a><a href="#security-cost" data-id="security-cost" style="--h:262"><span class="no">09</span>Security, cost, compliance</a><a href="#project" data-id="project" style="--h:262"><span class="no">10</span>Hands-on project</a><a href="#scenarios" data-id="scenarios" style="--h:262"><span class="no">11</span>Real-world scenarios</a><a href="#misconceptions" data-id="misconceptions" style="--h:262"><span class="no">12</span>Misconceptions</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"concept": {"h": 262, "label": "Section 01", "items": [["The lab", "c-lab"], ["Source to CPU", "c-source"], ["Java bytecode", "c-java-bytecode"], ["Python bytecode", "c-python-bytecode"], ["Runtimes", "c-runtimes"], ["Shared framework", "c-shared"], ["Dependencies", "c-deps"], ["Reading a project", "c-reading"], ["Reading the languages", "c-read-langs"], ["Hosting", "c-hosting"], ["Performance", "c-perf"], ["Key terms", "key-terms"], ["The layers", "build-up"], ["Compared", "compare"]]}, "why": {"h": 262, "label": "Section 02", "items": []}, "experts": {"h": 262, "label": "Section 03", "items": [["Expert frame", "expert-frame"]]}, "examples": {"h": 262, "label": "Section 04", "items": [["Reading a service", "ex-read"], ["Decision record", "ex-adr"], ["Sizing", "ex-size"]]}, "decision": {"h": 262, "label": "Section 05", "items": []}, "fails": {"h": 262, "label": "Section 06", "items": [["TypeScript stripping", "f-ts"], ["Cold start", "f-cold"], ["Exit 137", "f-oom"], ["Wrong port", "f-port"], ["Drifting build", "f-lock"]]}, "antipatterns": {"h": 262, "label": "Section 07", "items": []}, "assess": {"h": 262, "label": "Section 08", "items": []}, "security-cost": {"h": 262, "label": "Section 09", "items": []}, "project": {"h": 262, "label": "Section 10", "items": []}, "scenarios": {"h": 262, "label": "Section 11", "items": []}, "misconceptions": {"h": 262, "label": "Section 12", "items": []}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">P02-T01 · Phase 02 — Software Engineering for Architects</div>
+  <h1><span class="grad">Programs, languages and runtimes</span></h1>
+  <div class="meta"><span class="pill"><span class="tier t-working">Working</span></span><span class="pill">Study time <b>≈ 3 h</b></span><span class="pill">File <b>p02-t01-programs-languages-and-runtimes.html</b></span></div>
+  <div class="tags"><span class="tl">Prerequisites</span><a class="chip" href="p01-t03-operating-systems-processes-and-services.html">P01-T03</a><a class="chip" href="p01-t04-virtualisation-and-containers.html">P01-T04</a></div>
+  <div class="tags"><span class="tl">Key concepts</span><span class="chip">Compilation and interpretation</span><span class="chip">Bytecode and just-in-time compilation</span><span class="chip">Runtimes and long-term support</span><span class="chip">Dependencies and lock files</span><span class="chip">Entry point and configuration</span><span class="chip">Hosting implications</span></div>
+</div>
+<div class="content">
+<!-- 01 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 01</div><h2 id="concept">The concept from first principles</h2><p class="tagline">How source code becomes a running service, in the four ecosystems an architect meets most, measured</p></div>
+<h3 id="c-lab">The lab used on this page</h3>
+<p>Every capture on this page comes from one small lab. The same tiny service, called <em>hello meter reading</em>, was written four times, once in each of the four ecosystems an architect meets most often in UK organisations: Python, Java, C# and TypeScript. Each copy answers one web request, an HTTP GET for the path <code>/readings/latest</code> (P01-T12), with the latest meter reading for account 40012345 of Ribble Vale Water (RVW), the fictional north-west water company this curriculum designs for. The reading is 472,345 litres, shown as 472.345 cubic metres (m³), the figure used in P01-T15 and fixed in RVW's meter-reading data model for this phase.</p>
+<p>Each copy was packaged as a container image (P01-T04) from the official image for its language, run on Docker Engine 29.10.1 with one CPU (one processor core, P01-T01) and 512 MiB (mebibytes, P01-T02) of memory, and measured: how big the image is, how long it takes from <code>docker run</code> to the first answer, how much memory it holds, and how many libraries it pulled in. The four copies do the same work, so every difference you see below comes from the language and its runtime, not from the program.</p>
+
+<h3 id="c-source">From source code to something a CPU can run</h3>
+<p>A <dfn class="term">program</dfn> is a set of instructions for a computer. People write it as <dfn class="term">source code</dfn>: text in a <dfn class="term">programming language</dfn> such as Python or Java, with words and symbols chosen to be readable by people. A CPU cannot read that text. As P01-T01 showed, a CPU executes <dfn class="term">machine code</dfn>: numbered instructions in the format of its processor family, such as x86-64 or Arm. Something has to turn the text into machine code, and when and how that happens is the first thing that separates one language from another.</p>
+<p>There are two classic answers. A <dfn class="term">compiler</dfn> is a program that translates the whole source code into another form before the program runs; translating ahead like this is <dfn class="term">ahead-of-time (AOT) compilation</dfn>, and its output is a file you ship and run, called a <dfn class="term">build artefact</dfn>. An <dfn class="term">interpreter</dfn> is a program that reads the code and carries out each step itself while the program runs, so no machine code for your program is ever written out. Compiled code starts fast and runs fast but must be rebuilt for each processor family and operating system. Interpreted code runs anywhere the interpreter runs, at the price of the interpreter's overhead on every step.</p>
+<p>None of the four ecosystems on this page uses either answer in its pure form. Each compiles source code into <dfn class="term">bytecode</dfn>: compact instructions for an imaginary, idealised processor, called a <dfn class="term">virtual machine</dfn> (no relation to the virtual machines of P01-T04, which imitate real hardware). A program called the <dfn class="term">runtime</dfn> then executes the bytecode on the real machine. Most runtimes also contain a <dfn class="term">just-in-time (JIT) compiler</dfn>, which watches the program run, finds the code that runs most often, and compiles that code to machine code while the program is running. JIT compilation is why these programs get faster after they start: the first requests run slowly, interpreted or lightly compiled, and later ones run as optimised machine code. That early slow period is called <dfn class="term">warm-up</dfn>.</p>
+<p>The diagram below names each ecosystem's tools, which the next sections explain in turn: <code>javac</code>, <code>dotnet build</code> and <code>tsc</code> are the compilers for Java, C# and TypeScript; the JVM (Java Virtual Machine), the .NET runtime, CPython and Node.js are the runtimes; IL is .NET's name for its bytecode; and V8 is the JavaScript engine inside Node.js.</p>
+<figure class="diagram" id="dg-paths">
+<svg viewBox="0 0 980 330" role="img" aria-labelledby="dgp-t dgp-d"><title id="dgp-t">Four paths from source code to the CPU</title><desc id="dgp-d">Java and C# are compiled before deployment to bytecode, which their runtime turns into machine code with a JIT compiler. Python compiles to bytecode when the program starts, and the CPython interpreter runs it. TypeScript is turned into JavaScript before deployment, and Node.js compiles JavaScript to bytecode and machine code while running.</desc>
+<text class="svg-tm" x="230" y="22">before deployment (build)</text><text class="svg-tm" x="660" y="22">while the program runs (runtime)</text>
+<path class="svg-line" d="M490 10 V320" stroke-dasharray="4 4"/>
+<rect class="svg-box" x="10" y="40" width="130" height="50" rx="10"/><text class="svg-tb" x="24" y="70">Java source</text>
+<rect class="svg-acc" x="200" y="40" width="200" height="50" rx="10"/><text class="svg-t" x="214" y="62">javac (compiler)</text><text class="svg-tm" x="214" y="80">→ .class bytecode in a .jar</text>
+<rect class="svg-alt" x="560" y="40" width="250" height="50" rx="10"/><text class="svg-t" x="574" y="62">JVM: interpreter + JIT</text><text class="svg-tm" x="574" y="80">hot code → machine code</text>
+<rect class="svg-box" x="10" y="115" width="130" height="50" rx="10"/><text class="svg-tb" x="24" y="145">C# source</text>
+<rect class="svg-acc" x="200" y="115" width="200" height="50" rx="10"/><text class="svg-t" x="214" y="137">dotnet build (compiler)</text><text class="svg-tm" x="214" y="155">→ IL bytecode in a .dll</text>
+<rect class="svg-alt" x="560" y="115" width="250" height="50" rx="10"/><text class="svg-t" x="574" y="137">.NET runtime: JIT</text><text class="svg-tm" x="574" y="155">method by method → machine code</text>
+<rect class="svg-box" x="10" y="190" width="130" height="50" rx="10"/><text class="svg-tb" x="24" y="220">Python source</text>
+<rect class="svg-box" x="200" y="190" width="200" height="50" rx="10"/><text class="svg-tm" x="214" y="212">no build step:</text><text class="svg-tm" x="214" y="230">the .py files are shipped</text>
+<rect class="svg-alt" x="560" y="190" width="250" height="50" rx="10"/><text class="svg-t" x="574" y="212">CPython: compile + interpret</text><text class="svg-tm" x="574" y="230">.py → bytecode (.pyc) → run</text>
+<rect class="svg-box" x="10" y="265" width="130" height="50" rx="10"/><text class="svg-tb" x="24" y="295">TypeScript</text>
+<rect class="svg-acc" x="200" y="265" width="200" height="50" rx="10"/><text class="svg-t" x="214" y="287">tsc (type check)</text><text class="svg-tm" x="214" y="305">→ JavaScript, types removed</text>
+<rect class="svg-alt" x="560" y="265" width="250" height="50" rx="10"/><text class="svg-t" x="574" y="287">Node.js (V8): JIT</text><text class="svg-tm" x="574" y="305">JavaScript → bytecode → machine</text>
+<path class="svg-line" d="M140 65 H198"/><path class="svg-line" d="M400 65 H558"/><path class="svg-line" d="M140 140 H198"/><path class="svg-line" d="M400 140 H558"/>
+<path class="svg-line" d="M140 215 H198"/><path class="svg-line" d="M400 215 H558"/><path class="svg-line" d="M140 290 H198"/><path class="svg-line" d="M400 290 H558"/>
+<rect class="svg-box" x="850" y="140" width="120" height="70" rx="10"/><text class="svg-tb" x="866" y="172">CPU</text><text class="svg-tm" x="866" y="192">machine code</text>
+<path class="svg-line" d="M810 65 C 835 65, 835 160, 848 165"/><path class="svg-line" d="M810 140 H848"/><path class="svg-line" d="M810 215 H848"/><path class="svg-line" d="M810 290 C 835 290, 835 195, 848 190"/>
+</svg>
+<figcaption>Where translation happens for each ecosystem. Everything left of the dashed line is done once by a build; everything right of it is done every time the program starts, which is why start-up time differs so much between them.</figcaption>
+</figure>
+
+<h4 id="c-java-bytecode">Java's bytecode, seen for real</h4>
+<p>The two captures below take one small function, which turns litres into the m³ text customers see, and show what each toolchain makes of it. The <dfn class="term">JDK</dfn> (Java Development Kit) is the set of tools for building Java programs; the <dfn class="term">JRE</dfn> (Java Runtime Environment) is the smaller set needed only to run them. The captures use Eclipse Temurin, a free build of both, described under <a href="#c-runtimes">Runtimes and ecosystems</a>. <code>javac</code> is the JDK's compiler, and <code>javap -c</code> is its disassembler: it prints a <code>.class</code> file's bytecode as readable instructions. <code>od -A x -t x1 -N 8</code> prints a file's first 8 bytes in hexadecimal (P01-T02).</p>
+<div class="code"><div class="code-head"><span>javac and javap · eclipse-temurin:25-jdk (Temurin 25.0.5.1) · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ javac Reading.java</span>
+<span class="cmd">$ ls</span>
+<span class="out hl">Reading.class<span class="mk">1</span></span>
+<span class="out">Reading.java</span>
+<span class="out">reading.py</span>
+<span class="cmd">$ od -A x -t x1 -N 8 Reading.class</span>
+<span class="out hl">000000 ca fe ba be 00 00 00 45<span class="mk">2</span></span>
+<span class="out">000008</span>
+<span class="cmd">$ java Reading</span>
+<span class="out">472.345</span>
+<span class="cmd">$ javap -c Reading</span>
+<span class="out">Compiled from &quot;Reading.java&quot;</span>
+<span class="out">public class Reading {</span>
+<span class="out">  public Reading();</span>
+<span class="out">    Code:</span>
+<span class="out">         0: aload_0</span>
+<span class="out">         1: invokespecial #1                  // Method java/lang/Object.&quot;&lt;init&gt;&quot;:()V</span>
+<span class="out">         4: return</span>
+<span class="out"></span>
+<span class="out">  static java.lang.String toM3(long);</span>
+<span class="out">    Code:</span>
+<span class="out hl">         0: lload_0<span class="mk">3</span></span>
+<span class="out">         1: ldc2_w        #7                  // long 1000l</span>
+<span class="out">         4: ldiv</span>
+<span class="out">         5: ldc           #9                  // String %03d</span>
+<span class="out">         7: iconst_1</span>
+<span class="out">         8: anewarray     #2                  // class java/lang/Object</span>
+<span class="out">        11: dup</span>
+<span class="out">        12: iconst_0</span>
+<span class="out">        13: lload_0</span>
+<span class="out">        14: ldc2_w        #7                  // long 1000l</span>
+<span class="out">        17: lrem</span>
+<span class="out hl">        18: invokestatic  #11                 // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;<span class="mk">4</span></span>
+<span class="out">        21: aastore</span>
+<span class="out">        22: invokestatic  #17                 // Method java/lang/String.format:(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;</span>
+<span class="out hl">        25: invokedynamic #23,  0             // InvokeDynamic #0:makeConcatWithConstants:(JLjava/lang/String;)Ljava/lang/String;<span class="mk">5</span></span>
+<span class="out">        30: areturn</span>
+<span class="out"></span>
+<span class="out">  public static void main(java.lang.String[]);</span>
+<span class="out">    Code:</span>
+<span class="out">         0: getstatic     #27                 // Field java/lang/System.out:Ljava/io/PrintStream;</span>
+<span class="out">         3: ldc2_w        #33                 // long 472345l</span>
+<span class="out">         6: invokestatic  #35                 // Method toM3:(J)Ljava/lang/String;</span>
+<span class="out">         9: invokevirtual #41                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V</span>
+<span class="out">        12: return</span>
+<span class="out">}</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>Reading.class</code></td><td>The compiler's output: one <code>.class</code> file per class, holding bytecode, not machine code. It runs unchanged on any processor that has a Java runtime</td></tr><tr><td><span class="mk">2</span></td><td><code>ca fe ba be … 00 45</code></td><td>Every class file starts with the bytes <code>CAFEBABE</code>. The last two bytes, hexadecimal 45 (decimal 69), are the class-file version for Java 25: an older runtime refuses to load it with an <code>UnsupportedClassVersionError</code></td></tr><tr><td><span class="mk">3</span></td><td><code>lload_0</code>, <code>ldiv</code></td><td>Bytecode instructions for a stack machine: load the <code>long</code> argument, load 1000, divide. Nothing here names an x86 or Arm instruction</td></tr><tr><td><span class="mk">4</span></td><td><code>invokestatic … Long.valueOf</code></td><td>A call into the Java standard library, named by class and method. The runtime finds and links it when the code first runs</td></tr><tr><td><span class="mk">5</span></td><td><code>invokedynamic … makeConcatWithConstants</code></td><td>String joining is left to the runtime to decide at run time: the class file says what, the JVM decides how. This is typical of how much work Java defers to the runtime</td></tr></tbody></table></div>
+<h4 id="c-python-bytecode">Python compiles too</h4>
+<p>Python has no build step that you run, so it is often called interpreted, and that is only half true. When CPython, the standard Python runtime, loads a <code>.py</code> file, it first compiles it to bytecode, then its interpreter runs that bytecode. The <code>dis</code> module, from Python's standard library, disassembles a function so you can see the bytecode.</p>
+<div class="code"><div class="code-head"><span>Python bytecode · python:3.15-slim (Python 3.15.3) · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ python reading.py</span>
+<span class="out">472.345</span>
+<span class="cmd hl">$ python -c &quot;import dis, reading; dis.dis(reading.to_m3)&quot;<span class="mk">1</span></span>
+<span class="out">472.345</span>
+<span class="out">  1           RESUME                   0</span>
+<span class="out"></span>
+<span class="out">  2           LOAD_FAST_BORROW         0 (litres)</span>
+<span class="out">              LOAD_CONST               0 (1000)</span>
+<span class="out hl">              BINARY_OP                2 (//)<span class="mk">2</span></span>
+<span class="out">              FORMAT_SIMPLE</span>
+<span class="out">              LOAD_CONST               1 (&#x27;.&#x27;)</span>
+<span class="out">              LOAD_FAST_BORROW         0 (litres)</span>
+<span class="out">              LOAD_CONST               0 (1000)</span>
+<span class="out">              BINARY_OP                6 (%)</span>
+<span class="out">              LOAD_CONST               2 (&#x27;03d&#x27;)</span>
+<span class="out hl">              FORMAT_WITH_SPEC<span class="mk">3</span></span>
+<span class="out">              BUILD_STRING             3</span>
+<span class="out">              RETURN_VALUE</span>
+<span class="cmd">$ ls __pycache__</span>
+<span class="out hl">reading.cpython-315.pyc<span class="mk">4</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>import dis, reading</code></td><td>Importing the module runs it, so <code>472.345</code> is printed again before the disassembly. Importing a Python module executes its top-level code</td></tr><tr><td><span class="mk">2</span></td><td><code>BINARY_OP 2 (//)</code></td><td>Integer division of the litres by 1000. Each line is one bytecode instruction for CPython's virtual machine, executed one at a time by its interpreter loop</td></tr><tr><td><span class="mk">3</span></td><td><code>FORMAT_WITH_SPEC</code></td><td>The <code>:03d</code> padding from the f-string, done by one instruction</td></tr><tr><td><span class="mk">4</span></td><td><code>reading.cpython-315.pyc</code></td><td>The cached bytecode, written to <code>__pycache__</code> on import so the next start can skip compiling. The name carries the interpreter version: a <code>.pyc</code> from Python 3.15 is ignored by 3.14</td></tr></tbody></table></div><p>The difference that matters for an architect is not compiled against interpreted; it is <em>when</em> the expensive work happens. Java and C# move type checking and most of the translation into a build that runs once on a build server. Python does its compiling on every start (helped by the <code>.pyc</code> cache) and does its type checking not at all unless a separate tool is used (P02-T04, P02-T07). TypeScript is checked at build time and then runs as JavaScript, with every type removed.</p>
+
+<h3 id="c-runtimes">Runtimes and ecosystems</h3>
+<p>A language is only the grammar. What a team actually adopts is an <dfn class="term">ecosystem</dfn>: the language, its runtime, its <dfn class="term">standard library</dfn> (the code that ships with the runtime, for files, text, networking and dates), its build tools, its shared libraries, and the people who know them. The four ecosystems below cover most of what RVW and similar organisations run.</p>
+<ul>
+<li><strong>Python and CPython.</strong> Python is a general-purpose language with a reputation for being quick to write and easy to read. CPython is the standard runtime, written in the C language; a variant called PyPy exists but is rare in production. Python dominates data work, automation and AI, and is the language this phase uses from P02-T04 onwards. CPython runs Python code in one thread at a time, because of a lock inside the interpreter called the <dfn class="term">global interpreter lock (GIL)</dfn>; a separately built free-threaded CPython without it has been supported since Python 3.14 but is not yet the default. CPython 3.15 also includes an experimental JIT compiler, switched off by default. Python versions are supported for five years: 3.15, released on 9 October 2026, until October 2031.</li>
+<li><strong>Java and the JVM.</strong> Java is a statically typed language, meaning every variable's type is fixed and checked when the code is compiled. It runs on the <dfn class="term">Java Virtual Machine (JVM)</dfn>, which also runs other languages such as Kotlin and Scala. Many companies build the JVM; the free build used here is Eclipse Temurin from the Adoptium project. Oracle's own build, Oracle JDK, needs a paid subscription for most commercial use (Section 09). A new Java release appears every six months, and every two years one becomes a <dfn class="term">long-term support (LTS)</dfn> release, maintained for years rather than months: Java 25, from September 2025, is the current LTS, while Java 27 is the newer non-LTS release. Java runs a large share of enterprise back-office software, including much of what SAP (the German enterprise software company, P11-T01), banks and utilities' suppliers ship.</li>
+<li><strong>C# and .NET.</strong> C# (said "C sharp") is Microsoft's statically typed language, similar to Java in shape. It runs on <dfn class="term">.NET</dfn>, Microsoft's free, open-source, cross-platform runtime; its bytecode is called <dfn class="term">intermediate language (IL)</dfn>. A new .NET ships every November: even-numbered releases are LTS with three years' support, odd-numbered ones are standard-term support (STS) with two. .NET 10 is the current LTS and .NET 11 (November 2026) the current STS; both are supported until November 2028, while .NET 8 and .NET 9 went out of support on 10 November 2026. The older Windows-only <dfn class="term">.NET Framework</dfn> (last version 4.8.1) is a different runtime, still common in inherited applications (Section 11).</li>
+<li><strong>JavaScript, TypeScript and Node.js.</strong> JavaScript is the language every web browser runs. <dfn class="term">Node.js</dfn> is a runtime that runs JavaScript outside the browser, on servers, using the V8 engine from Google's Chrome. <dfn class="term">TypeScript</dfn> is JavaScript with type annotations added; its compiler, <code>tsc</code>, checks the types and then writes plain JavaScript with the types removed. Node.js runs a program's JavaScript on one main thread and handles many connections by never waiting: slow work such as network calls is started and the thread moves on, picking the result up later. This is called an <dfn class="term">event loop</dfn>. Node.js 26 has been the Active LTS release since 28 October 2026 and is supported until April 2029.</li>
+</ul>
+<p>The register (<code>volatile_facts.html</code>) holds the version and support dates above, checked on 15 December 2026. They move every few months, so an architecture document should cite the date it checked them, not copy them as permanent facts.</p>
+
+<h4 id="c-shared">What actually ships: the .NET shared framework</h4>
+<p>The .NET build of hello meter reading was made with the .NET <dfn class="term">SDK</dfn> (software development kit: the compiler and build tools, in the image <code>mcr.microsoft.com/dotnet/sdk:10.0</code>) and published with <code>dotnet publish</code>, the .NET command that compiles a project and gathers everything needed to run it. Its output shows a design choice that the other three ecosystems do not make in the same way.</p>
+<div class="code"><div class="code-head"><span>.NET publish output in the hello-dotnet image (mcr.microsoft.com/dotnet/aspnet:10.0) · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ ls /app</span>
+<span class="out">HelloMeter</span>
+<span class="out">HelloMeter.deps.json</span>
+<span class="out hl">HelloMeter.dll<span class="mk">1</span></span>
+<span class="out">HelloMeter.pdb</span>
+<span class="out">HelloMeter.runtimeconfig.json</span>
+<span class="out">HelloMeter.staticwebassets.endpoints.json</span>
+<span class="out">appsettings.json</span>
+<span class="out">web.config</span>
+<span class="cmd">$ cat HelloMeter.runtimeconfig.json</span>
+<span class="out">{</span>
+<span class="out">  &quot;runtimeOptions&quot;: {</span>
+<span class="out">    &quot;tfm&quot;: &quot;net10.0&quot;,</span>
+<span class="out">    &quot;frameworks&quot;: [</span>
+<span class="out">      {</span>
+<span class="out">        &quot;name&quot;: &quot;Microsoft.NETCore.App&quot;,</span>
+<span class="out">        &quot;version&quot;: &quot;10.0.0&quot;</span>
+<span class="out">      },</span>
+<span class="out">      {</span>
+<span class="out hl">        &quot;name&quot;: &quot;Microsoft.AspNetCore.App&quot;,<span class="mk">2</span></span>
+<span class="out">        &quot;version&quot;: &quot;10.0.0&quot;</span>
+<span class="out">      }</span>
+<span class="out">    ],</span>
+<span class="out">    &quot;configProperties&quot;: {</span>
+<span class="out hl">      &quot;System.GC.Server&quot;: true,<span class="mk">3</span></span>
+<span class="out">      &quot;System.Reflection.Metadata.MetadataUpdater.IsSupported&quot;: false,</span>
+<span class="out">      &quot;System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization&quot;: false</span>
+<span class="out">    }</span>
+<span class="out">  }</span>
+<span class="out">}</span>
+<span class="cmd">$ dotnet --list-runtimes</span>
+<span class="out hl">Microsoft.AspNetCore.App 10.0.16 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]<span class="mk">4</span></span>
+<span class="out">Microsoft.NETCore.App 10.0.16 [/usr/share/dotnet/shared/Microsoft.NETCore.App]</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>HelloMeter.dll</code></td><td>The program: IL bytecode in a <code>.dll</code> file, even on Linux. <code>HelloMeter</code> without an extension is a small launcher; <code>.deps.json</code> lists dependencies; <code>.pdb</code> holds debugging symbols</td></tr><tr><td><span class="mk">2</span></td><td><code>Microsoft.AspNetCore.App</code></td><td>The program asks for two <dfn class="term">shared frameworks</dfn>, sets of libraries installed with the runtime rather than shipped with each program: the base .NET libraries and ASP.NET Core, Microsoft's web framework</td></tr><tr><td><span class="mk">3</span></td><td><code>System.GC.Server: true</code></td><td>ASP.NET Core turns on the server garbage collector by default, which favours throughput and uses more memory than the workstation collector. Garbage collection is explained under <a href="#c-perf">Application performance</a></td></tr><tr><td><span class="mk">4</span></td><td><code>Microsoft.AspNetCore.App 10.0.16</code></td><td>What the image actually has: patch 10.0.16. The program asked for 10.0.0 or later in the 10.0 line, so it runs on the newest patch installed. Patching the base image patches the framework without rebuilding the program</td></tr></tbody></table></div>
+<h3 id="c-deps">Libraries, package managers and lock files</h3>
+<p>Almost no program is written from nothing. A <dfn class="term">library</dfn> (also called a <dfn class="term">package</dfn> or, in .NET, a NuGet package) is code someone else wrote, published for others to use: a web framework, a date library, a database driver. A program's <dfn class="term">dependencies</dfn> are the libraries it uses. Those it names itself are <dfn class="term">direct dependencies</dfn>; the libraries they in turn need are <dfn class="term">transitive dependencies</dfn>, and they usually far outnumber the direct ones.</p>
+<p>Each ecosystem has a <dfn class="term">package registry</dfn>, a public service that stores published libraries, and a <dfn class="term">package manager</dfn>, the tool that downloads a project's dependencies, works out their transitive dependencies and installs them. The project lists what it needs in a <dfn class="term">manifest</dfn>, usually with version <em>ranges</em> such as "Express 5.3.0 or any later 5.x". Ranges let fixes flow in, but they mean two builds a week apart can install different code. A <dfn class="term">lock file</dfn> records the exact version of every direct and transitive dependency that was installed, with a checksum of each, so that every later build installs exactly the same set. Version numbers mostly follow <dfn class="term">semantic versioning</dfn>: MAJOR.MINOR.PATCH, where a change to the first number may break programs that use the library, and the other two should not.</p>
+<div class="tw"><table><thead><tr><th>Ecosystem</th><th>Registry</th><th>Package manager and build tool</th><th>Manifest</th><th>Lock file</th></tr></thead><tbody><tr><td>Python</td><td>PyPI (pypi.org)</td><td>pip, Python's standard installer; uv as a faster alternative (P02-T04)</td><td><code>pyproject.toml</code> or <code>requirements.in</code></td><td><code>requirements.txt</code> with exact pins, or <code>uv.lock</code></td></tr><tr><td>Java</td><td>Maven Central</td><td>Maven or Gradle (both download and build)</td><td><code>pom.xml</code> or <code>build.gradle</code></td><td>None by default in Maven; Gradle has optional lock files. Pinning relies on exact versions in the manifest</td></tr><tr><td>C#</td><td>NuGet (nuget.org)</td><td><code>dotnet</code> command (restore, build, publish)</td><td><code>.csproj</code> project file</td><td><code>packages.lock.json</code>, only if switched on</td></tr><tr><td>TypeScript</td><td>npm registry (npmjs.com)</td><td>npm; pnpm and Yarn as alternatives</td><td><code>package.json</code></td><td><code>package-lock.json</code></td></tr></tbody></table></div>
+<p>Each ecosystem has a command that prints the tree: <code>pipdeptree</code> (a small Python tool), Maven's <code>mvn dependency:tree</code>, <code>dotnet list package --include-transitive</code> and <code>npm ls --all</code>. The four trees below are for the same service. They are the most useful single view of an unfamiliar stack: what it is built on, how much code arrived without anyone choosing it, and what will need patching.</p>
+<div class="code"><div class="code-head"><span>Python dependency tree · pipdeptree in python:3.15-slim · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ pipdeptree -p fastapi,uvicorn</span>
+<span class="out hl">fastapi==0.168.1<span class="mk">1</span></span>
+<span class="out">├── annotated-doc [required: &gt;=0.0.2, installed: 0.0.7]</span>
+<span class="out">├── anyio [required: &gt;=4.1.0, installed: 4.16.0]</span>
+<span class="out">│   └── idna [required: &gt;=2.8, installed: 3.22]</span>
+<span class="out">├── opentelemetry-api [required: &gt;=1.44.0, installed: 1.46.1]</span>
+<span class="out">│   └── typing_extensions [required: &gt;=4.5.0, installed: 4.16.0]</span>
+<span class="out">├── pydantic [required: &gt;=2.9.0, installed: 2.14.4]</span>
+<span class="out">│   ├── annotated-types [required: &gt;=0.6.0, installed: 0.8.0]</span>
+<span class="out hl">│   ├── pydantic_core [required: ==2.50.5, installed: 2.50.5]<span class="mk">2</span></span>
+<span class="out">│   │   └── typing_extensions [required: &gt;=4.16.0, installed: 4.16.0]</span>
+<span class="out">│   ├── typing_extensions [required: &gt;=4.16.0, installed: 4.16.0]</span>
+<span class="out">│   └── typing-inspection [required: &gt;=0.4.4, installed: 0.4.5]</span>
+<span class="out">│       └── typing_extensions [required: &gt;=4.15.0, installed: 4.16.0]</span>
+<span class="out">├── starlette [required: &gt;=1.6.0, installed: 1.10.0]</span>
+<span class="out hl">│   └── anyio [required: &gt;=4.0.0,&lt;5, installed: 4.16.0] (*)<span class="mk">3</span></span>
+<span class="out">├── typing_extensions [required: &gt;=4.13.0, installed: 4.16.0]</span>
+<span class="out">└── typing-inspection [required: &gt;=0.4.2, installed: 0.4.5] (*)</span>
+<span class="out hl">uvicorn==0.57.0<span class="mk">4</span></span>
+<span class="out">├── click [required: &gt;=7.0, installed: 8.5.1]</span>
+<span class="out">└── h11 [required: &gt;=0.8, installed: 0.16.0]</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>fastapi==0.168.1</code></td><td>One of the two direct dependencies: FastAPI, the web framework this phase uses in P02-T09</td></tr><tr><td><span class="mk">2</span></td><td><code>pydantic_core … ==2.50.5</code></td><td>A transitive dependency pinned exactly by its parent. pydantic-core is compiled code (written in Rust), shipped as a ready-built <dfn class="term">wheel</dfn> per Python version and processor, so it is the kind of package that can block a Python upgrade if no wheel exists yet</td></tr><tr><td><span class="mk">3</span></td><td><code>(*)</code></td><td>Already shown higher up the tree: <code>anyio</code> is needed by both FastAPI and Starlette but installed once</td></tr><tr><td><span class="mk">4</span></td><td><code>uvicorn==0.57.0</code></td><td>The second direct dependency: Uvicorn, the web server that runs the FastAPI program. Two direct dependencies became 14 installed packages</td></tr></tbody></table></div><div class="code"><div class="code-head"><span>Java dependency tree · mvn dependency:tree in maven:3-eclipse-temurin-25 · real capture, 15 Dec 2026 (Maven's build lines before and after the tree omitted)</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ mvn dependency:tree</span>
+<span class="out">[INFO] example.rvw:hello-meter:jar:1.0.0</span>
+<span class="out hl">[INFO] \- org.springframework.boot:spring-boot-starter-web:jar:4.2.0:compile<span class="mk">1</span></span>
+<span class="out">[INFO]    +- org.springframework.boot:spring-boot-starter-jackson:jar:4.2.0:compile</span>
+<span class="out">[INFO]    |  +- org.springframework.boot:spring-boot-starter:jar:4.2.0:compile</span>
+<span class="out">[INFO]    |  |  +- org.springframework.boot:spring-boot-starter-logging:jar:4.2.0:compile</span>
+<span class="out">[INFO]    |  |  |  +- ch.qos.logback:logback-classic:jar:1.6.6:compile</span>
+<span class="out">[INFO]    |  |  |  |  +- ch.qos.logback:logback-core:jar:1.6.6:compile</span>
+<span class="out">[INFO]    |  |  |  |  \- org.slf4j:slf4j-api:jar:2.0.20:compile</span>
+<span class="out">[INFO]    |  |  |  +- org.apache.logging.log4j:log4j-to-slf4j:jar:2.26.1:compile</span>
+<span class="out">[INFO]    |  |  |  |  \- org.apache.logging.log4j:log4j-api:jar:2.26.1:compile</span>
+<span class="out">[INFO]    |  |  |  \- org.slf4j:jul-to-slf4j:jar:2.0.20:compile</span>
+<span class="out">[INFO]    |  |  +- org.springframework.boot:spring-boot-autoconfigure:jar:4.2.0:compile</span>
+<span class="out">[INFO]    |  |  +- jakarta.annotation:jakarta.annotation-api:jar:3.0.0:compile</span>
+<span class="out hl">[INFO]    |  |  \- org.yaml:snakeyaml:jar:2.7:compile<span class="mk">3</span></span>
+<span class="out">[INFO]    |  \- org.springframework.boot:spring-boot-jackson:jar:4.2.0:compile</span>
+<span class="out">[INFO]    |     \- tools.jackson.core:jackson-databind:jar:3.1.8:compile</span>
+<span class="out">[INFO]    |        +- com.fasterxml.jackson.core:jackson-annotations:jar:2.21:compile</span>
+<span class="out">[INFO]    |        \- tools.jackson.core:jackson-core:jar:3.1.8:compile</span>
+<span class="out">[INFO]    +- org.springframework.boot:spring-boot-starter-tomcat:jar:4.2.0:compile</span>
+<span class="out">[INFO]    |  +- org.springframework.boot:spring-boot-starter-tomcat-runtime:jar:4.2.0:compile</span>
+<span class="out">[INFO]    |  |  +- org.springframework.boot:spring-boot-web-server:jar:4.2.0:compile</span>
+<span class="out hl">[INFO]    |  |  +- org.apache.tomcat.embed:tomcat-embed-core:jar:11.0.27:compile<span class="mk">2</span></span>
+<span class="out">[INFO]    |  |  +- org.apache.tomcat.embed:tomcat-embed-el:jar:11.0.27:compile</span>
+<span class="out">[INFO]    |  |  \- org.apache.tomcat.embed:tomcat-embed-websocket:jar:11.0.27:compile</span>
+<span class="out">[INFO]    |  \- org.springframework.boot:spring-boot-tomcat:jar:4.2.0:compile</span>
+<span class="out">[INFO]    +- org.springframework.boot:spring-boot-http-converter:jar:4.2.0:compile</span>
+<span class="out">[INFO]    |  +- org.springframework.boot:spring-boot:jar:4.2.0:compile</span>
+<span class="out hl">[INFO]    |  |  +- org.springframework:spring-core:jar:7.1.0:compile<span class="mk">4</span></span>
+<span class="out">[INFO]    |  |  |  +- commons-logging:commons-logging:jar:1.4.0:compile</span>
+<span class="out">[INFO]    |  |  |  \- org.jspecify:jspecify:jar:1.0.1:compile</span>
+<span class="out">[INFO]    |  |  \- org.springframework:spring-context:jar:7.1.0:compile</span>
+<span class="out">[INFO]    |  \- org.springframework:spring-web:jar:7.1.0:compile</span>
+<span class="out">[INFO]    |     +- org.springframework:spring-beans:jar:7.1.0:compile</span>
+<span class="out">[INFO]    |     \- io.micrometer:micrometer-observation:jar:1.18.0:compile</span>
+<span class="out">[INFO]    |        \- io.micrometer:micrometer-commons:jar:1.18.0:compile</span>
+<span class="out">[INFO]    \- org.springframework.boot:spring-boot-webmvc:jar:4.2.0:compile</span>
+<span class="out">[INFO]       +- org.springframework.boot:spring-boot-servlet:jar:4.2.0:compile</span>
+<span class="out">[INFO]       \- org.springframework:spring-webmvc:jar:7.1.0:compile</span>
+<span class="out">[INFO]          +- org.springframework:spring-aop:jar:7.1.0:compile</span>
+<span class="out">[INFO]          \- org.springframework:spring-expression:jar:7.1.0:compile</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>spring-boot-starter-web</code></td><td>The only direct dependency: a <dfn class="term">starter</dfn>, an almost empty package whose job is to pull in a tested set of others. Spring Boot is the dominant Java framework for services</td></tr><tr><td><span class="mk">2</span></td><td><code>tomcat-embed-core</code></td><td>Apache Tomcat, a web server, built into the program. The program carries its own web server rather than being deployed into one, which is how almost all modern Java services are packaged</td></tr><tr><td><span class="mk">3</span></td><td><code>snakeyaml</code></td><td>A YAML parser (P02-T05), present whether or not the program reads YAML. Transitive dependencies are code you did not choose but must still patch</td></tr><tr><td><span class="mk">4</span></td><td><code>spring-core:jar:7.1.0</code></td><td>The Spring Framework itself. One direct dependency became 39 in the tree</td></tr></tbody></table></div><div class="code"><div class="code-head"><span>C# dependency list · dotnet list package in mcr.microsoft.com/dotnet/sdk:10.0 · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ dotnet list package --include-transitive</span>
+<span class="out">  Determining projects to restore...</span>
+<span class="out">  All projects are up-to-date for restore.</span>
+<span class="out">Project &#x27;HelloMeter&#x27; has the following package references</span>
+<span class="out hl">   [net10.0]: No packages were found for this framework.<span class="mk">1</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>No packages were found</code></td><td>Zero NuGet packages. The web framework is part of the ASP.NET Core shared framework installed in the runtime image, so it is patched with the image rather than by the project</td></tr></tbody></table></div><div class="code"><div class="code-head"><span>Node.js dependency tree · npm ls in node:26-slim · real capture, 15 Dec 2026 (first 12 lines of the 126-line tree, then the counts)</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ npm ls --omit=dev --all</span>
+<span class="out">hello-meter@1.0.0 /w</span>
+<span class="out hl">`-- express@5.3.0<span class="mk">1</span></span>
+<span class="out">  +-- accepts@2.0.0</span>
+<span class="out hl">  | +-- mime-types@3.0.2 deduped<span class="mk">2</span></span>
+<span class="out">  | `-- negotiator@1.1.0</span>
+<span class="out">  |   `-- content-type@2.1.0 deduped</span>
+<span class="out">  +-- body-parser@2.4.0</span>
+<span class="out">  | +-- bytes@3.1.2</span>
+<span class="out">  | +-- content-type@2.1.0 deduped</span>
+<span class="out">  | +-- debug@4.4.3 deduped</span>
+<span class="out">  | +-- http-errors@2.0.1 deduped</span>
+<span class="out">  | +-- iconv-lite@0.7.3</span>
+<span class="cmd">$ npm ls --all --parseable | wc -l</span>
+<span class="out">79</span>
+<span class="cmd hl">$ npm ls --omit=dev --all --parseable | wc -l<span class="mk">3</span></span>
+<span class="out">66</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>express@5.3.0</code></td><td>The only runtime dependency: Express, the most used Node.js web framework</td></tr><tr><td><span class="mk">2</span></td><td><code>deduped</code></td><td>Needed in several places, installed once in <code>node_modules</code></td></tr><tr><td><span class="mk">3</span></td><td><code>--omit=dev</code> count</td><td>66 lines, one of them the project itself: 65 packages ship to production. The 78 in the full count include the development-only <code>typescript</code> and the type definitions, which are needed to build but not to run</td></tr></tbody></table></div>
+<p>One direct dependency each, and the totals were 14 Python packages, 39 Java libraries, 0 NuGet packages and 65 npm packages. None of these numbers is good or bad on its own. What matters is that someone owns keeping them current, which is where a <dfn class="term">software bill of materials (SBOM)</dfn>, a machine-readable list of every component in a build, comes in (P07-T06).</p>
+
+<h3 id="c-reading">Reading an unfamiliar project</h3>
+<p>Architects are handed repositories they did not write: a supplier's integration service, an inherited portal, a proof of concept going to production. The first hour with one should answer four questions, and each ecosystem keeps the answers in predictable places.</p>
+<ol>
+<li><strong>What starts it?</strong> The <dfn class="term">entry point</dfn> is the code that runs first. In Java it is a class with a <code>public static void main</code> method; in C# a <code>Program.cs</code> file or a <code>Main</code> method; in Node.js the file named by <code>main</code> or the <code>start</code> script in <code>package.json</code>; in Python a module run with <code>python -m</code>, a file with an <code>if __name__ == "__main__":</code> block, or an object named on a server's command line, such as <code>uvicorn app:app</code>. A container image also has one: the <code>CMD</code> or <code>ENTRYPOINT</code> line of its <code>Dockerfile</code>, the text file of instructions from which the image is built (P01-T04).</li>
+<li><strong>How is it built?</strong> The <dfn class="term">build file</dfn> tells the build tool what to compile and package: <code>pom.xml</code> or <code>build.gradle</code> in Java, the <code>.csproj</code> in .NET, the <code>scripts</code> in <code>package.json</code>, <code>pyproject.toml</code> in Python. A wrapper script such as <code>mvnw</code> or <code>gradlew</code> downloads the right version of the build tool itself.</li>
+<li><strong>What does it depend on?</strong> The manifest and lock file from the previous section, and the runtime version, which the build file or Dockerfile states: <code>&lt;java.version&gt;</code>, <code>&lt;TargetFramework&gt;net10.0</code>, the <code>FROM</code> line, or <code>engines</code> in <code>package.json</code>.</li>
+<li><strong>How is it configured?</strong> <dfn class="term">Configuration</dfn> is every setting that should change between environments without changing code: ports, connection strings, feature switches, log levels. Spring Boot reads <code>application.properties</code> or <code>application.yml</code>, with per-environment variants called <dfn class="term">profiles</dfn>; .NET reads <code>appsettings.json</code> and <code>appsettings.{Environment}.json</code>; Node.js and Python programs usually read environment variables directly. In every ecosystem an environment variable can override the file, which is how containers are configured, and secrets should never be in either file (P04-T11).</li>
+</ol>
+<p>The Java service from the lab shows why the first question can have two answers. A Spring Boot program is packaged as one <code>.jar</code> file, a zip archive of class files, with its 34 library jars inside it. The archive's <code>MANIFEST.MF</code> file names <code>Main-Class: org.springframework.boot.loader.launch.JarLauncher</code>, a small launcher that Spring Boot adds, and <code>Start-Class: example.rvw.HelloMeterApplication</code>, the program's own entry point. The JVM starts the first; the second is the one you read. The dependency tree listed 39 libraries and the archive holds 34 because the six empty starter packages are left out and one Spring Boot tool is added.</p>
+
+<h4 id="c-read-langs">Reading Java, C# and TypeScript</h4>
+<p>An architect is not expected to write these three languages fluently, but should be able to read them: to follow a supplier's code during a design review, check where configuration is read, or see what a function calls. The three versions of the lab service, read side by side, show that the languages share most of their shape. The C# copy uses ASP.NET Core's <em>minimal API</em> style, the shortest way to write a web API (an application programming interface, P01-T12) in .NET.</p>
+<div class="code"><div class="code-head"><span>HelloMeterApplication.java · Spring Boot 4.2.0 on Java 25</span><span class="lang">java</span><button class="copy" type="button">Copy</button></div><pre><code><span class="out">package example.rvw;</span>
+<span class="out"></span>
+<span class="out">import java.util.Map;</span>
+<span class="out">import org.springframework.boot.SpringApplication;</span>
+<span class="out">import org.springframework.boot.autoconfigure.SpringBootApplication;</span>
+<span class="out">import org.springframework.web.bind.annotation.GetMapping;</span>
+<span class="out">import org.springframework.web.bind.annotation.RequestParam;</span>
+<span class="out">import org.springframework.web.bind.annotation.RestController;</span>
+<span class="out"></span>
+<span class="out hl">@SpringBootApplication<span class="mk">1</span></span>
+<span class="out">@RestController</span>
+<span class="out">public class HelloMeterApplication {</span>
+<span class="out"></span>
+<span class="out hl">    private static final Map&lt;String, Long&gt; LATEST = Map.of(&quot;40012345&quot;, 472345L);<span class="mk">2</span></span>
+<span class="out"></span>
+<span class="out hl">    public static void main(String[] args) {<span class="mk">3</span></span>
+<span class="out">        SpringApplication.run(HelloMeterApplication.class, args);</span>
+<span class="out">    }</span>
+<span class="out"></span>
+<span class="out hl">    @GetMapping(&quot;/readings/latest&quot;)<span class="mk">4</span></span>
+<span class="out">    public Map&lt;String, Object&gt; latest(@RequestParam(defaultValue = &quot;40012345&quot;) String account) {</span>
+<span class="out">        long litres = LATEST.get(account);</span>
+<span class="out">        return Map.of(</span>
+<span class="out">            &quot;account_number&quot;, account,</span>
+<span class="out">            &quot;register_litres&quot;, litres,</span>
+<span class="out">            &quot;register_m3&quot;, String.format(&quot;%d.%03d&quot;, litres / 1000, litres % 1000),</span>
+<span class="out">            &quot;runtime&quot;, &quot;JVM&quot;);</span>
+<span class="out">    }</span>
+<span class="out">}</span></code></pre></div><div class="code"><div class="code-head"><span>Program.cs · ASP.NET Core minimal API on .NET 10</span><span class="lang">csharp</span><button class="copy" type="button">Copy</button></div><pre><code><span class="out hl">var latest = new Dictionary&lt;string, long&gt; { [&quot;40012345&quot;] = 472345 };<span class="mk">5</span></span>
+<span class="out"></span>
+<span class="out hl">var builder = WebApplication.CreateBuilder(args);<span class="mk">6</span></span>
+<span class="out">var app = builder.Build();</span>
+<span class="out"></span>
+<span class="out hl">app.MapGet(&quot;/readings/latest&quot;, (string account = &quot;40012345&quot;) =&gt;<span class="mk">7</span></span>
+<span class="out">{</span>
+<span class="out">    long litres = latest[account];</span>
+<span class="out">    return new</span>
+<span class="out">    {</span>
+<span class="out">        account_number = account,</span>
+<span class="out">        register_litres = litres,</span>
+<span class="out">        register_m3 = $&quot;{litres / 1000}.{litres % 1000:D3}&quot;,</span>
+<span class="out">        runtime = &quot;.NET&quot;</span>
+<span class="out">    };</span>
+<span class="out">});</span>
+<span class="out"></span>
+<span class="out hl">app.Run();<span class="mk">8</span></span></code></pre></div><div class="code"><div class="code-head"><span>src/server.ts · Express 5.3.0 on Node.js 26</span><span class="lang">typescript</span><button class="copy" type="button">Copy</button></div><pre><code><span class="out">import express from &quot;express&quot;;</span>
+<span class="out hl">import type { Request, Response } from &quot;express&quot;;<span class="mk">9</span></span>
+<span class="out"></span>
+<span class="out hl">const latest: Record&lt;string, number&gt; = { &quot;40012345&quot;: 472345 };<span class="mk">10</span></span>
+<span class="out">const app = express();</span>
+<span class="out"></span>
+<span class="out hl">app.get(&quot;/readings/latest&quot;, (req: Request, res: Response) =&gt; {<span class="mk">11</span></span>
+<span class="out">  const account = String(req.query.account ?? &quot;40012345&quot;);</span>
+<span class="out">  const litres: number = latest[account];</span>
+<span class="out">  res.json({</span>
+<span class="out">    account_number: account,</span>
+<span class="out">    register_litres: litres,</span>
+<span class="out">    register_m3: `${Math.floor(litres / 1000)}.${String(litres % 1000).padStart(3, &quot;0&quot;)}`,</span>
+<span class="out">    runtime: &quot;Node.js&quot;,</span>
+<span class="out">  });</span>
+<span class="out">});</span>
+<span class="out"></span>
+<span class="out hl">app.listen(8080, () =&gt; console.log(&quot;listening on 8080&quot;));<span class="mk">12</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>@SpringBootApplication</code></td><td>An <dfn class="term">annotation</dfn>: metadata starting with <code>@</code> that a framework reads at start-up. Spring scans for annotations to decide what to create; much of a Spring program's behaviour is declared this way rather than written as calls</td></tr><tr><td><span class="mk">2</span></td><td><code>private static final Map&lt;String, Long&gt;</code></td><td>A Java declaration reads right to left: a map from text to whole numbers, belonging to the class (<code>static</code>), never reassigned (<code>final</code>), visible only inside it (<code>private</code>). The type is written before the name</td></tr><tr><td><span class="mk">3</span></td><td><code>public static void main</code></td><td>The entry point, the method the JVM calls first</td></tr><tr><td><span class="mk">4</span></td><td><code>@GetMapping("/readings/latest")</code></td><td>Routes HTTP GET requests for that path to the method below. Finding these annotations is how you list a Java service's endpoints</td></tr><tr><td><span class="mk">5</span></td><td><code>var latest</code></td><td>C# with <code>var</code>: the compiler works out the type from the right-hand side. It is still statically typed</td></tr><tr><td><span class="mk">6</span></td><td><code>WebApplication.CreateBuilder(args)</code></td><td>The start of an ASP.NET Core program. The builder reads configuration from <code>appsettings.json</code>, environment variables and the command line, in that order of increasing priority</td></tr><tr><td><span class="mk">7</span></td><td><code>app.MapGet</code></td><td>The route, written as a call with a <dfn class="term">lambda</dfn>, a function without a name, introduced by <code>=&gt;</code>. Searching for <code>MapGet</code>, <code>MapPost</code> and similar lists a minimal API's endpoints</td></tr><tr><td><span class="mk">8</span></td><td><code>app.Run();</code></td><td>Starts the web server and blocks until shutdown. The top of the file is the entry point; .NET generates the <code>Main</code> method around it</td></tr><tr><td><span class="mk">9</span></td><td><code>import type</code></td><td>A TypeScript-only import of types, removed entirely from the JavaScript output. Section 06 shows what goes wrong without the word <code>type</code></td></tr><tr><td><span class="mk">10</span></td><td><code>Record&lt;string, number&gt;</code></td><td>TypeScript type annotations come after a colon, the reverse of Java and C#. They are checked by <code>tsc</code> and then erased: nothing checks them while the program runs</td></tr><tr><td><span class="mk">11</span></td><td><code>(req: Request, res: Response) =&gt;</code></td><td>An arrow function, JavaScript's lambda, registered as the handler for the route</td></tr><tr><td><span class="mk">12</span></td><td><code>app.listen(8080, …)</code></td><td>Opens the port and returns at once; the event loop keeps the process alive and calls the handler for each request</td></tr></tbody></table></div>
+<p>Two habits make unfamiliar code readable quickly. First, find the declarations framework-style languages use to wire things up (annotations in Java, the builder in .NET, the <code>app.get</code> and <code>app.use</code> calls in Express), because they tell you what exists before you read how it works. Second, follow types: in Java and C# the type of every value is written or knowable, which is why these languages are easier to read in an unfamiliar codebase than plain JavaScript or untyped Python.</p>
+
+<h3 id="c-hosting">What a stack implies for hosting</h3>
+<p>Runtimes differ in three things that decide how a service is hosted and what it costs: how big the deployable image is, how long it takes to start, and how much memory it holds. The lab measured all three. Each start was timed from <code>docker run</code> to the first successful answer, five times per image, and the median is shown; the Node.js figure is therefore also an upper bound on Docker's own start overhead, about 0.3 s here. Memory is the container's use from <code>docker stats</code>, Docker's live view of each container's resources, idle and after 4,000 requests.</p>
+<div class="tw wide"><table><thead><tr><th>Image</th><th>Download (compressed)</th><th>Disk usage</th><th>Start to first answer (median of 5)</th><th>First request</th><th>Warm request, median</th><th>Memory idle → after 4,000 requests</th></tr></thead><tbody><tr><td>hello-python (CPython 3.15.3, FastAPI)</td><td>64 MB</td><td>259 MB</td><td>0.58 s</td><td>14.9 ms</td><td>1.81 ms</td><td>38.52MiB → 38.77MiB</td></tr><tr><td>hello-java (Temurin 25 JRE, Spring Boot 4.2)</td><td>136 MB</td><td>514 MB</td><td>4.54 s</td><td>214.6 ms</td><td>2.05 ms</td><td>118.6MiB → 128.1MiB</td></tr><tr><td>hello-dotnet (.NET 10.0.16, ASP.NET Core)</td><td>98 MB</td><td>342 MB</td><td>0.42 s</td><td>100.3 ms</td><td>1.41 ms</td><td>18.49MiB → 33.44MiB</td></tr><tr><td>hello-node (Node.js 26.15.0, Express 5.3)</td><td>92 MB</td><td>380 MB</td><td>0.29 s</td><td>7.5 ms</td><td>0.44 ms</td><td>22.04MiB → 38.65MiB</td></tr></tbody></table></div>
+<p class="lead-note">Measured 15 December 2026 on Docker Engine 29.10.1, one CPU and 512 MiB per container, on a two-core build host; the load came from a Python client on the same host, four connections. First request and warm figures are medians, the first-request median across the five starts. These are one small service's figures: they show the shape of each runtime, not the speed of a real application.</p>
+<p>Read the table by column. <strong>Image size</strong> is almost all base image. Compressed, which is what a host downloads, the base images were 56 MB (Python), 122 MB (the Java runtime), 98 MB (.NET) and 92 MB (Node.js), and the programs with their libraries added at most 14 MB to them; the Java jar alone is a 20 MB layer before compression. Docker's <em>disk usage</em> figures are larger because its image store keeps both the downloaded layers and an unpacked copy. Larger images take longer to pull when a new host starts a copy, which matters most when a platform scales out under load. <strong>Start-up</strong> is where Java stands apart: 4.5 s against 0.3 to 0.6 s for the others, about 15 times Node.js. Most of that is the framework, not the JVM: Spring Boot reported 3.4 s for its own start, spent scanning annotations and wiring objects. <strong>The first request</strong> after start shows warm-up: 215 ms on the JVM and 100 ms on .NET, both mostly JIT compilation, against 15 ms and 8 ms for Python and Node.js. <strong>Warm requests</strong> are all within a couple of milliseconds, so for a simple service the runtime hardly matters once it is running.</p>
+<div class="code"><div class="code-head"><span>Spring Boot start time at one and two CPUs · docker run options shortened, the line taken from docker logs · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ docker run --cpus=1 --memory=512m hello-java</span>
+<span class="out hl">2026-12-15T01:25:18.715Z  INFO 1 --- [           main] example.rvw.HelloMeterApplication        : Started HelloMeterApplication in 3.395 seconds (process running for 3.997)<span class="mk">1</span></span>
+<span class="cmd">$ docker run --cpus=2 --memory=512m hello-java</span>
+<span class="out hl">2026-12-15T01:25:27.152Z  INFO 1 --- [           main] example.rvw.HelloMeterApplication        : Started HelloMeterApplication in 1.768 seconds (process running for 2.108)<span class="mk">2</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>Started … in 3.395 seconds (process running for 3.997)</code></td><td>With one CPU: 0.6 s for the JVM to start, then 3.4 s for Spring to build the application</td></tr><tr><td><span class="mk">2</span></td><td><code>in 1.768 seconds</code></td><td>With two CPUs, about half. JVM start-up is CPU-bound, so the small CPU allocations favoured by serverless platforms (those that start copies only when requests arrive and bill per second), such as a quarter or half a CPU, make a Java service start several times slower than on a developer's laptop</td></tr></tbody></table></div><div class="code"><div class="code-head"><span>Memory and threads of the four services after 2,000 requests each · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ docker stats --no-stream --format &quot;table {{.Name}}\t{{.MemUsage}}\t{{.PIDs}}&quot;</span>
+<span class="out">NAME           MEM USAGE / LIMIT   PIDS</span>
+<span class="out hl">hello-python   39.1MiB / 512MiB    2<span class="mk">1</span></span>
+<span class="out hl">hello-java     134MiB / 512MiB     29<span class="mk">2</span></span>
+<span class="out">hello-dotnet   26.18MiB / 512MiB   16</span>
+<span class="out hl">hello-node     33.57MiB / 512MiB   7<span class="mk">3</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>hello-python … 2</code></td><td>One Uvicorn process with almost no threads: requests are handled by an event loop, as in Node.js. To use more than one CPU, a Python service runs several processes</td></tr><tr><td><span class="mk">2</span></td><td><code>hello-java 134MiB … 29</code></td><td>The JVM reserves memory for its heap, compiled code and metadata, and runs threads for the JIT compiler, the garbage collector and Tomcat's request pool</td></tr><tr><td><span class="mk">3</span></td><td><code>hello-node 33.57MiB … 7</code></td><td>One JavaScript thread plus a few helper threads that V8 and Node.js use for compiling, garbage collection and file work</td></tr></tbody></table></div><div class="code"><div class="code-head"><span>The JVM sizes its heap from the container limit · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd hl">$ docker run --rm --memory=512m eclipse-temurin:25-jre java -XX:+PrintFlagsFinal -version | grep -E &quot; MaxHeapSize| MaxRAMPercentage&quot;<span class="mk">1</span></span>
+<span class="out">   size_t MaxHeapSize                              = 134217728                                 {product} {ergonomic}</span>
+<span class="out hl">   double MaxRAMPercentage                         = 25.000000                                 {product} {default}<span class="mk">2</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>MaxHeapSize = 134217728</code></td><td>128 MiB: the most memory the JVM will use for Java objects, chosen automatically (<code>ergonomic</code>) from the 512 MiB container limit</td></tr><tr><td><span class="mk">2</span></td><td><code>MaxRAMPercentage = 25.000000</code></td><td>By default the heap is a quarter of the memory the container may use. In a container that runs one Java service this wastes most of the allocation; services usually set <code>-XX:MaxRAMPercentage=75</code></td></tr></tbody></table></div>
+<h4 id="c-perf">Application performance and runtimes</h4>
+<p>P01-T15 left one question for this page: once the network is understood, what does the runtime add to a request's time? Four mechanisms account for most of it.</p>
+<ul>
+<li><strong>Warm-up.</strong> JIT-compiled runtimes run slowly for their first requests, as the table showed. A service that is restarted often, or scaled out just as load arrives, serves many of its requests cold. P01-T15's failure card on slow first users covers warming a new copy before it takes traffic; the runtimes add newer features that save the JIT's work between runs, such as Java's ahead-of-time cache and .NET's ReadyToRun compilation. Both Java (GraalVM Native Image) and .NET (Native AOT) can also compile a whole program to machine code ahead of time, which starts in milliseconds at the price of a slower build and some framework features. None of these was measured here.</li>
+<li><strong>Garbage collection.</strong> All four runtimes manage memory automatically: the program creates objects, and a <dfn class="term">garbage collector (GC)</dfn> finds the ones no longer used and frees their memory. Collection costs CPU and, in some designs, short pauses in which the program stops. Pauses show up as slow requests at the high percentiles (P01-T15), not in the average: in the lab, the JVM's 99th-percentile request was 41 ms against a 2 ms median.</li>
+<li><strong>Concurrency model.</strong> The JVM and .NET run requests on many threads at once, so one process uses every CPU it is given. Node.js and the usual Python web servers run one event loop per process, so they use one CPU per process and scale by running more processes or more containers. A CPU-heavy step, such as a large calculation, blocks an event loop and every request waiting behind it.</li>
+<li><strong>Memory per copy.</strong> A runtime's base memory is paid by every copy of a service. A JVM holding 130 MiB is unremarkable for one service and decisive for forty small ones, each run twice for resilience.</li>
+</ul>
+
+<h3 id="key-terms">Key terms</h3>
+<dl class="defs">
+<dt>Compiler</dt><dd>Translates source code into another form, such as bytecode or machine code, before it runs.</dd>
+<dt>Interpreter</dt><dd>Carries out a program's instructions one at a time while it runs.</dd>
+<dt>Bytecode</dt><dd>Compact instructions for a virtual machine rather than a real CPU; Java class files, .NET IL and Python's .pyc files.</dd>
+<dt>Runtime</dt><dd>The program that runs your program: CPython, the JVM, the .NET runtime, Node.js.</dd>
+<dt>JIT compiler</dt><dd>Part of a runtime that compiles frequently run bytecode to machine code during execution, causing warm-up.</dd>
+<dt>LTS release</dt><dd>A runtime version maintained with fixes for several years; the default choice for production.</dd>
+<dt>Transitive dependency</dt><dd>A library your program uses only because one of its own libraries needs it.</dd>
+<dt>Lock file</dt><dd>The exact version and checksum of every installed dependency, so that builds repeat.</dd>
+<dt>Entry point</dt><dd>The code that runs first when a program starts.</dd>
+<dt>Garbage collector</dt><dd>The part of a runtime that frees memory the program no longer uses.</dd>
+</dl>
+<h3 id="build-up">From source to running service: the layers</h3>
+<ol class="chain">
+<li><span class="c-name">Source code and manifest</span><span class="c-desc">What the team writes, and the libraries it asks for in ranges.</span></li>
+<li><span class="c-name">Dependency resolution</span><span class="c-desc">The package manager fixes exact versions, ideally recorded in a lock file.</span></li>
+<li><span class="c-name">Build</span><span class="c-desc">The compiler turns source into an artefact: a jar, a dll, JavaScript, or nothing at all for Python.</span></li>
+<li><span class="c-name">Image</span><span class="c-desc">The artefact, its libraries and a runtime base image, packaged for hosting.</span></li>
+<li><span class="c-name">Runtime</span><span class="c-desc">Starts, warms up, collects garbage and handles concurrency, which sets start time, memory and tail latency.</span></li>
+</ol>
+<h3 id="compare">The four ecosystems compared</h3>
+<div class="tw wide"><table><thead><tr><th></th><th>Python</th><th>Java</th><th>C# / .NET</th><th>TypeScript / Node.js</th></tr></thead><tbody><tr><td>Typing</td><td>Dynamic; optional hints checked by separate tools</td><td>Static, checked by the compiler</td><td>Static, checked by the compiler</td><td>Static in TypeScript, erased before running</td></tr><tr><td>Build artefact</td><td>None: source shipped</td><td>.jar of class files</td><td>.dll of IL</td><td>JavaScript files</td></tr><tr><td>Current production version (15 Dec 2026)</td><td>3.15, supported to Oct 2031</td><td>Java 25 LTS</td><td>.NET 10 LTS (to Nov 2028)</td><td>Node.js 26 LTS (to Apr 2029)</td></tr><tr><td>Lab start to first answer</td><td>0.58 s</td><td>4.54 s</td><td>0.42 s</td><td>0.30 s</td></tr><tr><td>Lab memory after load</td><td>39 MiB</td><td>128 MiB</td><td>33 MiB</td><td>39 MiB</td></tr><tr><td>Concurrency</td><td>Event loop or processes; GIL</td><td>Many threads</td><td>Many threads</td><td>One event loop per process</td></tr><tr><td>Typical strengths</td><td>Data, AI, automation, small APIs</td><td>Large back-office systems, supplier products</td><td>Microsoft estates, Windows, enterprise apps</td><td>Web front ends and back ends, one language for both</td></tr></tbody></table></div>
+</section>
+<!-- 02 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 02</div><h2 id="why">Why it matters to an architect</h2><p class="tagline">The stack is a decision about hosting, cost, patching and people</p></div>
+<p>Every application an architect designs, reviews or inherits is written in some language and runs on some runtime, and that choice quietly sets the hosting options, the start-up behaviour that autoscaling depends on, the memory every copy pays for, the libraries that must be patched within the 14 days allowed by Cyber Essentials (the UK government-backed security certification, Section 09), the licences that may be owed, and the people who can be hired to look after it. It is usually made by whoever writes the first line of code, and rarely written down as a decision.</p>
+<p>The failures are expensive and slow to surface: a supplier's Java service that times out every morning when the platform scales it from zero, an inherited portal on a runtime that went out of support last month and now fails an assessment, a council left with services in a language none of its developers know. Being able to open a repository, say how it is built and run, and state what its stack implies is how an architect catches these before they are designed in.</p>
+
+</section>
+<!-- 03 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 03</div><h2 id="experts">How experts think about it</h2><p class="tagline">The questions they ask before arguing about languages</p></div>
+<ol>
+<li><strong>What runtime and version does this need, and until when is that version supported?</strong> The support end date is a delivery date for an upgrade.</li>
+<li><strong>How long does it take to start, and how much memory does each copy hold?</strong> These decide whether it can scale to zero, how fast it can scale out, and what each copy costs.</li>
+<li><strong>How many dependencies does it have, and who keeps them current?</strong> The number is less important than the owner.</li>
+<li><strong>Where is it configured, and what overrides what?</strong> Most "it works in test" problems are configuration precedence.</li>
+<li><strong>Who will maintain it in three years?</strong> A stack the organisation cannot hire for is a risk however good the code is.</li>
+</ol>
+<p>The beginner's mistake is to argue about which language is "fastest" or "best". Experienced architects treat the language as a long-lived commitment of skills, licences, patching and hosting, and judge it on those, usually preferring the stack the organisation already runs well unless there is a stated reason to add another.</p>
+<div class="callout frame" id="expert-frame"><div class="clabel">Expert frame</div>
+<p>A runtime is a kitchen and the source code is a recipe. Java and C# arrive as recipes already translated into the kitchen's own shorthand (bytecode); Python arrives in plain English and is translated each morning when the kitchen opens. The JIT compiler is the chef who notices which dishes are ordered most and preps them in advance, which is why the first orders of the day are slow. The libraries are bought-in ingredients, and the lock file is the order sheet that says exactly which supplier and batch.</p>
+<p class="limit"><b>Where the analogy breaks:</b> a kitchen that opens slowly still serves the first customer eventually. A service that starts too slowly may be killed by its platform's health check before it ever serves anyone, and then started again, slowly, in a loop.</p>
+</div>
+
+</section>
+<!-- 04 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 04</div><h2 id="examples">Worked examples</h2><p class="tagline">Reading a service, recording a stack decision, sizing the hosting</p></div>
+<h3 id="ex-read">Reading the .NET service as a stranger</h3>
+<p>Suppose the .NET copy of hello meter reading arrives from a supplier with no documentation. The four questions of <a href="#c-reading">Reading an unfamiliar project</a> take a few minutes.</p>
+<ol>
+<li><strong>Runtime and build.</strong> <code>HelloMeter.csproj</code> says <code>Sdk="Microsoft.NET.Sdk.Web"</code> (an ASP.NET Core web project) and <code>&lt;TargetFramework&gt;net10.0</code>: .NET 10, the current LTS, supported to November 2028. The Dockerfile builds with <code>mcr.microsoft.com/dotnet/sdk:10.0</code> and runs on <code>aspnet:10.0</code>, the smaller image without the build tools.</li>
+<li><strong>Entry point.</strong> The Dockerfile's <code>ENTRYPOINT ["dotnet", "HelloMeter.dll"]</code> starts the runtime with the program; <code>Program.cs</code> holds the top-level statements that run first.</li>
+<li><strong>Dependencies.</strong> <code>dotnet list package</code> found none: everything comes from the shared framework, so the base image tag is the only thing to keep current.</li>
+<li><strong>Configuration.</strong> <code>appsettings.json</code> exists, and the first lines the service logs show that it conflicts with something.</li>
+</ol>
+<div class="code"><div class="code-head"><span>appsettings.json · from the lab project</span><span class="lang">json</span><button class="copy" type="button">Copy</button></div><pre><code><span class="out">{</span>
+<span class="out">  &quot;Logging&quot;: { &quot;LogLevel&quot;: { &quot;Default&quot;: &quot;Information&quot; } },</span>
+<span class="out hl">  &quot;Urls&quot;: &quot;http://0.0.0.0:8080&quot;<span class="mk">1</span></span>
+<span class="out">}</span></code></pre></div><div class="code"><div class="code-head"><span>First log lines of the hello-dotnet container · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="out">warn: Microsoft.AspNetCore.Hosting.Diagnostics[15]</span>
+<span class="out hl">      Overriding HTTP_PORTS &#x27;8080&#x27; and HTTPS_PORTS &#x27;&#x27;. Binding to values defined by URLS instead &#x27;http://0.0.0.0:8080&#x27;.<span class="mk">2</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>"Urls": "http://0.0.0.0:8080"</code></td><td>The project sets the listening address in its configuration file</td></tr><tr><td><span class="mk">2</span></td><td><code>Overriding HTTP_PORTS '8080'</code></td><td>The <code>aspnet:10.0</code> base image already sets an environment variable, <code>ASPNETCORE_HTTP_PORTS=8080</code>. The <code>Urls</code> setting wins, and .NET warns that it has overridden the image's value. Today both say 8080, so nothing breaks; the day someone changes one of them, the service listens somewhere its platform is not looking (<a href="#f-port">Section 06</a>)</td></tr></tbody></table></div>
+<p>The finding for the review is not a bug but a rule: the port should be set in one place, the platform's, and the line removed from <code>appsettings.json</code>. Reading the first log lines of an unfamiliar service is as useful as reading its code, because frameworks say at start-up what configuration they ended up with.</p>
+
+<h3 id="ex-adr">A decision record: the stack for RVW's meter-reading API</h3>
+<p>RVW's meter-reading API, built through this phase from P02-T09, needs a stack. It will run on Azure Container Apps, Microsoft's managed container platform, whose replicas are sized in virtual CPUs (vCPUs, P01-T01) and memory, as the next example explains. The decision is written as an <dfn class="term">architecture decision record (ADR)</dfn>, a short document that states a decision, its context and its consequences, so that the reasoning outlives the meeting (P05-T08 covers them in depth).</p>
+<div class="code"><div class="code-head"><span>ADR-021 · RVW meter-reading API stack · illustrative</span><span class="lang">markdown</span><button class="copy" type="button">Copy</button></div><pre><code><span class="out"># ADR-021: Python 3.15 and FastAPI for the meter-reading API</span>
+<span class="out">Status: Accepted, 15 December 2026</span>
+<span class="out hl">Context:<span class="mk">1</span></span>
+<span class="out">- Small API: submit and query readings for 50,000 accounts; peak about 20 requests a second.</span>
+<span class="out">- The data and AI work planned for P12 onwards is in Python; RVW&#x27;s integration team uses C#.</span>
+<span class="out">- Hosting: Azure Container Apps, scaling with load (P04-T10).</span>
+<span class="out">Options considered: Python/FastAPI; C#/ASP.NET Core; Java/Spring Boot; TypeScript/Express.</span>
+<span class="out">Decision: Python 3.15 on python:3.15-slim, FastAPI and Uvicorn, dependencies locked.</span>
+<span class="out">Reasons:</span>
+<span class="out hl">- Measured start to first answer 0.58 s and 39 MiB: fits 0.25 vCPU and 0.5 GiB.<span class="mk">2</span></span>
+<span class="out">- Shares a language with the data and AI work; the team will learn it in P02-T04.</span>
+<span class="out">Consequences:</span>
+<span class="out hl">- Two ecosystems to patch (Python and the integration team&#x27;s .NET), each with an owner.<span class="mk">3</span></span>
+<span class="out">- One process uses one CPU; scale by replicas, not by larger containers.</span>
+<span class="out">- Python 3.15 is supported to October 2031; plan the upgrade before then.</span>
+<span class="out hl">Rejected: Spring Boot (4.5 s start, 128 MiB) is not wrong, but adds a third ecosystem.<span class="mk">4</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>Context</code></td><td>The facts that drive the choice: load, the skills the organisation already has, and the hosting platform. Without them a stack decision is a preference</td></tr><tr><td><span class="mk">2</span></td><td>Measured figures</td><td>The lab's start time and memory, tied to a hosting allocation. Numbers from a test of your own service beat benchmarks from the internet</td></tr><tr><td><span class="mk">3</span></td><td><code>Consequences</code></td><td>What the organisation now has to do: patch an extra ecosystem, scale by copies, plan an upgrade by a date</td></tr><tr><td><span class="mk">4</span></td><td><code>Rejected</code></td><td>Why the alternatives lost, stated fairly. A reviewer who prefers Java can see it was considered, and on what grounds</td></tr></tbody></table></div>
+<p>Notice that the deciding reason is not speed: all four stacks answered a warm request within about 2 ms. It is the combination of start-up and memory (which fit the smallest allocation) and the skills the organisation is building. A different organisation, with forty Java developers and an existing Spring platform, would reasonably decide the other way and write equally sound consequences.</p>
+
+<h3 id="ex-size">Sizing the hosting from the measurements</h3>
+<p>Azure Container Apps runs each copy of a service, called a <dfn class="term">replica</dfn>, with a fixed pair of CPU and memory, such as 0.25 vCPU with 0.5 GiB or 0.5 vCPU with 1 GiB, and on its consumption plan bills each by the second. Using the register's UK South prices (1 December 2026, in US dollars because Azure rounds the per-second pound rates to zero, converted at £1 = US$1.30, illustrative):</p>
+<div class="tw"><table><thead><tr><th>Allocation</th><th>Fits from the lab</th><th>One replica active all month (730 h)</th><th>One replica idle all month</th></tr></thead><tbody><tr><td>0.25 vCPU, 0.5 GiB</td><td>Python, .NET, Node.js copies (under 40 MiB)</td><td>US$27.59 ≈ £21.23</td><td>US$7.88 ≈ £6.06</td></tr><tr><td>0.5 vCPU, 1 GiB</td><td>The Spring Boot copy, with room for its heap to grow</td><td>US$55.19 ≈ £42.45</td><td>US$15.77 ≈ £12.13</td></tr><tr><td>1 vCPU, 2 GiB</td><td>A real Spring Boot service that should start in seconds</td><td>US$110.38 ≈ £84.90</td><td>US$31.54 ≈ £24.26</td></tr></tbody></table></div>
+<p>The arithmetic is per second: active vCPU at US$0.000034 and memory at US$0.000004 per GiB, so 0.25 vCPU with 0.5 GiB costs (0.25 × 0.000034 + 0.5 × 0.000004) × 2,628,000 seconds = US$27.59 a month. Idle replicas (running but not handling requests) are billed at US$0.000004 for both. The monthly free grant is ignored here because it is shared by everything in a subscription. The lab Java service would fit in 0.5 GiB, but halving its CPU from two to one roughly doubled its start-up, so at a quarter of a CPU it would probably take around four times the one-CPU figure (an extrapolation, not measured). It would usually be given more CPU to start quickly, which is what doubles its cost.</p>
+
+</section>
+<!-- 05 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">Choosing a stack for a new service, with the numbers that drive it</p></div>
+<ol>
+<li><strong>Start from what the organisation already runs.</strong> List the ecosystems in production and who supports each. A new one needs a reason that outweighs another set of skills, images, pipelines and patches.</li>
+<li><strong>Check the workload's shape.</strong> Data and AI work favours Python; a supplier platform or framework may dictate Java or .NET; a team writing a web front end and its API together may want TypeScript for both.</li>
+<li><strong>Measure start-up and memory for the real service.</strong> If the platform will scale to zero or scale out under sudden load, start-up time is a requirement, not a detail.</li>
+<li><strong>Pick an LTS (or equivalent) version</strong> and record its support end date in the decision record and the risk register.</li>
+<li><strong>Check licences</strong> for the runtime distribution, not just the language: OpenJDK builds such as Temurin are free; Oracle JDK is not.</li>
+<li><strong>Record it as an ADR</strong> with the consequences someone will have to act on.</li>
+</ol>
+<p><em>Worked:</em> RVW plans 12 small integration services, each run as 2 replicas for resilience, so 24 replicas active all month. At 0.25 vCPU and 0.5 GiB each (the Python, .NET or Node.js copies) that is 24 × £21.23 = £509.43 a month. At 0.5 vCPU and 1 GiB each (the Spring Boot copy) it is 24 × £42.45 = £1,018.86, an extra £509.43 a month or £6,113 a year, before anyone has written a line of business logic. That is a real but modest sum for an organisation of RVW's size; the bigger cost of a fourth ecosystem is the people and patching, which the next sections price.</p>
+
+</section>
+<!-- 06 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 06</div><h2 id="fails">How it fails</h2><p class="tagline">What you see, what is happening, how to confirm and fix it</p></div>
+<div class="fcard" id="f-ts"><div class="fcard-head"><span class="fname">A TypeScript service runs in development, then fails to start when run directly by Node.js</span><span class="badge b-loud">Loud</span></div><div class="fgrid"><div><span class="fl">What you see</span><p>The service starts with <code>npm run build</code> and <code>node dist/server.js</code>, but a developer's quicker <code>node src/server.ts</code> (or a container changed to run the source) exits at once with <code>SyntaxError: Named export 'Request' not found</code>.</p></div><div><span class="fl">What is actually happening</span><p>Node.js 26 can run TypeScript files directly by <em>stripping</em> the type annotations, without checking them or rewriting imports. <code>Request</code> and <code>Response</code> are types, which do not exist in the JavaScript library at run time. <code>tsc</code> silently drops such imports; stripping leaves them in, and Node.js looks for them in vain.</p></div><div><span class="fl">How to confirm</span><p>Run the file directly and read the first error line, as in the capture below. Look for named imports of types written without the word <code>type</code>.</p></div><div><span class="fl">Fix</span><p>Mark type-only imports: <code>import type { Request, Response } from "express";</code>. The lab's source uses this form, and the same file then runs both ways.</p></div><div class="wide"><span class="fl">Prevention</span><p>Decide one way to run TypeScript per service and use it everywhere. If you run sources directly, switch on the compiler option <code>verbatimModuleSyntax</code>, which makes <code>tsc</code> reject imports that would break under stripping, and keep <code>tsc</code> in the pipeline anyway, because stripping checks no types at all.</p></div></div></div><div class="code"><div class="code-head"><span>node server.ts with the original import line · node:26-slim (Node.js 26.15.0) · real capture, 15 Dec 2026 (six stack-trace lines omitted)</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ node server.ts</span>
+<span class="out">file:///app/server.ts:1</span>
+<span class="out hl">import express, { Request, Response } from &quot;express&quot;;<span class="mk">1</span></span>
+<span class="out">                  ^^^^^^^</span>
+<span class="out hl">SyntaxError: Named export &#x27;Request&#x27; not found. The requested module &#x27;express&#x27; is a CommonJS module, which may not support all module.exports as named exports.<span class="mk">2</span></span>
+<span class="out">CommonJS modules can always be imported via the default export, for example using:</span>
+<span class="out"></span>
+<span class="out">import pkg from &#x27;express&#x27;;</span>
+<span class="out">const { Request, Response } = pkg;</span>
+<span class="out"></span>
+<span class="out"></span>
+<span class="out">Node.js v26.15.0</span>
+<span class="out hl">exit=1<span class="mk">3</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>import express, { Request, Response }</code></td><td>The import as first written: one value (<code>express</code>) and two types mixed together</td></tr><tr><td><span class="mk">2</span></td><td><code>Named export 'Request' not found</code></td><td>Node.js loads Express, a CommonJS module (the older JavaScript module format), and finds no export with that name, because it is a TypeScript type, not code</td></tr><tr><td><span class="mk">3</span></td><td><code>exit=1</code></td><td>The process stops before opening its port, so a platform would report a failed start, not a failing request</td></tr></tbody></table></div><div class="fcard" id="f-cold"><div class="fcard-head"><span class="fname">Callers time out when a Java service scales up from zero</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid"><div><span class="fl">What you see</span><p>The first requests of the morning, or after a quiet spell, fail with 504 Gateway Timeout or a caller's timeout; a few seconds later everything works. Daytime tests never reproduce it.</p></div><div><span class="fl">What is actually happening</span><p>The platform runs no replicas while idle, to save cost, and starts one when a request arrives. A Spring Boot service needed 4.5 s to answer with a whole CPU in the lab, and would need roughly twice that with half a CPU (extrapolated from the one- and two-CPU runs). A caller or gateway with a shorter timeout gives up first (the timeout chain of P01-T12).</p></div><div><span class="fl">How to confirm</span><p>Compare the platform's replica start events with the failed requests' times; read the <code>Started … in N seconds</code> line in the service's log for the real start-up time at its real CPU allocation.</p></div><div><span class="fl">Fix</span><p>Keep at least one replica running (in Container Apps, a minimum replica count of 1: about £12.13 a month idle at 0.5 vCPU and 1 GiB), or give the service more CPU so it starts faster.</p></div><div class="wide"><span class="fl">Prevention</span><p>Treat start-up time as a requirement for anything that scales to zero, measure it at the production CPU allocation, and set the minimum replica count in the design, not after the first incident. Faster-starting options (Java's ahead-of-time cache, native compilation) are a design choice with build costs.</p></div></div></div><div class="fcard" id="f-oom"><div class="fcard-head"><span class="fname">A Java service is killed with exit code 137 although its heap is nowhere near full</span><span class="badge b-intermittent">Intermittent</span></div><div class="fgrid"><div><span class="fl">What you see</span><p>Under load the container restarts; the platform reports exit code 137 (P01-T03) or "OOMKilled", meaning killed for exceeding its memory limit. The JVM's own heap graphs show plenty of space free.</p></div><div><span class="fl">What is actually happening</span><p>Someone set the heap to the container limit, for example <code>-Xmx512m</code> in a 512 MiB container. The JVM also needs memory outside the heap: compiled code, class metadata, a stack for each of its threads (29 in the lab service) and network buffers. Once the heap fills towards its maximum, heap plus the rest exceeds the limit, and the kernel kills the process.</p></div><div><span class="fl">How to confirm</span><p><code>docker inspect</code> shows <code>"OOMKilled": true</code>; the heap setting equals or nearly equals the memory limit.</p></div><div><span class="fl">Fix</span><p>Size the heap as a share of the limit with <code>-XX:MaxRAMPercentage</code> (75% is common) and leave the rest for the JVM.</p></div><div class="wide"><span class="fl">Prevention</span><p>Set runtime memory settings relative to the container limit, never as a fixed number copied from a virtual machine. The same applies, less sharply, to .NET (<code>GCHeapHardLimitPercent</code>) and Node.js (<code>--max-old-space-size</code>).</p></div></div></div><div class="fcard" id="f-port"><div class="fcard-head"><span class="fname">The platform marks a healthy .NET service as failing because it listens on the wrong port</span><span class="badge b-loud">Loud</span></div><div class="fgrid"><div><span class="fl">What you see</span><p>After a configuration change, new replicas never become ready; the platform's health probe reports connection refused on port 8080, though the service's log says it is listening.</p></div><div><span class="fl">What is actually happening</span><p>The port is set in two places, as in the <a href="#ex-read">worked example</a>: the image's <code>ASPNETCORE_HTTP_PORTS</code> and the project's <code>Urls</code>. Someone changed <code>Urls</code> to 5000; it overrides the image, so the service listens on 5000 while the platform probes 8080.</p></div><div><span class="fl">How to confirm</span><p>Read the service's <code>Now listening on:</code> log line and compare it with the platform's target port; look for the <code>Overriding HTTP_PORTS</code> warning.</p></div><div><span class="fl">Fix</span><p>Remove the port from <code>appsettings.json</code> and set it once, in the platform's configuration.</p></div><div class="wide"><span class="fl">Prevention</span><p>For every service, write down which configuration sources exist and which wins (file, environment variable, command line), and keep each setting in exactly one of them.</p></div></div></div><div class="fcard" id="f-lock"><div class="fcard-head"><span class="fname">Rebuilding the same commit produces a service that behaves differently</span><span class="badge b-silent">Silent</span></div><div class="fgrid"><div><span class="fl">What you see</span><p>A service rebuilt to apply an operating-system patch starts returning a subtly different error format, or fails tests it passed last month. No code changed.</p></div><div><span class="fl">What is actually happening</span><p>The project has a manifest with version ranges and no lock file, or its build ignores the lock file (<code>npm install</code> instead of <code>npm ci</code>, <code>pip install</code> from unpinned requirements). The rebuild resolved newer versions of transitive dependencies than the last one.</p></div><div><span class="fl">How to confirm</span><p>Compare the installed versions in the old and new images: <code>pip list</code>, <code>npm ls --all</code> or the Maven tree. Any difference with no matching commit is drift.</p></div><div><span class="fl">Fix</span><p>Commit a lock file and build only from it: <code>npm ci</code>, <code>pip install -r requirements.txt</code> with exact pins (P02-T04), exact versions in <code>pom.xml</code>, <code>packages.lock.json</code> in .NET.</p></div><div class="wide"><span class="fl">Prevention</span><p>Make dependency upgrades deliberate changes, each in its own commit with its own test run, rather than a side effect of rebuilding.</p></div></div></div>
+</section>
+<!-- 07 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 07</div><h2 id="antipatterns">Anti-patterns</h2><p class="tagline">Habits that look reasonable and cost money, security or skills</p></div>
+<div class="ap"><div class="ap-label">Ship the build tools</div><div class="ap-title">Running the SDK image in production</div><p class="ap-row"><b>Assumption:</b> the image that built the program is fine to run it; one Dockerfile stage is simpler.</p><p class="ap-row"><b>Damage:</b> the .NET SDK image is a 357 MB download against 98 MB for the runtime-only <code>aspnet:10.0</code> image, 3.6 times as much to pull on every scale-out, and it puts compilers and package tools inside the running container where an attacker could use them. The same holds for the JDK against the JRE (156 MB against 122 MB compressed) and for Node.js images that keep development dependencies (78 packages against 65 in the lab).</p><p class="ap-fix"><b>Fix:</b> build in one stage and run in another, as every Dockerfile in the lab does: <code>FROM … AS build</code> with the SDK, then a runtime-only image that copies in just the artefact.</p></div><div class="ap"><div class="ap-label">Stack sprawl</div><div class="ap-title">A new language for every team or supplier</div><p class="ap-row"><b>Assumption:</b> each team should use what it knows best; the services talk over HTTP, so the language behind each does not matter.</p><p class="ap-row"><b>Damage:</b> four ecosystems mean four sets of base images, pipelines, dependency scanners and upgrade plans. With roughly one runtime upgrade per ecosystem a year plus monthly patch releases, RVW's 12 services would face 12 patch cycles a year in one ecosystem against 48 across four, and four separate pools of skills when someone leaves. The cost is in people, which no hosting bill shows.</p><p class="ap-fix"><b>Fix:</b> set a short list of supported ecosystems (often two: one for data and scripting, one for services) and require an ADR to add one.</p></div><div class="ap"><div class="ap-label">Licence by default</div><div class="ap-title">Installing Oracle JDK because it is "the" Java</div><p class="ap-row"><b>Assumption:</b> Java is free, and the download from Oracle's website is the official one.</p><p class="ap-row"><b>Damage:</b> Oracle JDK in commercial production needs a Java SE Universal Subscription, priced on the whole organisation's employee count, not on how much Java runs. On Oracle's pricing of 8 October 2026, an organisation of 1,500 employees pays US$10,000 for the first 500 plus US$147.20 for each of the next 1,000: US$157,200, about £120,923 a year, for software it could have run free.</p><p class="ap-fix"><b>Fix:</b> use an OpenJDK build such as Eclipse Temurin, Microsoft Build of OpenJDK or Amazon Corretto, and find existing Oracle JDK installations in the estate before Oracle's licence auditors do.</p></div>
+</section>
+<!-- 08 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 08</div><h2 id="assess">How to assess and investigate</h2><p class="tagline">Assessing an application someone else built, one question per step</p></div>
+<p>The most common real task is assessing an application someone else built: a supplier's delivery, an inherited system, a proposal. These steps answer the topic's outcome: how it is built and run, where its configuration and entry point are, and what its stack implies.</p>
+<ol class="diag">
+<li><p class="dq">What runtime and version does it need?</p>The Dockerfile's <code>FROM</code> lines and the build file (<code>&lt;java.version&gt;</code>, <code>&lt;TargetFramework&gt;</code>, <code>requires-python</code>, <code>engines</code>)<p class="dread"><b>Judge:</b> an LTS or currently supported version, with a support end date at least as far away as the system's planned life or an upgrade planned before it. A version that is out of support today is a finding, not a note.</p></li>
+<li><p class="dq">How is it built, and is the build repeatable?</p>The build file, a wrapper such as <code>mvnw</code>, the Dockerfile's stages, and whether a lock file is committed and used<p class="dread"><b>Judge:</b> one documented build command; a lock file used by that command; separate build and runtime images.</p></li>
+<li><p class="dq">What starts it?</p><code>ENTRYPOINT</code> or <code>CMD</code>, then the <code>main</code> method, <code>Program.cs</code>, the <code>start</code> script or the server's command line<p class="dread"><b>Read:</b> the entry point tells you which framework is in charge and where to look next for routes and configuration.</p></li>
+<li><p class="dq">What does it depend on?</p><code>mvn dependency:tree</code>, <code>dotnet list package --include-transitive</code>, <code>npm ls --all</code>, <code>pipdeptree</code>, or the supplier's SBOM<p class="dread"><b>Judge:</b> the count, any libraries already known to be unmaintained, and above all who will update them and how often.</p></li>
+<li><p class="dq">Where is it configured, and what overrides what?</p>Configuration files, environment variables in the Dockerfile and the platform, and the first lines the service logs at start-up<p class="dread"><b>Judge:</b> each setting in one place; no secrets in files; the precedence written down.</p></li>
+<li><p class="dq">How fast does it start and how much memory does it hold?</p>Run it with the production CPU and memory allocation; time it to its first successful answer; read <code>docker stats</code> idle and under load<p class="dread"><b>Judge:</b> against the platform's scaling plan, and the allocation that the measurement implies, priced per replica.</p></li>
+<li><p class="dq">What does it cost in licences and skills?</p>The runtime distribution, the libraries' licences, and the organisation's list of supported ecosystems<p class="dread"><b>Judge:</b> no paid runtime unless budgeted; an ecosystem the organisation can staff, or an ADR saying how it will.</p></li>
+</ol>
+
+</section>
+<!-- 09 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 09</div><h2 id="security-cost">Security, cost and compliance</h2><p class="tagline">What the stack decides about risk, money and duties</p></div>
+<p><strong>Security.</strong> Every dependency is code that runs with the service's permissions, so the dependency tree is the attack surface: the lab's npm copy runs 65 packages that nobody on the team chose. Keep transitive dependencies patched through a scanner that reads the lock file, and generate an SBOM at build time (P07-T06). Runtime base images need the same care: the Python image moved from 3.15.2 to 3.15.3 between 1 and 15 December 2026, and only images that are rebuilt pick up such fixes. Run as a non-root user (every lab Dockerfile has <code>USER 10001</code>, as in P01-T04), and never ship build tools in the runtime image. Package names can be faked to trick people into installing malicious code; P02-T11 returns to this with AI assistants, which sometimes invent package names.</p>
+<p><strong>Cost.</strong> The runtime decides the memory and CPU each replica needs and whether it can scale to zero, and those set the hosting bill: in the worked example, £509.43 a month more for 24 Spring Boot replicas than for the same number of the lighter stacks. Licences can dwarf hosting: Oracle JDK on a 1,500-employee organisation costs about £120,923 a year, against nothing for an OpenJDK build. People are usually the largest cost of all, and an extra ecosystem multiplies the skills a team must keep.</p>
+<p><strong>Compliance.</strong> Cyber Essentials v3.3 (applying to assessments started from 27 April 2026) requires software in scope to be licensed and supported, removed when it becomes unsupported, and updated within 14 days of a fix for a critical or high-risk vulnerability. A runtime past its support end date, such as .NET 8 after 10 November 2026 or Node.js 18 after April 2025, therefore fails the scheme, and a dependency that cannot be updated within 14 days is a finding too. Open-source licences need checking as well: the four runtimes here are free (OpenJDK under the GNU General Public License (GPL) version 2 with the Classpath Exception, .NET and Node.js under the MIT licence, Python under the Python Software Foundation licence), but libraries carry their own licences, and some, such as the GPL, place conditions on software that is distributed to others.</p>
+
+</section>
+<!-- 10 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 10</div><h2 id="project">Hands-on project</h2><p class="tagline">Read a real codebase you did not write</p></div>
+<div class="project"><span class="tag">Project · 60 minutes · £0</span>
+<h3 id="proj">Read an unfamiliar Java project and write its stack card</h3>
+<p class="pmeta">Needs: Git (P02-T02 teaches it; here you only need <code>git clone</code>) and a terminal; Docker only for the optional last step. The project is Spring PetClinic, a sample application the Spring team maintains as a reference: a real codebase of a realistic size that you did not write.</p>
+<ol class="psteps">
+<li>Clone it and record exactly what you are reading: <code>git clone https://github.com/spring-projects/spring-petclinic.git</code>, then <code>cd spring-petclinic</code> and <code>git log -1 --format="%h %cs"</code>. The page's capture below was taken at commit <code>3be767b</code> of 14 December 2026; yours will be newer, and some details may differ.</li>
+<li>List the top level with <code>ls</code>. Note that there are two build systems, Maven (<code>pom.xml</code>, <code>mvnw</code>) and Gradle (<code>build.gradle</code>, <code>gradlew</code>). Decide which you would treat as authoritative, and how you would check (the project's <code>README.md</code> introduction and the continuous-integration files under <code>.github/workflows</code>).</li>
+<li>Find the entry point: <code>grep -rl "static void main" src/main</code>. Open the file it names and note the annotation on the class.</li>
+<li>Find the configuration: <code>ls src/main/resources</code>. Open <code>application.properties</code> and the two <code>application-*.properties</code> files. Note which database is used by default and how the other profiles are chosen.</li>
+<li>Find the runtime version and framework: <code>grep -E "&lt;java.version&gt;|&lt;artifactId&gt;spring-boot-starter-parent" -A1 pom.xml</code>. Compare the Java version it needs with the current LTS (Java 25).</li>
+<li>Count and list the direct dependencies: <code>grep -c "&lt;dependency&gt;" pom.xml</code>, then read the <code>&lt;artifactId&gt;</code> lines. Mark which are only for tests and which are database drivers.</li>
+<li>Read <code>application.properties</code> once more with a reviewer's eye. Find the line that exposes every management endpoint and the comment beside it, and write down what you would require before this ran in production.</li>
+<li>Write the stack card (deliverable below). Optional, not executed for this page: build and run it with <code>docker run --rm -v "$PWD":/w -w /w eclipse-temurin:25-jdk ./mvnw package</code> and time its start-up; the build downloads Maven and several hundred megabytes of libraries and takes several minutes.</li>
+</ol>
+<div class="code"><div class="code-head"><span>Steps 1 and 3–6 at commit 3be767b · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ git log -1 --format=&quot;%h %cs&quot;</span>
+<span class="out hl">3be767b 2026-12-14<span class="mk">1</span></span>
+<span class="cmd">$ ls</span>
+<span class="out">LICENSE.txt</span>
+<span class="out">README.md</span>
+<span class="out hl">build.gradle<span class="mk">2</span></span>
+<span class="out">docker-compose.yml</span>
+<span class="out">gradle</span>
+<span class="out">gradle.properties</span>
+<span class="out">gradlew</span>
+<span class="out">gradlew.bat</span>
+<span class="out">k8s</span>
+<span class="out">mvnw</span>
+<span class="out">mvnw.cmd</span>
+<span class="out">pom.xml</span>
+<span class="out">settings.gradle</span>
+<span class="out">src</span>
+<span class="cmd">$ grep -rl &quot;static void main&quot; src/main</span>
+<span class="out hl">src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java<span class="mk">3</span></span>
+<span class="cmd">$ ls src/main/resources</span>
+<span class="out hl">application-mysql.properties<span class="mk">4</span></span>
+<span class="out">application-postgres.properties</span>
+<span class="out">application.properties</span>
+<span class="out">banner.txt</span>
+<span class="out">db</span>
+<span class="out">messages</span>
+<span class="out">static</span>
+<span class="out">templates</span>
+<span class="cmd">$ grep -E &quot;&lt;java.version&gt;|&lt;artifactId&gt;spring-boot-starter-parent&quot; -A1 pom.xml | head -4</span>
+<span class="out">    &lt;artifactId&gt;spring-boot-starter-parent&lt;/artifactId&gt;</span>
+<span class="out">    &lt;version&gt;4.2.0&lt;/version&gt;</span>
+<span class="out">--</span>
+<span class="out hl">    &lt;java.version&gt;17&lt;/java.version&gt;<span class="mk">5</span></span>
+<span class="cmd">$ grep -c &quot;&lt;dependency&gt;&quot; pom.xml</span>
+<span class="out">23</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>3be767b 2026-12-14</code></td><td>The commit you read. A finding about code is only reproducible if it names the version</td></tr><tr><td><span class="mk">2</span></td><td><code>build.gradle</code> beside <code>pom.xml</code></td><td>Two build systems for one project: both must be kept in step, and a reviewer should ask which one the pipeline uses</td></tr><tr><td><span class="mk">3</span></td><td><code>PetClinicApplication.java</code></td><td>The only class with a <code>main</code> method: the entry point</td></tr><tr><td><span class="mk">4</span></td><td><code>application-mysql.properties</code></td><td>A Spring profile. The default configuration uses H2, an in-memory database; the <code>mysql</code> and <code>postgres</code> profiles switch to real databases</td></tr><tr><td><span class="mk">5</span></td><td><code>&lt;java.version&gt;17</code></td><td>The minimum Java version, two LTS releases behind 25, on Spring Boot 4.2.0. It needs Java 17 or later, so it runs on 25, which is what you would deploy it on</td></tr></tbody></table></div>
+<div class="deliv"><b>Deliverable:</b> a one-page stack card for PetClinic: the commit read; language, runtime and version, and the support end date of the version you would run; build command and artefact; entry point; configuration files, profiles and what overrides them; direct dependencies by purpose (web, data, cache, test); two findings for a design review (the exposed management endpoints and the two build systems are a start); and what the stack implies for hosting (memory and start-up class from this page's measurements).</div>
+</div>
+<p>The clone and read-only steps above were run for this page; the optional build was not.</p>
+
+</section>
+<!-- 11 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 11</div><h2 id="scenarios">Real-world scenarios</h2><p class="tagline">Composite cases, each with a lesson of its own</p></div>
+<div class="scen-card"><div class="sh"><span class="sector">Health</span><span class="st">The cloud-ready application that needed Windows</span></div><div class="sb"><p><b>Situation:</b> an NHS trust bought a clinical correspondence system from a supplier who described it as ".NET, container-ready". The trust's platform team planned to host it on its Linux container platform beside its other services.</p><p><b>First reading:</b> a packaging problem: the supplier had not yet published a Linux image.</p><p><b>Real cause:</b> the system was built on .NET Framework 4.8, the older Windows-only runtime, not on modern .NET. It could run only on Windows Server, in a Windows container or a virtual machine, and could not move to Linux without the supplier porting it.</p><p><b>The numbers:</b> three Windows virtual machines in place of Linux containers; at the Windows licence premium on a D4s_v5 from P01-T03 (£102.42 a month each), £3,687 a year more, plus a separate patching process for the trust's first Windows container host.</p><p class="lesson"><b>Lesson:</b> ".NET" names two different runtimes. Ask which one, and ask for the target framework from the project file, before a hosting design assumes Linux.</p></div></div><div class="scen-card"><div class="sh"><span class="sector">Public sector</span><span class="st">The services nobody in the council could maintain</span></div><div class="sb"><p><b>Situation:</b> a council's digital team of eight C# developers took over three citizen-facing services a supplier had built in TypeScript on Node.js. The supplier's contract ended and the services ran without change for over a year.</p><p><b>First reading:</b> the services were stable, so they needed no attention.</p><p><b>Real cause:</b> they ran on Node.js 18, which went out of support at the end of April 2025, and their 600-odd npm dependencies had not been updated. Nobody in the team could judge whether an upgrade was safe, so nobody made one, and the council's Cyber Essentials assessment flagged the unsupported runtime.</p><p><b>The numbers:</b> three services, one runtime out of support, a 14-day update rule the team could not meet in an unfamiliar ecosystem, and a re-procurement to bring the supplier back for the upgrade.</p><p class="lesson"><b>Lesson:</b> a stack is a skills commitment for the life of the service. When a supplier builds in an ecosystem the owner does not staff, the contract needs a support and upgrade plan, or the owner needs a plan to hire or train.</p></div></div><div class="scen-card"><div class="sh"><span class="sector">Utilities</span><span class="st">Four times the CPU and no faster</span></div><div class="sb"><p><b>Situation:</b> a water company's telemetry decoder, a Python service, had to reprocess a two-day backlog from 3,500 pressure loggers after an outage: 3,500 × 96 readings a day × 2 days = 672,000 binary frames at about 2 ms of CPU each.</p><p><b>First reading:</b> the container needed more CPU, so it was resized from 1 vCPU to 4.</p><p><b>Real cause:</b> the decoder ran as one Python process, and CPython runs Python code in one thread at a time; the extra three CPUs sat idle. The backlog still took 672,000 × 2 ms = 1,344 s, about 22 minutes, with readings for the leakage team arriving late throughout.</p><p><b>The numbers:</b> with four worker processes, each taking a quarter of the frames, the same backlog took about 336 s, under six minutes, on the same 4 vCPUs.</p><p class="lesson"><b>Lesson:</b> more CPU helps only if the runtime's concurrency model can use it. For a Python or Node.js service, scale by processes or replicas; for the JVM and .NET, more CPU in one process does help.</p></div></div>
+</section>
+<!-- 12 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 12</div><h2 id="misconceptions">Common misconceptions</h2><p class="tagline">Plausible, and wrong</p></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Python is interpreted, so it is never compiled.</div><div class="reality"><span class="fl">Reality</span>CPython compiles every module to bytecode before running it, and caches the result in <code>__pycache__</code>; the lab's capture shows the instructions. What Python lacks is a separate build step and a type check, not compilation.</div></div><div class="myth"><div class="belief"><span class="fl">Belief</span>TypeScript's types protect the program while it runs.</div><div class="reality"><span class="fl">Reality</span>Types are checked by <code>tsc</code> and then erased; the JavaScript that runs has none. Data arriving from a request or a file is whatever it is, so it must still be validated at run time, with a schema library or explicit checks.</div></div><div class="myth"><div class="belief"><span class="fl">Belief</span>The fewer dependencies a service has, the less there is to patch.</div><div class="reality"><span class="fl">Reality</span>The lab's .NET copy had no packages at all, yet its web framework, ASP.NET Core, still needs every security fix; it arrives through the runtime image instead of the lock file. The work moves, it does not vanish. Count what a service runs, framework and runtime included, and make sure each part has an owner and a route for updates.</div></div><div class="myth"><div class="belief"><span class="fl">Belief</span>Java is slow.</div><div class="reality"><span class="fl">Reality</span>Java starts slowly, especially with a framework like Spring Boot, but runs fast once warm: in the lab its median warm request was 2.05 ms against Python's 1.81 ms, and on heavy computation a warmed JVM usually beats CPython by a wide margin. Judge start-up and steady-state speed separately.</div></div><div class="myth"><div class="belief"><span class="fl">Belief</span>The newest release is the best choice for production.</div><div class="reality"><span class="fl">Reality</span>The newest release may be a short-support one: Java 27 is supported only until March 2027 by Temurin, while Java 25 LTS is supported for years; .NET 11 is a two-year release beside .NET 10 LTS. Production usually wants the newest LTS, upgraded on a plan.</div></div>
+</section>
+</div>
+
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P02-T01 Programs, languages and runtimes</span>
+  <span><a href="sa_curriculum.html#p02-t01">Syllabus entry</a> · <a href="p02-t01-programs-languages-and-runtimes-questions.html">Question bank</a> · <a href="p02-t02-git-and-collaborative-development.html">Next: P02-T02 Git and collaborative development</a></span>
+</div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+<script>(function(){
+  /* Script-bound reveals: one mechanism per file. Never add an inline onclick to .toggle-btn. */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.toggle-btn').forEach(function(b){
+      var shown=b.textContent, panel=document.getElementById(b.getAttribute('aria-controls'));
+      if(!panel) return;
+      b.addEventListener('click',function(){
+        var open=b.getAttribute('aria-expanded')==='true';
+        b.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+        b.textContent=open?shown:shown.replace(/^Show/,'Hide');
+      });
+    });
+    document.querySelectorAll('.code .copy').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=b.closest('.code').querySelector('pre').innerText;
+        function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+        else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+      });
+    });
+    window.addEventListener('beforeprint',function(){document.querySelectorAll('.cq-answer[hidden]').forEach(function(p){p.dataset.wasHidden='1';p.hidden=false;});});
+    window.addEventListener('afterprint',function(){document.querySelectorAll('.cq-answer[data-was-hidden]').forEach(function(p){p.hidden=true;delete p.dataset.wasHidden;});});
+  });
+})();
+</script>
+</body>
+</html>

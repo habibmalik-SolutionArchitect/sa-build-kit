@@ -29,7 +29,9 @@ The build kit and the build log for the Solution Architecture curriculum. The le
 - `tools/start_docker.sh`: starts Docker if it is not running; safe to repeat.
 - `tools/check_layout.py`: checks that each `pNN-` file is in `pNN/` (topic pages and banks) or `pNN/end-of-phase/` (everything else), and that no two files share a name.
 - `tools/flatten.sh`: copies `project/` into one flat `flat/` folder (git-ignored) so links work when browsing locally.
-- Still to be added as they are rebuilt: `wordcount.py` (S5 prose count), the page builder, `bankkit/` (question banks), `xcheck.py` (S16 cross-file check), `fix_qbank_links.py`.
+- `tools/wordcount.py`: S5 prose word count for a topic page (rebuilt 15 Dec 2026; reproduces the P01 figures).
+- `labs/pNN-tNN/`: each topic page's lab files, captures and builder, so a page can be rebuilt.
+- Still to be added as they are rebuilt: a shared page builder (P02-T01's is in `labs/p02-t01/build/`), `bankkit/` (question banks), `xcheck.py` (S16 cross-file check), `fix_qbank_links.py`.
 
 ## Conventions
 

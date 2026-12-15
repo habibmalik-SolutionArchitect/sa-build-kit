@@ -1,0 +1,21 @@
+$ pipdeptree -p fastapi,uvicorn
+fastapi==0.168.1
+├── annotated-doc [required: >=0.0.2, installed: 0.0.7]
+├── anyio [required: >=4.1.0, installed: 4.16.0]
+│   └── idna [required: >=2.8, installed: 3.22]
+├── opentelemetry-api [required: >=1.44.0, installed: 1.46.1]
+│   └── typing_extensions [required: >=4.5.0, installed: 4.16.0]
+├── pydantic [required: >=2.9.0, installed: 2.14.4]
+│   ├── annotated-types [required: >=0.6.0, installed: 0.8.0]
+│   ├── pydantic_core [required: ==2.50.5, installed: 2.50.5]
+│   │   └── typing_extensions [required: >=4.16.0, installed: 4.16.0]
+│   ├── typing_extensions [required: >=4.16.0, installed: 4.16.0]
+│   └── typing-inspection [required: >=0.4.4, installed: 0.4.5]
+│       └── typing_extensions [required: >=4.15.0, installed: 4.16.0]
+├── starlette [required: >=1.6.0, installed: 1.10.0]
+│   └── anyio [required: >=4.0.0,<5, installed: 4.16.0] (*)
+├── typing_extensions [required: >=4.13.0, installed: 4.16.0]
+└── typing-inspection [required: >=0.4.2, installed: 0.4.5] (*)
+uvicorn==0.57.0
+├── click [required: >=7.0, installed: 8.5.1]
+└── h11 [required: >=0.8, installed: 0.16.0]

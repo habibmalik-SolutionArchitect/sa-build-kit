@@ -1,0 +1,10 @@
+$ docker image ls --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}"
+REPOSITORY:TAG                          SIZE
+hello-java:latest                       514MB
+hello-dotnet:latest                     342MB
+hello-node:latest                       380MB
+hello-python:latest                     259MB
+mcr.microsoft.com/dotnet/aspnet:10.0    342MB
+node:26-slim                            370MB
+python:3.15-slim                        219MB
+eclipse-temurin:25-jre                  480MB

@@ -1,0 +1,35 @@
+$ git log -1 --format="%h %cs"
+3be767b 2026-12-14
+$ ls
+LICENSE.txt
+README.md
+build.gradle
+docker-compose.yml
+gradle
+gradle.properties
+gradlew
+gradlew.bat
+k8s
+mvnw
+mvnw.cmd
+pom.xml
+settings.gradle
+src
+$ grep -rl "static void main" src/main
+src/main/java/org/springframework/samples/petclinic/PetClinicApplication.java
+$ ls src/main/resources
+application-mysql.properties
+application-postgres.properties
+application.properties
+banner.txt
+db
+messages
+static
+templates
+$ grep -E "<java.version>|<artifactId>spring-boot-starter-parent" -A1 pom.xml | head -4
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>
+--
+    <java.version>17</java.version>
+$ grep -c "<dependency>" pom.xml
+23

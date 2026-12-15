@@ -1,0 +1,106 @@
+{
+ "hello-python": {
+  "image": "hello-python",
+  "starts": [
+   0.638,
+   0.518,
+   0.576,
+   0.486,
+   0.596
+  ],
+  "first_ms": [
+   15.3,
+   14.9,
+   13.5,
+   11.1,
+   21.1
+  ],
+  "body": "{\"account_number\":\"40012345\",\"register_litres\":472345,\"register_m3\":\"472.345\",\"runtime\":\"CPython\"}",
+  "mem_idle": "38.52MiB",
+  "warm_p50_ms": 1.81,
+  "warm_p99_ms": 3.8,
+  "rps": 2110,
+  "mem_loaded": "38.77MiB",
+  "logs": "INFO:     172.17.0.1:47010 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47012 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47016 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47020 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47030 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47030 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47012 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47020 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47016 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47016 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47030 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47012 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47020 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47012 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47030 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47016 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47020 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47012 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47030 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK\nINFO:     172.17.0.1:47016 - \"GET /readings/latest?account=40012345 HTTP/1.1\" 200 OK",
+  "start_median": 0.576,
+  "logs_note": "first 20 of 4004 log lines kept; the rest are per-request lines"
+ },
+ "hello-java": {
+  "image": "hello-java",
+  "starts": [
+   4.722,
+   4.478,
+   4.58,
+   4.377,
+   4.54
+  ],
+  "first_ms": [
+   241.7,
+   210.9,
+   214.6,
+   217.1,
+   212.4
+  ],
+  "body": "{\"runtime\":\"JVM\",\"register_m3\":\"472.345\",\"account_number\":\"40012345\",\"register_litres\":472345}",
+  "mem_idle": "118.6MiB",
+  "warm_p50_ms": 2.05,
+  "warm_p99_ms": 40.8,
+  "rps": 1040,
+  "mem_loaded": "128.1MiB",
+  "logs": "2026-12-15T01:21:22.966Z  INFO 1 --- [           main] example.rvw.HelloMeterApplication        : Starting HelloMeterApplication v1.0.0 using Java 25.0.5.1 with PID 1 (/app/app.jar started by ? in /app)\n2026-12-15T01:21:22.974Z  INFO 1 --- [           main] example.rvw.HelloMeterApplication        : No active profile set, falling back to 1 default profile: \"default\"\n2026-12-15T01:21:24.819Z  INFO 1 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)\n2026-12-15T01:21:24.836Z  INFO 1 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]\n2026-12-15T01:21:24.837Z  INFO 1 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]\n2026-12-15T01:21:24.980Z  INFO 1 --- [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1918 ms\n2026-12-15T01:21:25.847Z  INFO 1 --- [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'\n2026-12-15T01:21:25.866Z  INFO 1 --- [           main] example.rvw.HelloMeterApplication        : Started HelloMeterApplication in 3.499 seconds (process running for 4.207)\n2026-12-15T01:21:25.941Z  INFO 1 --- [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'\n2026-12-15T01:21:25.942Z  INFO 1 --- [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'\n2026-12-15T01:21:25.943Z  INFO 1 --- [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms",
+  "start_median": 4.54,
+  "logs_note": "first 20 of 11 log lines kept; the rest are per-request lines"
+ },
+ "hello-dotnet": {
+  "image": "hello-dotnet",
+  "starts": [
+   0.534,
+   0.416,
+   0.406,
+   0.443,
+   0.412
+  ],
+  "first_ms": [
+   116.6,
+   99.7,
+   78.1,
+   107.3,
+   100.3
+  ],
+  "body": "{\"account_number\":\"40012345\",\"register_litres\":472345,\"register_m3\":\"472.345\",\"runtime\":\".NET\"}",
+  "mem_idle": "18.49MiB",
+  "warm_p50_ms": 1.41,
+  "warm_p99_ms": 3.46,
+  "rps": 2636,
+  "mem_loaded": "33.44MiB",
+  "logs": "warn: Microsoft.AspNetCore.Hosting.Diagnostics[15]\n      Overriding HTTP_PORTS '8080' and HTTPS_PORTS ''. Binding to values defined by URLS instead 'http://0.0.0.0:8080'.\ninfo: Microsoft.Hosting.Lifetime[14]\n      Now listening on: http://0.0.0.0:8080\ninfo: Microsoft.Hosting.Lifetime[0]\n      Application started. Press Ctrl+C to shut down.\ninfo: Microsoft.Hosting.Lifetime[0]\n      Hosting environment: Production\ninfo: Microsoft.Hosting.Lifetime[0]\n      Content root path: /app\ninfo: Microsoft.AspNetCore.Hosting.Diagnostics[1]\n      Request starting HTTP/1.1 GET http://127.0.0.1:18080/readings/latest?account=40012345 - - -\ninfo: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]\n      Executing endpoint 'HTTP: GET /readings/latest'\ninfo: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]\n      Executed endpoint 'HTTP: GET /readings/latest'\ninfo: Microsoft.AspNetCore.Hosting.Diagnostics[2]\n      Request finished HTTP/1.1 GET http://127.0.0.1:18080/readings/latest?account=40012345 - 200 - application/json;+charset=utf-8 66.2937ms\ninfo: Microsoft.AspNetCore.Hosting.Diagnostics[1]\n      Request starting HTTP/1.1 GET http://127.0.0.1:18080/readings/latest?account=40012345 - - -",
+  "start_median": 0.416,
+  "logs_note": "first 20 of 32018 log lines kept; the rest are per-request lines"
+ },
+ "hello-node": {
+  "image": "hello-node",
+  "starts": [
+   0.404,
+   0.265,
+   0.295,
+   0.314,
+   0.28
+  ],
+  "first_ms": [
+   10.5,
+   7.5,
+   6.7,
+   9.2,
+   6.8
+  ],
+  "body": "{\"account_number\":\"40012345\",\"register_litres\":472345,\"register_m3\":\"472.345\",\"runtime\":\"Node.js\"}",
+  "mem_idle": "22.04MiB",
+  "warm_p50_ms": 0.44,
+  "warm_p99_ms": 3.41,
+  "rps": 6433,
+  "mem_loaded": "38.65MiB",
+  "logs": "listening on 8080",
+  "start_median": 0.295,
+  "logs_note": "first 20 of 1 log lines kept; the rest are per-request lines"
+ }
+}

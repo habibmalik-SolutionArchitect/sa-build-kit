@@ -1,0 +1,6 @@
+$ docker stats --no-stream --format "table {{.Name}}\t{{.MemUsage}}\t{{.PIDs}}"
+NAME           MEM USAGE / LIMIT   PIDS
+hello-python   39.1MiB / 512MiB    2
+hello-java     134MiB / 512MiB     29
+hello-dotnet   26.18MiB / 512MiB   16
+hello-node     33.57MiB / 512MiB   7

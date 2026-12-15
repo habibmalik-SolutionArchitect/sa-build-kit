@@ -1,0 +1,33 @@
+$ ls /app
+HelloMeter
+HelloMeter.deps.json
+HelloMeter.dll
+HelloMeter.pdb
+HelloMeter.runtimeconfig.json
+HelloMeter.staticwebassets.endpoints.json
+appsettings.json
+web.config
+$ cat HelloMeter.runtimeconfig.json
+{
+  "runtimeOptions": {
+    "tfm": "net10.0",
+    "frameworks": [
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "10.0.0"
+      },
+      {
+        "name": "Microsoft.AspNetCore.App",
+        "version": "10.0.0"
+      }
+    ],
+    "configProperties": {
+      "System.GC.Server": true,
+      "System.Reflection.Metadata.MetadataUpdater.IsSupported": false,
+      "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization": false
+    }
+  }
+}
+$ dotnet --list-runtimes
+Microsoft.AspNetCore.App 10.0.16 [/usr/share/dotnet/shared/Microsoft.AspNetCore.App]
+Microsoft.NETCore.App 10.0.16 [/usr/share/dotnet/shared/Microsoft.NETCore.App]

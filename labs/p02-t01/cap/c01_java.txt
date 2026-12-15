@@ -1,0 +1,46 @@
+$ javac Reading.java
+$ ls
+Reading.class
+Reading.java
+reading.py
+$ od -A x -t x1 -N 8 Reading.class
+000000 ca fe ba be 00 00 00 45
+000008
+$ java Reading
+472.345
+$ javap -c Reading
+Compiled from "Reading.java"
+public class Reading {
+  public Reading();
+    Code:
+         0: aload_0
+         1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+         4: return
+
+  static java.lang.String toM3(long);
+    Code:
+         0: lload_0
+         1: ldc2_w        #7                  // long 1000l
+         4: ldiv
+         5: ldc           #9                  // String %03d
+         7: iconst_1
+         8: anewarray     #2                  // class java/lang/Object
+        11: dup
+        12: iconst_0
+        13: lload_0
+        14: ldc2_w        #7                  // long 1000l
+        17: lrem
+        18: invokestatic  #11                 // Method java/lang/Long.valueOf:(J)Ljava/lang/Long;
+        21: aastore
+        22: invokestatic  #17                 // Method java/lang/String.format:(Ljava/lang/String;[Ljava/lang/Object;)Ljava/lang/String;
+        25: invokedynamic #23,  0             // InvokeDynamic #0:makeConcatWithConstants:(JLjava/lang/String;)Ljava/lang/String;
+        30: areturn
+
+  public static void main(java.lang.String[]);
+    Code:
+         0: getstatic     #27                 // Field java/lang/System.out:Ljava/io/PrintStream;
+         3: ldc2_w        #33                 // long 472345l
+         6: invokestatic  #35                 // Method toM3:(J)Ljava/lang/String;
+         9: invokevirtual #41                 // Method java/io/PrintStream.println:(Ljava/lang/String;)V
+        12: return
+}

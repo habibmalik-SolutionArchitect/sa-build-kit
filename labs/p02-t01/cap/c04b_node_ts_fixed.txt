@@ -1,0 +1,3 @@
+$ node server.ts
+listening on 8080
+{"account_number":"40012345","register_litres":472345,"register_m3":"472.345","runtime":"Node.js"}

@@ -1,0 +1,4 @@
+$ docker run --cpus=1 --memory=512m hello-java
+2026-12-15T01:25:18.715Z  INFO 1 --- [           main] example.rvw.HelloMeterApplication        : Started HelloMeterApplication in 3.395 seconds (process running for 3.997)
+$ docker run --cpus=2 --memory=512m hello-java
+2026-12-15T01:25:27.152Z  INFO 1 --- [           main] example.rvw.HelloMeterApplication        : Started HelloMeterApplication in 1.768 seconds (process running for 2.108)
