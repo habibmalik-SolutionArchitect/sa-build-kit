@@ -1,0 +1,8 @@
+$ git init --object-format=sha256 hash-demo
+Initialized empty Git repository in /home/learner/hash-demo/.git/
+$ git rev-parse HEAD
+71290de0494246b8a9233c07b807bf36b1d61931c2fe5bc071cf3193ef3a0a18
+$ git rev-parse --show-object-format
+sha256
+$ git rev-parse HEAD
+eff7ba7d437373cfab131de6fd1d639371b4f0f8

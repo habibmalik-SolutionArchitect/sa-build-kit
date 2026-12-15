@@ -1,0 +1,42 @@
+$ git commit -am "Tune the daily limit"
+[main 01705ec] Tune the daily limit
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git revert --no-edit HEAD
+[main 71cfc05] Revert "Tune the daily limit"
+ Date: Tue Dec 15 10:15:00 2026 +0000
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git log --oneline -n 3
+71cfc05 Revert "Tune the daily limit"
+01705ec Tune the daily limit
+95eb15d Add a CSV reader
+$ git show --stat HEAD
+commit 71cfc0509883e96fdca578cc11e6adf2d71ac84d
+Author: Asha Patel <asha.patel@rvw.example>
+Date:   Tue Dec 15 10:15:00 2026 +0000
+
+    Revert "Tune the daily limit"
+    
+    This reverts commit 01705ec17bbab670a4dac3c7f42d65c218dea41a.
+
+ rvw_tools/validate.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git commit -am "Temporary debugging"
+[main 5496edf] Temporary debugging
+ 1 file changed, 1 insertion(+)
+$ git reset --hard HEAD~1
+HEAD is now at 71cfc05 Revert "Tune the daily limit"
+$ git log --oneline -n 2
+71cfc05 Revert "Tune the daily limit"
+01705ec Tune the daily limit
+$ git reflog -n 4
+71cfc05 HEAD@{0}: reset: moving to HEAD~1
+5496edf HEAD@{1}: commit: Temporary debugging
+71cfc05 HEAD@{2}: revert: Revert "Tune the daily limit"
+01705ec HEAD@{3}: commit: Tune the daily limit
+$ git reset --hard HEAD@{1}
+HEAD is now at 5496edf Temporary debugging
+$ git log --oneline -n 2
+5496edf Temporary debugging
+71cfc05 Revert "Tune the daily limit"
+$ git reset --hard HEAD~1
+HEAD is now at 71cfc05 Revert "Tune the daily limit"

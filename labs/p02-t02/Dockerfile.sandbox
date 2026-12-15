@@ -1,0 +1,12 @@
+# Build-sandbox variant of lab/Dockerfile: apt over HTTPS through the session proxy, CA as a BuildKit secret.
+# The sources file is left on HTTPS in the image (sandbox detail); the apt CA setting is removed.
+FROM ubuntu:26.04
+RUN --mount=type=secret,id=ca,target=/ca.crt,mode=0444 \
+    sed -i 's|http://|https://|g' /etc/apt/sources.list.d/ubuntu.sources \
+ && echo 'Acquire::https::CAInfo "/ca.crt";' > /etc/apt/apt.conf.d/99sandbox \
+ && apt-get update && apt-get upgrade -y \
+ && apt-get install -y --no-install-recommends git git-filter-repo ca-certificates less \
+ && rm -rf /var/lib/apt/lists/* /etc/apt/apt.conf.d/99sandbox
+RUN useradd -m -s /bin/bash learner
+USER learner
+WORKDIR /home/learner

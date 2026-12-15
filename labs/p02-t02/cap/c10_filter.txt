@@ -1,0 +1,22 @@
+admin $ git clone -q origin.git cleanup
+admin $ git filter-repo --replace-text /tmp/replace.txt --force
+NOTICE: Removing 'origin' remote; see 'Why is my origin removed?'
+        in the manual if you want to push back there.
+        (was /home/learner/origin.git)
+Parsed 17 commitsHEAD is now at 8e86aea Remove API key from settings
+
+New history written in 0.03 seconds; now repacking/cleaning...
+Repacking your repo and cleaning out old unneeded objects
+Completely finished after 0.09 seconds.
+admin $ git log --oneline -S rvwk_live
+admin $ git log --oneline -n 3
+8e86aea Remove API key from settings
+d8626cc Add open-data settings
+b640180 Add a contact address
+bob $ git log --oneline -S rvwk_live
+32892b4 Remove API key from settings
+1c60e52 Add open-data settings
+bob $ git log --oneline -n 3
+32892b4 Remove API key from settings
+1c60e52 Add open-data settings
+b640180 Add a contact address

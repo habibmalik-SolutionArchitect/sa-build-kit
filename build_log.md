@@ -1409,3 +1409,80 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
 - **Check:** headless Chromium at 1440 px and 390 px: no script errors (fonts request only), no horizontal scroll, no duplicate ids, every anchor and sub-navigation id resolves.
 - **Correction to the P02-T01 page entry:** "Register rows prepared, not applied (content file only)" → applied in this entry. The Node.js row also records the 27-onwards schedule, checked against the Node.js announcement "Evolving the Node.js Release Schedule".
 - **Next:** P02-T02 Git and collaborative development.
+
+## 2026-12-15 · P02-T02 topic page · `p02-t02-git-and-collaborative-development.html`
+
+- **Template and length:** template v1.3-SA, phase hue 262. Sections 01–12, ending at Common misconceptions; no build footer. 4,244 prose words (`tools/wordcount.py`; the first draft had 3,967, so the sub-section "Commits worth reading later", on messages and tags, was added). Hero estimate ≈ 3 h. Prerequisites P02-T01 and P01-T03. Next topic P02-T03.
+- **Scope:**
+  - version control, repository, working tree, distributed clones, remotes, Git against GitHub, staging and committing;
+  - the object model: blob, tree, commit, parents, SHA-1 hashes and the move to SHA-256 in Git 3.0;
+  - branches and HEAD, fast-forward and three-way merges, merge base and merge commits;
+  - conflicts and their resolution as a decision;
+  - rebase and the rule about shared commits, squash merges;
+  - revert against reset, and the reflog;
+  - clone, fetch, pull and push, rejected pushes, `--force` against `--force-with-lease`;
+  - commit messages and tags;
+  - pull requests, branch protection (configured in P07), what a reviewer looks for and how to comment;
+  - trunk-based development against long-lived branches, feature flags, release branches and hotfixes;
+  - `.gitignore`, `.gitattributes` (pointing to P01-T02, not repeated), what never to commit;
+  - secrets in history, the pickaxe, `git filter-repo`, revoke first, push protection.
+- **Defer:** CI/CD pipelines and branch protection configuration (P07); the first automated check (P02-T07); the secret store (P04-T11); signing and the supply chain (P07-T06); data storage (P03). **Cut as out of scope:** submodules, worktrees, bisect, hooks, Git internals beyond objects and refs (packfiles, reftable), Git LFS.
+- **Sections:**
+  - Worked examples: a pull request description for the meter-replacement rule (illustrative); a review of Ben's `usage.py` change with six ordered comments; a leaked-key response timeline.
+  - Decision: integration drift, 8 developers × 2 changes = 16 a day, so 16 changes to reconcile for a 1-day branch and 160 for a 10-day branch.
+  - Failure cards: force push over a colleague's commits (`f-force`); fix lost in a conflict resolution (`f-resolve`); tracked `.env` despite `.gitignore` (`f-tracked`, with capture c11); work lost to `reset --hard` (`f-lost`).
+  - Anti-patterns: long-lived feature branches; large PRs approved in minutes (1,500 lines in 20 minutes = 75 lines a minute); repository as file share (52 × 200 MB ≈ 10.4 GB).
+  - Scenarios: health (reverting a merge, then merging the branch again); public sector (hotfix never merged back, 49 days); utilities (alarm threshold change unexplainable to the Drinking Water Inspectorate).
+  - Five misconceptions. Two diagrams: the object model of the first commit, and trunk-based development against a long-lived branch.
+- **Distinct from P01 and P02-T01:** checked against the P01 cards (T02's line endings, T13's certificates, T14 and T15) and P02-T01's lock-file card. The line-endings point refers to P01-T02 rather than repeating it.
+- **Lab (15 Dec 2026):**
+  - Image `p02t02lab`: `ubuntu:26.04` (26.04.1) after `apt-get upgrade`, plus git 2.53.0 (archive) and git-filter-repo 2.47.0, running as user `learner`. Upstream Git is 2.56.1 (10 November 2026), with 2.98.0-rc2 in testing. None of the commands used behaves differently between 2.53 and 2.56.
+  - Docker Engine 29.10.1.
+  - Sandbox detail, not a learner step: built from `Dockerfile.sandbox`, which switches apt to HTTPS through the session proxy and mounts the CA as a BuildKit secret with mode 0444 (apt's `_apt` user could not read the default 0400 mount; the first build failed on this).
+- **Captures** (real, `labs/p02-t02/cap/`, produced by `lab/capture.sh` with fixed commit dates so every hash repeats):
+  - c01: first commit `eff7ba7`, with `cat-file` of the commit, trees and blob; 7 objects.
+  - c02: the same commit in a SHA-256 repository (`71290de0…`, 64 characters).
+  - c03: fast-forward. c04: three-way merge, `ort`, two parents.
+  - c05: conflict and resolution. The file was edited by script between the two `head` commands, as the header says.
+  - c06: rebase (`d649cca` → `95eb15d`).
+  - c07: revert, reset and reflog recovery.
+  - c08: bare remote with two clones: rejected push `(fetch first)`, `pull` with rebase, `--force-with-lease` `(stale info)`. Prompts show whose clone each command ran in.
+  - c09: secret removed but found by `git log -S`. c10: `git filter-repo` rewrite, and Ben's old clone still holding the key.
+  - c11: tracked `.env`. c12: the reviewer's view.
+  - Carriage returns are rendered as a terminal shows them (text after the last `\r`), which affects the rebase and filter-repo progress lines; c10's header says so.
+  - Code blocks are rendered from the capture files by `build/kit.py`. 14 marker tables, each matched to its blocks' markers by script (0 mismatches).
+- **Project, executed:** `lab/project/start.sh` reproduced hash `eff7ba7`. `project_run.sh` ran steps 3–8 as written: conflict and resolution; revert and reflog; rejected push and pull; the secret found by pickaxe; `.env` untracked; review diff. A first version of step 5 had both developers append to `README.md`, which made Ben's pull conflict; step 5 now has Ben add `NOTES.md`. A PR on GitHub is left to P02 Lab 1, as the build plan intends.
+- **Figures:** GitHub Team 25 × US$4 = US$100 ≈ £76.92 a month, £923 a year; Secret Protection 25 × US$19 = US$475 ≈ £365 a month, £4,385 a year (GitHub pricing pages, 15 Dec 2026, £1 = US$1.30, illustrative). Timestamp 1797325200 = 15 December 2026 09:00 UTC. A branch file is 41 bytes.
+- **Sources checked 15 Dec 2026:** kernel.org Git release files (2.56.1 of 10 November 2026; 2.98.0-rc0 to rc2); GitLab's "What's new in Git 2.56.0" and LWN on the 2.98/2.99/3.0 plan; GitHub pricing and plans; GitHub Docs on push protection and Secret Protection pricing; Git documentation for the reflog expiry and reverting a faulty merge.
+- **Checks:**
+  - First-use sweep in reading order. Fixed: HEAD in the object captures (now explained before them), UTC, CSV, LTS, UK GDPR and `cherry-pick`. Hero chips are spelled out.
+  - Marker cross-check: 0 mismatches.
+  - Headless Chromium at 1440 px and 390 px: no script errors (fonts request only), no horizontal scroll, no duplicate ids, all anchors and sub-navigation ids resolve, no SVG text overflow.
+  - Both diagrams inspected; one label in the trunk diagram was moved off the heading above it.
+  - The page rebuilds byte for byte from `labs/p02-t02/` (SHA-256 `28159d04…`).
+
+## 2026-12-15 · P02-T02 question bank · `p02-t02-git-and-collaborative-development-questions.html`
+
+- **Built against:** the P02-T02 topic page of the same date (SHA-256 `28159d04…`), with `tools/bankkit/bank.py` and the P02-T01 bank as template.
+- **129 questions:** Recall 101, Applied 18, Judgement 10. They run across 33 sections, sub-sections and failure cards in page order. Anchors and labels are checked by script.
+- **Applied numbers differ from the page's:**
+  - 8 objects for 3 files plus a folder of 2. Timestamp 1797328800 = 10:00 UTC. 64 hex characters for SHA-256. A 41-byte branch file. `UU` read as unmerged.
+  - 12 developers × 3 changes × 5 days = 180.
+  - Reflog entry 30 days old still recoverable.
+  - 2,000 lines in 25 minutes = 80 lines a minute; 52 × 300 MB ≈ 15.6 GB.
+  - 40 users × US$4 ≈ £123.08 a month; 40 × US$19 ≈ £584.62.
+  - The reviewed function dividing by zero for same-day readings.
+- **Shuffle:** seeded (2026121502), answer positions A 33, B 32, C 32, D 32. 66 option sets were rewritten in three passes. After that, no correct option is the longest by more than three characters.
+- **Checks:** keyboard-only full run at 1440 px, at 390 px and with storage blocked. All 129 were answered with no script errors and no horizontal scroll. Every feedback link pointed at the P02-T02 page (33 distinct anchors). Alternating answers scored 65 / 129, as expected. `PAGE` and `KEY` name this topic (`sa-qb-p02-t02`).
+
+## 2026-12-15 · Register rows for P02-T02 · `volatile_facts.html`
+
+- **Applied by** `labs/p02-t02/register/apply_register.py` (exact replacements, each matching once).
+- **Updated:**
+  - Git: "2.56.0 (September 2026); Git 3.0, with compatibility breaks, is planned next" → 2.56.1 (10 November 2026), 2.98.0 in release candidates, the plan of 2.98 in December 2026 then 2.99 (long-term support) with 3.0 in spring 2027, the 3.0 defaults (SHA-256, reftable), and the archive's 2.53.0. Used in + P02-T02; checked 15 Dec 2026; sources added; status "recheck for 2.98 and 3.0".
+  - Docker: P02-T02 captured on 29.10.1.
+  - Lab Linux standard and the exchange rate: Used in + P02-T02.
+- **New rows:** GitHub plans and prices; GitHub secret scanning and push protection (Products and specifications); Git lab tools and behaviour (Lab and set-up tooling).
+- **Header:** 177 → 180 verified, 1 assumption, 12 to verify (193 rows).
+- **Check:** headless Chromium at 1440 px and 390 px: no script errors (fonts request only), no horizontal scroll, no duplicate ids, every anchor resolves.
+- **Next:** P02-T03 Delivery lifecycles and agile working.

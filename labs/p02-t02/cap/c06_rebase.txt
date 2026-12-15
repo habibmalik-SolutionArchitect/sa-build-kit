@@ -1,0 +1,36 @@
+$ git switch -c feature/csv-reader HEAD~1
+Switched to a new branch 'feature/csv-reader'
+$ git commit -m "Add a CSV reader"
+[feature/csv-reader d649cca] Add a CSV reader
+ 1 file changed, 7 insertions(+)
+ create mode 100644 rvw_tools/reader.py
+$ git log --oneline --graph main feature/csv-reader -n 6
+* d649cca Add a CSV reader
+| * aa7636b Merge branch 'limit/ops'
+|/| 
+| * c3b03af Raise the daily limit for large commercial meters
+* | 0da14c7 Lower the daily limit after the leakage review
+|/  
+*   9644aa7 Merge branch 'feature/meter-replaced'
+|\  
+| * 9e78f71 Allow a lower reading after a meter replacement
+$ git rebase main
+Rebasing (1/1)Successfully rebased and updated refs/heads/feature/csv-reader.
+$ git log --oneline --graph main feature/csv-reader -n 6
+* 95eb15d Add a CSV reader
+*   aa7636b Merge branch 'limit/ops'
+|\  
+| * c3b03af Raise the daily limit for large commercial meters
+* | 0da14c7 Lower the daily limit after the leakage review
+|/  
+*   9644aa7 Merge branch 'feature/meter-replaced'
+|\  
+| * 9e78f71 Allow a lower reading after a meter replacement
+$ git switch main
+Switched to branch 'main'
+$ git merge --ff-only feature/csv-reader
+Updating aa7636b..95eb15d
+Fast-forward
+ rvw_tools/reader.py | 7 +++++++
+ 1 file changed, 7 insertions(+)
+ create mode 100644 rvw_tools/reader.py

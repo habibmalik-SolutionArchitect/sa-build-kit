@@ -1,0 +1,53 @@
+$ git switch -c limit/ops
+Switched to a new branch 'limit/ops'
+$ git commit -am "Raise the daily limit for large commercial meters"
+[limit/ops c3b03af] Raise the daily limit for large commercial meters
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git switch main
+Switched to branch 'main'
+$ git commit -am "Lower the daily limit after the leakage review"
+[main 0da14c7] Lower the daily limit after the leakage review
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+$ git merge limit/ops
+Auto-merging rvw_tools/validate.py
+CONFLICT (content): Merge conflict in rvw_tools/validate.py
+Automatic merge failed; fix conflicts and then commit the result.
+$ git status
+On branch main
+You have unmerged paths.
+  (fix conflicts and run "git commit")
+  (use "git merge --abort" to abort the merge)
+
+Unmerged paths:
+  (use "git add <file>..." to mark resolution)
+	both modified:   rvw_tools/validate.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
+$ head -n 9 rvw_tools/validate.py
+"""Validation rules for meter readings."""
+
+<<<<<<< HEAD
+MAX_DAILY_LITRES = 40000
+=======
+MAX_DAILY_LITRES = 75000
+>>>>>>> limit/ops
+
+
+$ head -n 6 rvw_tools/validate.py
+"""Validation rules for meter readings."""
+
+MAX_DAILY_LITRES = 40000
+MAX_DAILY_LITRES_COMMERCIAL = 75000
+
+
+$ git add rvw_tools/validate.py
+$ git commit --no-edit
+[main aa7636b] Merge branch 'limit/ops'
+$ git log --oneline --graph -n 4
+*   aa7636b Merge branch 'limit/ops'
+|\  
+| * c3b03af Raise the daily limit for large commercial meters
+* | 0da14c7 Lower the daily limit after the leakage review
+|/  
+*   9644aa7 Merge branch 'feature/meter-replaced'
+|\  

@@ -1,0 +1,60 @@
+$ git init rvw-tools
+Initialized empty Git repository in /home/learner/rvw-tools/.git/
+$ git status --short
+?? .gitattributes
+?? .gitignore
+?? README.md
+?? rvw_tools/
+$ git add .
+$ git status --short
+A  .gitattributes
+A  .gitignore
+A  README.md
+A  rvw_tools/validate.py
+$ git commit -m "Start rvw-tools with a reading validation rule"
+[main (root-commit) eff7ba7] Start rvw-tools with a reading validation rule
+ 4 files changed, 17 insertions(+)
+ create mode 100644 .gitattributes
+ create mode 100644 .gitignore
+ create mode 100644 README.md
+ create mode 100644 rvw_tools/validate.py
+$ git log --format=fuller
+commit eff7ba7d437373cfab131de6fd1d639371b4f0f8
+Author:     Asha Patel <asha.patel@rvw.example>
+AuthorDate: Tue Dec 15 09:00:00 2026 +0000
+Commit:     Asha Patel <asha.patel@rvw.example>
+CommitDate: Tue Dec 15 09:00:00 2026 +0000
+
+    Start rvw-tools with a reading validation rule
+$ git cat-file -t HEAD
+commit
+$ git cat-file -p HEAD
+tree 86139bacb6bb756e5da22a785f08c297e6e4dcf4
+author Asha Patel <asha.patel@rvw.example> 1797325200 +0000
+committer Asha Patel <asha.patel@rvw.example> 1797325200 +0000
+
+Start rvw-tools with a reading validation rule
+$ git cat-file -p HEAD^{tree}
+100644 blob 6313b56c57848efce05faa7aa7e901ccfc2886ea	.gitattributes
+100644 blob f1e535d41c4795fd5d36b5501d77dabc08ee6ffe	.gitignore
+100644 blob 006e60a76a86cd4bd0bd544ca8c5947ab011b565	README.md
+040000 tree 32cd8a527ce63102e6090f7b7194b32167daf3c2	rvw_tools
+$ git cat-file -p HEAD:rvw_tools
+100644 blob 68e697d3e1ad61e2e4c86030036896fc1d4ad207	validate.py
+$ git cat-file -p HEAD:README.md
+# rvw-tools
+
+Command-line tools for Ribble Vale Water meter readings.
+$ cat .git/HEAD
+ref: refs/heads/main
+$ cat .git/refs/heads/main
+eff7ba7d437373cfab131de6fd1d639371b4f0f8
+$ git count-objects -v
+count: 7
+size: 28
+in-pack: 0
+packs: 0
+size-pack: 0
+prune-packable: 0
+garbage: 0
+size-garbage: 0

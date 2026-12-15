@@ -1,0 +1,28 @@
+bob $ git switch -c feature/average-usage
+Switched to a new branch 'feature/average-usage'
+bob $ git log --oneline main..feature/average-usage
+7a5b527 Add average daily usage
+bob $ git diff --stat main...feature/average-usage
+ rvw_tools/usage.py | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+bob $ git diff main...feature/average-usage
+diff --git a/rvw_tools/usage.py b/rvw_tools/usage.py
+new file mode 100644
+index 0000000..daf339d
+--- /dev/null
++++ b/rvw_tools/usage.py
+@@ -0,0 +1,14 @@
++"""Average daily usage between two readings."""
++import requests
++
++TOKEN = "rvwk_live_9Hc4wP2nK7"
++
++
++def average_daily_m3(previous: int, current: int, days: int) -> float:
++    return (current - previous) / 1000 / days
++
++
++def post_result(account: str, value: float) -> None:
++    requests.post("https://opendata.rvw.example/v1/usage",
++                  json={"account": account, "m3_per_day": value},
++                  headers={"Authorization": f"Bearer {TOKEN}"})

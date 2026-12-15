@@ -1,0 +1,1152 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P02-T02 Git and collaborative development — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · P02-T02 Git and collaborative development · Phase 02 Software Engineering for Architects · Working tier">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P02-T02</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="sa_curriculum.html#phase-p02-software-engineering-for-architects"><span class="n">P02</span><span class="t">Phase overview</span></a><a class="on" href="sa_curriculum.html#p02-t02"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p02-t02-git-and-collaborative-development-questions.html"><span class="n">QB</span><span class="t">Question bank</span></a><a href="p02-t03-delivery-lifecycles-and-agile-working.html"><span class="n">→</span><span class="t">P02-T03 Delivery lifecycles and agile working</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#concept" data-id="concept" style="--h:262"><span class="no">01</span>The concept</a><a href="#why" data-id="why" style="--h:262"><span class="no">02</span>Why it matters</a><a href="#experts" data-id="experts" style="--h:262"><span class="no">03</span>How experts think</a><a href="#examples" data-id="examples" style="--h:262"><span class="no">04</span>Worked examples</a><a href="#decision" data-id="decision" style="--h:262"><span class="no">05</span>Making the decision</a><a href="#fails" data-id="fails" style="--h:262"><span class="no">06</span>How it fails</a><a href="#antipatterns" data-id="antipatterns" style="--h:262"><span class="no">07</span>Anti-patterns</a><a href="#assess" data-id="assess" style="--h:262"><span class="no">08</span>Assess and investigate</a><a href="#security-cost" data-id="security-cost" style="--h:262"><span class="no">09</span>Security, cost, compliance</a><a href="#project" data-id="project" style="--h:262"><span class="no">10</span>Hands-on project</a><a href="#scenarios" data-id="scenarios" style="--h:262"><span class="no">11</span>Real-world scenarios</a><a href="#misconceptions" data-id="misconceptions" style="--h:262"><span class="no">12</span>Misconceptions</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"concept": {"h": 262, "label": "Section 01", "items": [["The lab", "c-lab"], ["Git and GitHub", "c-what"], ["Objects", "c-objects"], ["Branches", "c-branches"], ["Merges", "c-merge"], ["Conflicts", "c-conflict"], ["Rebase", "c-rebase"], ["Undoing", "c-undo"], ["Remotes", "c-remote"], ["Commits", "c-commits"], ["Pull requests", "c-pr"], ["Trunk-based", "c-trunk"], ["What not to commit", "c-ignore"], ["Secrets", "c-secrets"], ["Key terms", "key-terms"], ["The layers", "build-up"], ["Compared", "compare"]]}, "why": {"h": 262, "label": "Section 02", "items": []}, "experts": {"h": 262, "label": "Section 03", "items": [["Expert frame", "expert-frame"]]}, "examples": {"h": 262, "label": "Section 04", "items": [["Writing a PR", "ex-pr"], ["Reviewing", "ex-review"], ["A leaked key", "ex-leak"]]}, "decision": {"h": 262, "label": "Section 05", "items": []}, "fails": {"h": 262, "label": "Section 06", "items": [["Force push", "f-force"], ["Lost fix", "f-resolve"], ["Tracked .env", "f-tracked"], ["Lost work", "f-lost"]]}, "antipatterns": {"h": 262, "label": "Section 07", "items": []}, "assess": {"h": 262, "label": "Section 08", "items": []}, "security-cost": {"h": 262, "label": "Section 09", "items": []}, "project": {"h": 262, "label": "Section 10", "items": []}, "scenarios": {"h": 262, "label": "Section 11", "items": []}, "misconceptions": {"h": 262, "label": "Section 12", "items": []}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">P02-T02 · Phase 02 — Software Engineering for Architects</div>
+  <h1><span class="grad">Git and collaborative development</span></h1>
+  <div class="meta"><span class="pill"><span class="tier t-working">Working</span></span><span class="pill">Study time <b>≈ 3 h</b></span><span class="pill">File <b>p02-t02-git-and-collaborative-development.html</b></span></div>
+  <div class="tags"><span class="tl">Prerequisites</span><a class="chip" href="p02-t01-programs-languages-and-runtimes.html">P02-T01</a><a class="chip" href="p01-t03-operating-systems-processes-and-services.html">P01-T03</a></div>
+  <div class="tags"><span class="tl">Key concepts</span><span class="chip">Commits and the object model</span><span class="chip">Branches and merges</span><span class="chip">Conflicts</span><span class="chip">Rebase, revert and reset</span><span class="chip">Pull requests and review</span><span class="chip">Trunk-based development</span><span class="chip">Secrets in history</span></div>
+</div>
+<div class="content">
+<!-- 01 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 01</div><h2 id="concept">The concept from first principles</h2><p class="tagline">How Git records work, and how a team shares and reviews it</p></div>
+<h3 id="c-lab">The lab used on this page</h3>
+<p>Every capture on this page comes from one container: Ubuntu 26.04.1 with Git 2.53.0 from the Ubuntu archive, the version a learner gets with <code>apt-get install git</code>. The latest upstream release on 15 December 2026 is 2.56.1, and nothing shown here differs between the two. In the lab, Asha Patel and Ben Okafor, two developers at Ribble Vale Water (RVW, the fictional north-west water company this curriculum designs for), start <code>rvw-tools</code>, the small set of meter-reading tools this phase builds topic by topic.</p>
+<p>Every commit in the lab was made with a fixed date and time. That makes every identifier on this page repeatable: if you follow the hands-on project with the same names, dates and file contents, you get exactly the same identifiers as the captures. That property is itself the first lesson about how Git works.</p>
+
+<h3 id="c-what">What Git is, and what GitHub is</h3>
+<p><dfn class="term">Version control</dfn> is a system that records every saved state of a set of files, who made each change and why, so that any earlier state can be looked at or brought back. <dfn class="term">Git</dfn> is the version control system almost every software team now uses. A <dfn class="term">repository</dfn> (or repo) is a project under Git: the files you see, plus a hidden <code>.git</code> folder holding the complete history. The files you see and edit are the <dfn class="term">working tree</dfn>.</p>
+<p>Git is <dfn class="term">distributed</dfn>: every copy of a repository, called a <dfn class="term">clone</dfn>, holds the whole history, so a developer can commit, branch and look back through history without a network. Copies exchange changes with each other on request. In practice teams agree on one shared copy, the <dfn class="term">remote</dfn>, conventionally named <code>origin</code>, and that is usually hosted on a service such as <dfn class="term">GitHub</dfn>, GitLab, Bitbucket or Azure Repos. Those services add what Git itself does not have: user accounts and permissions, a web view of the code, and pull requests, the review step explained later on this page. Git is the tool; GitHub is one place to keep a shared copy and to review changes.</p>
+<p>Saving a change takes two steps. <code>git add</code> copies the current content of chosen files into the <dfn class="term">staging area</dfn> (also called the index), a draft of the next snapshot; <code>git commit</code> then records that draft permanently as a <dfn class="term">commit</dfn>, with an author, a date and a message saying why. The two steps let you commit some of your edits and not others.</p>
+<div class="code"><div class="code-head"><span>The first commit of rvw-tools · Git 2.53.0 in ubuntu:26.04 (26.04.1) · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ git init rvw-tools</span>
+<span class="out">Initialized empty Git repository in /home/learner/rvw-tools/.git/</span>
+<span class="cmd">$ git status --short</span>
+<span class="out">?? .gitattributes</span>
+<span class="out">?? .gitignore</span>
+<span class="out">?? README.md</span>
+<span class="out hl">?? rvw_tools/<span class="mk">1</span></span>
+<span class="cmd">$ git add .</span>
+<span class="cmd">$ git status --short</span>
+<span class="out">A  .gitattributes</span>
+<span class="out">A  .gitignore</span>
+<span class="out">A  README.md</span>
+<span class="out hl">A  rvw_tools/validate.py<span class="mk">2</span></span>
+<span class="cmd">$ git commit -m &quot;Start rvw-tools with a reading validation rule&quot;</span>
+<span class="out hl">[main (root-commit) eff7ba7] Start rvw-tools with a reading validation rule<span class="mk">3</span></span>
+<span class="out"> 4 files changed, 17 insertions(+)</span>
+<span class="out"> create mode 100644 .gitattributes</span>
+<span class="out"> create mode 100644 .gitignore</span>
+<span class="out"> create mode 100644 README.md</span>
+<span class="out"> create mode 100644 rvw_tools/validate.py</span>
+<span class="cmd">$ git log --format=fuller</span>
+<span class="out">commit eff7ba7d437373cfab131de6fd1d639371b4f0f8</span>
+<span class="out">Author:     Asha Patel &lt;asha.patel@rvw.example&gt;</span>
+<span class="out hl">AuthorDate: Tue Dec 15 09:00:00 2026 +0000<span class="mk">4</span></span>
+<span class="out">Commit:     Asha Patel &lt;asha.patel@rvw.example&gt;</span>
+<span class="out">CommitDate: Tue Dec 15 09:00:00 2026 +0000</span>
+<span class="out"></span>
+<span class="out">    Start rvw-tools with a reading validation rule</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>?? rvw_tools/</code></td><td>Untracked: in the working tree but not yet known to Git. <code>git status --short</code> shows two columns, the staging area on the left and the working tree on the right</td></tr><tr><td><span class="mk">2</span></td><td><code>A  rvw_tools/validate.py</code></td><td>Added to the staging area, ready for the next commit. <code>git add .</code> staged everything below the current folder that is not ignored</td></tr><tr><td><span class="mk">3</span></td><td><code>(root-commit) eff7ba7</code></td><td>The first commit, which has no parent, and the start of its identifier. Seven characters are usually enough to name a commit uniquely in one repository</td></tr><tr><td><span class="mk">4</span></td><td><code>AuthorDate</code> and <code>CommitDate</code></td><td>Who wrote the change and who recorded it, which differ when one person applies another's work. Both are part of what the identifier is calculated from</td></tr></tbody></table></div>
+<h3 id="c-objects">The object model: snapshots named by their content</h3>
+<p>Git stores everything as <dfn class="term">objects</dfn> of three main kinds, and names each one by a <dfn class="term">hash</dfn> of its content: a fixed-length fingerprint calculated from the bytes, so that the same content always gets the same name and any change gives a completely different one (P01-T13 explained hash functions). A <dfn class="term">blob</dfn> holds one file's content, with no name. A <dfn class="term">tree</dfn> is a folder listing: names, permissions and the hash of the blob or tree each name points to. A commit records one tree (the whole project as it was), the hash of its <dfn class="term">parent</dfn> commit or commits, the author, the committer, the dates and the message.</p>
+<p>So a commit is a complete <em>snapshot</em>, not a list of changes; Git works out differences when you ask for them. Because every commit names its parent, history is a chain that cannot be altered quietly: change anything in an old commit and its hash changes, which changes the hash of every commit after it. A file that did not change between commits is not stored twice, because its blob has the same hash and is simply referred to again. <code>git cat-file</code> prints any object, which is how the capture below looks inside the commit just made. In its commands, <code>HEAD</code> means the commit you currently have checked out and <code>HEAD^{tree}</code> that commit's tree.</p>
+<figure class="diagram" id="dg-objects">
+<svg viewBox="0 0 960 300" role="img" aria-labelledby="dgo-t dgo-d"><title id="dgo-t">A commit, its tree and its blobs</title><desc id="dgo-d">The branch main points to commit eff7ba7. The commit points to a tree. The tree lists four entries: three blobs for .gitattributes, .gitignore and README.md, and a second tree for the rvw_tools folder, which lists one blob for validate.py. A later commit would point back to eff7ba7 as its parent.</desc>
+<rect class="svg-alt" x="10" y="20" width="120" height="44" rx="10"/><text class="svg-tb" x="26" y="47">main</text><text class="svg-tm" x="72" y="47">branch</text>
+<path class="svg-line" d="M70 64 V104"/><path class="svg-line" d="M64 96 L70 104 L76 96"/>
+<rect class="svg-acc" x="10" y="106" width="200" height="74" rx="10"/><text class="svg-tb" x="24" y="130">commit eff7ba7</text><text class="svg-tm" x="24" y="150">author, date, message</text><text class="svg-tm" x="24" y="168">parent: none (first commit)</text>
+<path class="svg-line" d="M210 143 H268"/><path class="svg-line" d="M260 137 L268 143 L260 149"/>
+<rect class="svg-box" x="270" y="106" width="170" height="74" rx="10"/><text class="svg-tb" x="284" y="132">tree 86139ba</text><text class="svg-tm" x="284" y="152">the project folder</text><text class="svg-tm" x="284" y="168">names → hashes</text>
+<path class="svg-line" d="M440 125 C 480 125, 480 40, 518 40"/><path class="svg-line" d="M440 135 C 480 135, 480 100, 518 100"/><path class="svg-line" d="M440 150 C 480 150, 480 160, 518 160"/><path class="svg-line" d="M440 165 C 480 165, 480 230, 518 230"/>
+<rect class="svg-box" x="520" y="20" width="200" height="40" rx="10"/><text class="svg-t" x="534" y="45">blob 6313b56 .gitattributes</text>
+<rect class="svg-box" x="520" y="80" width="200" height="40" rx="10"/><text class="svg-t" x="534" y="105">blob f1e535d .gitignore</text>
+<rect class="svg-box" x="520" y="140" width="200" height="40" rx="10"/><text class="svg-t" x="534" y="165">blob 006e60a README.md</text>
+<rect class="svg-box" x="520" y="210" width="200" height="40" rx="10"/><text class="svg-t" x="534" y="235">tree 32cd8a5 rvw_tools</text>
+<path class="svg-line" d="M720 230 H758"/><path class="svg-line" d="M750 224 L758 230 L750 236"/>
+<rect class="svg-box" x="760" y="210" width="190" height="40" rx="10"/><text class="svg-t" x="774" y="235">blob 68e697d validate.py</text>
+</svg>
+<figcaption>The first commit of rvw-tools as Git stores it: seven objects (one commit, two trees, four blobs), each named by the hash of its content. A branch is only a pointer to one commit.</figcaption>
+</figure>
+<div class="code"><div class="code-head"><span>Inside the first commit · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ git cat-file -t HEAD</span>
+<span class="out">commit</span>
+<span class="cmd">$ git cat-file -p HEAD</span>
+<span class="out hl">tree 86139bacb6bb756e5da22a785f08c297e6e4dcf4<span class="mk">1</span></span>
+<span class="out hl">author Asha Patel &lt;asha.patel@rvw.example&gt; 1797325200 +0000<span class="mk">2</span></span>
+<span class="out">committer Asha Patel &lt;asha.patel@rvw.example&gt; 1797325200 +0000</span>
+<span class="out"></span>
+<span class="out">Start rvw-tools with a reading validation rule</span>
+<span class="cmd">$ git cat-file -p HEAD^{tree}</span>
+<span class="out">100644 blob 6313b56c57848efce05faa7aa7e901ccfc2886ea	.gitattributes</span>
+<span class="out">100644 blob f1e535d41c4795fd5d36b5501d77dabc08ee6ffe	.gitignore</span>
+<span class="out">100644 blob 006e60a76a86cd4bd0bd544ca8c5947ab011b565	README.md</span>
+<span class="out hl">040000 tree 32cd8a527ce63102e6090f7b7194b32167daf3c2	rvw_tools<span class="mk">3</span></span>
+<span class="cmd">$ git cat-file -p HEAD:rvw_tools</span>
+<span class="out hl">100644 blob 68e697d3e1ad61e2e4c86030036896fc1d4ad207	validate.py<span class="mk">4</span></span>
+<span class="cmd">$ git cat-file -p HEAD:README.md</span>
+<span class="out"># rvw-tools</span>
+<span class="out"></span>
+<span class="out">Command-line tools for Ribble Vale Water meter readings.</span>
+<span class="cmd">$ cat .git/HEAD</span>
+<span class="out hl">ref: refs/heads/main<span class="mk">5</span></span>
+<span class="cmd">$ cat .git/refs/heads/main</span>
+<span class="out">eff7ba7d437373cfab131de6fd1d639371b4f0f8</span>
+<span class="cmd">$ git count-objects -v</span>
+<span class="out hl">count: 7<span class="mk">6</span></span>
+<span class="out">size: 28</span>
+<span class="out">in-pack: 0</span>
+<span class="out">packs: 0</span>
+<span class="out">size-pack: 0</span>
+<span class="out">prune-packable: 0</span>
+<span class="out">garbage: 0</span>
+<span class="out">size-garbage: 0</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>tree 86139ba…</code></td><td>The commit names exactly one tree, the snapshot of the whole project. There is no <code>parent</code> line because this is the first commit</td></tr><tr><td><span class="mk">2</span></td><td><code>1797325200 +0000</code></td><td>The date as seconds since 1 January 1970 (15 December 2026 09:00 UTC, Coordinated Universal Time) and the time-zone offset</td></tr><tr><td><span class="mk">3</span></td><td><code>040000 tree</code></td><td>A folder is a tree inside a tree. <code>100644</code> marks an ordinary file; <code>100755</code> would mark one that can be run as a program</td></tr><tr><td><span class="mk">4</span></td><td><code>blob 68e697d…</code></td><td>The content of <code>validate.py</code>. The name lives in the tree, not the blob, so renaming a file creates no new blob</td></tr><tr><td><span class="mk">5</span></td><td><code>ref: refs/heads/main</code></td><td><code>HEAD</code> is Git's pointer to where you are: here, on the branch <code>main</code>. The file <code>refs/heads/main</code> holds only the hash of one commit</td></tr><tr><td><span class="mk">6</span></td><td><code>count: 7</code></td><td>Seven objects: one commit, two trees, four blobs, stored compressed in <code>.git/objects</code></td></tr></tbody></table></div>
+<p>The hashes above are 40 hexadecimal characters: 160-bit SHA-1, the algorithm Git has used since 2005. SHA-1 is no longer considered safe against a determined attacker, so Git can already create repositories that use SHA-256 instead, and Git 3.0, planned for spring 2027 after a 2.98 release in December 2026, makes SHA-256 the default for new repositories. The same commit in a SHA-256 repository gets a 64-character name. Hosting services must support the new format before teams can use it, so for now most repositories, and every example in this curriculum, still use SHA-1.</p>
+<div class="code"><div class="code-head"><span>The same first commit in a SHA-256 repository · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd hl">$ git init --object-format=sha256 hash-demo<span class="mk">1</span></span>
+<span class="out">Initialized empty Git repository in /home/learner/hash-demo/.git/</span>
+<span class="cmd">$ git rev-parse HEAD</span>
+<span class="out hl">71290de0494246b8a9233c07b807bf36b1d61931c2fe5bc071cf3193ef3a0a18<span class="mk">2</span></span>
+<span class="cmd">$ git rev-parse --show-object-format</span>
+<span class="out">sha256</span>
+<span class="cmd">$ git rev-parse HEAD</span>
+<span class="out hl">eff7ba7d437373cfab131de6fd1d639371b4f0f8<span class="mk">3</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>--object-format=sha256</code></td><td>Chosen when a repository is created. A repository cannot mix the two formats</td></tr><tr><td><span class="mk">2</span></td><td><code>71290de0…0a18</code></td><td>64 hexadecimal characters: 256 bits</td></tr><tr><td><span class="mk">3</span></td><td><code>eff7ba7d…f0f8</code></td><td>The SHA-1 repository's commit: 40 characters. Different names, because the hashes are calculated differently</td></tr></tbody></table></div>
+<h3 id="c-branches">Branches and HEAD</h3>
+<p>A <dfn class="term">branch</dfn> is a named, movable pointer to one commit. Creating a branch writes one small file (41 bytes: a 40-character hash and a line ending); it does not copy any code. When you commit on a branch, the new commit's parent is the commit the branch pointed to, and the branch moves forward to the new commit. <dfn class="term">HEAD</dfn> says which branch you are on; <code>git switch</code> changes it and updates the working tree to match that branch's commit. Branches let several pieces of work go on at once from the same starting point, each kept apart until someone decides to combine them.</p>
+<p>Combining branches is called <dfn class="term">merging</dfn>. The simplest case is a <dfn class="term">fast-forward</dfn>: if <code>main</code> has not moved since the branch was created, Git just moves <code>main</code> forward to the branch's last commit. No new commit is made, because the history is already a single line.</p>
+<div class="code"><div class="code-head"><span>A branch and a fast-forward merge · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd hl">$ git switch -c docs/usage<span class="mk">1</span></span>
+<span class="out">Switched to a new branch &#x27;docs/usage&#x27;</span>
+<span class="cmd">$ git commit -am &quot;Document how to run the validator&quot;</span>
+<span class="out">[docs/usage b3530bc] Document how to run the validator</span>
+<span class="out"> 1 file changed, 4 insertions(+)</span>
+<span class="cmd">$ git branch -v</span>
+<span class="out hl">* docs/usage b3530bc Document how to run the validator<span class="mk">2</span></span>
+<span class="out">  main       eff7ba7 Start rvw-tools with a reading validation rule</span>
+<span class="cmd">$ git switch main</span>
+<span class="out">Switched to branch &#x27;main&#x27;</span>
+<span class="cmd">$ git merge docs/usage</span>
+<span class="out">Updating eff7ba7..b3530bc</span>
+<span class="out hl">Fast-forward<span class="mk">3</span></span>
+<span class="out"> README.md | 4 ++++</span>
+<span class="out"> 1 file changed, 4 insertions(+)</span>
+<span class="cmd">$ git log --oneline --graph --all</span>
+<span class="out">* b3530bc Document how to run the validator</span>
+<span class="out">* eff7ba7 Start rvw-tools with a reading validation rule</span>
+<span class="cmd">$ git branch -d docs/usage</span>
+<span class="out hl">Deleted branch docs/usage (was b3530bc).<span class="mk">4</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>git switch -c docs/usage</code></td><td>Creates a branch at the current commit and moves HEAD onto it. Branch names such as <code>docs/…</code> and <code>feature/…</code> are a team convention, not a Git rule</td></tr><tr><td><span class="mk">2</span></td><td><code>* docs/usage b3530bc</code></td><td>The new commit moved <code>docs/usage</code> on; <code>main</code> still points at <code>eff7ba7</code>. The star marks the current branch</td></tr><tr><td><span class="mk">3</span></td><td><code>Fast-forward</code></td><td><code>main</code> moved to <code>b3530bc</code>. The graph is one straight line</td></tr><tr><td><span class="mk">4</span></td><td><code>Deleted branch docs/usage</code></td><td>Deleting a merged branch removes only the pointer; its commit stays, because <code>main</code> now points to it</td></tr></tbody></table></div>
+<h3 id="c-merge">Three-way merges</h3>
+<p>If both branches have moved on, Git makes a <dfn class="term">three-way merge</dfn>. It finds the <dfn class="term">merge base</dfn>, the most recent commit the two branches share, and compares each branch's snapshot with it. A change made on only one side is taken; changes on both sides to different parts of a file are both taken. The result is recorded as a <dfn class="term">merge commit</dfn>: a commit with two parents, one for each branch. Git 2.53's merge strategy is called <em>ort</em>, which the capture names.</p>
+<div class="code"><div class="code-head"><span>A three-way merge and its two-parent commit · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ git switch -c feature/meter-replaced</span>
+<span class="out">Switched to a new branch &#x27;feature/meter-replaced&#x27;</span>
+<span class="cmd">$ git commit -am &quot;Allow a lower reading after a meter replacement&quot;</span>
+<span class="out">[feature/meter-replaced 9e78f71] Allow a lower reading after a meter replacement</span>
+<span class="out"> 1 file changed, 5 insertions(+)</span>
+<span class="cmd">$ git switch main</span>
+<span class="out">Switched to branch &#x27;main&#x27;</span>
+<span class="cmd">$ git commit -m &quot;Add contribution guide&quot;</span>
+<span class="out">[main b1d5477] Add contribution guide</span>
+<span class="out"> 1 file changed, 3 insertions(+)</span>
+<span class="out"> create mode 100644 CONTRIBUTING.md</span>
+<span class="cmd">$ git merge --no-edit feature/meter-replaced</span>
+<span class="out hl">Merge made by the &#x27;ort&#x27; strategy.<span class="mk">1</span></span>
+<span class="out"> rvw_tools/validate.py | 5 +++++</span>
+<span class="out"> 1 file changed, 5 insertions(+)</span>
+<span class="cmd">$ git log --oneline --graph --all</span>
+<span class="out">*   9644aa7 Merge branch &#x27;feature/meter-replaced&#x27;</span>
+<span class="out hl">|\  <span class="mk">2</span></span>
+<span class="out">| * 9e78f71 Allow a lower reading after a meter replacement</span>
+<span class="out">* | b1d5477 Add contribution guide</span>
+<span class="out">|/  </span>
+<span class="out">* b3530bc Document how to run the validator</span>
+<span class="out">* eff7ba7 Start rvw-tools with a reading validation rule</span>
+<span class="cmd">$ git cat-file -p HEAD</span>
+<span class="out">tree de082342913faf6e1fe3e25ca5f4766f3b8dcf38</span>
+<span class="out hl">parent b1d54772d0952d69369ed9b938e0eeb785b849d3<span class="mk">3</span></span>
+<span class="out">parent 9e78f71bb3efad611f10bef13171d59d72c30603</span>
+<span class="out">author Asha Patel &lt;asha.patel@rvw.example&gt; 1797327000 +0000</span>
+<span class="out">committer Asha Patel &lt;asha.patel@rvw.example&gt; 1797327000 +0000</span>
+<span class="out"></span>
+<span class="out">Merge branch &#x27;feature/meter-replaced&#x27;</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>Merge made by the 'ort' strategy.</code></td><td><code>main</code> had a new commit (the contribution guide) and the branch had another (the meter-replacement rule), so a fast-forward was impossible. They changed different files, so Git combined them without help</td></tr><tr><td><span class="mk">2</span></td><td>The graph's fork and join</td><td>Two lines of work leave <code>b3530bc</code> and meet again in merge commit <code>9644aa7</code></td></tr><tr><td><span class="mk">3</span></td><td>Two <code>parent</code> lines</td><td>A merge commit records both histories. <code>git log</code> can follow either parent, which is why a merged branch's commits stay visible</td></tr></tbody></table></div>
+<h3 id="c-conflict">Conflicts</h3>
+<p>A <dfn class="term">merge conflict</dfn> happens when both branches changed the same lines differently since the merge base. Git cannot know which is right, so it stops, writes both versions into the file between <dfn class="term">conflict markers</dfn>, and waits for a person to decide. Resolving a conflict is a design decision, not a typing exercise: the person resolving it must understand both changes, and the right answer is often neither side as written. In the capture, Asha lowered RVW's daily consumption limit after a leakage review while Ben raised it for large commercial meters. The resolution keeps both intentions as two separate limits.</p>
+<div class="code"><div class="code-head"><span>A real conflict and its resolution · real capture, 15 Dec 2026 (the file was edited between the two head commands)</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ git switch -c limit/ops</span>
+<span class="out">Switched to a new branch &#x27;limit/ops&#x27;</span>
+<span class="cmd">$ git commit -am &quot;Raise the daily limit for large commercial meters&quot;</span>
+<span class="out">[limit/ops c3b03af] Raise the daily limit for large commercial meters</span>
+<span class="out"> 1 file changed, 1 insertion(+), 1 deletion(-)</span>
+<span class="cmd">$ git switch main</span>
+<span class="out">Switched to branch &#x27;main&#x27;</span>
+<span class="cmd">$ git commit -am &quot;Lower the daily limit after the leakage review&quot;</span>
+<span class="out">[main 0da14c7] Lower the daily limit after the leakage review</span>
+<span class="out"> 1 file changed, 1 insertion(+), 1 deletion(-)</span>
+<span class="cmd">$ git merge limit/ops</span>
+<span class="out">Auto-merging rvw_tools/validate.py</span>
+<span class="out hl">CONFLICT (content): Merge conflict in rvw_tools/validate.py<span class="mk">1</span></span>
+<span class="out">Automatic merge failed; fix conflicts and then commit the result.</span>
+<span class="cmd">$ git status</span>
+<span class="out">On branch main</span>
+<span class="out">You have unmerged paths.</span>
+<span class="out">  (fix conflicts and run &quot;git commit&quot;)</span>
+<span class="out">  (use &quot;git merge --abort&quot; to abort the merge)</span>
+<span class="out"></span>
+<span class="out">Unmerged paths:</span>
+<span class="out">  (use &quot;git add &lt;file&gt;...&quot; to mark resolution)</span>
+<span class="out hl">	both modified:   rvw_tools/validate.py<span class="mk">2</span></span>
+<span class="out"></span>
+<span class="out">no changes added to commit (use &quot;git add&quot; and/or &quot;git commit -a&quot;)</span>
+<span class="cmd">$ head -n 9 rvw_tools/validate.py</span>
+<span class="out">&quot;&quot;&quot;Validation rules for meter readings.&quot;&quot;&quot;</span>
+<span class="out"></span>
+<span class="out hl">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD<span class="mk">3</span></span>
+<span class="out">MAX_DAILY_LITRES = 40000</span>
+<span class="out hl">=======<span class="mk">4</span></span>
+<span class="out">MAX_DAILY_LITRES = 75000</span>
+<span class="out hl">&gt;&gt;&gt;&gt;&gt;&gt;&gt; limit/ops<span class="mk">5</span></span>
+<span class="out"></span>
+<span class="out"></span>
+<span class="cmd">$ head -n 6 rvw_tools/validate.py</span>
+<span class="out">&quot;&quot;&quot;Validation rules for meter readings.&quot;&quot;&quot;</span>
+<span class="out"></span>
+<span class="out">MAX_DAILY_LITRES = 40000</span>
+<span class="out hl">MAX_DAILY_LITRES_COMMERCIAL = 75000<span class="mk">6</span></span>
+<span class="out"></span>
+<span class="out"></span>
+<span class="cmd">$ git add rvw_tools/validate.py</span>
+<span class="cmd">$ git commit --no-edit</span>
+<span class="out hl">[main aa7636b] Merge branch &#x27;limit/ops&#x27;<span class="mk">7</span></span>
+<span class="cmd">$ git log --oneline --graph -n 4</span>
+<span class="out">*   aa7636b Merge branch &#x27;limit/ops&#x27;</span>
+<span class="out">|\  </span>
+<span class="out">| * c3b03af Raise the daily limit for large commercial meters</span>
+<span class="out">* | 0da14c7 Lower the daily limit after the leakage review</span>
+<span class="out">|/  </span>
+<span class="out">*   9644aa7 Merge branch &#x27;feature/meter-replaced&#x27;</span>
+<span class="out">|\  </span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>CONFLICT (content)</code></td><td>Both sides changed line 3 of <code>validate.py</code> since the merge base. Git merged everything else and stopped</td></tr><tr><td><span class="mk">2</span></td><td><code>both modified:</code></td><td>The file is unmerged. <code>git merge --abort</code> would put everything back as it was before the merge</td></tr><tr><td><span class="mk">3</span></td><td><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</code></td><td>Start of the current branch's version (<code>main</code>: 40,000 litres a day)</td></tr><tr><td><span class="mk">4</span></td><td><code>=======</code></td><td>The divider between the two versions</td></tr><tr><td><span class="mk">5</span></td><td><code>&gt;&gt;&gt;&gt;&gt;&gt;&gt; limit/ops</code></td><td>End of the incoming branch's version (75,000)</td></tr><tr><td><span class="mk">6</span></td><td>The resolved lines</td><td>Neither side alone: the lower domestic limit stays, and the commercial limit gets its own name. The markers are gone</td></tr><tr><td><span class="mk">7</span></td><td><code>[main aa7636b]</code></td><td><code>git add</code> marked the file resolved and <code>git commit</code> finished the merge commit</td></tr></tbody></table></div>
+<h3 id="c-rebase">Rebase: another way to combine work</h3>
+<p><dfn class="term">Rebasing</dfn> takes the commits on a branch and replays them, one by one, on top of another commit, as if the work had started there. The history becomes a straight line with no merge commit. Because each replayed commit has a different parent, it is a new commit with a new hash: in the capture, the commit adding a CSV (comma-separated values, P01-T02) reader was <code>d649cca</code> before the rebase and <code>95eb15d</code> after. Its content is the same; its identity is not.</p>
+<p>That is why teams follow one rule: <strong>do not rebase commits that someone else already has</strong>. Rebasing your own unshared work to tidy it is normal. Rebasing a shared branch gives everyone else's copy a history that no longer matches, and their next push either fails or reintroduces the old commits. A <dfn class="term">squash merge</dfn>, offered by hosting services, is a third option: all of a branch's commits become one new commit on <code>main</code>.</p>
+<div class="code"><div class="code-head"><span>The same commit before and after a rebase · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ git switch -c feature/csv-reader HEAD~1</span>
+<span class="out">Switched to a new branch &#x27;feature/csv-reader&#x27;</span>
+<span class="cmd">$ git commit -m &quot;Add a CSV reader&quot;</span>
+<span class="out">[feature/csv-reader d649cca] Add a CSV reader</span>
+<span class="out"> 1 file changed, 7 insertions(+)</span>
+<span class="out"> create mode 100644 rvw_tools/reader.py</span>
+<span class="cmd">$ git log --oneline --graph main feature/csv-reader -n 6</span>
+<span class="out hl">* d649cca Add a CSV reader<span class="mk">1</span></span>
+<span class="out">| * aa7636b Merge branch &#x27;limit/ops&#x27;</span>
+<span class="out">|/| </span>
+<span class="out">| * c3b03af Raise the daily limit for large commercial meters</span>
+<span class="out">* | 0da14c7 Lower the daily limit after the leakage review</span>
+<span class="out">|/  </span>
+<span class="out">*   9644aa7 Merge branch &#x27;feature/meter-replaced&#x27;</span>
+<span class="out">|\  </span>
+<span class="out">| * 9e78f71 Allow a lower reading after a meter replacement</span>
+<span class="cmd">$ git rebase main</span>
+<span class="out">Rebasing (1/1)</span>
+<span class="out hl">Successfully rebased and updated refs/heads/feature/csv-reader.<span class="mk">2</span></span>
+<span class="cmd">$ git log --oneline --graph main feature/csv-reader -n 6</span>
+<span class="out hl">* 95eb15d Add a CSV reader<span class="mk">3</span></span>
+<span class="out">*   aa7636b Merge branch &#x27;limit/ops&#x27;</span>
+<span class="out">|\  </span>
+<span class="out">| * c3b03af Raise the daily limit for large commercial meters</span>
+<span class="out">* | 0da14c7 Lower the daily limit after the leakage review</span>
+<span class="out">|/  </span>
+<span class="out">*   9644aa7 Merge branch &#x27;feature/meter-replaced&#x27;</span>
+<span class="out">|\  </span>
+<span class="out">| * 9e78f71 Allow a lower reading after a meter replacement</span>
+<span class="cmd">$ git switch main</span>
+<span class="out">Switched to branch &#x27;main&#x27;</span>
+<span class="cmd">$ git merge --ff-only feature/csv-reader</span>
+<span class="out hl">Updating aa7636b..95eb15d<span class="mk">4</span></span>
+<span class="out">Fast-forward</span>
+<span class="out"> rvw_tools/reader.py | 7 +++++++</span>
+<span class="out"> 1 file changed, 7 insertions(+)</span>
+<span class="out"> create mode 100644 rvw_tools/reader.py</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>d649cca</code> beside <code>main</code></td><td>The branch was started from the commit before the conflict merge, so the two lines diverge</td></tr><tr><td><span class="mk">2</span></td><td><code>Successfully rebased</code></td><td>The one commit was replayed on top of <code>main</code></td></tr><tr><td><span class="mk">3</span></td><td><code>95eb15d</code></td><td>Same message and change, new parent, so a new hash. Anyone who had <code>d649cca</code> now has a commit that is not on the branch</td></tr><tr><td><span class="mk">4</span></td><td><code>Fast-forward</code> after rebasing</td><td>With the branch now ahead of <code>main</code> in a straight line, merging it needs no merge commit; <code>--ff-only</code> refuses anything else</td></tr></tbody></table></div>
+<h3 id="c-undo">Undoing: revert, reset and the reflog</h3>
+<p>Git has two very different ways to undo a commit. <code>git revert</code> makes a <em>new</em> commit that applies the opposite change, so history keeps both the mistake and its correction. It is the safe undo for anything already shared, because nobody's copy is contradicted. <code>git reset</code> moves the current branch pointer back to an earlier commit, so later commits drop off the branch; with <code>--hard</code> it also throws away uncommitted edits in the working tree. Reset is for your own unshared work only.</p>
+<p>Commits that drop off a branch are not deleted at once. The <dfn class="term">reflog</dfn> is a local, private record of every position HEAD has had, kept for 90 days by default, so a commit "lost" to a reset can be found and restored. The reflog is never pushed: it cannot rescue work that was never committed, and it exists only in the clone where the change happened.</p>
+<div class="code"><div class="code-head"><span>Revert, reset and recovery from the reflog · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ git commit -am &quot;Tune the daily limit&quot;</span>
+<span class="out hl">[main 01705ec] Tune the daily limit<span class="mk">1</span></span>
+<span class="out"> 1 file changed, 1 insertion(+), 1 deletion(-)</span>
+<span class="cmd">$ git revert --no-edit HEAD</span>
+<span class="out">[main 71cfc05] Revert &quot;Tune the daily limit&quot;</span>
+<span class="out"> Date: Tue Dec 15 10:15:00 2026 +0000</span>
+<span class="out"> 1 file changed, 1 insertion(+), 1 deletion(-)</span>
+<span class="cmd">$ git log --oneline -n 3</span>
+<span class="out">71cfc05 Revert &quot;Tune the daily limit&quot;</span>
+<span class="out">01705ec Tune the daily limit</span>
+<span class="out">95eb15d Add a CSV reader</span>
+<span class="cmd">$ git show --stat HEAD</span>
+<span class="out">commit 71cfc0509883e96fdca578cc11e6adf2d71ac84d</span>
+<span class="out">Author: Asha Patel &lt;asha.patel@rvw.example&gt;</span>
+<span class="out">Date:   Tue Dec 15 10:15:00 2026 +0000</span>
+<span class="out"></span>
+<span class="out">    Revert &quot;Tune the daily limit&quot;</span>
+<span class="out">    </span>
+<span class="out hl">    This reverts commit 01705ec17bbab670a4dac3c7f42d65c218dea41a.<span class="mk">2</span></span>
+<span class="out"></span>
+<span class="out"> rvw_tools/validate.py | 2 +-</span>
+<span class="out"> 1 file changed, 1 insertion(+), 1 deletion(-)</span>
+<span class="cmd">$ git commit -am &quot;Temporary debugging&quot;</span>
+<span class="out">[main 5496edf] Temporary debugging</span>
+<span class="out"> 1 file changed, 1 insertion(+)</span>
+<span class="cmd">$ git reset --hard HEAD~1</span>
+<span class="out hl">HEAD is now at 71cfc05 Revert &quot;Tune the daily limit&quot;<span class="mk">3</span></span>
+<span class="cmd">$ git log --oneline -n 2</span>
+<span class="out">71cfc05 Revert &quot;Tune the daily limit&quot;</span>
+<span class="out">01705ec Tune the daily limit</span>
+<span class="cmd">$ git reflog -n 4</span>
+<span class="out">71cfc05 HEAD@{0}: reset: moving to HEAD~1</span>
+<span class="out hl">5496edf HEAD@{1}: commit: Temporary debugging<span class="mk">4</span></span>
+<span class="out">71cfc05 HEAD@{2}: revert: Revert &quot;Tune the daily limit&quot;</span>
+<span class="out">01705ec HEAD@{3}: commit: Tune the daily limit</span>
+<span class="cmd">$ git reset --hard HEAD@{1}</span>
+<span class="out hl">HEAD is now at 5496edf Temporary debugging<span class="mk">5</span></span>
+<span class="cmd">$ git log --oneline -n 2</span>
+<span class="out">5496edf Temporary debugging</span>
+<span class="out">71cfc05 Revert &quot;Tune the daily limit&quot;</span>
+<span class="cmd">$ git reset --hard HEAD~1</span>
+<span class="out">HEAD is now at 71cfc05 Revert &quot;Tune the daily limit&quot;</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>Tune the daily limit</code></td><td>A mistake: 40,000 typed as 400,000, which would let almost any reading through. Assume it was already pushed</td></tr><tr><td><span class="mk">2</span></td><td><code>This reverts commit 01705ec…</code></td><td>The revert is a new commit, <code>71cfc05</code>, that changes the line back. Both commits stay in history, which is what an audit wants to see</td></tr><tr><td><span class="mk">3</span></td><td><code>reset --hard HEAD~1</code></td><td>A local debugging commit is removed from the branch. <code>HEAD~1</code> means "one commit before HEAD"</td></tr><tr><td><span class="mk">4</span></td><td><code>HEAD@{1}</code></td><td>The reflog still lists the dropped commit, with its hash</td></tr><tr><td><span class="mk">5</span></td><td><code>reset --hard HEAD@{1}</code></td><td>The commit is back. This works only in the clone that made it, and only for committed work</td></tr></tbody></table></div>
+<h3 id="c-remote">Working with a shared remote</h3>
+<p>Four commands move work between a clone and the remote. <code>git clone</code> copies a repository, history included. <code>git fetch</code> downloads new commits from the remote and updates <dfn class="term">remote-tracking branches</dfn> such as <code>origin/main</code>, which record where the remote's branches were last seen, without touching your own branches. <code>git pull</code> fetches and then combines the remote's work into your current branch, by merging or (with <code>pull.rebase</code> set, as in this lab) by rebasing your unpushed commits on top. <code>git push</code> uploads your commits and moves the remote's branch to match.</p>
+<p>The remote accepts a push only if it is a fast-forward of what it already has, so nobody can overwrite someone else's commits by accident. If a colleague pushed first, your push is <em>rejected</em> and you must pull first. <code>git push --force</code> overrides that check and makes the remote branch match yours, discarding anything that is only on the remote. <code>--force-with-lease</code> forces only if the remote branch is still where your last fetch saw it, so it refuses when someone has pushed since. In the lab the remote is a <dfn class="term">bare repository</dfn>, one with history but no working tree, standing in for GitHub; the commands are the same.</p>
+<div class="code"><div class="code-head"><span>Two developers sharing one remote · real capture, 15 Dec 2026 (the prompt shows whose clone each command ran in)</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd hl">$ git clone --bare rvw-tools origin.git<span class="mk">1</span></span>
+<span class="out">Cloning into bare repository &#x27;origin.git&#x27;...</span>
+<span class="out">done.</span>
+<span class="cmd">$ git clone -q origin.git alice</span>
+<span class="cmd">$ git clone -q origin.git bob</span>
+<span class="cmd">alice $ git commit -qam &quot;Document the 400-day rule&quot;</span>
+<span class="cmd">alice $ git push origin main</span>
+<span class="out">To /home/learner/origin.git</span>
+<span class="out">   71cfc05..5de48ab  main -&gt; main</span>
+<span class="cmd">bob $ git commit -qam &quot;Explain estimated readings&quot;</span>
+<span class="cmd">bob $ git push origin main</span>
+<span class="out">To /home/learner/origin.git</span>
+<span class="out hl"> ! [rejected]        main -&gt; main (fetch first)<span class="mk">2</span></span>
+<span class="out">error: failed to push some refs to &#x27;/home/learner/origin.git&#x27;</span>
+<span class="out">hint: Updates were rejected because the remote contains work that you do not</span>
+<span class="out">hint: have locally. This is usually caused by another repository pushing to</span>
+<span class="out">hint: the same ref. If you want to integrate the remote changes, use</span>
+<span class="out">hint: &#x27;git pull&#x27; before pushing again.</span>
+<span class="out">hint: See the &#x27;Note about fast-forwards&#x27; in &#x27;git push --help&#x27; for details.</span>
+<span class="cmd hl">bob $ git pull<span class="mk">3</span></span>
+<span class="out">From /home/learner/origin</span>
+<span class="out">   71cfc05..5de48ab  main       -&gt; origin/main</span>
+<span class="out">Rebasing (1/1)</span>
+<span class="out">Successfully rebased and updated refs/heads/main.</span>
+<span class="cmd">bob $ git log --oneline --graph -n 4</span>
+<span class="out">* 605c1c0 Explain estimated readings</span>
+<span class="out">* 5de48ab Document the 400-day rule</span>
+<span class="out">* 71cfc05 Revert &quot;Tune the daily limit&quot;</span>
+<span class="out">* 01705ec Tune the daily limit</span>
+<span class="cmd">bob $ git push origin main</span>
+<span class="out">To /home/learner/origin.git</span>
+<span class="out">   5de48ab..605c1c0  main -&gt; main</span>
+<span class="cmd">alice $ git fetch</span>
+<span class="out">From /home/learner/origin</span>
+<span class="out">   5de48ab..605c1c0  main       -&gt; origin/main</span>
+<span class="cmd">alice $ git commit -qam &quot;Add a contact address&quot;</span>
+<span class="cmd">bob $ git commit -qam &quot;Note smart-meter frequency&quot;</span>
+<span class="cmd">bob $ git push origin main</span>
+<span class="out">To /home/learner/origin.git</span>
+<span class="out">   605c1c0..151cfbd  main -&gt; main</span>
+<span class="cmd">alice $ git push --force-with-lease origin main</span>
+<span class="out">To /home/learner/origin.git</span>
+<span class="out hl"> ! [rejected]        main -&gt; main (stale info)<span class="mk">4</span></span>
+<span class="out">error: failed to push some refs to &#x27;/home/learner/origin.git&#x27;</span>
+<span class="cmd">alice $ git pull</span>
+<span class="out">From /home/learner/origin</span>
+<span class="out">   605c1c0..151cfbd  main       -&gt; origin/main</span>
+<span class="out">Rebasing (1/1)</span>
+<span class="out">Successfully rebased and updated refs/heads/main.</span>
+<span class="cmd">alice $ git push origin main</span>
+<span class="out">To /home/learner/origin.git</span>
+<span class="out hl">   151cfbd..b640180  main -&gt; main<span class="mk">5</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>git clone --bare</code></td><td>The shared copy, then one clone each for Asha (<code>alice</code>) and Ben (<code>bob</code>)</td></tr><tr><td><span class="mk">2</span></td><td><code>! [rejected] … (fetch first)</code></td><td>Asha pushed first, so Ben's push would have discarded her commit. The remote refused it, and Git's hint says what to do</td></tr><tr><td><span class="mk">3</span></td><td><code>bob $ git pull</code></td><td>Ben fetched Asha's commit and rebased his one commit on top; then his push was a fast-forward and succeeded</td></tr><tr><td><span class="mk">4</span></td><td><code>(stale info)</code></td><td>Asha tried to force her push. Ben had pushed since her last fetch, so <code>--force-with-lease</code> refused rather than delete his commit. A plain <code>--force</code> would have succeeded and lost it</td></tr><tr><td><span class="mk">5</span></td><td><code>151cfbd..b640180</code></td><td>After pulling, Asha's push is an ordinary fast-forward</td></tr></tbody></table></div>
+<h3 id="c-commits">Commits worth reading later</h3>
+<p>A repository's history is read far more often than it is written: by a reviewer today, by whoever investigates an incident next year, by an auditor. Three habits make it readable. First, <strong>one purpose per commit</strong>: a commit that renames a function and changes a validation rule makes both harder to review and impossible to revert separately. Second, <strong>a message that explains why</strong>. The usual form is a short summary line of about 50 characters, written as an instruction ("Lower the daily limit after the leakage review"), then a blank line, then a few sentences on the reason, the alternatives rejected and anything a reader would not guess from the code. The diff already says what changed; only the message can say why. Third, <strong>a link to the work item</strong>, such as a ticket number, so the commit can be traced to the request that caused it.</p>
+<p>Releases are marked with <dfn class="term">tags</dfn>: named pointers, like branches, except that they are not meant to move. A tag such as <code>v1.4.0</code> on the commit that was deployed lets anyone rebuild, inspect or fix exactly what is running, even after <code>main</code> has moved on. Annotated tags (<code>git tag -a</code>) also record who made the tag, when and why, and are the kind to use for releases. Together, small commits, clear messages and release tags are what turn a repository from a store of files into the record that the assessment steps in Section 08 rely on.</p>
+
+<h3 id="c-pr">Pull requests and code review</h3>
+<p>A <dfn class="term">pull request</dfn> (PR; GitLab calls it a merge request) is a hosting-service feature, not part of Git: a request to merge one branch into another, shown as a web page with the combined change (the <dfn class="term">diff</dfn>), a description, comments on individual lines, automated check results and an approval step. The usual flow is: create a short-lived branch, commit, push the branch, open a PR against <code>main</code>, respond to review comments with further commits, then merge when approved and the checks pass. Hosting services can make that flow compulsory with <dfn class="term">branch protection</dfn> rules (no direct pushes to <code>main</code>, at least one approval, checks must pass); P07 configures them, and P02-T07 adds the first automated check.</p>
+<p>A reviewer is the second person to understand the change, and the first who did not write it. What to look for, in order: does it do what the description says, and is that the right thing to do; is anything that should never be committed in it (secrets, personal data, large generated files); are there tests, and would they fail if the code were wrong; are errors handled; will someone else understand it in a year. Style that a formatter can fix is not worth a human comment.</p>
+<p>How to comment matters as much. Comment on the code, never the person; say why, and suggest an alternative where you can; label each comment as blocking or not (many teams prefix optional points with "nit:"); ask a question when you are not sure rather than asserting. As the author, keep PRs small, explain the <em>why</em> in the description, and answer every comment, even with "done". A reviewer reads the change the way the capture below shows it: the commits on the branch that are not on <code>main</code>, and the diff from where the branch started.</p>
+<div class="code"><div class="code-head"><span>What a reviewer sees · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">bob $ git switch -c feature/average-usage</span>
+<span class="out">Switched to a new branch &#x27;feature/average-usage&#x27;</span>
+<span class="cmd hl">bob $ git log --oneline main..feature/average-usage<span class="mk">1</span></span>
+<span class="out">7a5b527 Add average daily usage</span>
+<span class="cmd">bob $ git diff --stat main...feature/average-usage</span>
+<span class="out hl"> rvw_tools/usage.py | 14 ++++++++++++++<span class="mk">2</span></span>
+<span class="out"> 1 file changed, 14 insertions(+)</span>
+<span class="cmd">bob $ git diff main...feature/average-usage</span>
+<span class="out">diff --git a/rvw_tools/usage.py b/rvw_tools/usage.py</span>
+<span class="out">new file mode 100644</span>
+<span class="out">index 0000000..daf339d</span>
+<span class="out">--- /dev/null</span>
+<span class="out">+++ b/rvw_tools/usage.py</span>
+<span class="out">@@ -0,0 +1,14 @@</span>
+<span class="out">+&quot;&quot;&quot;Average daily usage between two readings.&quot;&quot;&quot;</span>
+<span class="out">+import requests</span>
+<span class="out">+</span>
+<span class="out hl">+TOKEN = &quot;rvwk_live_9Hc4wP2nK7&quot;<span class="mk">3</span></span>
+<span class="out">+</span>
+<span class="out">+</span>
+<span class="out">+def average_daily_m3(previous: int, current: int, days: int) -&gt; float:</span>
+<span class="out hl">+    return (current - previous) / 1000 / days<span class="mk">4</span></span>
+<span class="out">+</span>
+<span class="out">+</span>
+<span class="out">+def post_result(account: str, value: float) -&gt; None:</span>
+<span class="out hl">+    requests.post(&quot;https://opendata.rvw.example/v1/usage&quot;,<span class="mk">5</span></span>
+<span class="out">+                  json={&quot;account&quot;: account, &quot;m3_per_day&quot;: value},</span>
+<span class="out">+                  headers={&quot;Authorization&quot;: f&quot;Bearer {TOKEN}&quot;})</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>main..feature/average-usage</code></td><td>Two dots: commits reachable from the branch but not from <code>main</code>, which is what the PR adds</td></tr><tr><td><span class="mk">2</span></td><td><code>--stat</code> with three dots</td><td><code>main...branch</code> diffs from the merge base, so changes others made to <code>main</code> meanwhile are not mixed in. Hosting services show PRs this way</td></tr><tr><td><span class="mk">3</span></td><td><code>+TOKEN = "rvwk_live_…"</code></td><td>A live credential in code. Blocking: <a href="#ex-review">Section 04</a> reviews this change in full</td></tr><tr><td><span class="mk">4</span></td><td>Division by <code>days</code></td><td>Fails with an error if two readings share a date, and returns a binary float for a meter reading (P02-T04 explains why that matters)</td></tr><tr><td><span class="mk">5</span></td><td><code>requests.post(…)</code></td><td>No timeout and no check of the response (P02-T06)</td></tr></tbody></table></div>
+<h3 id="c-trunk">Trunk-based development and long-lived branches</h3>
+<p>A <dfn class="term">branching strategy</dfn> is a team's agreement about which branches exist and how work flows between them. Two families matter. In <dfn class="term">trunk-based development</dfn>, everyone integrates into one main branch (the <em>trunk</em>) at least daily, through small, short-lived branches and pull requests. Unfinished features are hidden behind a <dfn class="term">feature flag</dfn>, a setting that switches the code path on only when ready, so <code>main</code> can always be released. In long-lived branch models, of which GitFlow is the best known, work stays on separate feature, develop and release branches for weeks, and is merged in larger batches.</p>
+<p>The deciding fact is that the cost of merging grows with the time two lines of work spend apart: every day a branch lives, <code>main</code> moves further from it, conflicts become larger and less obvious, and reviewers face bigger changes. Trunk-based development pays a small cost often; long-lived branches pay a large one late. Long-lived branches still have a place: a release branch for a product shipped to customers who run several versions, or a supplier delivering into a client's repository on a fixed schedule. A <dfn class="term">hotfix</dfn>, an urgent fix to released code, must then be applied both to the release branch and to <code>main</code>, or it comes back in the next release.</p>
+<figure class="diagram" id="dg-trunk">
+<svg viewBox="0 0 960 250" role="img" aria-labelledby="dgt-t dgt-d"><title id="dgt-t">Trunk-based development compared with a long-lived branch</title><desc id="dgt-d">Top: main with many short branches each merged within a day. Bottom: main and a long-lived feature branch that runs for weeks and merges once with a large conflict.</desc>
+<text class="svg-tb" x="10" y="24">Trunk-based: small branches merged within a day</text>
+<path class="svg-line" d="M20 70 H940" stroke-width="2.5"/><text class="svg-tm" x="890" y="60">main</text>
+<g class="svg-line"><path d="M80 70 C 100 40, 140 40, 160 70"/><path d="M200 70 C 220 40, 260 40, 280 70"/><path d="M320 70 C 340 40, 380 40, 400 70"/><path d="M440 70 C 460 40, 500 40, 520 70"/><path d="M560 70 C 580 40, 620 40, 640 70"/><path d="M680 70 C 700 40, 740 40, 760 70"/></g>
+<text class="svg-tm" x="80" y="100">each merge is small; conflicts are rare and obvious</text>
+<text class="svg-tb" x="10" y="140">Long-lived branch: weeks apart, one large merge</text>
+<path class="svg-line" d="M20 190 H940" stroke-width="2.5"/><text class="svg-tm" x="890" y="180">main</text>
+<path class="svg-line" d="M80 190 C 120 160, 160 160, 200 160 H700 C 740 160, 780 160, 820 190"/>
+<text class="svg-tm" x="300" y="180">feature branch: weeks of work</text>
+<rect class="svg-alt" x="760" y="200" width="160" height="40" rx="8"/><text class="svg-t" x="772" y="225">large merge, conflicts</text>
+</svg>
+<figcaption>The amount of change to reconcile grows with the time two branches spend apart. Trunk-based development keeps that time under a day.</figcaption>
+</figure>
+
+<h3 id="c-ignore">What should not be in a repository</h3>
+<p>A <code>.gitignore</code> file lists patterns of files Git should not offer to track: build output, virtual environments, editor files, and local settings files such as <code>.env</code> that hold secrets. A <code>.gitattributes</code> file tells Git how to treat files, most often their line endings: P01-T02 showed why <code>* text=auto eol=lf</code> stops Windows line endings breaking Linux scripts, and rvw-tools carries it from its first commit. <code>.gitignore</code> only affects files Git is not already tracking: once a file has been committed, adding it to <code>.gitignore</code> changes nothing (<a href="#f-tracked">Section 06</a>).</p>
+<p>Some things should never enter a repository at all: <dfn class="term">secrets</dfn> (passwords, API keys, tokens, private keys, connection strings), personal data, and large binary files such as datasets or build artefacts, which bloat every clone for ever. Secrets are the most serious, because of how history works.</p>
+
+<h3 id="c-secrets">Why deleting a secret is not enough</h3>
+<p>Every commit is a complete snapshot kept for ever, and every clone holds every commit. A secret committed once and removed in the next commit is therefore still in the repository: in the earlier commit, in every clone made since, on every developer laptop and build server that fetched it, and on the hosting service. Searching the current files finds nothing, which is what makes this failure so easy to miss. <code>git log -S</code>, the <em>pickaxe</em>, finds every commit that added or removed a given string anywhere in history.</p>
+<div class="code"><div class="code-head"><span>A key "removed" from settings.toml, still in history · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">alice $ git commit -qm &quot;Add open-data settings&quot;</span>
+<span class="cmd">alice $ git push -q origin main</span>
+<span class="cmd hl">alice $ git commit -qam &quot;Remove API key from settings&quot;<span class="mk">1</span></span>
+<span class="cmd">alice $ git push -q origin main</span>
+<span class="cmd hl">alice $ git grep -n rvwk_live<span class="mk">2</span></span>
+<span class="cmd">alice $ git log --oneline -S rvwk_live</span>
+<span class="out hl">32892b4 Remove API key from settings<span class="mk">3</span></span>
+<span class="out">1c60e52 Add open-data settings</span>
+<span class="cmd">alice $ git show HEAD~1 -- settings.toml</span>
+<span class="out">commit 1c60e5251c12c597fc025e6dc8c8f6d6a8f688b2</span>
+<span class="out">Author: Asha Patel &lt;asha.patel@rvw.example&gt;</span>
+<span class="out">Date:   Tue Dec 15 12:00:00 2026 +0000</span>
+<span class="out"></span>
+<span class="out">    Add open-data settings</span>
+<span class="out"></span>
+<span class="out">diff --git a/settings.toml b/settings.toml</span>
+<span class="out">new file mode 100644</span>
+<span class="out">index 0000000..61cb458</span>
+<span class="out">--- /dev/null</span>
+<span class="out">+++ b/settings.toml</span>
+<span class="out">@@ -0,0 +1,3 @@</span>
+<span class="out">+[open_data]</span>
+<span class="out">+base_url = &quot;https://opendata.rvw.example/v1&quot;</span>
+<span class="out hl">+api_key = &quot;rvwk_live_7Qm2xR9vT4pL8sZ1&quot;<span class="mk">4</span></span>
+<span class="cmd">bob $ git pull -q</span>
+<span class="cmd hl">bob $ git log --oneline -S rvwk_live<span class="mk">5</span></span>
+<span class="out">32892b4 Remove API key from settings</span>
+<span class="out">1c60e52 Add open-data settings</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td>The removal commit</td><td>The key line replaced by a comment and pushed. The current file is clean</td></tr><tr><td><span class="mk">2</span></td><td><code>git grep</code> finds nothing</td><td>A search of the current files: no match, so a casual check passes</td></tr><tr><td><span class="mk">3</span></td><td><code>git log -S rvwk_live</code></td><td>Two commits touched the string: the one that added it and the one that removed it</td></tr><tr><td><span class="mk">4</span></td><td><code>+api_key = "rvwk_live_…"</code></td><td>The full key, readable by anyone with a copy of the repository</td></tr><tr><td><span class="mk">5</span></td><td>Ben's clone</td><td>Every clone that pulled has its own full copy of the key</td></tr></tbody></table></div>
+<p>History can be rewritten to remove the secret, with a tool such as <code>git filter-repo</code>, but that changes the hash of every commit from that point, so every collaborator must replace their clone, and it cannot reach copies already made. The capture shows both halves.</p>
+<div class="code"><div class="code-head"><span>Rewriting history removes the key from one copy only · real capture, 15 Dec 2026 (filter-repo's progress line runs into the next message, as on a terminal)</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">admin $ git clone -q origin.git cleanup</span>
+<span class="cmd">admin $ git filter-repo --replace-text /tmp/replace.txt --force</span>
+<span class="out hl">NOTICE: Removing &#x27;origin&#x27; remote; see &#x27;Why is my origin removed?&#x27;<span class="mk">1</span></span>
+<span class="out">        in the manual if you want to push back there.</span>
+<span class="out">        (was /home/learner/origin.git)</span>
+<span class="out"></span>
+<span class="out hl">Parsed 17 commitsHEAD is now at 8e86aea Remove API key from settings<span class="mk">2</span></span>
+<span class="out"></span>
+<span class="out">New history written in 0.03 seconds; now repacking/cleaning...</span>
+<span class="out">Repacking your repo and cleaning out old unneeded objects</span>
+<span class="out">Completely finished after 0.09 seconds.</span>
+<span class="cmd hl">admin $ git log --oneline -S rvwk_live<span class="mk">3</span></span>
+<span class="cmd">admin $ git log --oneline -n 3</span>
+<span class="out">8e86aea Remove API key from settings</span>
+<span class="out">d8626cc Add open-data settings</span>
+<span class="out">b640180 Add a contact address</span>
+<span class="cmd hl">bob $ git log --oneline -S rvwk_live<span class="mk">4</span></span>
+<span class="out hl">32892b4 Remove API key from settings<span class="mk">5</span></span>
+<span class="out">1c60e52 Add open-data settings</span>
+<span class="cmd">bob $ git log --oneline -n 3</span>
+<span class="out">32892b4 Remove API key from settings</span>
+<span class="out">1c60e52 Add open-data settings</span>
+<span class="out">b640180 Add a contact address</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>Removing 'origin' remote</code></td><td>filter-repo deliberately disconnects the rewritten copy, so it cannot be pushed over the shared history by accident</td></tr><tr><td><span class="mk">2</span></td><td><code>8e86aea</code></td><td>The removal commit has a new hash (it was <code>32892b4</code>), and so does the commit before it</td></tr><tr><td><span class="mk">3</span></td><td>No match in the rewritten copy</td><td>The key is gone from this clone's history</td></tr><tr><td><span class="mk">4</span></td><td>Ben's clone</td><td>Unchanged: it still holds the old commits</td></tr><tr><td><span class="mk">5</span></td><td><code>32892b4</code></td><td>The original commit, key included, in every copy made before the rewrite</td></tr></tbody></table></div>
+<p>The order of response is therefore fixed: <strong>revoke and replace the secret first</strong>, so the leaked value is useless; then find out whether it was used; then decide whether rewriting history is worth the disruption; then stop it happening again. GitHub's <dfn class="term">push protection</dfn> scans pushes for known secret formats and blocks them. It is free and on by default for public repositories; private repositories need GitHub Secret Protection, a paid add-on (Section 09).</p>
+
+<h3 id="key-terms">Key terms</h3>
+<dl class="defs">
+<dt>Commit</dt><dd>A complete snapshot of the project, with its parent commits, author, dates and message, named by a hash.</dd>
+<dt>Branch</dt><dd>A movable pointer to one commit; creating one copies nothing.</dd>
+<dt>Merge base</dt><dd>The most recent commit two branches share; a three-way merge compares both sides with it.</dd>
+<dt>Conflict</dt><dd>Both sides changed the same lines differently; a person must decide the result.</dd>
+<dt>Rebase</dt><dd>Replaying commits on a new starting point, which gives them new hashes.</dd>
+<dt>Revert</dt><dd>A new commit that undoes an earlier one, keeping both in history.</dd>
+<dt>Reset</dt><dd>Moving the current branch to another commit; for unshared work only.</dd>
+<dt>Pull request</dt><dd>A hosting-service request to merge a branch, with review, comments and checks.</dd>
+<dt>Trunk-based development</dt><dd>Everyone integrates into one main branch at least daily through small changes.</dd>
+<dt>Pickaxe</dt><dd><code>git log -S</code>: finds commits that added or removed a string anywhere in history.</dd>
+</dl>
+<h3 id="build-up">From an edit to shared history: the layers</h3>
+<ol class="chain">
+<li><span class="c-name">Working tree</span><span class="c-desc">The files you edit; Git sees them as untracked, modified or unchanged.</span></li>
+<li><span class="c-name">Staging area</span><span class="c-desc">The draft of the next snapshot, built with <code>git add</code>.</span></li>
+<li><span class="c-name">Local commits</span><span class="c-desc">Permanent snapshots in your clone, on a branch; still private and safe to reshape.</span></li>
+<li><span class="c-name">Pushed branch and pull request</span><span class="c-desc">Shared with the team and reviewed; from here, undo by revert, not reset.</span></li>
+<li><span class="c-name">Main</span><span class="c-desc">Merged, shared history that releases are built from.</span></li>
+</ol>
+<h3 id="compare">Ways to merge a pull request compared</h3>
+<div class="tw wide"><table><thead><tr><th>Method</th><th>What lands on main</th><th>History</th><th>Choose it when</th></tr></thead><tbody><tr><td>Merge commit</td><td>The branch's commits plus a two-parent merge commit</td><td>Complete; shows where work branched and joined</td><td>Branches carry meaningful separate commits, or the team wants the full record</td></tr><tr><td>Squash merge</td><td>One new commit holding the whole change</td><td>Linear; the branch's individual commits are not on main</td><td>Branches are small and their intermediate commits are noise</td></tr><tr><td>Rebase and merge</td><td>The branch's commits replayed on main, new hashes</td><td>Linear, each commit kept</td><td>Every commit on the branch is clean and meaningful on its own</td></tr></tbody></table></div>
+</section>
+<!-- 02 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 02</div><h2 id="why">Why it matters to an architect</h2><p class="tagline">The repository is the system of record for change</p></div>
+<p>Every change to software an architect is responsible for passes through version control: application code, infrastructure definitions (P07), API specifications (P02-T09), architecture decision records, even diagrams kept as text. The repository is the record of what changed, who changed it and why, and the pull request is where a second person checks it before it counts. That makes Git practice an architecture concern: branching strategy decides how often work is integrated and how risky each release is, review rules decide what reaches production unexamined, and repository hygiene decides whether a password typed once becomes a breach.</p>
+<p>The failures are concrete. A team on long-lived branches spends the week before each release untangling conflicts; a hotfix applied only to a release branch reappears as a bug two months later; an API key committed and "deleted" sits in every clone and on every build server until someone finds it. An architect who can read a repository's history, review a pull request usefully and say why a secret must be rotated rather than deleted is the person who prevents those failures.</p>
+
+</section>
+<!-- 03 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 03</div><h2 id="experts">How experts think about it</h2><p class="tagline">The questions they ask about how a team integrates work</p></div>
+<ol>
+<li><strong>How long do branches live before they reach main?</strong> Integration risk grows with the time apart.</li>
+<li><strong>Can anything reach main without a second person seeing it?</strong> Direct pushes to the main branch are the usual gap.</li>
+<li><strong>Is main always in a state that could be released?</strong> If not, every release is a project of its own.</li>
+<li><strong>Where do secrets live, and what happens when one is committed?</strong> The answer should be "a secret store" and "we rotate it", not "we delete it".</li>
+<li><strong>Can we tell, a year from now, why this line changed?</strong> Commit messages and PR descriptions are the only record of intent.</li>
+</ol>
+<p>The beginner's mistake is to treat Git as a backup tool and pull requests as a formality. Experienced architects treat the repository as the system of record for change, and design the workflow around small, reviewed, frequently integrated changes.</p>
+<div class="callout frame" id="expert-frame"><div class="clabel">Expert frame</div>
+<p>A repository is a ledger in which every page is sealed with a fingerprint of everything before it. You can add pages, and you can add a page that cancels an earlier one (a revert), but you cannot quietly alter an old page, because every later seal would stop matching. Each clone is a full copy of the ledger.</p>
+<p class="limit"><b>Where the analogy breaks:</b> a ledger's copies are controlled; a repository's are not. Anyone who has ever cloned it keeps every page, including one with a password on it, and no rewrite of your copy reaches theirs.</p>
+</div>
+
+</section>
+<!-- 04 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 04</div><h2 id="examples">Worked examples</h2><p class="tagline">Writing a pull request, reviewing one, and responding to a leaked key</p></div>
+<h3 id="ex-pr">Writing a pull request someone can review</h3>
+<p>Asha opens a pull request for her branch that adds the rule allowing a lower reading after a meter replacement. The description is what the reviewer reads first; it should let them judge the change without asking.</p>
+<div class="code"><div class="code-head"><span>Pull request description · rvw-tools · illustrative</span><span class="lang">markdown</span><button class="copy" type="button">Copy</button></div><pre><code><span class="out">## Allow a lower reading after a meter replacement</span>
+<span class="out"></span>
+<span class="out hl">Why: a replaced meter starts again from zero, so its first reading is lower than<span class="mk">1</span></span>
+<span class="out">the old meter&#x27;s last. The current rule rejects it, and 37 replacements last month</span>
+<span class="out">went to manual review.</span>
+<span class="out"></span>
+<span class="out">What changed:</span>
+<span class="out">- rvw_tools/validate.py: allowed_to_fall(meter_replaced) returns True only for a</span>
+<span class="out">  replacement.</span>
+<span class="out">- Tests for both cases.</span>
+<span class="out"></span>
+<span class="out hl">Not in this change: how a replacement is recorded (RVW-212, data model).<span class="mk">2</span></span>
+<span class="out"></span>
+<span class="out hl">How to check: run the tests; try readings 98,000 then 120 with and without<span class="mk">3</span></span>
+<span class="out">meter_replaced.</span>
+<span class="out"></span>
+<span class="out hl">Risk: low. The rule only relaxes a check when meter_replaced is true.<span class="mk">4</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>Why</code></td><td>The reason, with evidence. A reviewer who knows why can judge whether this is the right change, not just whether it works</td></tr><tr><td><span class="mk">2</span></td><td><code>Not in this change</code></td><td>Scope stated, so the reviewer does not ask for it and the PR stays small. The ticket reference keeps the trail</td></tr><tr><td><span class="mk">3</span></td><td><code>How to check</code></td><td>Exactly how to see it working, including a case that should still be refused</td></tr><tr><td><span class="mk">4</span></td><td><code>Risk</code></td><td>The author's own judgement, which the reviewer can challenge</td></tr></tbody></table></div>
+
+<h3 id="ex-review">Reviewing someone else's change</h3>
+<p>Ben's branch, captured in <a href="#c-pr">Pull requests and code review</a>, adds an average-usage calculation and posts the result to RVW's open-data service. Reading the diff as a reviewer gives these comments, in the order they matter.</p>
+<div class="tw"><table><thead><tr><th>Line</th><th>Comment</th><th>Blocking?</th></tr></thead><tbody><tr><td><code>TOKEN = "rvwk_live_9Hc4wP2nK7"</code></td><td>This is a live credential, and it is now in the branch's history even if the line is removed. Please treat it as leaked: ask for it to be revoked and replaced today, read the new one from the <code>RVW_API_KEY</code> environment variable, and add <code>.env</code> handling as in the README. I have not approved until the old key is revoked.</td><td>Yes</td></tr><tr><td><code>/ days</code></td><td>Two readings on the same day give <code>days = 0</code> and a <code>ZeroDivisionError</code>. What should the function return then? A test for that case would settle it.</td><td>Yes</td></tr><tr><td><code>-&gt; float</code>, <code>/ 1000</code></td><td>Readings are whole litres and the API reports m³ to three places; a binary float can print 0.30000000000000004. Could this return <code>Decimal</code>, as the data model says? (P02-T04 covers why.)</td><td>Yes</td></tr><tr><td><code>requests.post(…)</code></td><td>No timeout, so a slow service hangs this for ever, and the response status is never checked. Suggest <code>timeout=10</code> and <code>raise_for_status()</code> (P02-T06).</td><td>Yes</td></tr><tr><td>Whole PR</td><td>No tests. One for a normal pair of readings and one for same-day readings would cover it.</td><td>Yes</td></tr><tr><td>Function name</td><td>nit: <code>average_daily_m3</code> reads well. Could <code>post_result</code> say what it posts, such as <code>publish_usage</code>?</td><td>No</td></tr></tbody></table></div>
+<p>Each comment names the line, says what is wrong and why, and proposes a fix or asks a question. The first comment does not ask Ben to delete the token: by the time a reviewer sees it, it has been pushed, so it must be revoked. A useful review is also bounded: six comments on a 14-line change is a lot, and the order tells the author what to fix first.</p>
+
+<h3 id="ex-leak">Responding to a committed secret</h3>
+<p>The same day, the security team's scan reports the open-data key Asha committed to <code>settings.toml</code> at 12:00 and removed at 12:05. The response, as a timeline an architect could put in a runbook:</p>
+<div class="tw"><table><thead><tr><th>Time</th><th>Action</th><th>Why in this order</th></tr></thead><tbody><tr><td>12:40</td><td>Revoke the key in the open-data service and issue a new one; store it in the team's secret store (P04-T11), not in a file</td><td>Until it is revoked, every copy of the history is a working key</td></tr><tr><td>12:50</td><td>Deploy the new key to the services that use it, through the environment, and confirm they work</td><td>Revoking first may break something; that is the price of a leak, and it is smaller than misuse</td></tr><tr><td>13:00</td><td>Read the open-data service's access log for the old key since 12:00</td><td>To know whether it was used by anyone else, which decides whether this is a security incident</td></tr><tr><td>13:30</td><td>Decide whether to rewrite history. Here: no; the key is useless and every clone would have to be replaced</td><td>Rewriting is disruptive and incomplete; it is worth it when the content itself is sensitive, such as personal data</td></tr><tr><td>Next day</td><td>Turn on push protection; add a secret scanner to the pull request checks (P02-T07); write a short note of what happened</td><td>Prevention, and a record for the next person</td></tr></tbody></table></div>
+<p>The order matters more than the speed. Teams that start by rewriting history spend an afternoon on it while the key still works.</p>
+
+</section>
+<!-- 05 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">Choosing a branching strategy and review rules</p></div>
+<ol>
+<li><strong>Default to trunk-based development:</strong> short-lived branches (merged within a day or two), pull requests into <code>main</code>, and feature flags for unfinished work.</li>
+<li><strong>Add a release branch only for a stated reason,</strong> such as customers running several versions at once. Write down how fixes reach both the release branch and <code>main</code>.</li>
+<li><strong>Protect <code>main</code>:</strong> no direct pushes, at least one approving review, and the automated checks passing (configured in P07).</li>
+<li><strong>Choose one way to merge pull requests</strong> (see <a href="#compare">the comparison</a>): squash merges for small branches are a common default.</li>
+<li><strong>Agree what a PR should look like:</strong> one purpose, a description that says why, and a size a reviewer can read properly in one sitting.</li>
+<li><strong>Write it down</strong> in <code>CONTRIBUTING.md</code> in the repository, so new joiners and suppliers follow the same rules.</li>
+</ol>
+<p><em>Worked:</em> RVW's integration team has 8 developers, each merging about two changes a day, so <code>main</code> receives about 16 commits a day. A branch that lives for one day must be reconciled with about 16 other changes; one that lives for 10 working days must be reconciled with about 160, written by people who have since moved on to other work. The conflicts are not ten times bigger in a simple way: they are harder to understand, because the context has gone cold. That arithmetic, not taste, is why trunk-based development is the default.</p>
+
+</section>
+<!-- 06 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 06</div><h2 id="fails">How it fails</h2><p class="tagline">What you see, what is happening, how to confirm and fix it</p></div>
+<div class="fcard" id="f-force"><div class="fcard-head"><span class="fname">A colleague's commits disappear from main after a push</span><span class="badge b-silent">Silent</span></div><div class="fgrid"><div><span class="fl">What you see</span><p>Work that was merged yesterday is missing from <code>main</code>. Nobody reverted it, and the history shows no trace of it.</p></div><div><span class="fl">What is actually happening</span><p>Someone's push was rejected because <code>main</code> had moved on, and they used <code>git push --force</code> to get past the rejection. The remote branch was set to their history, which did not contain the other commits.</p></div><div><span class="fl">How to confirm</span><p>The missing commits are still in the clone of the person who wrote them, and often in the hosting service's activity log. <code>git reflog</code> in the force-pusher's clone shows the push; the remote's branch history jumps.</p></div><div><span class="fl">Fix</span><p>Push the missing commits again from a clone that has them, or copy them onto <code>main</code> with <code>git cherry-pick</code>, which applies a commit's change as a new commit on the current branch.</p></div><div class="wide"><span class="fl">Prevention</span><p>Branch protection that forbids force pushes to <code>main</code>. For your own branches, use <code>--force-with-lease</code>, which refuses when someone else has pushed, as the lab showed.</p></div></div></div><div class="fcard" id="f-resolve"><div class="fcard-head"><span class="fname">A merged change silently undoes someone else's fix</span><span class="badge b-silent">Silent</span></div><div class="fgrid"><div><span class="fl">What you see</span><p>A bug fixed last week is back. The fix's commit is still in history, and nobody reverted it.</p></div><div><span class="fl">What is actually happening</span><p>A conflict was resolved by taking one side wholesale ("keep mine"), which dropped the other side's lines. The merge commit records the result, not the intention, and the tests did not cover the fix.</p></div><div><span class="fl">How to confirm</span><p><code>git log -p</code> on the file shows the fix's lines added in one commit and absent after the merge commit; <code>git show</code> on the merge commit shows them removed.</p></div><div><span class="fl">Fix</span><p>Re-apply the fix in a new commit, with a test that fails without it.</p></div><div class="wide"><span class="fl">Prevention</span><p>Treat conflicts as decisions: resolve with the other author where possible, and make every fix carry a test so a lost fix fails the build.</p></div></div></div><div class="fcard" id="f-tracked"><div class="fcard-head"><span class="fname">A file listed in .gitignore keeps appearing in commits</span><span class="badge b-gradual">Gradual</span></div><div class="fgrid"><div><span class="fl">What you see</span><p>Developers' local <code>.env</code> changes, including real keys, show up in <code>git status</code> and slip into commits, even though <code>.gitignore</code> lists <code>.env</code>.</p></div><div><span class="fl">What is actually happening</span><p>The file was committed once (forced with <code>git add -f</code>, or before the ignore rule existed). <code>.gitignore</code> only affects untracked files; a tracked file stays tracked.</p></div><div><span class="fl">How to confirm</span><p><code>git ls-files .env</code> prints the name, so Git is tracking it; <code>git check-ignore -v .env</code> confirms the rule exists.</p></div><div><span class="fl">Fix</span><p><code>git rm --cached .env</code> stops tracking it without deleting your copy, then commit. Any real value it ever held must be rotated.</p></div><div class="wide"><span class="fl">Prevention</span><p>Commit a <code>.env.example</code> with placeholder values instead, and keep the real file out of the repository from the start.</p></div></div></div><div class="code"><div class="code-head"><span>A tracked .env, then untracked · real capture, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">alice $ git check-ignore -v .env</span>
+<span class="out hl">.gitignore:5:.env	.env<span class="mk">1</span></span>
+<span class="cmd">alice $ git status --short</span>
+<span class="cmd hl">alice $ git add -f .env<span class="mk">2</span></span>
+<span class="cmd">alice $ git commit -qm &quot;Add example environment file&quot;</span>
+<span class="cmd">alice $ git status --short</span>
+<span class="out hl"> M .env<span class="mk">3</span></span>
+<span class="cmd">alice $ git ls-files .env</span>
+<span class="out">.env</span>
+<span class="cmd">alice $ git rm --cached .env</span>
+<span class="out hl">rm &#x27;.env&#x27;<span class="mk">4</span></span>
+<span class="cmd">alice $ git commit -qm &quot;Stop tracking .env&quot;</span>
+<span class="cmd">alice $ git status --short</span>
+<span class="cmd">alice $ git ls-files .env</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>.gitignore:5:.env</code></td><td>The rule on line 5 of <code>.gitignore</code> matches, so <code>git status</code> shows nothing</td></tr><tr><td><span class="mk">2</span></td><td><code>git add -f</code></td><td>Forcing the add tracks it anyway</td></tr><tr><td><span class="mk">3</span></td><td><code> M .env</code></td><td>Now every edit, including a real key, appears as a change to commit</td></tr><tr><td><span class="mk">4</span></td><td><code>git rm --cached</code></td><td>Removed from tracking, kept on disk; afterwards <code>git ls-files .env</code> prints nothing</td></tr></tbody></table></div><div class="fcard" id="f-lost"><div class="fcard-head"><span class="fname">A morning's work vanishes after "cleaning up" a branch</span><span class="badge b-loud">Loud</span></div><div class="fgrid"><div><span class="fl">What you see</span><p>After <code>git reset --hard</code> to tidy a branch, recent commits are gone from <code>git log</code>.</p></div><div><span class="fl">What is actually happening</span><p>Reset moved the branch pointer back; the commits still exist, unreferenced, in the local clone.</p></div><div><span class="fl">How to confirm</span><p><code>git reflog</code> lists every position HEAD has had, with the hash of each lost commit.</p></div><div><span class="fl">Fix</span><p><code>git reset --hard HEAD@{n}</code>, or <code>git branch rescue &lt;hash&gt;</code> to keep them on a new branch. Edits that were never committed cannot be recovered this way.</p></div><div class="wide"><span class="fl">Prevention</span><p>Commit and push work in progress to your own branch often; use revert, not reset, for anything shared.</p></div></div></div>
+</section>
+<!-- 07 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 07</div><h2 id="antipatterns">Anti-patterns</h2><p class="tagline">Habits that look reasonable and cost time, quality or data</p></div>
+<div class="ap"><div class="ap-label">Integration deferred</div><div class="ap-title">Long-lived feature branches</div><p class="ap-row"><b>Assumption:</b> keeping work apart until it is finished avoids disturbing everyone else.</p><p class="ap-row"><b>Damage:</b> the work is not apart, only unintegrated. In the worked example a 10-day branch meets about 160 other changes at merge time, against 16 for a one-day branch, and the release week becomes a merge week. Conflicts found late are resolved by whoever is still available, not whoever understands them.</p><p class="ap-fix"><b>Fix:</b> merge small changes daily behind feature flags; keep only release branches that have a stated reason and a written rule for carrying fixes back to <code>main</code>.</p></div><div class="ap"><div class="ap-label">Review as a formality</div><div class="ap-title">Large pull requests approved in minutes</div><p class="ap-row"><b>Assumption:</b> a senior developer's approval means the change has been checked.</p><p class="ap-row"><b>Damage:</b> a 1,500-line PR approved after 20 minutes was read at 75 lines a minute, if it was read at all. The reviewer comments on names and spacing and misses the hard-coded key on line 900. The approval adds false confidence to the record.</p><p class="ap-fix"><b>Fix:</b> one purpose per PR and a size limit the team agrees (a few hundred changed lines is common); split refactoring from behaviour changes; automate style so reviewers spend their attention on design, correctness and security.</p></div><div class="ap"><div class="ap-label">Repository as file share</div><div class="ap-title">Committing data files, binaries and build output</div><p class="ap-row"><b>Assumption:</b> the repository is backed up and everyone has access, so it is a convenient place for everything.</p><p class="ap-row"><b>Damage:</b> every clone carries every version of every file for ever. A 200 MB meter-readings extract committed weekly for a year can add over 10 GB to the history (52 × 200 MB) unless the files compress well; clones and builds slow down for everyone; and an extract with customer names and addresses is personal data copied to every laptop, which cannot be erased without rewriting history.</p><p class="ap-fix"><b>Fix:</b> keep source, configuration and documentation in Git; put data in storage built for it (P03), build artefacts in a package or image registry (P07), and generate everything else.</p></div>
+</section>
+<!-- 08 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 08</div><h2 id="assess">How to assess and investigate</h2><p class="tagline">Assessing a team's practice, or tracing a change, one question per step</p></div>
+<p>Two tasks come up repeatedly: assessing how a team works with Git, as part of a design review or supplier assurance, and investigating the history of a change after an incident.</p>
+<ol class="diag">
+<li><p class="dq">Can anything reach main without review?</p>The hosting service's branch protection settings for <code>main</code>; recent commits on <code>main</code> without a linked PR<p class="dread"><b>Judge:</b> direct pushes and force pushes blocked; at least one approval; checks required. Any exception should be named and justified.</p></li>
+<li><p class="dq">How long do branches live?</p><code>git for-each-ref --sort=committerdate refs/remotes</code> for the age of open branches; PR open-to-merge times<p class="dread"><b>Judge:</b> most branches merged within a day or two. Branches weeks old are integration risk.</p></li>
+<li><p class="dq">Have secrets ever been committed?</p>A secret scanner over the full history, or <code>git log -S</code> for known key prefixes; the hosting service's secret-scanning alerts<p class="dread"><b>Judge:</b> any hit is an unrotated credential until proved otherwise. Ask for evidence of rotation, not of deletion.</p></li>
+<li><p class="dq">Is the repository's content appropriate?</p><code>git count-objects -vH</code> for size; the largest blobs in history; <code>.gitignore</code> and <code>.gitattributes</code><p class="dread"><b>Judge:</b> no data extracts, binaries or build output; ignore rules for local settings; line endings fixed.</p></li>
+<li><p class="dq">Who changed this line, and why?</p><code>git log -p -- path</code>, <code>git blame path</code> (who last changed each line), <code>git log -S "text"</code><p class="dread"><b>Read:</b> the commit message and its linked PR give the reason. A history full of "fix" and "wip" cannot answer the question, which is itself a finding.</p></li>
+<li><p class="dq">What exactly was released?</p>Tags (named, fixed pointers to commits, for example <code>v1.4.0</code>) and the commit a deployment reports<p class="dread"><b>Judge:</b> every release traceable to one commit, so a fix can be made against exactly what is running.</p></li>
+</ol>
+
+</section>
+<!-- 09 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 09</div><h2 id="security-cost">Security, cost and compliance</h2><p class="tagline">What the repository decides about risk, money and duties</p></div>
+<p><strong>Security.</strong> Anyone with read access to a repository has its whole history, so access to source code should be granted like access to any other system, and removed when people leave. Secrets never belong in a repository; when one is committed, revoke it first (<a href="#ex-leak">Section 04</a>). GitHub's push protection blocks known secret formats at push time: it is on by default for public repositories, while private repositories need GitHub Secret Protection. Commits can also be signed, so that a hosting service can show which were made by a verified identity; P07-T06 covers signing with the rest of the software supply chain. A repository's content is also an input to tools that act on it, including AI coding assistants (P02-T11).</p>
+<p><strong>Cost.</strong> Git itself is free. GitHub Free includes unlimited private repositories, but required reviews and protected branches on private repositories need GitHub Team at US$4 per user a month: for a 25-person team, US$100 (about £76.92) a month, £923 a year. GitHub Secret Protection costs US$19 per active committer a month: for the same 25 people, US$475, about £365 a month or £4,385 a year (prices from GitHub, 15 December 2026, at £1 = US$1.30, illustrative). Against that, one leaked production credential can mean an emergency rotation across several systems, an investigation and, if personal data was exposed, a notifiable breach.</p>
+<p><strong>Compliance.</strong> Personal data committed to a repository is copied into every clone and cannot practically be erased, which conflicts with the UK GDPR's (the UK's data protection law) principles of data minimisation and storage limitation and with a data subject's right to erasure. Use synthetic test data, as RVW's sample data set does. Cyber Essentials requires that administrative access is controlled and that software is kept up to date; for source code that means managed access to the hosting service and multi-factor authentication for every account that can push.</p>
+
+</section>
+<!-- 10 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 10</div><h2 id="project">Hands-on project</h2><p class="tagline">Make, share, break and repair a real history</p></div>
+<div class="project"><span class="tag">Project · 60 minutes · £0</span>
+<h3 id="proj">Start rvw-tools, then break and repair its history</h3>
+<p class="pmeta">Needs: Docker. Everything runs locally; P02's Lab 1 repeats the flow on GitHub with a real pull request. Use the names and dates given, and your hashes will match the page's.</p>
+<ol class="psteps">
+<li>Build a Git workbench from the latest Ubuntu LTS (long-term support) release: save this as <code>Dockerfile</code> and run <code>docker build -t gitlab-p02 .</code>
+<div class="code"><div class="code-head"><span>Dockerfile</span><span class="lang">dockerfile</span><button class="copy" type="button">Copy</button></div><pre><code><span class="out">FROM ubuntu:26.04</span>
+<span class="out">RUN apt-get update &amp;&amp; apt-get upgrade -y \</span>
+<span class="out"> &amp;&amp; apt-get install -y --no-install-recommends git git-filter-repo ca-certificates less \</span>
+<span class="out"> &amp;&amp; rm -rf /var/lib/apt/lists/*</span>
+<span class="out">RUN useradd -m -s /bin/bash learner</span>
+<span class="out">USER learner</span>
+<span class="out">WORKDIR /home/learner</span></code></pre></div></li>
+<li>Start it with <code>docker run --rm -it gitlab-p02</code>. Save the script below as <code>start.sh</code> inside the container (or type it in) and run <code>bash start.sh</code>. The last line must read <code>eff7ba7 Start rvw-tools with a reading validation rule</code>. If your hash differs, a name, date or byte differs; find which.
+<div class="code"><div class="code-head"><span>start.sh</span><span class="lang">bash</span><button class="copy" type="button">Copy</button></div><pre><code><span class="out">#!/bin/bash</span>
+<span class="out"># Creates rvw-tools with the page&#x27;s first commit. Same names, dates and content give the same hash: eff7ba7.</span>
+<span class="out">set -e</span>
+<span class="out">git config --global init.defaultBranch main</span>
+<span class="out">git config --global pull.rebase true</span>
+<span class="out">git init rvw-tools &amp;&amp; cd rvw-tools</span>
+<span class="out">git config user.name &quot;Asha Patel&quot; &amp;&amp; git config user.email &quot;asha.patel@rvw.example&quot;</span>
+<span class="out">mkdir -p rvw_tools</span>
+<span class="out">printf &#x27;# rvw-tools\n\nCommand-line tools for Ribble Vale Water meter readings.\n&#x27; &gt; README.md</span>
+<span class="out">printf &#x27;# Python\n__pycache__/\n.venv/\n# Local settings and secrets: never committed\n.env\n&#x27; &gt; .gitignore</span>
+<span class="out">printf &#x27;* text=auto eol=lf\n&#x27; &gt; .gitattributes</span>
+<span class="out">cat &gt; rvw_tools/validate.py &lt;&lt;&#x27;EOF&#x27;</span>
+<span class="out">&quot;&quot;&quot;Validation rules for meter readings.&quot;&quot;&quot;</span>
+<span class="out"></span>
+<span class="out">MAX_DAILY_LITRES = 50000</span>
+<span class="out"></span>
+<span class="out"></span>
+<span class="out">def check_jump(previous: int, current: int, days: int) -&gt; bool:</span>
+<span class="out">    &quot;&quot;&quot;True if the rise per day is within the limit.&quot;&quot;&quot;</span>
+<span class="out">    return (current - previous) &lt;= MAX_DAILY_LITRES * days</span>
+<span class="out">EOF</span>
+<span class="out">git add .</span>
+<span class="out">GIT_AUTHOR_DATE=&quot;2026-12-15T09:00:00+00:00&quot; GIT_COMMITTER_DATE=&quot;2026-12-15T09:00:00+00:00&quot; \</span>
+<span class="out">  git commit -m &quot;Start rvw-tools with a reading validation rule&quot;</span>
+<span class="out">git log --oneline</span></code></pre></div></li>
+<li>Make a conflict and resolve it. In <code>rvw-tools</code>: <code>git switch -c limit/ops</code>; change <code>50000</code> to <code>75000</code> in <code>rvw_tools/validate.py</code> and <code>git commit -am "Raise the limit"</code>; <code>git switch main</code>; change <code>50000</code> to <code>40000</code> and <code>git commit -am "Lower the limit"</code>; then <code>git merge limit/ops</code>. Open the file, read the markers, and resolve it so that <code>MAX_DAILY_LITRES = 40000</code> and a new <code>MAX_DAILY_LITRES_COMMERCIAL = 75000</code> both remain. <code>git add</code> the file, <code>git commit --no-edit</code>, and look at <code>git log --oneline --graph</code>.</li>
+<li>Undo two ways. Change <code>40000</code> to <code>400000</code>, commit it as "Tune the limit", and undo it with <code>git revert --no-edit HEAD</code>. Then add a line <code>DEBUG = True</code>, commit it, remove it with <code>git reset --hard HEAD~1</code>, find it in <code>git reflog</code>, and bring it back with <code>git reset --hard HEAD@{1}</code>. Finish with <code>git reset --hard HEAD~1</code>.</li>
+<li>Share it. From your home folder: <code>git clone --bare rvw-tools origin.git</code>, then <code>git clone origin.git asha</code> and <code>git clone origin.git ben</code>, and set each clone's <code>user.name</code> and <code>user.email</code>. In <code>asha</code>, add a line to <code>README.md</code>, commit and push. In <code>ben</code>, add a new file <code>NOTES.md</code>, commit and push: it is rejected. Run <code>git pull</code> (start.sh set <code>pull.rebase</code>), then push again.</li>
+<li>Leak a secret. In <code>asha</code>, after <code>git pull</code>, create <code>settings.toml</code> containing <code>api_key = "rvwk_live_EXAMPLE123"</code>, commit and push it; replace the line with a comment, commit and push again. Run <code>git grep rvwk_live</code> (no match) and <code>git log --oneline -S rvwk_live</code> (two commits). Write down the three things you would do, in order.</li>
+<li>Track an ignored file. Create <code>.env</code>, run <code>git status</code> (nothing shown), then <code>git add -f .env</code> and commit. Edit it and see it appear in <code>git status</code>. Stop tracking it with <code>git rm --cached .env</code> and commit.</li>
+<li>Review your own branch. <code>git switch -c feature/usage</code>, add a small file containing <code>TOKEN = "x"</code>, commit, and run <code>git diff --stat main...feature/usage</code> and <code>git diff main...feature/usage</code>. Write the review comment you would leave. Leave the container with <code>exit</code>; <code>--rm</code> deletes it, and <code>docker image rm gitlab-p02</code> removes the image.</li>
+</ol>
+<div class="deliv"><b>Deliverable:</b> a note with the hash from step 2; the resolved lines from step 3 and why you chose them; the reflog line that let you recover in step 4; the rejection message from step 5; your ordered response to the leak in step 6; and your review comment from step 8.</div>
+</div>
+<p>Every step was run for this page on 15 December 2026 in the image built from the Dockerfile above, with the sandbox's proxy settings added to the build (a build-environment detail, not a learner step); step 2 printed <code>eff7ba7</code>.</p>
+
+</section>
+<!-- 11 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 11</div><h2 id="scenarios">Real-world scenarios</h2><p class="tagline">Composite cases, each with a lesson of its own</p></div>
+<div class="scen-card"><div class="sh"><span class="sector">Health</span><span class="st">The revert that blocked the fix</span></div><div class="sb"><p><b>Situation:</b> an NHS trust's integration team merged a branch that changed how discharge summaries were mapped, found a fault in production, and reverted the merge commit. A week later they fixed the fault on the same branch and merged it again.</p><p><b>First reading:</b> the second merge had gone wrong, because the earlier mapping changes were missing.</p><p><b>Real cause:</b> reverting a merge commit undoes its changes but leaves its commits in history. When the branch was merged again, Git saw those commits as already merged and brought in only the new fix, so most of the mapping change never arrived. Git's documentation describes this behaviour; the team had not met it before.</p><p><b>The numbers:</b> eleven commits on the branch; one arrived; summaries for one clinic were mapped the old way for three days before anyone noticed.</p><p class="lesson"><b>Lesson:</b> to bring back a reverted merge, revert the revert (then merge the fix), or re-create the change on a fresh branch. Undoing a merge is a decision to record, not a click.</p></div></div><div class="scen-card"><div class="sh"><span class="sector">Public sector</span><span class="st">The hotfix that came back</span></div><div class="sb"><p><b>Situation:</b> a council's supplier used a long-lived release branch for its planning portal. A security fix for an injection flaw was applied directly to the release branch on a Friday night and deployed.</p><p><b>First reading:</b> the fix was complete, because the vulnerability scan passed on the live service.</p><p><b>Real cause:</b> the fix was never merged into the development branch. Seven weeks later the next release was cut from development, and the flaw was deployed again.</p><p><b>The numbers:</b> one fix, two branches, 49 days between releases, and a repeat finding in the council's annual IT health check, the independent security test public-sector networks undergo.</p><p class="lesson"><b>Lesson:</b> every fix to a release branch needs a rule for reaching the main line: merge release branches back, or make the fix on main and copy it to the release branch. Trunk-based development removes the question.</p></div></div><div class="scen-card"><div class="sh"><span class="sector">Utilities</span><span class="st">Nobody could say why the alarm threshold changed</span></div><div class="sb"><p><b>Situation:</b> after a reservoir level alarm failed to fire, a water company had to explain to the Drinking Water Inspectorate when and why the alarm threshold had been raised. The configuration was in Git.</p><p><b>First reading:</b> Git would answer it in minutes, because every change is recorded.</p><p><b>Real cause:</b> Git recorded the change, the author and the date, but the commit message was "update config", the branch had been squash-merged with 14 others, and the pull request had no description. The reason had to be reconstructed from emails and memory.</p><p><b>The numbers:</b> one line changed; 14 unrelated changes in the same squash commit; three days of staff time to rebuild the reasoning.</p><p class="lesson"><b>Lesson:</b> history is only an audit trail if it records intent. Require PR descriptions and meaningful commit messages, keep one purpose per PR, and link each change to its ticket.</p></div></div>
+</section>
+<!-- 12 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 12</div><h2 id="misconceptions">Common misconceptions</h2><p class="tagline">Plausible, and wrong</p></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>Git and GitHub are the same thing.</div><div class="reality"><span class="fl">Reality</span>Git is the version control tool, running on each developer's machine. GitHub is one of several services that host a shared copy and add accounts, permissions and pull requests. Git works without GitHub, and pull requests are not a Git feature.</div></div><div class="myth"><div class="belief"><span class="fl">Belief</span>A commit stores the changes made since the last commit.</div><div class="reality"><span class="fl">Reality</span>A commit records a complete snapshot of every file, through its tree. Git calculates differences when asked, and avoids storing unchanged files twice because their content, and so their hash, is the same.</div></div><div class="myth"><div class="belief"><span class="fl">Belief</span>Creating a branch copies the code.</div><div class="reality"><span class="fl">Reality</span>A branch is a 41-byte pointer to one commit. Creating one costs nothing, which is why short-lived branches are cheap.</div></div><div class="myth"><div class="belief"><span class="fl">Belief</span>git revert deletes a commit.</div><div class="reality"><span class="fl">Reality</span>It adds a new commit that applies the opposite change; the original stays in history. That is why it is the safe undo for shared work, and why a reverted merge behaves as it does when merged again.</div></div><div class="myth"><div class="belief"><span class="fl">Belief</span>Rebasing is dangerous and should be avoided.</div><div class="reality"><span class="fl">Reality</span>Rebasing your own unpushed commits to tidy them is routine and safe. The danger is rebasing commits other people already have, because they receive new hashes.</div></div>
+</section>
+</div>
+
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P02-T02 Git and collaborative development</span>
+  <span><a href="sa_curriculum.html#p02-t02">Syllabus entry</a> · <a href="p02-t02-git-and-collaborative-development-questions.html">Question bank</a> · <a href="p02-t03-delivery-lifecycles-and-agile-working.html">Next: P02-T03 Delivery lifecycles and agile working</a></span>
+</div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+<script>(function(){
+  /* Script-bound reveals: one mechanism per file. Never add an inline onclick to .toggle-btn. */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.toggle-btn').forEach(function(b){
+      var shown=b.textContent, panel=document.getElementById(b.getAttribute('aria-controls'));
+      if(!panel) return;
+      b.addEventListener('click',function(){
+        var open=b.getAttribute('aria-expanded')==='true';
+        b.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+        b.textContent=open?shown:shown.replace(/^Show/,'Hide');
+      });
+    });
+    document.querySelectorAll('.code .copy').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=b.closest('.code').querySelector('pre').innerText;
+        function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+        else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+      });
+    });
+    window.addEventListener('beforeprint',function(){document.querySelectorAll('.cq-answer[hidden]').forEach(function(p){p.dataset.wasHidden='1';p.hidden=false;});});
+    window.addEventListener('afterprint',function(){document.querySelectorAll('.cq-answer[data-was-hidden]').forEach(function(p){p.hidden=true;delete p.dataset.wasHidden;});});
+  });
+})();
+</script>
+</body>
+</html>

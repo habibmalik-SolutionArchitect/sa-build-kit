@@ -1,0 +1,14 @@
+alice $ git check-ignore -v .env
+.gitignore:5:.env	.env
+alice $ git status --short
+alice $ git add -f .env
+alice $ git commit -qm "Add example environment file"
+alice $ git status --short
+ M .env
+alice $ git ls-files .env
+.env
+alice $ git rm --cached .env
+rm '.env'
+alice $ git commit -qm "Stop tracking .env"
+alice $ git status --short
+alice $ git ls-files .env

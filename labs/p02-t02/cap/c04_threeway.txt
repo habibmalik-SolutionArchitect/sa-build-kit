@@ -1,0 +1,31 @@
+$ git switch -c feature/meter-replaced
+Switched to a new branch 'feature/meter-replaced'
+$ git commit -am "Allow a lower reading after a meter replacement"
+[feature/meter-replaced 9e78f71] Allow a lower reading after a meter replacement
+ 1 file changed, 5 insertions(+)
+$ git switch main
+Switched to branch 'main'
+$ git commit -m "Add contribution guide"
+[main b1d5477] Add contribution guide
+ 1 file changed, 3 insertions(+)
+ create mode 100644 CONTRIBUTING.md
+$ git merge --no-edit feature/meter-replaced
+Merge made by the 'ort' strategy.
+ rvw_tools/validate.py | 5 +++++
+ 1 file changed, 5 insertions(+)
+$ git log --oneline --graph --all
+*   9644aa7 Merge branch 'feature/meter-replaced'
+|\  
+| * 9e78f71 Allow a lower reading after a meter replacement
+* | b1d5477 Add contribution guide
+|/  
+* b3530bc Document how to run the validator
+* eff7ba7 Start rvw-tools with a reading validation rule
+$ git cat-file -p HEAD
+tree de082342913faf6e1fe3e25ca5f4766f3b8dcf38
+parent b1d54772d0952d69369ed9b938e0eeb785b849d3
+parent 9e78f71bb3efad611f10bef13171d59d72c30603
+author Asha Patel <asha.patel@rvw.example> 1797327000 +0000
+committer Asha Patel <asha.patel@rvw.example> 1797327000 +0000
+
+Merge branch 'feature/meter-replaced'

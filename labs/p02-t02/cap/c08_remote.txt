@@ -1,0 +1,50 @@
+$ git clone --bare rvw-tools origin.git
+Cloning into bare repository 'origin.git'...
+done.
+$ git clone -q origin.git alice
+$ git clone -q origin.git bob
+alice $ git commit -qam "Document the 400-day rule"
+alice $ git push origin main
+To /home/learner/origin.git
+   71cfc05..5de48ab  main -> main
+bob $ git commit -qam "Explain estimated readings"
+bob $ git push origin main
+To /home/learner/origin.git
+ ! [rejected]        main -> main (fetch first)
+error: failed to push some refs to '/home/learner/origin.git'
+hint: Updates were rejected because the remote contains work that you do not
+hint: have locally. This is usually caused by another repository pushing to
+hint: the same ref. If you want to integrate the remote changes, use
+hint: 'git pull' before pushing again.
+hint: See the 'Note about fast-forwards' in 'git push --help' for details.
+bob $ git pull
+From /home/learner/origin
+   71cfc05..5de48ab  main       -> origin/main
+Rebasing (1/1)Successfully rebased and updated refs/heads/main.
+bob $ git log --oneline --graph -n 4
+* 605c1c0 Explain estimated readings
+* 5de48ab Document the 400-day rule
+* 71cfc05 Revert "Tune the daily limit"
+* 01705ec Tune the daily limit
+bob $ git push origin main
+To /home/learner/origin.git
+   5de48ab..605c1c0  main -> main
+alice $ git fetch
+From /home/learner/origin
+   5de48ab..605c1c0  main       -> origin/main
+alice $ git commit -qam "Add a contact address"
+bob $ git commit -qam "Note smart-meter frequency"
+bob $ git push origin main
+To /home/learner/origin.git
+   605c1c0..151cfbd  main -> main
+alice $ git push --force-with-lease origin main
+To /home/learner/origin.git
+ ! [rejected]        main -> main (stale info)
+error: failed to push some refs to '/home/learner/origin.git'
+alice $ git pull
+From /home/learner/origin
+   605c1c0..151cfbd  main       -> origin/main
+Rebasing (1/1)Successfully rebased and updated refs/heads/main.
+alice $ git push origin main
+To /home/learner/origin.git
+   151cfbd..b640180  main -> main
