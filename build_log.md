@@ -1750,3 +1750,20 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
 - **Closes** the open item in the entry "P02-T05 topic page" of the same date: the page's question-bank link now has its target.
 - **Review:** the learner will run the independent review of P02-T01 to T05 (build plan §8 step 4) in a separate chat; it was not started here.
 - **Register:** no change.
+
+## 2026-12-15 · Review: independent review of P02-T01 to T05 · `claude/p02_review_t01-t05.md`
+
+- **Build plan §8 step 4,** run by the learner in a separate chat ("Independent review of T01–T05 of p02"). Six fresh general-purpose agents, not forks: one per topic (page and bank) and one cross-file check, read-only from one brief, against `d8efa42`. That chat could not commit the report, because pushing was waiting for the learner's approval. The learner downloaded it and attached it here instead. It was committed unchanged: 1,967 lines, SHA-256 `717d9019…`.
+- **Result (raw):** 11 critical, 43 major, 81 minor; about 125 distinct after removing cross-file duplicates. Every critical finding was re-checked in the review chat (Git, Python, PyYAML and Node re-runs, page text searches, Oracle's licensing FAQ, the syllabus, `rvw_data_model.md`).
+- **Criticals:**
+  - T01: the Oracle JDK licence (JDK 25 is free under the NFTC until September 2028).
+  - T02: the reflog keeps commits lost to a reset for 30 days, not 90; `check-ignore` on a tracked file prints nothing; the dropped-fix confirm commands come back empty.
+  - T04: the float tail; uv's link mode; `PATH` missing from the start command.
+  - T05: the `MAX_SAFE_INTEGER` wording (×2); PyYAML and `y`/`n` and case.
+- **Holds up:** all captures match their files; all pages rebuild from `labs/`; arithmetic and Applied answers re-solve; A–D spreads, option lengths and anchors meet S8; keyboard runs pass; versions current.
+- **Learner's decisions (this chat, 15 Dec 2026):**
+  1. T03-C1 ("waterfall" not Royce's word) treated as major.
+  2. T05's Excel example: scientific notation moves to a 13-digit barcode; the account-number trap becomes lost leading zeros.
+  3. T02's GitHub slip disclosed on the page; the captures are kept.
+  4. The RVW-203 flaw-list overlap is deferred to the phase outputs.
+- **Next:** fix the criticals and the repeated-lesson and data-model groups first, then the remaining majors and minors. Re-run affected captures, rebuild the pages from `labs/`, rebuild and re-test the banks, correct the register, and add correction entries ("old" → "new") for the stale log claims.
