@@ -1,0 +1,6 @@
+$ ./mvnw -B package   (in eclipse-temurin:25-jdk; summary lines)
+[INFO] Tests run: 84, Failures: 0, Errors: 0, Skipped: 4
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:25 min
+$ ls -l target/*.jar
+66818765 target/spring-petclinic-4.0.0-SNAPSHOT.jar

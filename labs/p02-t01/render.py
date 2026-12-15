@@ -25,5 +25,5 @@ with sync_playwright() as p:
         print(w, json.dumps(res), 'errors:', [e for e in errs if 'fonts' not in e])
         if w == 1440:
             pg.screenshot(path='/home/claude/p02t01/check/shot1440.png', full_page=False)
-            el = pg.query_selector('#dg-paths'); el.screenshot(path='/home/claude/p02t01/check/diagram.png')
+            el = pg.query_selector('#dg-paths'); el and el.screenshot(path='/home/claude/p02t01/check/diagram.png')
     b.close()

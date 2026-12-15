@@ -1353,3 +1353,59 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
   - Cyber Essentials row: add the security update management requirements.
   - Docker row: P02-T01 captured on Engine 29.10.1.
 - **Next:** the P02-T01 question bank, then apply the register rows.
+
+## 2026-12-15 · Change: P02-T01 project built and run (Spring PetClinic) · `p02-t01-programs-languages-and-runtimes.html`
+
+- **Approval (learner, 15 Dec 2026):** "I approve building and running spring-petclinic at commit 3be767b in the build sandbox." This clears the block recorded in the P02-T01 page entry: running the cloned repository's own build had been stopped by the session's safety controls.
+- **Executed:**
+  - Build: `./mvnw -B package` in `eclipse-temurin:25-jdk`. The wrapper fetched Maven. 84 tests ran with 0 failures and 4 skipped (they need Docker inside the build container for MySQL and PostgreSQL). Build time 1:25 min. The jar is 66,818,765 bytes and holds 93 library jars.
+  - Run: `eclipse-temurin:25-jre`, `--memory=1g`, one container at a time. A first run that started both containers at once was discarded, because they competed for the two-core host.
+  - Results: at 1 CPU, `Started PetClinicApplication in 14.388 seconds (process running for 15.442)`, with the first answer at 16.3 s; 268 MiB after 200 requests. At 2 CPUs, 6.723 s (process 7.23 s), first answer 7.6 s.
+  - Sandbox detail, not a learner step: the session's proxy port changed after a pause (46101 → 41971). `sbuild.sh` and the Maven settings were updated, and `JAVA_TOOL_OPTIONS` was set so that the wrapper's own download used the proxy and truststore.
+- **Captures:** `labs/p02-t01/cap/c15_petclinic_build.txt` (build summary lines) and `c16_petclinic_run.txt` (Started lines and `docker stats`).
+- **Page changes:**
+  - Project step 8: "Write the stack card (deliverable below). Optional, not executed for this page: build and run it with … and time its start-up; the build downloads Maven and several hundred megabytes of libraries and takes several minutes." → new step 8, build it with the tests; new step 9, run it one container at a time at `--cpus=1`, then `--cpus=2`, reading the Started line and `docker stats`; and step 10, write the stack card and tear down.
+  - Note under the project: "The clone and read-only steps above were run for this page; the optional build was not." → "Steps 1 to 9 were run for this page on 15 December 2026. The build and run below used the commands in steps 8 and 9, with the sandbox's proxy settings added (a build-environment detail, not a learner step)."
+  - New code block from c15 and c16, with markers 6–10 explained in the project's marker table: test count, jar size, 1-CPU start, memory, 2-CPU start.
+  - Project tag "60 minutes" → "75 minutes". Needs line "Docker only for the optional last step" → "plus Docker for steps 8 and 9". Heading "Read an unfamiliar Java project and write its stack card" → "Read, build and run an unfamiliar Java project, and write its stack card". Section 10 tagline "Read a real codebase you did not write" → "Read, build and run a real codebase you did not write". The deliverable's hosting line now asks for the learner's own measurements against the page's.
+- **Correction to the P02-T01 page entry, "Not executed":** the first bullet, "Building or running Spring PetClinic … step 8 is marked "not executed for this page". Steps 1 and 3–6 … were run.", → "Spring PetClinic was built and run on 15 December 2026 after the learner approved it (entry above)."
+- **Checks:**
+  - `wordcount.py`: 5,213 prose words.
+  - Marker cross-check: 0 mismatches.
+  - Headless Chromium at 1440 px and 390 px: no script errors (fonts request only), no horizontal scroll, no duplicate ids, all anchors resolve.
+  - The page rebuilds byte for byte from `labs/p02-t01/` (SHA-256 `8140145b…`).
+
+## 2026-12-15 · P02-T01 question bank · `p02-t01-programs-languages-and-runtimes-questions.html`
+
+- **Built against:** the P02-T01 topic page of the same date (SHA-256 `8140145b…`).
+- **149 questions:** Recall 113, Applied 22, Judgement 14. They run across 31 sections, sub-sections and failure cards in page order. Every anchor exists on the page, and labels are taken from its headings or failure-card titles by script.
+- **Applied numbers differ from the page's:**
+  - Class file 0x41 → Java 21. `report.cpython-314.pyc`. 1,203,007 litres → 1203.007 m³.
+  - Python 3.16 supported to October 2032; .NET 12 LTS to November 2030; next Java LTS 29 in September 2027.
+  - npm count 41 → 40 packages. 52 − 7 + 1 = 46 jars.
+  - Median of five starts 0.60 s. First request 180 ms against 2 ms warm = 90 times. Heap 25% of 2 GiB = 512 MiB; 75% of 1 GiB = 768 MiB. 420 against 120 MB = 3.5 times.
+  - Container Apps: 1 vCPU and 2 GiB for 200 h, US$30.24 ≈ £23.26; idle 2 vCPU and 4 GiB for 100 h, US$8.64 ≈ £6.65. 18 replicas at the larger size cost £382.07 a month more.
+  - SDK pull avoided (357 − 98) ÷ 357 ≈ 73%. Oracle for 800 employees: US$54,160.
+  - Cyber Essentials fix released 3 March → apply by 17 March.
+  - 12 s at 1 CPU → about 6 s at 2. 1,200,000 frames × 3 ms = 3,600 s, about 600 s on six processes.
+  - All recomputed by hand and in code where arithmetic.
+- **Shuffle:** seeded (2026121501), answer positions A 38, B 37, C 37, D 37. 74 option sets were rewritten in two passes. After that, no correct option is the longest by more than three characters, and every question has four distinct options.
+- **Checks:** keyboard-only full run (keys 1–4 and Enter) at 1440 px, at 390 px and with browser storage blocked. All 149 were answered with no script errors and no horizontal scroll. Every feedback link pointed at the P02-T01 page (31 distinct anchors). Alternating keyed and wrong answers scored 75 / 149, as expected. With storage blocked, the page shows its "not keeping data" note. `PAGE` and `KEY` name this topic (`sa-qb-p02-t01`).
+- **Build kit:** `tools/bankkit/bank.py` rebuilt. It uses the P01-T15 bank as the template for CSS, layout and player, and replaces the metadata, links, hue (262), storage key and data. Template links are checked not to survive. The question source and keyboard test are in `labs/p02-t01/bank/`.
+
+## 2026-12-15 · Register rows for P02-T01 · `volatile_facts.html`
+
+- **Applied by** `labs/p02-t01/register/apply_register.py`. Each change is an exact replacement that must match once.
+- **Updated rows:**
+  - Python: "3.15.2 (25 October 2026)" → "3.15.3 (8 December 2026)", plus the five-year support to October 2031, the free-threaded build and the experimental JIT. Used in + P02-T01; checked 15 Dec 2026.
+  - Official runtime images: Python 3.15.3 (3.15.2 on 1 Dec); `eclipse-temurin:25-jdk` and `25-jre` (Temurin 25.0.5.1+2); `dotnet/sdk:10.0` (SDK 10.0.405) and `aspnet:10.0` (runtime 10.0.16); `node:26-slim` (Node.js 26.15.0, npm 11.21.3). Compressed sizes added. Source links for eclipse-temurin, MCR dotnet/aspnet and node added. Used in + P02-T01.
+  - Docker: P02-T01 captured on 29.10.1. Used in + P02-T01.
+  - Cyber Essentials requirements: security update management added (supported and licensed software, unsupported software removed, critical and high-risk fixes within 14 days). Used in + P02-T01; checked 15 Dec 2026.
+  - Azure Container Apps consumption prices and the exchange rate: Used in + P02-T01.
+- **New rows:**
+  - Products and specifications: Java releases and Eclipse Temurin; .NET support policy and versions; Node.js release lines (Node.js 26 the last odd/even line; one major release a year from 27, each LTS); Oracle Java SE Universal Subscription prices (8 October 2026, flagged recheck).
+  - Lab and set-up tooling: Runtime lab tools and behaviour (the P02-T01 measurements, PetClinic figures, the JVM heap default, TypeScript 7.0.2 `rootDir`, library versions).
+- **Header:** 172 → 177 verified, 1 assumption, 12 to verify (190 rows); checked 5 Dec → 15 Dec 2026. Footer date 5 → 15 December 2026.
+- **Check:** headless Chromium at 1440 px and 390 px: no script errors (fonts request only), no horizontal scroll, no duplicate ids, every anchor and sub-navigation id resolves.
+- **Correction to the P02-T01 page entry:** "Register rows prepared, not applied (content file only)" → applied in this entry. The Node.js row also records the 27-onwards schedule, checked against the Node.js announcement "Evolving the Node.js Release Schedule".
+- **Next:** P02-T02 Git and collaborative development.

@@ -1,0 +1,7 @@
+$ docker run --cpus=1 --memory=1g eclipse-temurin:25-jre java -jar spring-petclinic-4.0.0-SNAPSHOT.jar
+2026-12-15T08:40:20.525Z  INFO 1 --- [           main] o.s.s.petclinic.PetClinicApplication     : Started PetClinicApplication in 14.388 seconds (process running for 15.442)
+$ docker stats --no-stream --format "table {{.Name}}\t{{.MemUsage}}\t{{.PIDs}}" pc1
+NAME      MEM USAGE / LIMIT   PIDS
+pc1       268MiB / 1GiB       31
+$ docker run --cpus=2 --memory=1g eclipse-temurin:25-jre java -jar spring-petclinic-4.0.0-SNAPSHOT.jar
+2026-12-15T08:40:39.201Z  INFO 1 --- [           main] o.s.s.petclinic.PetClinicApplication     : Started PetClinicApplication in 6.723 seconds (process running for 7.23)

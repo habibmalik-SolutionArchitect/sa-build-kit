@@ -161,9 +161,9 @@ S09 = '''<p><strong>Security.</strong> Every dependency is code that runs with t
 '''
 
 # ---------------------------------------------------------------- 10 project
-S10 = '''<div class="project"><span class="tag">Project · 60 minutes · £0</span>
-<h3 id="proj">Read an unfamiliar Java project and write its stack card</h3>
-<p class="pmeta">Needs: Git (P02-T02 teaches it; here you only need <code>git clone</code>) and a terminal; Docker only for the optional last step. The project is Spring PetClinic, a sample application the Spring team maintains as a reference: a real codebase of a realistic size that you did not write.</p>
+S10 = '''<div class="project"><span class="tag">Project · 75 minutes · £0</span>
+<h3 id="proj">Read, build and run an unfamiliar Java project, and write its stack card</h3>
+<p class="pmeta">Needs: Git (P02-T02 teaches it; here you only need <code>git clone</code>) and a terminal, plus Docker for steps 8 and 9. The project is Spring PetClinic, a sample application the Spring team maintains as a reference: a real codebase of a realistic size that you did not write.</p>
 <ol class="psteps">
 <li>Clone it and record exactly what you are reading: <code>git clone https://github.com/spring-projects/spring-petclinic.git</code>, then <code>cd spring-petclinic</code> and <code>git log -1 --format="%h %cs"</code>. The page's capture below was taken at commit <code>3be767b</code> of 14 December 2026; yours will be newer, and some details may differ.</li>
 <li>List the top level with <code>ls</code>. Note that there are two build systems, Maven (<code>pom.xml</code>, <code>mvnw</code>) and Gradle (<code>build.gradle</code>, <code>gradlew</code>). Decide which you would treat as authoritative, and how you would check (the project's <code>README.md</code> introduction and the continuous-integration files under <code>.github/workflows</code>).</li>
@@ -172,7 +172,9 @@ S10 = '''<div class="project"><span class="tag">Project · 60 minutes · £0</sp
 <li>Find the runtime version and framework: <code>grep -E "&lt;java.version&gt;|&lt;artifactId&gt;spring-boot-starter-parent" -A1 pom.xml</code>. Compare the Java version it needs with the current LTS (Java 25).</li>
 <li>Count and list the direct dependencies: <code>grep -c "&lt;dependency&gt;" pom.xml</code>, then read the <code>&lt;artifactId&gt;</code> lines. Mark which are only for tests and which are database drivers.</li>
 <li>Read <code>application.properties</code> once more with a reviewer's eye. Find the line that exposes every management endpoint and the comment beside it, and write down what you would require before this ran in production.</li>
-<li>Write the stack card (deliverable below). Optional, not executed for this page: build and run it with <code>docker run --rm -v "$PWD":/w -w /w eclipse-temurin:25-jdk ./mvnw package</code> and time its start-up; the build downloads Maven and several hundred megabytes of libraries and takes several minutes.</li>
+<li>Build it, running its tests: <code>docker run --rm -v "$PWD":/w -w /w eclipse-temurin:25-jdk ./mvnw -B package</code>. The wrapper downloads Maven, then Maven downloads the libraries; allow several minutes the first time. Note the test count and the size of the <code>.jar</code> file in <code>target/</code>.</li>
+<li>Run it one container at a time, first with one CPU and then with two: <code>docker run --rm --cpus=1 --memory=1g -p 8080:8080 -v "$PWD/target":/t eclipse-temurin:25-jre java -jar /t/spring-petclinic-4.0.0-SNAPSHOT.jar</code> (check the file name in <code>target/</code>). Read the <code>Started PetClinicApplication in N seconds</code> line, open <code>http://localhost:8080</code>, and in a second terminal read its memory with <code>docker stats --no-stream</code>. Stop it with <kbd>Ctrl</kbd>+<kbd>C</kbd>, then repeat with <code>--cpus=2</code>.</li>
+<li>Write the stack card (deliverable below), then delete the clone and remove the two images with <code>docker image rm eclipse-temurin:25-jdk eclipse-temurin:25-jre</code> if you no longer need them.</li>
 </ol>
 ''' + block('Steps 1 and 3–6 at commit 3be767b · real capture, 15 Dec 2026', 'shell',
             cap('c14_petclinic.txt', marks={'3be767b 2026-12-14': 1, 'build.gradle': 2, 'PetClinicApplication.java': 3,
@@ -183,10 +185,19 @@ S10 = '''<div class="project"><span class="tag">Project · 60 minutes · £0</sp
         (3, '<code>PetClinicApplication.java</code>', 'The only class with a <code>main</code> method: the entry point'),
         (4, '<code>application-mysql.properties</code>', 'A Spring profile. The default configuration uses H2, an in-memory database; the <code>mysql</code> and <code>postgres</code> profiles switch to real databases'),
         (5, '<code>&lt;java.version&gt;17</code>', 'The minimum Java version, two LTS releases behind 25, on Spring Boot 4.2.0. It needs Java 17 or later, so it runs on 25, which is what you would deploy it on'),
+    ]) + \
+    block('Steps 8 and 9 at commit 3be767b · docker run options shortened (-d, --rm, the port and the volume), the Started line taken from docker logs, one container at a time · real capture, 15 Dec 2026', 'shell',
+          cap('c15_petclinic_build.txt', marks={'Tests run: 84': 6, '66818765': 7}) + cap('c16_petclinic_run.txt', marks={'in 14.388 seconds': 8, '268MiB': 9, 'in 6.723 seconds': 10})) + \
+    mtable([
+        (6, '<code>Tests run: 84 … Skipped: 4</code>', 'The project\'s own tests ran during the build. The four skipped tests need Docker inside the build container to start real MySQL and PostgreSQL databases'),
+        (7, '<code>66818765</code>', 'A 67 MB jar holding 93 library jars, against 34 for the hello-meter service: a realistic Spring application carries a data layer, templates, caching and validation'),
+        (8, '<code>in 14.388 seconds (process running for 15.442)</code>', 'With one CPU, about 15 s before it can answer: more than three times the hello-meter service\'s figure, because there is more to scan and wire'),
+        (9, '<code>268MiB</code>', 'Memory after 200 requests: the class of service that needs a 0.5 or 1 GiB allocation, not 0.25'),
+        (10, '<code>in 6.723 seconds (process running for 7.23)</code>', 'With two CPUs, less than half the time, confirming that Spring Boot start-up is CPU-bound'),
     ]) + '''
-<div class="deliv"><b>Deliverable:</b> a one-page stack card for PetClinic: the commit read; language, runtime and version, and the support end date of the version you would run; build command and artefact; entry point; configuration files, profiles and what overrides them; direct dependencies by purpose (web, data, cache, test); two findings for a design review (the exposed management endpoints and the two build systems are a start); and what the stack implies for hosting (memory and start-up class from this page's measurements).</div>
+<div class="deliv"><b>Deliverable:</b> a one-page stack card for PetClinic: the commit read; language, runtime and version, and the support end date of the version you would run; build command and artefact; entry point; configuration files, profiles and what overrides them; direct dependencies by purpose (web, data, cache, test); two findings for a design review (the exposed management endpoints and the two build systems are a start); and what the stack implies for hosting, from your own start-up and memory measurements against this page's.</div>
 </div>
-<p>The clone and read-only steps above were run for this page; the optional build was not.</p>
+<p>Steps 1 to 9 were run for this page on 15 December 2026. The build and run below used the commands in steps 8 and 9, with the sandbox's proxy settings added (a build-environment detail, not a learner step).</p>
 '''
 
 # ---------------------------------------------------------------- 11 scenarios
