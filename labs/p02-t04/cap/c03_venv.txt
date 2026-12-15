@@ -27,9 +27,9 @@ Successfully installed rvw-tools-0.1.0 tabulate-0.10.0
 $ . .venv/bin/activate && pip freeze --exclude-editable > requirements.txt && cat requirements.txt
 tabulate==0.10.0
 $ . .venv/bin/activate && python -m rvw_tools.usage 2026-11-01:472345 2026-12-01:481345; echo "exit $?"
-      Date          Register (m³)
+      Date        Register (m³)
 ----  ----------  ---------------
-From  2026-11-01          472.345
-To    2026-12-01          481.345
+From  2026-11-01  472.345
+To    2026-12-01  481.345
 Average use: 300.0 litres a day
 exit 0

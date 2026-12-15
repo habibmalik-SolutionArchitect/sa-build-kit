@@ -1,11 +1,11 @@
 from kit import *
 
 S02 = '''<p>Python is the language of most integration scripts, data pipelines, automation and AI work that an architect will meet, and the one this curriculum uses to build prototypes. An architect does not need to write production Python, but needs to read it well enough to review a supplier's script, judge whether a prototype could become a service, and write small tools and proofs of concept. The judgements that matter are rarely about syntax. They are whether money is calculated exactly, whether a failure is reported to the scheduler or silently ignored, whether the same code will install the same way next month, and whether the Python version it runs on will still receive security fixes.</p>
-<p>Those questions decide real outcomes: a reconciliation that is off by pennies every month, an overnight job that has been failing quietly for weeks, a build that breaks because a library released a new version, an audit finding for unsupported software. Each has a cheap answer when the code is written and an expensive one later. AI roles in particular expect a working prototype from a candidate (P02-T11 builds one), and a prototype that cannot be reinstalled on another machine is not one.</p>
+<p>Those questions decide real outcomes: a reconciliation that is off by pennies every month, an overnight job that has been failing quietly for weeks, a build that breaks because a library released a new version, an audit finding for unsupported software. Each has a cheap answer when the code is written and an expensive one later. AI roles in particular expect a working prototype from a candidate (P02-T11 adds a feature to rvw-tools with an AI assistant), and a prototype that cannot be reinstalled on another machine is not one.</p>
 '''
 
 S03 = '''<ol>
-<li><strong>Which Python version does it run on, and until when is that supported?</strong> The version is a dependency with an end date.</li>
+<li><strong>Which Python version does it run on, and until when is that supported?</strong> P02-T01 showed why a runtime version is a dependency with an end date; for Python, the answer is in <code>requires-python</code> and the image.</li>
 <li><strong>Can I rebuild exactly this environment on a clean machine?</strong> Look for a lock file or pinned requirements, not just names.</li>
 <li><strong>What happens when it fails?</strong> An exit code the scheduler can act on, and a log line a person can read.</li>
 <li><strong>How are money and quantities represented?</strong> Integers in the smallest unit or Decimal; a float in a financial calculation is a finding.</li>
@@ -27,7 +27,7 @@ S04 = '''<h3 id="ex-bill">Calculating a charge exactly</h3>
     ['Total, rounded once', '£18.3753 + £9.3690 = £27.7443, rounded', '<strong>£27.74</strong>'],
     ['Total if each line is rounded first', '£18.38 + £9.37', '£27.75'],
 ]) + '''
-<p>The two methods differ by a penny. Neither is wrong as arithmetic; only one matches the tariff, and over 1.9 million customers a penny a bill is £19,000. The code must round exactly where the rule says, once, with the rule named: <code>total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)</code>. With floats, the same sum is 27.744300000000003 before rounding: harmless here, but a value that sits exactly on a half-penny can round the wrong way, which is why the rule is Decimal throughout, not "float and round at the end".</p>
+<p>The two methods differ by a penny. Neither is wrong as arithmetic; only one matches the tariff, and over 1.9 million customers a penny a bill is £19,000. The code must round exactly where the rule says, once, with the rule named: <code>total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)</code>. With floats this sum happens to print as 27.7443, but adding the 30 daily standing charges one at a time first gives 27.74430000000001, and a value meant to sit exactly on a half-penny can land on the wrong side of it: <code>round(1.005, 2)</code> gives 1.0 (Section 01). That is why the rule is Decimal throughout, not "float and round at the end", and why the rounding rule is passed to <code>quantize</code> every time.</p>
 
 <h3 id="ex-review">Reading a supplier's script</h3>
 <p>A supplier hands over a script that sends a monthly usage summary to RVW's billing partner. The architect is asked whether it can go into the overnight schedule. Read as a reviewer, it has six findings, in order of importance.</p>
@@ -133,26 +133,26 @@ S08 = '''<p>Asked to review a Python repository, or to judge whether a prototype
 
 S09 = '''<p><strong>Security.</strong> Every dependency is code that runs with your program\'s permissions, and PyPI is open to anyone. Attackers publish packages with names one typo away from popular ones (<em>typosquatting</em>), or take over a real package\'s account. Defences, in order: depend on few, well-maintained packages; review each new dependency before adding it; install only from a lock file with hashes, so a changed file is refused; and where policy requires, install from an internal mirror of approved packages. PyPI shows, for packages built in public pipelines, a signed record of where each file was built (an <em>attestation</em>); pip 26.3 is one. Run programs as an ordinary user, never root, as the captures do. P07-T06 covers the software supply chain in full.</p>
 <p><strong>Cost.</strong> Python, pip, pip-tools and uv are free and open source; the costs are people\'s time and pipeline time. From <a href="#decision">Section 05</a>, uv\'s faster installs saved about 104 hours of pipeline time a year at RVW\'s build volume, which is worth having but small beside the cost of one failed overnight job or one unreproducible handover. The larger costs are upgrades: each Python version is supported for five years, so every service needs a planned upgrade at least that often, and a stack of pinned libraries needs regular, tested updates.</p>
-<p><strong>Compliance.</strong> Cyber Essentials, the UK government-backed baseline security scheme, requires software, including language runtimes, to be supported and updated; a service on a Python version past its end of support fails that requirement (register). Licences matter too: most Python libraries use permissive licences, but some impose conditions on redistribution, and P07 adds a licence check to the pipeline. Financial calculations that feed bills are subject to regulatory scrutiny in a regulated utility, which is a further reason for exact arithmetic and a stated rounding rule.</p>
+<p><strong>Compliance.</strong> Cyber Essentials, the UK government-backed baseline security scheme, requires software, including interpreters such as Python and the libraries a service uses, to be supported and updated; a service on a Python version past its end of support fails that requirement (register). Licences matter too: most Python libraries use permissive licences, but some impose conditions on redistribution, and P07 adds a licence check to the pipeline. Financial calculations that feed bills are subject to regulatory scrutiny in a regulated utility, which is a further reason for exact arithmetic and a stated rounding rule.</p>
 '''
 
 S10 = '''<div class="project"><span class="tag">Project · 75 minutes · £0</span>
 <h3 id="proj">rvw-tools v0: check a readings file</h3>
 <p class="pmeta">Needs: Docker and the lab image from <a href="#c-lab">Section 01</a>, or Python 3.15 on your machine. Work in your <code>rvw-tools</code> repository from P02-T02, on a branch.</p>
 <ol class="psteps">
-<li>Create the project: a <code>pyproject.toml</code> like the one in <a href="#c-venv">Section 01</a> (no dependencies are needed this time), a package folder <code>rvw_tools/</code> with <code>__init__.py</code>, and a virtual environment: <code>python3 -m venv .venv</code>, <code>. .venv/bin/activate</code>, <code>pip install -e .</code>. Add <code>.venv/</code> to <code>.gitignore</code>. (With uv instead: <code>uv sync</code> creates the venv, and <code>uv run</code> replaces activation.)</li>
+<li>Create the project: a <code>pyproject.toml</code> like the one in <a href="#c-venv">Section 01</a> (no dependencies are needed this time), a package folder <code>rvw_tools/</code> with <code>__init__.py</code>, and a virtual environment: <code>python3 -m venv .venv</code>, <code>. .venv/bin/activate</code>, <code>pip install -e .</code>. Add <code>.venv/</code> to <code>.gitignore</code>. (With uv instead: <code>uv sync</code> creates the venv and installs the project, and <code>uv run python -m rvw_tools.check readings_sample.csv</code> runs it without activation.)</li>
 <li>Save the sample file below as <code>readings_sample.csv</code>. Write <code>rvw_tools/check.py</code> with a <code>main(argv)</code> that takes the file name with <code>argparse</code> and opens the file with <code>with open(…, encoding="utf-8", newline="")</code> and <code>csv.DictReader</code>.
 ''' + block('readings_sample.csv', 'csv', src('readings_sample.csv')) + '''</li>
-<li>Check each row against the data model\'s rules: <code>account_number</code> is 8 digits starting with 4; <code>meter_serial</code> is <code>RV</code> and 8 digits; <code>register_litres</code> is a whole number from 0 to 99,999,999; <code>read_at</code> is an ISO 8601 time (the international date-and-time format) in UTC ending in <code>Z</code>, and not in the future; and a reading is not lower than the previous valid reading for the same meter. (Ignore register wrap-around for v0.)</li>
+<li>Check each row against the data model\'s rules: <code>account_number</code> is 8 digits starting with 4; <code>meter_serial</code> is <code>RV</code> and 8 digits; <code>register_litres</code> is a whole number from 0 to 99,999,999; <code>read_at</code> is an ISO 8601 time (the international date-and-time format) in UTC ending in <code>Z</code>, and not in the future; and a reading is not lower than the previous valid reading for the same meter. A replaced meter has a new serial and starts again near 0, so compare each reading only with earlier readings of the same <code>meter_serial</code>, never of the same account: the last row of the sample is such a replacement. (Ignore register wrap-around for v0.) The sample is a small file of its own, not the generated 50,000-account data set, so its dates do not follow that set.</li>
 <li>Print one line per problem with its line number in the file, then a summary. Exit with 1 if any row is invalid, 0 if all are valid, and 2 if the file cannot be read or its header is wrong. Use <code>logging</code> for the last case and <code>print</code> for the report.</li>
 <li>Hold the register as an <code>int</code>; if you show m³, use <code>Decimal</code>. Use one function per rule or a function that returns a list of problems for a row, so that P02-T07 can test them.</li>
 <li>Run it on the sample, on a file with only the first three data rows, and on a file name that does not exist, and check <code>echo $?</code> each time. A correct solution produces the result below (the wording of your messages may differ; the line numbers, the count and the exit codes should not):
 ''' + block('Expected results · real capture of the reference solution, python:3.15-slim, 15 Dec 2026', 'shell',
-            cap('c07_project_key.txt', marks={'line 5:': 1, 'line 9:': 2, '6 of 10 rows invalid': 3, 'all 3 rows valid': 4, 'exit 2': 5})) + \
+            cap('c07_project_key.txt', marks={'line 5:': 1, 'line 9:': 2, '6 of 11 rows invalid': 3, 'all 3 rows valid': 4, 'exit 2': 5})) + \
     mtable([
         (1, 'Line numbers', 'Line 1 is the header, so the first data row is line 2'),
         (2, 'Lower reading', 'Meter RV22000001 read 118,200 on 1 November and 117,900 on 1 December: rejected'),
-        (3, 'Summary and exit 1', 'Six of the ten data rows break a rule'),
+        (3, 'Summary and exit 1', 'Six of the eleven data rows break a rule. Line 12, account 40012346\'s new meter RV26000009 at 350 litres, is valid: a solution that compared it with the old meter\'s 118,200 would wrongly report it'),
         (4, 'Clean file', 'Exit code 0'),
         (5, 'Unreadable file', 'Logged at ERROR; exit code 2, not 1, because the problem is the call, not the data'),
     ]) + '''</li>
@@ -163,32 +163,32 @@ S10 = '''<div class="project"><span class="tag">Project · 75 minutes · £0</sp
 <p>The expected results come from running a reference solution on the sample file in the lab image on 15 December 2026; the reference code is kept in the build record, not on this page.</p>
 '''
 
-S11 = scen('Insurance', 'The audit finding nobody planned for',
-           'an insurer\'s claims team ran a set of Python jobs that moved data between its claims system and its data warehouse. They had worked for years without change.',
-           'a routine security audit was a formality for jobs that were stable and internal.',
-           'the jobs ran on a Python version that had reached its end of support two years earlier, on a server image pinned to it. The audit recorded unsupported software on a system handling personal data. Upgrading needed new versions of four libraries, one of which had changed its interface.',
-           'one Python version two years past end of support; four libraries to upgrade; eleven jobs to retest; nine weeks of work, unplanned.',
-           'a Python version is a dependency with an end date. Record it, watch its support window, and plan the upgrade before it lapses, while the change is small.') + \
+S11 = scen('Insurance', 'The rounding rule nobody wrote down',
+           'an insurer rebuilt its premium calculation in Python, replacing a spreadsheet. The developers used Decimal throughout, as the money rules said, and quantized each premium to the penny.',
+           'the new figures were exact, because no floats were involved anywhere.',
+           'the policy wording said premiums are rounded half up; <code>quantize</code> was called without a rounding rule, so Python used its default, half to even. Every premium ending in exactly half a penny went down instead of up (184.625 became 184.62, not 184.63). A customer who checked their schedule by hand complained to the regulator\'s complaints service.',
+           'about one premium in 200 a penny low; 14 months of renewals to recalculate; letters to every affected customer.',
+           'exact arithmetic is not enough: the rounding rule is part of the requirement. Name it in the specification and pass it to every <code>quantize</code> call, and test a value that ends in exactly half a unit.') + \
     scen('Telecoms', 'One letter wrong',
          'a developer at a telecoms company added a date-parsing library to an internal tool, typing the install command from memory. The tool passed its tests and went to the build server.',
          'the new dependency was the popular library the developer intended.',
          'the name was one letter different: a typosquatted package that worked like the real one and also sent the build server\'s environment variables, including a deployment token, to an outside address. The company\'s security team found it from an alert on unusual outbound traffic.',
          'one character; one token exposed for six days before it was revoked; every service built on that server rebuilt and its secrets rotated.',
          'add dependencies deliberately, by checking the package page, and install only from a reviewed lock file with hashes; restrict what build servers can reach and what secrets they hold.') + \
-    scen('Higher education', 'Only one person could run it',
-         'a university\'s planning analyst wrote a Python notebook that combined student applications with accommodation data. It became the monthly input to the university\'s capacity report.',
-         'the university had a reliable process, because the report had been produced every month for two years.',
-         'the process was one person running cells in order on their own laptop, with libraries installed over time and never recorded. When the analyst left, nobody could reproduce the environment; the new library versions gave slightly different figures, and nobody could say which were right.',
-         'two years of monthly runs; no lock file; three weeks to rebuild and reconcile; one report delayed past a governing-body deadline.',
-         'when a script or notebook becomes a process, give it the handover treatment: a project file, a lock file, an entry point, a README, and a second person who has run it.')
+    scen('Higher education', 'The figures changed when someone else ran them',
+         'a university\'s planning analyst kept the monthly capacity calculation in a Python notebook, a document of code cells run one at a time. A colleague re-ran it during the analyst\'s leave.',
+         'the notebook was the record of the calculation, so running it again would give the same answer.',
+         'the analyst had, months earlier, run a cell that filtered out cancelled applications and then deleted it; its effect lived on in the notebook\'s memory, not in its cells. Run from the top in a fresh session, the notebook counted cancelled applications again, and the capacity figure rose by 6%.',
+         'one deleted cell; a figure 6% too high in one month\'s report; a week to find why.',
+         'a notebook\'s results depend on the order its cells were run, not only on what they contain. Restart and run all cells before trusting a result, and move a calculation that has become a process into a script with a <code>main()</code>.')
 
 S12 = myth('A virtual environment is a kind of container or virtual machine.',
            'It is only a folder with its own Python executable and installed packages, linked to a base Python on the same machine. It isolates libraries, not the operating system, files or network. Containers (P01-T04) and virtual machines isolate much more.') + \
     myth('requirements.txt is a lock file.',
          'Only if every line pins an exact version, ideally with hashes, including indirect dependencies. A file listing names such as <code>requests</code> installs whatever is newest on the day.') + \
-    myth('Floats are fine for money if you round at the end.',
-         'Rounding at the end hides most errors but not all: values that should sit exactly on a rounding boundary can fall either side of it. Use Decimal or integer pence throughout.') + \
-    myth('Type hints make Python check types when the program runs.',
-         'They are annotations for tools and readers. Python ignores them at run time; a type checker reads them before the program runs, and input still needs validation.') + \
+    myth('pip freeze lists only the packages my code imports.',
+         'It lists every package installed in the environment: direct dependencies, their dependencies, and any tools installed there, such as a test runner. Freeze from a clean venv that holds only what the project needs, or use a lock tool that works from the project file.') + \
+    myth('A virtual environment has to be activated before it can be used.',
+         'Activation only puts the venv\'s <code>bin</code> folder first on <code>PATH</code> for the current shell. Running <code>.venv/bin/python</code> directly uses the venv fully, which is how a scheduler or a container should run it.') + \
     myth('uv installs from a different place than pip, so it is a different ecosystem.',
          'Both install the same packages from PyPI and read the same <code>pyproject.toml</code>. uv is a different installer and project manager; a uv project can still be installed with pip.')

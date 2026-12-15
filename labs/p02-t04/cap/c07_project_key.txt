@@ -5,7 +5,7 @@ line 7: register_litres '72000.5' is not a whole number
 line 8: read_at '2026-11-01 09:20' is not UTC with Z
 line 9: register_litres 117900 is lower than the previous 118200
 line 10: read_at 2099-01-01T00:00:00Z is in the future
-6 of 10 rows invalid
+6 of 11 rows invalid
 exit 1
 $ python3 -m rvw_tools.check good.csv; echo "exit $?"
 all 3 rows valid

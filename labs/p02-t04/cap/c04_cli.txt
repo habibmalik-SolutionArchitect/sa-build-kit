@@ -7,10 +7,10 @@ ERROR rvw_tools.usage: readings must be on different days, in order (got 0 days)
 exit 1
 $ . .venv/bin/activate && python -m rvw_tools.usage 2026-11-01:472345 2026-12-01:560000; echo "exit $?"
 WARNING rvw_tools.usage: 2921.8 litres a day is unusual; flag for review
-      Date          Register (m³)
+      Date        Register (m³)
 ----  ----------  ---------------
-From  2026-11-01          472.345
-To    2026-12-01          560
+From  2026-11-01  472.345
+To    2026-12-01  560.000
 Average use: 2921.8 litres a day
 exit 0
 $ . .venv/bin/activate && python -m rvw_tools.usage 2026-11-01:472345; echo "exit $?"

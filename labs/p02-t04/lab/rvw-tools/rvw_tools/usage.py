@@ -7,7 +7,7 @@ import logging
 import sys
 from dataclasses import dataclass
 from datetime import date
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 from tabulate import tabulate
 
@@ -41,7 +41,7 @@ def average_daily_litres(earlier: Reading, later: Reading) -> Decimal:
     used = later.register_litres - earlier.register_litres
     if used < 0:
         raise ReadingError(f"later reading is lower by {-used} litres")
-    return (Decimal(used) / days).quantize(Decimal("0.1"))
+    return (Decimal(used) / days).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -61,9 +61,9 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if a_day > UNUSUAL_LITRES_A_DAY:
         log.warning("%s litres a day is unusual; flag for review", a_day)
-    rows = [["From", earlier.read_on, Decimal(earlier.register_litres) / 1000],
-            ["To", later.read_on, Decimal(later.register_litres) / 1000]]
-    print(tabulate(rows, headers=["", "Date", "Register (m³)"]))
+    rows = [["From", earlier.read_on, f"{Decimal(earlier.register_litres) / 1000:.3f}"],
+            ["To", later.read_on, f"{Decimal(later.register_litres) / 1000:.3f}"]]
+    print(tabulate(rows, headers=["", "Date", "Register (m³)"], disable_numparse=True))
     print(f"Average use: {a_day} litres a day")
     return 0
 

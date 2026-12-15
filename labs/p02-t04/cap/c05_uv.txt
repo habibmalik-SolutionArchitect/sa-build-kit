@@ -5,11 +5,11 @@ Initialized project `rvw-demo` at `/work/rvw-demo`
 $ uv add tabulate
 Using CPython 3.15.3 interpreter at: /usr/local/bin/python3.15
 Creating virtual environment at: .venv
-Resolved 2 packages in 668ms
+Resolved 2 packages in 605ms
    Building rvw-demo @ file:///work/rvw-demo
       Built rvw-demo @ file:///work/rvw-demo
-Prepared 2 packages in 302ms
-Installed 2 packages in 4ms
+Prepared 2 packages in 332ms
+Installed 2 packages in 1ms
  + rvw-demo==0.1.0 (from file:///work/rvw-demo)
  + tabulate==0.10.0
 $ cat pyproject.toml
@@ -58,18 +58,18 @@ $ uv run --no-project --python 3.14 python -V
 Python 3.14.11
 $ rm -rf .venv && uv lock && uv sync && uv run python -m rvw_tools.usage 2026-11-01:472345 2026-12-01:481345
 Using CPython 3.14.11
-Resolved 2 packages in 2ms
+Resolved 2 packages in 1ms
 Using CPython 3.14.11
 Creating virtual environment at: .venv
-Resolved 2 packages in 1ms
+Resolved 2 packages in 0.73ms
    Building rvw-tools @ file:///work/rvw-tools
       Built rvw-tools @ file:///work/rvw-tools
-Prepared 1 package in 2.26s
-Installed 2 packages in 3ms
+Prepared 1 package in 1.80s
+Installed 2 packages in 1ms
  + rvw-tools==0.1.0 (from file:///work/rvw-tools)
  + tabulate==0.10.0
-      Date          Register (m³)
+      Date        Register (m³)
 ----  ----------  ---------------
-From  2026-11-01          472.345
-To    2026-12-01          481.345
+From  2026-11-01  472.345
+To    2026-12-01  481.345
 Average use: 300.0 litres a day

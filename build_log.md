@@ -1767,3 +1767,44 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
   3. T02's GitHub slip disclosed on the page; the captures are kept.
   4. The RVW-203 flaw-list overlap is deferred to the phase outputs.
 - **Next:** fix the criticals and the repeated-lesson and data-model groups first, then the remaining majors and minors. Re-run affected captures, rebuild the pages from `labs/`, rebuild and re-test the banks, correct the register, and add correction entries ("old" → "new") for the stale log claims.
+
+## 2026-12-15 · Correction: P02-T04 page and bank, after the independent review · project/p02/p02-t04-python-fundamentals.html, project/p02/p02-t04-python-fundamentals-questions.html
+
+The fixes for every P02-T04 finding in `claude/p02_review_t01-t05.md` are applied, and the page was rebuilt from `labs/p02-t04/`. The page's SHA-256 is now `9704a244b58cbc4d091cd76b8c05ff91f80984996c6474e3f41a16ad19ca100b`, with 4,582 prose words (`tools/wordcount.py`); the old SHA-256 began `d2fd7904`. The bank's SHA-256 is now `b4cb49051a329f7d0676e4deb210ea1def132d34bca6ad7050f5f0a8066fa971`: 193 questions (Recall 156, Applied 24, Judgement 13), up from 186. Seed 2026121504; positions A–D 49/48/48/48; no correct option longer than the longest distractor by more than 3 characters; the keyboard run passes at 1440 px, at 390 px, and with storage blocked.
+
+Lab and captures, all re-run in `python:3.15-slim` (Python 3.15.3):
+- `lab/money.py` now shows a loop adding 0.1 ten times (0.9999999999999999) against `sum()` (1.0), `round(1.005, 2)` = 1.0, Decimal 1.005 half up = 1.01, Decimal 0.125 with the default rounding (0.12) and half up (0.13). Captures c02 to c05 were replaced. c01 and c06 are unchanged.
+- `usage.py`: average quantized with `ROUND_HALF_UP` named; litres shown to 3 decimal places ("472.345", "560.000") through `disable_numparse=True`.
+- `readings_sample.csv` (lab and key): replacement-meter row `40012346,RV26000009,350,2026-12-01T10:00:00Z` added. In c07, "6 of 10 rows invalid" → "6 of 11 rows invalid".
+
+Page (Section 01):
+- The start command sets `PATH` (glossed). `PIP_DISABLE_PIP_VERSION_CHECK=1` is explained.
+- The c02 markers and their table were rewritten for the new capture (10 markers). ROUND_HALF_EVEN is named as the default, and the 28-digit division precision is added.
+- "comparing naive and aware raises an error" → ordering raises an error; equality is simply False.
+- pylock: PEP 751; `pip lock` since pip 25.1 (2025); install from it since pip 26.1 (April 2026).
+- `pip freeze` "without hashes, does not check the files". The lock paragraph now points back to P02-T01.
+- c05 and c06 markers were corrected. c06 marker 3: "links packages from its cache" → "already downloaded and unpacked … copied them (UV_LINK_MODE=copy)".
+- Compare table: `pip install --require-hashes -r requirements.txt` in a venv.
+
+Page (Sections 02 to 12):
+- S02: "(P02-T11 builds one)" → "(P02-T11 adds a feature to rvw-tools with an AI assistant)".
+- S03: the Python-version question now points back to P02-T01.
+- ex-bill: "With floats, the same sum is 27.744300000000003 before rounding" → "With floats this sum happens to print as 27.7443, but adding the 30 daily standing charges one at a time first gives 27.74430000000001 … round(1.005, 2) gives 1.0". This was verified in the image.
+- S09: "software, including language runtimes" → "software, including interpreters such as Python and the libraries a service uses".
+- S10:
+  - Step 1 adds `uv sync` and `uv run python -m rvw_tools.check readings_sample.csv`.
+  - Step 3 adds the replacement-meter rule: compare by `meter_serial`, never by account.
+  - The sample is stated to be separate from the generated data set.
+- S11 Insurance: "Python version past end of support" → "quantize without a rounding rule (half to even against the policy's half up)".
+- S11 Higher education: "libraries never recorded" → "a deleted cell's hidden state".
+- S12: "Floats are fine for money if you round at the end" → "pip freeze lists only the packages my code imports". "Type hints make Python check types when the program runs" → "A virtual environment has to be activated before it can be used".
+
+Bank:
+- Q107: "What sets .python-version in a uv project?" / "uv python pin" → "Which command wrote .python-version in the uv capture?" / "uv init".
+- Q113: key "It links packages from its cache" → "Its cache already held the unpacked packages".
+- Q146: "released in October 2026 … October 2031" → "due in October 2027 … service starts March 2028 … About 4½ years". This also corrects the earlier log's claim that Q146's figures differed from the page's.
+- Q30: "compares" → "orders (<)".
+- Q98: explanation changed to cover pip 25.1 and 26.1.
+- The sample-file question: "ten" → "eleven".
+- The insurance and university scenario questions and the notebook judgement question were rewritten to match the new scenarios.
+- Seven questions added: `PATH` in the start command, the default rounding rule, Decimal 2.345 at default rounding (2.34, verified), the ten-0.1 loop, the replacement-meter rule, and the two new misconceptions.
