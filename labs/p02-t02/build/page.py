@@ -1,5 +1,5 @@
-import json, re, sys
-sys.path.insert(0, '/home/claude/p02t02/build')
+import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import s01, s02
 

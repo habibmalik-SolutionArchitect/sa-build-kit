@@ -1866,3 +1866,57 @@ Bank:
 - 13 questions were added: MAX_SAFE_INTEGER, 9007199254740994 in Node.js, `json.loads` and NaN, the 4,300-digit limit, RFC 8259, PyYAML and `n`, `yaml.load` without a Loader, YAML 1.2 writer to 1.1 reader, lxml 6.1.0 and `iterparse`, `csv.writer`'s CRLF, Excel's 12-digit threshold, `"format": "date-time"`, and the retailer's match-rate control.
 
 Register changes for this topic (C3 "(any case)", lxml boundaries, `yaml.load`) are made in the register pass that follows.
+
+## 2026-12-15 · Correction: P02-T02 page and bank, after the independent review · project/p02/p02-t02-git-and-collaborative-development.html, project/p02/p02-t02-git-and-collaborative-development-questions.html
+
+The fixes for every P02-T02 finding in `claude/p02_review_t01-t05.md`, and for cross-file X-M9 and X-m1, are applied. The learner's decision of 15 December is applied: disclose the first GitHub run on the page. The page was rebuilt from `labs/p02-t02/`; no capture was re-run. Its SHA-256 is now `33ad943022fa9bd0b3f42c4d858912520f32cd71d117efcb9bfdbeb164c71e96`, with 4,740 prose words; the old SHA-256 began `70f02dd1`. The bank's SHA-256 is now `57d1f3242cbcfaea8a6a2daa5b1fbe2ce1c00431d6629ce4cd7a5d3ea679e5ae`: 143 questions (Recall 114, Applied 18, Judgement 11), up from 135. Seed 2026121502; positions A–D 36/36/36/35; no correct option longer than the longest distractor by more than 3 characters; the keyboard run passes at 1440 px, at 390 px, and with storage blocked.
+
+Page:
+- C1: "kept for 90 days by default, so a commit "lost" to a reset can be found" → "kept by default for 90 days, but only 30 days for entries whose commits are no longer on any branch, which is the case for a commit "lost" to a reset".
+- C2: `f-tracked`: "git check-ignore -v .env confirms the rule exists" → "git check-ignore -v --no-index .env confirms the rule exists (without --no-index it says nothing about a tracked file)".
+- C3: `f-resolve` confirm: "git log -p on the file … git show on the merge commit shows them removed" → `git log --full-history -p`; `git show --remerge-diff` or `git diff <merge>^2 <merge>`; plain `git show` shows nothing for a side taken whole.
+- M1: `git pull` now says it rebases (`pull.rebase true`) or merges (`false`), and stops and asks if neither is set and both sides moved.
+- M2: `f-force` "git reflog in the force-pusher's clone shows the push; the remote's branch history jumps" → "git reflog show origin/main … shows "update by push" …; on GitHub, the repository's Activity view … records a force push".
+- M3: new paragraph before c13 disclosing the first run: the refused API call, the direct `DEBUG = True` push, PR 1 merged unreviewed, the repair through PR 2 (`8549f2c`), and the owner then setting the rule in Settings. c14 marker 5 "before main was protected" → "before the rule was in place (see above)".
+- M4: the c13 header and paragraph state that `a145ec2` and `4658e48` were committed between the commands shown (`4658e48` is `8549f2c` reworded with `--amend`). Marker 3 was extended to match.
+- M5: the review comment "the API reports m³ to three places; … as the data model says" → "RVW's data model keeps quantities as whole litres and shows m³ only for display … integer litres per day, or a Decimal". A sentence was added after the conflict paragraph: the hard limits are the lab's early rule; RVW's agreed rule flags unusual use and treats a replaced meter as a new serial (P02-T04).
+- M7: c05 marker 2 adds "git status --short shows the same as UU validate.py".
+- m1: "(Section 03)" → "(Pull requests and code review, Section 01)".
+- m2: Git 3.0 sentence adds the 2.99 LTS, attributes the plan to Git's developers, and notes that Git's documentation gives no date.
+- m3: "41 bytes" is qualified to Git's current default storage, with a note on reftable.
+- m4: ".gitattributes: P01-T02 showed why * text=auto eol=lf …" → "P01-T02 showed why line endings must be fixed (*.sh text eol=lf there); rvw-tools carries the wider * text=auto eol=lf …".
+- m5: the `.env` untracking warning added.
+- m6: c08 marker 2 "The remote refused it" → "Git refused to send it … (compare [remote rejected] …)".
+- m7: "(files were created or edited between the commands shown)" added to the headers of c03, c04, c06 and c07.
+- m8: "add .env handling as in the README" → "keep any local value in .env, which .gitignore already excludes".
+- m9: "Git 2.53's merge strategy" → "Git's default merge strategy (since 2.34)".
+- m10: Cyber Essentials glossed. P02-T02 is added to the register row's Used in during the register pass.
+- m11: `for-each-ref` gains `--format='%(committerdate:relative) %(refname:short)'`.
+- m12: "; The captures" → ". The captures".
+- m14: `labs/p02-t02/README.md` now states the rule the builder actually applies: every carriage return becomes a line break.
+- m15: image `gitlab-p02` → `p02-git`.
+- m16: "(GitHub Pro for a personal account)" added.
+- Judgement calls taken:
+  - "(Git already detects the known collision attack)".
+  - `--force-if-includes` in `f-force` prevention.
+  - "or a ruleset, GitHub's newer form of the same controls".
+  - The utilities scenario is now a "service reservoir level alarm (a treated-water store)", which fits the DWI.
+  - The owner's account name stays, since it is the owner's own public repository.
+- X-M9: "(P02-T07)" → "(P07-T06)" for the secret scanner.
+- X-m1: "37 replacements last month" → "about 900 replacements last month".
+- X-m9: `page.py` now puts its own folder first on Python's import path, as T04's and T05's do.
+
+Bank:
+- C1: Q46 "30 days ago … Yes, entries are kept for 90 days" → "20 days ago … Yes: unreachable entries last 30 days".
+- C2: Q110 stem adds `--no-index`.
+- M1: Q50 explanation changed to match the page.
+- M6:
+  - Q20 "How many hexadecimal characters name a commit in a SHA-256 repository? 64" → "… shortened to 12 hexadecimal characters. How many bits …? 48".
+  - Q22 "How many bytes is the file …? 41" → "30 local branches as loose files … About 1,230".
+  - Q38 `d649cca` → invented `4e1a2b0`.
+  - This also corrects the T02 bank log entry, which listed the 64-character and 41-byte questions as Applied numbers that differ from the page; they did not.
+- M7: Q36 "UU" relabelled Recall, with the explanation pointing to the conflict capture.
+- m13: Q51 distractor "When the pusher has write access" → "When the pushed branch has fewer commits than the remote's".
+- Eight questions added: the 90-day reflog window, `git pull` with nothing set, `[rejected]` against `[remote rejected]`, `git reflog show origin/main`, `--force-if-includes`, `--remerge-diff`, history simplification, and `git rm --cached` deleting colleagues' `.env`.
+
+Still open: GitHub pull request 3 in `rvw-tools` remains open, because no second account can approve it.
