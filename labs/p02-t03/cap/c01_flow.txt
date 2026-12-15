@@ -1,0 +1,19 @@
+$ python3 --version
+Python 3.15.3
+$ head -n 4 board.csv
+id,type,started,finished
+RVW-313,story,2026-08-17,2026-10-17
+RVW-321,story,2026-08-27,2026-10-14
+RVW-322,enabler,2026-08-27,2026-10-15
+$ python3 flow.py board.csv
+Window: 2026-10-05 to 2026-11-29 (56 days, 8 weeks)
+Items finished in window:   50
+Throughput:                 6.2 items a week
+Average WIP (daily count):  25.1 items
+Average cycle time:         29.3 days = 4.2 weeks
+Little's law, WIP / throughput = 4.0 weeks
+85th percentile cycle time: 48 days
+Oldest items still in progress (work item age on the last day):
+  RVW-371  story    started 2026-10-19  age 41 days
+  RVW-369  bug      started 2026-10-22  age 38 days
+  RVW-372  enabler  started 2026-10-23  age 37 days

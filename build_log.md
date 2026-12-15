@@ -1519,3 +1519,56 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
 - **New row** (Products and specifications, after GitHub secret scanning and push protection): "GitHub branch protection (observed)", with the refusal messages and HTTP statuses from c13 and c14. Source: the captures, and GitHub Docs' "About protected branches", which confirms protected branches are free on public repositories and need a paid plan on private ones.
 - **Header:** 180 → 181 verified, 1 assumption, 12 to verify (194 rows).
 - **Check:** headless Chromium at 1440 px and 390 px: no script errors, no horizontal scroll, no duplicate ids, every anchor resolves.
+
+## 2026-12-15 · P02-T03 topic page · `p02-t03-delivery-lifecycles-and-agile-working.html`
+
+- **Template and length:** template v1.3-SA, phase hue 262. Sections 01–12, ending at Common misconceptions; no build footer. 4,881 prose words (`tools/wordcount.py`). Hero estimate ≈ 2 h 45 min. Prerequisite P02-T02. Next topic P02-T04.
+- **Scope (build plan §6, all items):**
+  - delivery lifecycles and the feedback loop; waterfall and stage gates (Royce, 1970);
+  - the Agile Manifesto's values;
+  - Scrum from the November 2020 Scrum Guide: accountabilities, the five events with timeboxes, three artefacts and their commitments;
+  - Kanban from the Kanban Guide (May 2025): three practices, WIP limits, the four flow measures, lead time against cycle time, service level expectations;
+  - Little's law as the calculation;
+  - user stories, splitting, INVEST, acceptance criteria in Given/When/Then, the definition of ready and the definition of done;
+  - estimation (story points, planning poker, velocity) and its abuse; forecasting from throughput;
+  - SAFe at awareness level (ART, Planning Interval, PI planning, RTE, System Architect, enablers, runway) and its current versioning;
+  - where the architect fits: architectural runway, enablers, spikes;
+  - GOV.UK phases and the 14-point Service Standard, with the July 2026 GDS announcement.
+- **Defer:** architecture governance and design authorities (P05; P05-T15 for architecture in agile delivery), ITIL (P07-T11), pipelines (P07), testing (P02-T07), threat modelling (P04), DPIAs in depth (P03-T10).
+- **Sections:**
+  - Worked examples: splitting the epic "field engineer records a meter replacement" into five stories, with the split method and an INVEST check for each; Little's law on the slow team (WIP limit 12 for a two-week target; 30 items ≈ 4.8 weeks); a spike (RVW-412) and an enabler (RVW-413) framed for offline handheld records.
+  - Decision: three RVW teams of 8 (24 people): Scrum for the portal team, Kanban for the platform team, no release train (typical ART 50–125); a joint session every six weeks, 72 person-hours.
+  - Failure cards: velocity inflation (`f-velocity`); "done" short of releasable (`f-done`); unlimited WIP (`f-wip`); exhausted runway (`f-runway`).
+  - Anti-patterns: water-Scrum-fall; stories split by layer; adopting a whole scaling framework first (30 people × 2 days = 60 person-days a quarter).
+  - Scenarios: financial services (14-month waterfall that passed every gate; first real use in month 13); public sector (alpha prototype reused as beta, failed the beta assessment on points 9, 11 and 14); retail (Kanban cycle time 2 days, lead time about 30).
+  - Five misconceptions. Two diagrams: a Kanban board with WIP limits and the cycle-time and lead-time spans; the GOV.UK phases with the three assessments.
+- **Distinct from P01, P02-T01 and P02-T02:** cards, anti-patterns, scenarios and misconceptions checked against those pages; none repeats.
+- **No lab (build plan).** One real capture:
+  - c01: `flow.py` over `board.csv` in `python:3.15-slim` (Python 3.15.3) on Docker Engine 29.10.1. Throughput 6.2 a week, average WIP 25.1, measured cycle time 29.3 days (4.2 weeks), Little's law 4.0 weeks, 85th percentile 48 days, oldest open item 41 days.
+  - `board.csv` is illustrative, made by `gen_board.py` with seed 20261215. The page says so in the lab paragraph and the block header.
+  - 3 marker tables (c01, the acceptance-criteria example and the spike example), each matched by script (0 mismatches).
+- **Project:** 45 minutes, £0, as decided (D4). Write and split five stories for "customer submits a meter reading", with an INVEST table, Given/When/Then criteria (an exception in each), a definition of done, and relative estimates. Commit as `docs/stories.md` through a pull request. Not executed for the page: it is a writing exercise, and the answer is the learner's. The acceptance-criteria example on the page was changed from "submit a reading online" to a leak-alert story, so that it does not give away one of the project's five stories.
+- **Consistency with the RVW model:** the leak-alert example and the stories are consistent with `rvw_data_model.md`: a replaced meter is a new serial starting at 0; lower readings are rejected; 2,000 litres a day flags `unusual`. New scenario detail, not in `rvw_estate.md`: field engineers use handhelds; about 900 meter replacements a month (illustrative).
+- **Figures:**
+  - 25.1 ÷ 6.2 = 4.0; 6.2 × 2 = 12.4; 30 ÷ 6.2 = 4.8.
+  - Sprint cost 8 × £550 × 10 = £44,000; spike 2 × 3 × £550 = £3,300; PI planning 100 × 2 × £550 = £110,000. £550 a day is an illustrative blended rate, labelled so; it is not a register fact.
+- **Sources checked 15 Dec 2026:**
+  - scrumguides.org (2020 guide current; timeboxes, team size, commitments);
+  - kanbanguides.org (May 2025 guide; practices and measures);
+  - Scaled Agile: the AI-Native SAFe release (June 2026, alongside Core SAFe), release FAQs (no version numbers; courseware 2026.03), and the PI Planning page (two days, every 8–12 weeks);
+  - GOV.UK Service Standard (14 points) and the Service Manual's phase pages;
+  - Civil Service World, 14 July 2026 (GDS to rework the standard; no date).
+- **Checks:**
+  - First-use sweep in reading order. Fixed: RVW (now spelled out before first use), GOV.UK, runbook, swarming, refinement, pipeline, threat modelling, penetration test, time and materials, and an undefined "API gateway" (replaced). The hero chip "GOV.UK service phases" became "UK government service phases".
+  - Headless Chromium at 1440 px and 390 px: no script errors (fonts request only), no horizontal scroll, no duplicate ids, all anchors and sub-navigation ids resolve, no SVG text overflow.
+  - Both diagrams inspected; the beta box's label, crossed by the private/public divider, was split into two labels.
+  - The page rebuilds byte for byte from `labs/p02-t03/` (SHA-256 `c09ef253…`).
+- **Open:** the page's question-bank link (`p02-t03-delivery-lifecycles-and-agile-working-questions.html`) has no target until the bank is built in the next step.
+
+## 2026-12-15 · Register rows for P02-T03 · `volatile_facts.html`
+
+- **Applied by** `labs/p02-t03/register/apply_register.py` (exact replacements, each matching once).
+- **Updated:** Python (Used in + P02-T03); Docker (P02-T03's capture on 29.10.1; Used in + P02-T03).
+- **New rows:** Scrum Guide version; Kanban Guide version; SAFe versions and terms (all in Products and specifications); GOV.UK Service Standard and service phases (Law, regulation and public-sector standards).
+- **Header:** 181 → 185 verified, 1 assumption, 12 to verify (198 rows).
+- **Check:** headless Chromium at 1440 px and 390 px: no script errors, no horizontal scroll, no duplicate ids, every anchor resolves.
