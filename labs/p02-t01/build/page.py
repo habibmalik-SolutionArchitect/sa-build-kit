@@ -1,5 +1,5 @@
-import json, re, sys
-sys.path.insert(0, '/home/claude/p02t01/build')
+import json, os, re, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
 import s01, s02
 
@@ -28,7 +28,7 @@ sub = {
  'why': [], 'experts': [['Expert frame', 'expert-frame']],
  'examples': [['Reading a service', 'ex-read'], ['Decision record', 'ex-adr'], ['Sizing', 'ex-size']],
  'decision': [],
- 'fails': [['TypeScript stripping', 'f-ts'], ['Cold start', 'f-cold'], ['Exit 137', 'f-oom'], ['Wrong port', 'f-port'], ['Drifting build', 'f-lock']],
+ 'fails': [['TypeScript stripping', 'f-ts'], ['Restart loop', 'f-probe'], ['Exit 137', 'f-oom'], ['Wrong port', 'f-port'], ['Drifting build', 'f-lock']],
  'antipatterns': [], 'assess': [], 'security-cost': [], 'project': [], 'scenarios': [], 'misconceptions': []}
 subdata = {k: {'h': H, 'label': f'Section {n}', 'items': sub[k]} for k, n, _ in secs}
 

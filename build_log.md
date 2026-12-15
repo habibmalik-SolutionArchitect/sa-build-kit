@@ -1920,3 +1920,52 @@ Bank:
 - Eight questions added: the 90-day reflog window, `git pull` with nothing set, `[rejected]` against `[remote rejected]`, `git reflog show origin/main`, `--force-if-includes`, `--remerge-diff`, history simplification, and `git rm --cached` deleting colleagues' `.env`.
 
 Still open: GitHub pull request 3 in `rvw-tools` remains open, because no second account can approve it.
+
+## 2026-12-15 · Correction: P02-T01 page and bank, after the independent review · project/p02/p02-t01-programs-languages-and-runtimes.html, project/p02/p02-t01-programs-languages-and-runtimes-questions.html
+
+The fixes for every P02-T01 finding in `claude/p02_review_t01-t05.md` are applied, together with cross-file X-M1, X-M2 and X-m9. The page was rebuilt from `labs/p02-t01/`; no capture was re-run. Its SHA-256 is now `2721b6c405f37dbea640689571909b79171cd6a2ac57db9050cfba512960c22b`, with 5,393 prose words; the old SHA-256 began `8140145b`. The bank's SHA-256 is now `9b2081586ef34a030f4a8f3cb8642486edc54dba34670e7cf53575ff55d13f20`: 158 questions (Recall 121, Applied 22, Judgement 15), up from 149. Seed 2026121501; the template is the P02-T04 bank, because a T02 template trips the tool's "template id left in output" check through the legitimate next-topic link. Positions A–D 40/40/39/39; no correct option longer than the longest distractor by more than 3 characters; the keyboard run passes at 1440 px, at 390 px, and with storage blocked.
+
+Correction to the log entry "P02-T01 topic page": "15 marker tables" → "16 marker tables" (X-m8; the PetClinic block added one). The c09 capture (`docker stats` after 2,000 requests each) came from a separate run of the four containers made during the first build. Its command line was not recorded beyond what the capture shows; the page caption now says it is a separate run.
+
+Page:
+- C1, Oracle JDK:
+  - §01 "Oracle JDK, needs a paid subscription for most commercial use (Section 09)" → "is free for production use only under its current no-fee licence (Java 25 until September 2028); older Oracle JDK lines, such as 8, 11, and 17 and 21 updates after their free period, need a paid subscription for commercial use (Section 07)".
+  - §05 "Oracle JDK is not" → "Oracle JDK is free only for its current LTS and only until a published date …".
+  - §07 assumption → "the Oracle JDK that was free when installed stays free". The damage now names Java 8, 11, 17 (from 17.0.13) and 21 (from 21.0.13).
+  - §09 "Oracle JDK on a 1,500-employee organisation costs" → "Oracle JDK 17 or 21 updates for a 1,500-employee organisation cost".
+  - The register row for the licence terms is added in the register pass.
+- M1, X-M1: `f-cold` "Callers time out when a Java service scales up from zero" → `f-probe` "A Spring Boot service restarts in a loop at half a CPU" (a liveness probe that gives up at about 6 s against a start of about 9 s at 0.5 vCPU; fix with a startup probe). It points to P01-T04's scenario for scale-to-zero and to P01-T14 for health checks.
+- M2: §02 "the libraries that must be patched within the 14 days allowed by Cyber Essentials" → "the runtime that must be patched within 14 days of a critical or high-risk fix …, and the libraries that need the same discipline even where the scheme does not reach them". §09 "a dependency that cannot be updated within 14 days is a finding too" → bespoke code and its bundled libraries are out of scope and need their own policy (P07-T06).
+- M3: "as every Dockerfile in the lab does" → "as the Java, .NET and Node.js Dockerfiles in the lab do (the Python one … pip stays in the image); P07-T07 builds images properly" (also the judgement call to point to P07-T07). This also corrects the claim in the T01 page log entry that "Every Dockerfile has a build stage and a runtime-only stage".
+- M4:
+  - "both mostly JIT compilation" → "the cost of running code for the first time: classes loaded and initialised, and code interpreted before the JIT has compiled it".
+  - The GC paragraph now says the 41 ms 99th percentile cannot be told apart from warm-up without `-Xlog:gc`.
+- M5:
+  - The lock-file definition adds that a requirements.txt with no hashes pins versions without checking the files.
+  - Python row: "requirements.txt with exact pins, or uv.lock" → "requirements.txt from pip-compile --generate-hashes (pip-tools), uv.lock, or the standard pylock.toml (PEP 751; pip lock, experimental in pip 26)".
+  - Manifest: "requirements.in for pip-tools".
+- M7: ADR-021 "Measured start to first answer 0.58 s and 39 MiB: fits 0.25 vCPU and 0.5 GiB" → "Measured at 1 CPU: start 0.58 s, 39 MiB. Memory fits 0.5 GiB; start-up at 0.25 vCPU to be re-measured before go-live …". Consequences add "Re-measure start-up at 0.25 vCPU". Marker 2 was rewritten.
+- m1: start medians are now rounded half up from the decimal text, so Node.js shows "0.30 s" in both tables (was "0.29 s" in the hosting table).
+- m2: "24 × £21.23 … 24 × £42.45" → "24 × £21.226 … 24 × £42.452".
+- m3: a PetClinic marker 6 on "23" says 21 direct dependencies, plus two inside the Checkstyle plugin.
+- m4: "Steps 1 and 3–6" → "Steps 1–6"; "The build and run below" → "above".
+- m5: "a fourth ecosystem" → "a third ecosystem".
+- m6: the stack-sprawl sentence is rewritten around monthly patch releases.
+- m7: the .NET GC marker adds "With one CPU, as in this lab, .NET uses the workstation collector whatever this says".
+- m8: the `Urls` precedence explained; an `ASPNETCORE_URLS` environment variable would still override the file.
+- m9: c09 caption.
+- m10: OpenJDK, YAML, `-Xmx`, Spring Boot Actuator and the Classpath Exception glossed. `f-oom` points to P01-T01.
+- m12: ADR context "for 50,000 accounts" → "for RVW's 1.9 million customers (the lab uses a 50,000-account sample)"; the peak is marked as an assumption.
+- m13: ReadyToRun "save the JIT's work between runs" → "do some of the JIT's work in advance: … .NET's ReadyToRun, compiled at publish time".
+- X-M2: the utilities scenario "Four times the CPU and no faster" → "Eight threads and one busy CPU". The first reading is now eight threads, with CPU stuck at 25% on four vCPUs. The lesson builds explicitly on P01-T01: threads help waiting, not computation, in CPython.
+- Judgement call: the "Java is slow" misconception now says warm requests were within a fraction of a millisecond, and that the computation claim was not measured here.
+- X-m9: `page.py` puts its own folder first on Python's import path.
+
+Bank:
+- C1: Q26 and Q111 explanations.
+- M4: Q74 key "JIT compilation during warm-up" → "Running first-use code before it is compiled". The Q85 explanation is qualified.
+- M1: Q115 and Q116 moved to `f-probe` and rewritten.
+- M2: Q131 "a library" → "the runtime on an in-scope server".
+- M6: Q132 key "Remove it from scope" → "Remove it from in-scope devices"; distractor "Isolate it on its own network" → "Keep it, if a support contract is planned".
+- Duplicate points: Q145 now tests what Python lacks (a build step and a type check). Q146 now tests that input must be validated at run time.
+- Nine questions added: Oracle JDK 25's free period, JDK 21.0.13, requirements.txt without hashes, `pylock.toml`, workstation GC on one CPU, ReadyToRun at publish time, bespoke code outside Cyber Essentials, the 25% CPU sign, and the ADR's 1-CPU figure.
