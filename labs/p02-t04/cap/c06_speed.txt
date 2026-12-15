@@ -1,0 +1,18 @@
+$ cat requirements-big.txt
+fastapi
+uvicorn
+sqlalchemy
+psycopg[binary]
+httpx
+pydantic
+pytest
+pyyaml
+lxml
+tabulate
+$ python3 -m venv .venv && time .venv/bin/pip install -q --no-cache-dir -r requirements-big.txt && .venv/bin/pip freeze | wc -l
+real 14.46s
+28
+$ rm -rf .venv && uv venv -q && uv cache clean -q && time uv pip install -q -r requirements-big.txt
+real 2.02s
+$ rm -rf .venv && uv venv -q && time uv pip install -q -r requirements-big.txt
+real 0.20s

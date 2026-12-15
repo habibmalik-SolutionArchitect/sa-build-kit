@@ -1,0 +1,15 @@
+$ python3 -m rvw_tools.check readings_sample.csv; echo "exit $?"
+line 5: account_number '4001234' is not 8 digits starting with 4
+line 6: meter_serial 'rv22000003' is not RV and 8 digits
+line 7: register_litres '72000.5' is not a whole number
+line 8: read_at '2026-11-01 09:20' is not UTC with Z
+line 9: register_litres 117900 is lower than the previous 118200
+line 10: read_at 2099-01-01T00:00:00Z is in the future
+6 of 10 rows invalid
+exit 1
+$ python3 -m rvw_tools.check good.csv; echo "exit $?"
+all 3 rows valid
+exit 0
+$ python3 -m rvw_tools.check missing.csv; echo "exit $?"
+ERROR rvw_tools.check: cannot read missing.csv: No such file or directory
+exit 2

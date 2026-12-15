@@ -1,0 +1,35 @@
+$ python3 -m rvw_tools.usage 2026-11-01:472345 2026-12-01:481345
+Traceback (most recent call last):
+  File "<frozen runpy>", line 201, in _run_module_as_main
+  File "<frozen runpy>", line 87, in _run_code
+  File "/work/rvw-tools/rvw_tools/usage.py", line 12, in <module>
+    from tabulate import tabulate
+ModuleNotFoundError: No module named 'tabulate'
+$ python3 -m venv .venv
+$ ls .venv .venv/bin | head -12
+.venv:
+bin
+include
+lib
+pyvenv.cfg
+
+.venv/bin:
+Activate.ps1
+activate
+activate.csh
+activate.fish
+pip
+$ . .venv/bin/activate && which python && python -c "import sys; print(sys.prefix)"
+/work/rvw-tools/.venv/bin/python
+/work/rvw-tools/.venv
+$ . .venv/bin/activate && pip install -e . 2>&1 | tail -n 1
+Successfully installed rvw-tools-0.1.0 tabulate-0.10.0
+$ . .venv/bin/activate && pip freeze --exclude-editable > requirements.txt && cat requirements.txt
+tabulate==0.10.0
+$ . .venv/bin/activate && python -m rvw_tools.usage 2026-11-01:472345 2026-12-01:481345; echo "exit $?"
+      Date          Register (m³)
+----  ----------  ---------------
+From  2026-11-01          472.345
+To    2026-12-01          481.345
+Average use: 300.0 litres a day
+exit 0

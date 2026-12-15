@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+sqlalchemy
+psycopg[binary]
+httpx
+pydantic
+pytest
+pyyaml
+lxml
+tabulate

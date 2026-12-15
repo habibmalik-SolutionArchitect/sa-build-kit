@@ -1590,3 +1590,63 @@ The only record of each output's build (syllabus S14, S16). Outputs carry no bui
   - The keyboard-test script copied from P02-T02 compared feedback links with P02-T02's file name, so the first run reported a page mismatch. It now takes the page name from its argument (`labs/p02-t03/bank/bank_test.py`); `labs/p02-t02/bank/bank_test.py` is unchanged.
 - **Closes** the open item in the entry "P02-T03 topic page" of the same date: the page's question-bank link now has its target.
 - **Register:** no change.
+
+## 2026-12-15 · P02-T04 topic page · `p02-t04-python-fundamentals.html`
+
+- **Template and length:** template v1.3-SA, phase hue 262. Sections 01–12, ending at Common misconceptions; no build footer. 4,330 prose words (`tools/wordcount.py`). Hero estimate ≈ 3 h 15 min. Prerequisites P02-T01, P01-T02 and P01-T03. Next topic P02-T05.
+- **Scope (build plan §6):**
+  - types (int, float, str, bytes, bool, None, list, dict, tuple, set), mutability, strings, slicing, dates and aware UTC times;
+  - control flow, comprehensions, functions, modules and packages, `python -m`, `if __name__ == "__main__"`;
+  - exceptions (the parts of `try`, the exception hierarchy, custom exceptions, `raise … from`), files and context managers, naming the encoding (P01-T02);
+  - classes at a basic level, dataclasses, type hints and type checkers; readable code (PEP 8, formatters, linters);
+  - `argparse`, `logging`, standard output against standard error, exit codes (P01-T03);
+  - str against bytes (P01-T02); Decimal for money and readings, why binary floats cannot hold most decimal fractions, one stated rounding rule;
+  - D3: venv and pip as the main path (`pip freeze`, pip-tools with hashes); uv in full (`uv init`, `uv add`, `uv.lock`, `uv sync`, `uv run`, `uv python`), with a comparison table (speed, lock file, Python versions, what a pipeline needs, when chosen).
+- **Defer:** testing (P02-T07), HTTP (P02-T06), data formats (P02-T05), input validation libraries (P02-T09), supply chain (P07-T06), observability (P07-T09).
+- **Sections:**
+  - Worked examples: an exact charge (9.000 m³ × £2.0417 + 30 × £0.3123 = £27.7443 → £27.74, against £27.75 if each line is rounded; tariff illustrative); a review of a supplier's script with six findings, three blocking; making a script reproducible for handover.
+  - Decision: 120 environment builds a day × 12.5 s ≈ 25 minutes a day, ≈ 104 hours a year; start new services on 3.15 (supported to October 2031).
+  - Failure cards: floats a penny out (`f-float`); the scheduler running the system Python instead of the venv (`f-venv`); naive times an hour out at the clock changes (`f-naive`); a mutable default argument (`f-default`).
+  - Anti-patterns: installing into the system Python; a script grown into a system; type hints treated as validation.
+  - Scenarios: insurance (unsupported Python found by audit); telecoms (typosquatted package exposed a deployment token); higher education (a notebook only one person could run).
+  - Five misconceptions. One diagram: from dependency ranges to a lock file to identical environments.
+- **Distinct from P01, P02-T01 to P02-T03:** the first draft had cards "a build that passed yesterday fails today" and "the overnight job is green, but the data is stale". They repeated P02-T01's `f-lock` and P01-T03's `f-silent`, and were replaced by `f-venv` and `f-naive`. A local-government scenario close to P02-T01's council case became a higher-education one.
+- **Lab (15 Dec 2026):**
+  - `python:3.15-slim` (digest sha256:b70a7fb3…, created 8 December 2026): Python 3.15.3, Debian 13.8, pip 26.3, run as uid 1001 on Docker Engine 29.10.1. uv 0.13.15 was installed with `pip install --user`; tabulate 0.10.0 is the lab dependency.
+  - Sandbox detail, not a learner step: the run passed the session proxy, its CA bundle and `PIP_DISABLE_PIP_VERSION_CHECK=1`.
+- **Captures** (real, `labs/p02-t04/cap/`):
+  - c01: types tour. c02: float against Decimal (3 × 1.10 = 3.3000000000000003 against 3.30; charge 64.3135500 → 64.31).
+  - c03: import failure without the dependency, venv, `pip install -e .`, `pip freeze` → `tabulate==0.10.0`.
+  - c04: exit codes 1 (lower reading; same day), 0 with a WARNING (2,921.8 litres a day, unusual), 2 (usage).
+  - c05: uv init, add, lock entry with hash, `.python-version`; `uv python pin 3.14` refused by `requires-python >=3.15` after downloading CPython 3.14.11; `uv run --no-project --python 3.14`. For `rvw-tools` (`>=3.14`), uv chose its managed 3.14.11 over the system's 3.15.3; the page explains this.
+  - c06: 28 packages, pip 14.46 s against uv 2.02 s with an empty cache and 0.20 s with a warm one (single runs; the page says so).
+  - c07: the reference solution on the project's sample file: 6 of 10 rows invalid, exit 1; clean file, exit 0; missing file, exit 2.
+  - Two capture fixes before the final run:
+    - setuptools' editable-install warning, which `| tail` did not filter because it goes to standard error. The command now redirects standard error (`2>&1 | tail -n 1`), and the page shows it.
+    - uv's hardlink warning across file systems. `UV_LINK_MODE=copy` is set in the learner's start command and explained.
+  - The first speed test, with one package, showed no meaningful difference (pip 2.04 s, uv 2.38 s cold) and was replaced by the ten-requirement set.
+  - 10 marker tables, each matched by script (0 mismatches).
+- **Project:**
+  - rvw-tools v0, `python -m rvw_tools.check FILE`, 75 minutes, £0 (the build plan sets no time).
+  - Rules from `rvw_data_model.md`; register wrap-around is left out for v0.
+  - The expected results are a real run of a reference solution kept in `labs/p02-t04/key/`; the reference code is not on the page.
+- **Build error found and fixed:** the first build reported 4,873 words. The assembler, copied from P02-T03, put T03's build folder first on Python's import path, so it imported T03's sections. With the path fixed (the script's own folder), the true count was 3,205, below the Working tier's minimum. About 1,100 words were added:
+  - everyday operations, loops and comprehensions;
+  - `try` parts and the exception hierarchy;
+  - the pip-tools routine, and uv in pipelines;
+  - a new sub-section, Readable Python;
+  - dates and times, the two output streams, and when to write a class.
+- **Sources checked 15 Dec 2026:** PyPI JSON for pip (26.3.1, 10 Dec 2026), uv (0.13.15, 12 Dec 2026), pip-tools (7.7.0) and tabulate (0.10.0); the pip 26.3 and 26.1 announcements on discuss.python.org; uv 0.13.0 release notes (Python 3.15 default); the `python:3.15-slim` image metadata.
+- **Checks:**
+  - First-use sweep in reading order. Fixed: the `docker run` options, CSV, API, hash, traceback (it appeared in a marker table before its definition) and Rust.
+  - Headless Chromium at 1440 px and 390 px: no script errors (fonts request only), no horizontal scroll, no duplicate ids, all anchors and sub-navigation ids resolve, no SVG overflow. The diagram was inspected.
+  - The page rebuilds byte for byte from `labs/p02-t04/` (SHA-256 `d2fd7904…`).
+- **Open:** the page's question-bank link has no target until the bank is built in the next step.
+
+## 2026-12-15 · Register rows for P02-T04 · `volatile_facts.html`
+
+- **Applied by** `labs/p02-t04/register/apply_register.py` (exact replacements, each matching once).
+- **Updated:** Python (Used in + P02-T04); Docker (P02-T04's captures on 29.10.1; Used in + P02-T04).
+- **New rows:** "pip and pip-tools" and "uv" (Products and specifications); "Python lab tools and behaviour" (Lab and set-up tooling).
+- **Header:** 185 → 188 verified, 1 assumption, 12 to verify (201 rows).
+- **Check:** headless Chromium at 1440 px and 390 px: no script errors, no horizontal scroll, no duplicate ids, every anchor resolves.

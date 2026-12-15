@@ -1,0 +1,75 @@
+$ pip install --user -q uv==0.13.15 && uv --version
+uv 0.13.15 (x86_64-unknown-linux-gnu)
+$ uv init rvw-demo
+Initialized project `rvw-demo` at `/work/rvw-demo`
+$ uv add tabulate
+Using CPython 3.15.3 interpreter at: /usr/local/bin/python3.15
+Creating virtual environment at: .venv
+Resolved 2 packages in 668ms
+   Building rvw-demo @ file:///work/rvw-demo
+      Built rvw-demo @ file:///work/rvw-demo
+Prepared 2 packages in 302ms
+Installed 2 packages in 4ms
+ + rvw-demo==0.1.0 (from file:///work/rvw-demo)
+ + tabulate==0.10.0
+$ cat pyproject.toml
+[project]
+name = "rvw-demo"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.15"
+dependencies = [
+    "tabulate>=0.10.0",
+]
+
+[project.scripts]
+rvw-demo = "rvw_demo:main"
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+$ grep -A 3 "^name = \"tabulate\"" uv.lock
+name = "tabulate"
+version = "0.10.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/46/58/8c37dea7bbf769b20d58e7ace7e5edfe65b849442b00ffcdd56be88697c6/tabulate-0.10.0.tar.gz", hash = "sha256:e2cfde8f79420f6deeffdeda9aaec3b6bc5abce947655d17ac662b126e48a60d", size = 91754, upload-time = "2026-03-04T18:55:34.402Z" }
+$ ls -a
+.
+..
+.python-version
+.venv
+README.md
+pyproject.toml
+src
+uv.lock
+$ uv run python -c "import sys, tabulate; print(sys.version.split()[0], tabulate.__version__)"
+3.15.3 0.10.0
+$ uv python pin 3.14
+Downloading cpython-3.14.11-linux-x86_64-gnu (download) (31.2MiB)
+ Downloaded cpython-3.14.11-linux-x86_64-gnu (download)
+error: The requested Python version `3.14` is incompatible with the project `requires-python` value of `>=3.15`.
+$ uv python list --only-installed
+cpython-3.15.3-linux-x86_64-gnu     /usr/local/bin/python3.15
+cpython-3.15.3-linux-x86_64-gnu     /usr/local/bin/python3 -> python3.15
+cpython-3.15.3-linux-x86_64-gnu     /usr/local/bin/python -> python3
+cpython-3.14.11-linux-x86_64-gnu    /tmp/learner/.local/share/uv/python/cpython-3.14-linux-x86_64-gnu/bin/python3.14
+$ uv run --no-project --python 3.14 python -V
+Python 3.14.11
+$ rm -rf .venv && uv lock && uv sync && uv run python -m rvw_tools.usage 2026-11-01:472345 2026-12-01:481345
+Using CPython 3.14.11
+Resolved 2 packages in 2ms
+Using CPython 3.14.11
+Creating virtual environment at: .venv
+Resolved 2 packages in 1ms
+   Building rvw-tools @ file:///work/rvw-tools
+      Built rvw-tools @ file:///work/rvw-tools
+Prepared 1 package in 2.26s
+Installed 2 packages in 3ms
+ + rvw-tools==0.1.0 (from file:///work/rvw-tools)
+ + tabulate==0.10.0
+      Date          Register (m³)
+----  ----------  ---------------
+From  2026-11-01          472.345
+To    2026-12-01          481.345
+Average use: 300.0 litres a day

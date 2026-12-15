@@ -1,0 +1,17 @@
+$ python3 --version
+Python 3.15.3
+$ python3 tour.py
+reading                                  -> 472345                                 int
+reading // 1000, reading % 1000          -> (472, 345)                             tuple
+2 ** 100                                 -> 1267650600228229401496703205376        int
+0.1 + 0.2                                -> 0.30000000000000004                    float
+'m³'                                     -> 'm³'                                   str
+len('m³'), len('m³'.encode('utf-8'))     -> (2, 3)                                 tuple
+'m³'.encode('utf-8')                     -> b'm\xc2\xb3'                           bytes
+b'RV2310' + b'4567'                      -> b'RV23104567'                          bytes
+True + True                              -> 2                                      int
+None is None                             -> True                                   bool
+['RV23104567', 'RV23104568']             -> ['RV23104567', 'RV23104568']           list
+{'40012345': 'RV23104567'}               -> {'40012345': 'RV23104567'}             dict
+(472345, '2026-12-01')                   -> (472345, '2026-12-01')                 tuple
+{'customer', 'smart', 'customer'}        -> {'customer', 'smart'}                  set

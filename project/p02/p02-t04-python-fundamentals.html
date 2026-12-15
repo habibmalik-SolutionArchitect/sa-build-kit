@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="en-GB" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P02-T04 Python fundamentals — Solution Architecture</title>
+<meta name="description" content="Solution Architecture · P02-T04 Python fundamentals · Phase 02 Software Engineering for Architects · Working tier">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+
+:root{
+  --bg:#0d1016; --bg-2:#11151d; --surface:#151a23; --surface-2:#1b212c; --surface-3:#222a37;
+  --text:#e7eaf0; --text-strong:#ffffff; --muted:#98a2b3; --faint:#6b7587; --border:#262f3d; --border-2:#334055;
+  --link:#7cc8ff; --code-bg:#1e2533; --shadow:0 1px 0 rgba(255,255,255,.03), 0 12px 32px rgba(0,0,0,.35);
+  --gold:hsl(42 92% 64%); --gold-bg:hsl(42 70% 14% / .55); --teal:hsl(172 70% 58%); --teal-bg:hsl(172 60% 12% / .55);
+  --violet:hsl(268 85% 74%); --violet-bg:hsl(268 50% 16% / .55);
+  --sat:82%; --light:68%; --tint-a:.13; --tint-b:.05;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f6f5f2; --bg-2:#efede8; --surface:#ffffff; --surface-2:#f7f6f3; --surface-3:#efede8;
+  --text:#1d222b; --text-strong:#0b0e13; --muted:#566070; --faint:#7d8696; --border:#e3e1db; --border-2:#d3d0c8;
+  --link:#0b63b6; --code-bg:#f0eee9; --shadow:0 1px 2px rgba(0,0,0,.05), 0 8px 24px rgba(0,0,0,.06);
+  --gold:hsl(36 90% 32%); --gold-bg:hsl(42 90% 92%); --teal:hsl(172 70% 26%); --teal-bg:hsl(172 55% 92%);
+  --violet:hsl(268 55% 42%); --violet-bg:hsl(268 70% 95%);
+  --sat:62%; --light:38%; --tint-a:.10; --tint-b:.04;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--stickh,150px)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.72 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--link);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--link) 35%,transparent)}
+a:hover{border-bottom-color:var(--link)}
+strong{color:var(--text-strong);font-weight:650}
+em{color:inherit}
+code{font:0.86em/1.4 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code-bg);
+  padding:.12em .38em;border-radius:5px;border:1px solid var(--border);word-break:break-word}
+
+/* progress + top bar */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,hsl(198 90% 60%),hsl(262 85% 70%),hsl(340 85% 66%),hsl(42 92% 62%))}
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 20px;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--border)}
+.brand{font-weight:700;letter-spacing:-.01em;color:var(--text-strong);white-space:nowrap;font-size:15px}
+.brand span{color:var(--muted);font-weight:500}
+.docnav{display:flex;gap:6px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto}
+.docnav a{border:1px solid var(--border);border-radius:999px;padding:5px 12px;font-size:13.5px;color:var(--muted);white-space:nowrap}
+.docnav a .n{font:600 12px "JetBrains Mono",monospace;margin-right:6px;color:var(--faint)}
+.docnav a.on{color:var(--text-strong);border-color:var(--border-2);background:var(--surface-2)}
+.docnav a.on .n{color:hsl(198 85% 64%)}
+.iconbtn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:10px;height:34px;min-width:34px;
+  padding:0 10px;font:600 13px "Inter",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.iconbtn:hover{border-color:var(--border-2)}
+
+/* sticky contents rows */
+.stick{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border)}
+.stick .topbar{position:static;background:transparent;border-bottom:1px solid var(--border);backdrop-filter:none}
+.row{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:var(--border-2) transparent;padding:8px 20px;align-items:center;cursor:grab;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 20px,#000 calc(100% - 28px),transparent)}
+.row::-webkit-scrollbar{height:6px}.row::-webkit-scrollbar-track{background:transparent}.row::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}.row::-webkit-scrollbar-thumb:hover{background:var(--faint)}.row.dragging{cursor:grabbing;user-select:none}.row.dragging a{pointer-events:none}
+.row a{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid transparent;border-radius:999px;padding:5px 12px;
+  font:500 13.5px/1.2 "Inter",sans-serif;color:var(--muted);white-space:nowrap}
+.row a:hover{color:var(--text);background:var(--surface)}
+.row a .dot{width:8px;height:8px;border-radius:50%;background:hsl(var(--h) var(--sat) var(--light));flex:none}
+.row a .no{font:600 11.5px "JetBrains Mono",monospace;color:hsl(var(--h) var(--sat) var(--light))}
+.row a.active{color:var(--text-strong);background:hsl(var(--h) 60% 50% / .14);border-color:hsl(var(--h) 60% 55% / .45)}
+.row .sep{flex:none;font:700 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);padding:0 6px 0 12px;
+  border-left:1px solid var(--border);margin-left:4px}
+.row .sep:first-child{border-left:0;margin-left:0;padding-left:0}
+#subrow{padding-top:0;padding-bottom:8px;min-height:36px}
+#subrow a{font-size:12.5px;padding:4px 10px;color:var(--faint)}
+#subrow a.active{color:hsl(var(--h) var(--sat) var(--light));background:transparent;border-color:hsl(var(--h) 60% 55% / .35)}
+#subrow .lead{flex:none;font:600 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light));padding-right:4px}
+
+main{min-width:0;padding:0 clamp(16px,4vw,48px) 120px}
+.content{max-width:var(--page-w);margin:0 auto}
+
+/* hero */
+.hero{max-width:var(--page-w);margin:0 auto;padding:52px 0 26px}
+.kicker{font:600 12.5px "JetBrains Mono",monospace;letter-spacing:.06em;color:hsl(198 85% 64%);text-transform:uppercase}
+.hero h1{font:700 clamp(38px,6vw,60px)/1.04 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:14px 0 14px;color:var(--text-strong)}
+.hero h1 .grad{background:linear-gradient(100deg,hsl(198 90% 66%),hsl(262 85% 74%) 55%,hsl(340 85% 70%));-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-theme="light"] .hero h1 .grad{background:linear-gradient(100deg,hsl(205 80% 36%),hsl(262 60% 44%) 55%,hsl(340 70% 42%));-webkit-background-clip:text;background-clip:text}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.pill{font:500 13px "Inter",sans-serif;border:1px solid var(--border);background:var(--surface);color:var(--muted);border-radius:999px;padding:4px 11px}
+.pill b{color:var(--text-strong);font-weight:650}
+
+/* sections */
+section.sec{--h:198;--acc:hsl(var(--h) var(--sat) var(--light));margin-top:56px}
+.sec-head{position:relative;border:1px solid var(--border);border-radius:18px;padding:26px 26px 22px;margin:0 0 30px;overflow:hidden;
+  background:linear-gradient(135deg,hsl(var(--h) 70% 50% / var(--tint-a)),hsl(var(--h) 70% 50% / var(--tint-b)) 55%,transparent),var(--surface);box-shadow:var(--shadow)}
+.sec-head::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--acc)}
+.sec-head .num{font:700 13px "JetBrains Mono",monospace;letter-spacing:.08em;color:var(--acc);text-transform:uppercase}
+.sec-head h2{font:700 clamp(26px,3.4vw,34px)/1.15 "Inter",sans-serif;letter-spacing:-.02em;margin:6px 0 0;color:var(--text-strong)}
+.sec-head .tagline{margin:10px 0 0;color:var(--muted);font-size:17px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+.chip{font:500 12.5px "Inter",sans-serif;padding:4px 10px;border-radius:999px;border:1px solid hsl(var(--h) 60% 50% / .35);
+  background:hsl(var(--h) 60% 50% / .10);color:var(--text)}
+.chip.k{color:var(--acc);font-weight:650}
+.buildson{margin:12px 0 0;font-size:14px;color:var(--muted)}
+.buildson b{color:var(--text);font-weight:600}
+
+/* sub-part divider for Part / Appendix */
+.partdiv{margin:90px 0 10px;padding:0 0 14px;border-bottom:1px solid var(--border)}
+.partdiv .lbl{font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:hsl(var(--h) var(--sat) var(--light))}
+.partdiv h2{font:700 clamp(30px,4.4vw,44px)/1.1 "Fraunces","Inter",serif;letter-spacing:-.02em;margin:8px 0 0;color:var(--text-strong)}
+
+h3{font:700 22px/1.3 "Inter",sans-serif;letter-spacing:-.01em;color:var(--text-strong);margin:46px 0 14px;padding-left:14px;
+  border-left:3px solid var(--acc)}
+h4{font:650 18.5px/1.4 "Inter",sans-serif;color:var(--text-strong);margin:34px 0 8px;display:flex;gap:11px;align-items:baseline}
+h4::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--acc);transform:translateY(-2px)}
+h2,h3,h4{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p{margin:0 0 1.05em}
+ul,ol{padding-left:1.4em;margin:0 0 1.1em}
+li{margin:.35em 0}
+li::marker{color:var(--acc)}
+hr{border:0;height:1px;margin:48px 0;background:linear-gradient(90deg,transparent,var(--border-2),transparent)}
+
+/* tables */
+.tw{overflow-x:auto;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.5}
+th{text-align:left;font:650 12.5px "Inter",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--acc);
+  background:hsl(var(--h) 60% 50% / .09);padding:11px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+.tw.wide{width:min(1180px,calc(100vw - 48px));margin-left:50%;transform:translateX(-50%)}
+.tw.wide th{white-space:normal}
+.tw.wide table{min-width:920px}
+@media (max-width:640px){.tw table{min-width:600px}}
+.tw.wide td:first-child{min-width:190px}
+td .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:hsl(var(--ph) var(--sat) var(--light));transform:translateY(-1px)}
+
+/* callouts */
+blockquote{margin:28px 0;padding:18px 20px;border-radius:14px;border:1px solid var(--border);background:var(--surface-2)}
+blockquote p:last-child{margin-bottom:0}
+blockquote.cert{border-color:color-mix(in srgb,var(--gold) 35%,transparent);background:var(--gold-bg)}
+blockquote.cert .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+blockquote.cert .ctitle::before{content:"◆"}
+blockquote.cert p{font-size:15.5px}
+.special{margin:40px 0;padding:6px 22px 14px;border-radius:16px;border:1px solid var(--border)}
+.special.supp{background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 30%,transparent)}
+.special.supp h3{border-left-color:var(--teal);color:var(--text-strong)}
+.special.supp h4::before{background:var(--teal)}
+.special.rev{background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 30%,transparent)}
+.special.rev h3{border-left-color:var(--violet)}
+.special.rev h4::before{background:var(--violet)}
+.special .tag{display:inline-block;margin-top:22px;font:700 11.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;
+  padding:3px 9px;border-radius:6px}
+.special.supp .tag{color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.special.rev .tag{color:var(--violet);background:color-mix(in srgb,var(--violet) 14%,transparent)}
+.special h3{margin-top:10px}
+p.lead-note{color:var(--muted);font-style:italic;border-left:2px solid var(--border-2);padding-left:14px}
+
+.foot{max-width:var(--page-w);margin:80px auto 0;padding-top:24px;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
+.totop.show{opacity:1;pointer-events:auto}
+
+/* mobile */
+@media (max-width:640px){
+  body{font-size:16.5px}
+  .topbar{padding:8px 12px;gap:8px}
+  .brand{display:none}
+  .docnav{margin-left:0}
+  .docnav a{padding:4px 9px;font-size:12.5px}
+  .iconbtn .bl{display:none}
+  .row{padding:7px 12px}
+  .sec-head{padding:20px 18px 18px;border-radius:14px}
+  .special{padding:4px 14px 10px}
+  .hero{padding-top:30px}
+}
+@media print{
+  :root{--bg:#fff;--surface:#fff;--surface-2:#fafafa;--text:#111;--text-strong:#000;--muted:#444;--border:#ddd;--sat:60%;--light:35%}
+  .stick,#progress,.totop{display:none}
+  main{padding:0}
+  section.sec{break-inside:auto} .sec-head{box-shadow:none}
+}
+
+
+/* additions: code, tiers, topics, index links */
+body{font-feature-settings:"calt" 0}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:18px 0 22px;font-size:14px;line-height:1.55}
+pre code{border:0;padding:0;background:none;font-size:inherit;word-break:normal;white-space:pre}
+.tier{display:inline-block;font:700 11.5px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.04em;padding:2px 8px;border-radius:6px;margin-right:6px;vertical-align:2px;border:1px solid}
+.tier.t-full{color:var(--gold);background:var(--gold-bg);border-color:color-mix(in srgb,var(--gold) 40%,transparent)}
+.tier.t-working{color:var(--teal);background:var(--teal-bg);border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.tier.t-awareness{color:var(--muted);background:var(--surface-2);border-color:var(--border-2)}
+.tier.t-optional{color:var(--violet);background:var(--violet-bg);border-color:color-mix(in srgb,var(--violet) 40%,transparent)}
+p.topic{scroll-margin-top:calc(var(--stickh,150px) + 12px)}
+p.topic .tid{font:600 11.5px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-right:6px}
+.tier.t-skip{color:var(--faint);background:transparent;border-color:var(--border)}
+.tw.wide.n1 td:first-child{min-width:0;width:1%;white-space:nowrap}
+td a.tlink{border-bottom-style:dotted}
+blockquote.exit{border-color:color-mix(in srgb,var(--violet) 35%,transparent);background:var(--violet-bg)}
+blockquote.exit .ctitle{display:flex;align-items:center;gap:9px;font:700 12.5px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--violet);margin-bottom:10px}
+blockquote.exit .ctitle::before{content:"■"}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{pre{white-space:pre-wrap}.tw.wide{width:auto;margin-left:0;transform:none}}
+/* ===== topic page components (extend the 02 design system) ===== */
+.hero .tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px;align-items:center}
+.hero .tags .tl{font:600 11px "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.hero .tags .chip{--h:198}
+.hero .tags a.chip{border-bottom:1px solid hsl(var(--h) 60% 50% / .35)}
+.tmpl-note{border:1px dashed var(--border-2);border-radius:12px;padding:12px 16px;margin:0 0 22px;font-size:14.5px;color:var(--muted);background:var(--surface-2)}
+.tmpl-note b{color:var(--text);font-weight:650}
+.tmpl-note code{font-size:.82em}
+
+/* inline term + definition blocks */
+dfn.term{font-style:normal;font-weight:650;color:var(--text-strong);border-bottom:1px dotted var(--acc);padding-bottom:1px}
+dl.defs{display:grid;grid-template-columns:minmax(150px,max-content) 1fr;gap:0;margin:22px 0 28px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+dl.defs dt,dl.defs dd{margin:0;padding:11px 14px;border-bottom:1px solid var(--border)}
+dl.defs dt{font:650 14.5px "Inter",sans-serif;color:var(--acc);background:hsl(var(--h) 60% 50% / .07)}
+dl.defs dd{font-size:15px}
+dl.defs dt:nth-last-of-type(1),dl.defs dd:last-of-type{border-bottom:0}
+@media (max-width:640px){dl.defs{grid-template-columns:1fr}dl.defs dt{border-bottom:0;padding-bottom:2px}}
+
+/* layered build-up */
+ol.chain{list-style:none;padding:0;margin:22px 0 28px;position:relative}
+ol.chain li{position:relative;margin:0;padding:10px 0 10px 46px}
+ol.chain li::before{content:counter(list-item);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font:700 13px "JetBrains Mono",monospace;color:var(--acc);background:hsl(var(--h) 60% 50% / .12);border:1px solid hsl(var(--h) 60% 50% / .4);z-index:1}
+ol.chain li:not(:last-child)::after{content:"";position:absolute;left:15px;top:40px;bottom:-10px;width:1px;background:hsl(var(--h) 60% 50% / .35)}
+ol.chain .c-name{display:block;font-weight:650;color:var(--text-strong)}
+ol.chain .c-desc{display:block;color:var(--muted);font-size:15.5px}
+
+/* callouts */
+.callout{--ch:198;margin:26px 0;padding:16px 20px 14px;border-radius:14px;border:1px solid hsl(var(--ch) 60% 50% / .35);
+  background:linear-gradient(135deg,hsl(var(--ch) 70% 50% / var(--tint-a)),hsl(var(--ch) 70% 50% / var(--tint-b)));}
+.callout .clabel{display:flex;align-items:center;gap:8px;font:700 12px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;
+  color:hsl(var(--ch) var(--sat) var(--light));margin-bottom:8px}
+.callout p:last-child{margin-bottom:0}
+.callout.frame{--ch:268}.callout.frame .clabel::before{content:"◇"}
+.callout.pro{--ch:172}.callout.pro .clabel::before{content:"▲"}
+.callout.warn{--ch:14}.callout.warn .clabel::before{content:"!";font-size:14px}
+.callout.scen{--ch:205}.callout.scen .clabel::before{content:"▸"}
+.callout .limit{font-size:14.5px;color:var(--muted);border-top:1px solid hsl(var(--ch) 60% 50% / .25);padding-top:8px;margin-top:10px}
+
+
+/* diagrams */
+figure.diagram{margin:26px 0 30px;padding:18px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+figure.diagram svg{display:block;width:100%;height:auto;max-width:1100px;margin:0 auto}
+figure.diagram figcaption{margin-top:12px;font-size:14px;color:var(--muted);text-align:center}
+.svg-box{fill:var(--surface-2);stroke:var(--border-2);stroke-width:1.5}
+.svg-acc{fill:hsl(var(--h) 60% 50% / .14);stroke:hsl(var(--h) var(--sat) var(--light));stroke-width:1.5}
+.svg-alt{fill:hsl(268 60% 50% / .14);stroke:var(--violet);stroke-width:1.5}
+.svg-t{fill:var(--text);font:500 13px "Inter",sans-serif}
+.svg-tm{fill:var(--muted);font:500 12px "Inter",sans-serif}
+.svg-tb{fill:var(--text-strong);font:700 14px "Inter",sans-serif}
+.svg-line{stroke:var(--faint);stroke-width:1.4;fill:none}
+
+/* code blocks */
+.code{margin:20px 0 24px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--code-bg)}
+.code-head{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 14px;border-bottom:1px solid var(--border);background:var(--surface-2);
+  font:600 12px "JetBrains Mono",monospace;color:var(--muted)}
+.code-head .lang{margin-left:auto;text-transform:uppercase;letter-spacing:.08em;color:var(--faint)}
+.code-head .copy{font:600 11.5px "Inter",sans-serif;border:1px solid var(--border-2);background:var(--surface);color:var(--muted);border-radius:7px;padding:3px 9px;cursor:pointer}
+.code-head .copy:hover{color:var(--text)}
+.code pre{margin:0;border:0;border-radius:0;background:transparent}
+.code .cmt{color:var(--faint);font-style:italic}
+.code .cmd{color:hsl(var(--h) var(--sat) var(--light));font-weight:600}
+.code .out{color:var(--muted)}
+.code .hl{background:hsl(42 90% 50% / .16);border-radius:3px}
+
+/* failure cards */
+.fcard{margin:22px 0;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.fcard-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--border);background:var(--surface-2)}
+.fcard-head .fname{font:650 16.5px "Inter",sans-serif;color:var(--text-strong)}
+.badge{margin-left:auto;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid}
+.badge.b-silent{color:hsl(0 75% 66%);border-color:hsl(0 70% 55% / .45);background:hsl(0 70% 50% / .12)}
+.badge.b-gradual{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,transparent);background:var(--gold-bg)}
+.badge.b-intermittent{color:var(--violet);border-color:color-mix(in srgb,var(--violet) 45%,transparent);background:var(--violet-bg)}
+.badge.b-loud{color:var(--teal);border-color:color-mix(in srgb,var(--teal) 45%,transparent);background:var(--teal-bg)}
+:root[data-theme="light"] .badge.b-silent{color:hsl(0 65% 40%)}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr)}
+.fgrid > div{padding:12px 16px;border-bottom:1px solid var(--border);font-size:15px}
+.fgrid > div:nth-child(odd){border-right:1px solid var(--border)}
+.fgrid > div.wide{grid-column:1/-1;border-right:0}
+.fgrid > div:last-child{border-bottom:0}
+.fgrid .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:4px}
+.fgrid p{margin:0 0 .5em}.fgrid p:last-child{margin:0}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.fgrid > div:nth-child(odd){border-right:0}}
+
+/* anti-patterns */
+.ap{margin:20px 0;padding:14px 18px;border-radius:14px;border:1px solid var(--border);border-left:4px solid hsl(14 80% 60%);background:var(--surface)}
+.ap .ap-label{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:hsl(14 80% 62%)}
+:root[data-theme="light"] .ap .ap-label{color:hsl(14 70% 40%)}
+.ap .ap-title{font:650 17px "Inter",sans-serif;color:var(--text-strong);margin:4px 0 8px}
+.ap .ap-row{margin:0 0 6px;font-size:15.5px}
+.ap .ap-row b{font-weight:650;color:var(--text)}
+.ap .ap-fix{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+.ap .ap-fix b{color:var(--teal)}
+
+/* diagnostic procedure */
+ol.diag{list-style:none;padding:0;margin:22px 0;counter-reset:d}
+ol.diag > li{counter-increment:d;position:relative;margin:0 0 14px;padding:14px 16px 12px 62px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ol.diag > li::before{content:counter(d,decimal-leading-zero);position:absolute;left:16px;top:13px;font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+ol.diag .dq{font-weight:650;color:var(--text-strong);margin:0 0 6px}
+ol.diag .dread{font-size:15px;color:var(--muted);margin:6px 0 0}
+ol.diag .dread b{color:var(--text)}
+@media (max-width:640px){ol.diag > li{padding-left:16px;padding-top:40px}}
+
+/* hands-on project */
+.project{margin:26px 0;border-radius:16px;border:1px solid color-mix(in srgb,var(--teal) 32%,transparent);background:var(--teal-bg);padding:6px 22px 16px}
+.project .tag{display:inline-block;margin-top:14px;font:700 11px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;padding:3px 9px;border-radius:999px;
+  color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.project h3{border-left-color:var(--teal);margin-top:12px}
+.project .pmeta{font-size:14.5px;color:var(--muted)}
+.project ol.psteps > li{margin:.7em 0}
+.project .deliv{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--border);font-size:15px}
+.project .deliv b{color:var(--teal)}
+
+/* scenarios */
+.scen-card{margin:22px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.scen-card .sh{padding:12px 16px;border-bottom:1px solid var(--border);background:hsl(var(--h) 60% 50% / .07)}
+.scen-card .sector{font:700 11px "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.scen-card .st{display:block;font:650 16.5px "Inter",sans-serif;color:var(--text-strong);margin-top:2px}
+.scen-card .sb{padding:12px 16px}
+.scen-card .sb p{margin:0 0 .6em;font-size:15.5px}
+.scen-card .sb p b{font-weight:650}
+.scen-card .lesson{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:15.5px}
+
+/* misconceptions */
+.myth{margin:16px 0;display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.myth > div{padding:12px 16px;font-size:15.5px}
+.myth .belief{border-right:1px solid var(--border);color:var(--muted)}
+.myth .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.myth .belief .fl{color:hsl(14 80% 62%)} .myth .reality .fl{color:var(--teal)}
+@media (max-width:640px){.myth{grid-template-columns:1fr}.myth .belief{border-right:0;border-bottom:1px solid var(--border)}}
+
+/* checkpoint questions + interview (script-bound toggles) */
+.cq{margin:16px 0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.cq-head{display:flex;gap:14px;padding:14px 16px 12px}
+.cq-num{flex:none;font:700 13px "JetBrains Mono",monospace;color:var(--acc);padding-top:3px}
+.cq-text p{margin:0 0 .5em}.cq-text p:last-child{margin:0}
+.cq-foot{padding:0 16px 14px 16px}
+.toggle-btn{font:600 13px "Inter",sans-serif;border:1px solid hsl(var(--h) 60% 50% / .45);background:hsl(var(--h) 60% 50% / .1);color:var(--text);
+  border-radius:9px;padding:6px 12px;cursor:pointer}
+.toggle-btn:hover{background:hsl(var(--h) 60% 50% / .18)}
+.toggle-btn:focus-visible,.code-head .copy:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.cq-answer{border-top:1px solid var(--border);padding:12px 16px 14px;background:var(--surface-2);font-size:15.5px}
+.cq-answer[hidden]{display:none}
+.cq-answer .al{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin:0 0 4px}
+.cq-answer .rubric{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border-2)}
+.cq-answer .rubric .al{color:var(--gold)}
+.cq-answer ul{margin-bottom:0}
+
+/* connections + build footer */
+.conn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.conn > div{border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface)}
+.conn .fl{display:block;font:700 11px "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:6px}
+.conn ul{margin:0;padding-left:1.1em;font-size:15.5px}
+@media (max-width:640px){.conn{grid-template-columns:1fr}}
+.build{margin:20px 0 0;border:1px solid var(--border);border-radius:14px;padding:12px 16px;background:var(--surface-2);font-size:14px;color:var(--muted)}
+.build dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;margin:0}
+.build dt{font:600 12px "JetBrains Mono",monospace;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;padding-top:2px}
+.build dd{margin:0}
+
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+@media print{
+  .cq-answer[hidden]{display:block!important}
+  .toggle-btn,.code-head .copy,.tmpl-note{display:none}
+  .fcard,.cq,.scen-card,.ap,.project,figure.diagram{break-inside:avoid;box-shadow:none}
+  pre{white-space:pre-wrap}
+}
+/* page width: use the screen on laptops and desktops */
+:root{--page-w:1760px}
+td code{white-space:nowrap;word-break:normal}
+@media (min-width:1500px){body{font-size:18px}}
+.mk{display:inline-flex;align-items:center;justify-content:center;min-width:1.35em;height:1.35em;margin:0 2px;padding:0 3px;border-radius:999px;background:hsl(var(--h,198) 70% 45%);color:#fff;font:600 .72em/1 system-ui,sans-serif;vertical-align:.12em}
+kbd{font:600 .85em ui-monospace,monospace;padding:1px 6px;border:1px solid var(--border-2);border-bottom-width:2px;border-radius:5px;background:var(--surface)}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div class="stick">
+<header class="topbar">
+  <div class="brand">Solution Architecture <span>· P02-T04</span></div>
+  <nav class="docnav" aria-label="Topic navigation"><a href="sa_curriculum.html#phase-p02-software-engineering-for-architects"><span class="n">P02</span><span class="t">Phase overview</span></a><a class="on" href="sa_curriculum.html#p02-t04"><span class="n">SA</span><span class="t">Syllabus entry</span></a><a href="p02-t04-python-fundamentals-questions.html"><span class="n">QB</span><span class="t">Question bank</span></a><a href="p02-t05-data-formats.html"><span class="n">→</span><span class="t">P02-T05 Data formats</span></a></nav>
+  <button class="iconbtn" id="themebtn" aria-label="Toggle colour theme">☀ Light</button>
+</header>
+<nav class="row" id="secrow" aria-label="Sections"><a href="#concept" data-id="concept" style="--h:262"><span class="no">01</span>The concept</a><a href="#why" data-id="why" style="--h:262"><span class="no">02</span>Why it matters</a><a href="#experts" data-id="experts" style="--h:262"><span class="no">03</span>How experts think</a><a href="#examples" data-id="examples" style="--h:262"><span class="no">04</span>Worked examples</a><a href="#decision" data-id="decision" style="--h:262"><span class="no">05</span>Making the decision</a><a href="#fails" data-id="fails" style="--h:262"><span class="no">06</span>How it fails</a><a href="#antipatterns" data-id="antipatterns" style="--h:262"><span class="no">07</span>Anti-patterns</a><a href="#assess" data-id="assess" style="--h:262"><span class="no">08</span>Assess and investigate</a><a href="#security-cost" data-id="security-cost" style="--h:262"><span class="no">09</span>Security, cost, compliance</a><a href="#project" data-id="project" style="--h:262"><span class="no">10</span>Hands-on project</a><a href="#scenarios" data-id="scenarios" style="--h:262"><span class="no">11</span>Real-world scenarios</a><a href="#misconceptions" data-id="misconceptions" style="--h:262"><span class="no">12</span>Misconceptions</a></nav>
+<nav class="row" id="subrow" aria-label="Sub-sections"></nav>
+</div>
+<script type="application/json" id="subdata">{"concept": {"h": 262, "label": "Section 01", "items": [["The lab", "c-lab"], ["Types", "c-types"], ["Decimal", "c-decimal"], ["Code and modules", "c-code"], ["Exceptions and files", "c-errors"], ["Classes and hints", "c-classes"], ["Readable code", "c-style"], ["Command line", "c-cli"], ["venv and pip", "c-venv"], ["uv", "c-uv"], ["Key terms", "key-terms"], ["The layers", "build-up"], ["Compared", "compare"]]}, "why": {"h": 262, "label": "Section 02", "items": []}, "experts": {"h": 262, "label": "Section 03", "items": [["Expert frame", "expert-frame"]]}, "examples": {"h": 262, "label": "Section 04", "items": [["A charge", "ex-bill"], ["A supplier's script", "ex-review"], ["Handover", "ex-handover"]]}, "decision": {"h": 262, "label": "Section 05", "items": []}, "fails": {"h": 262, "label": "Section 06", "items": [["Pennies out", "f-float"], ["Wrong Python", "f-venv"], ["Clock change", "f-naive"], ["Shared default", "f-default"]]}, "antipatterns": {"h": 262, "label": "Section 07", "items": []}, "assess": {"h": 262, "label": "Section 08", "items": []}, "security-cost": {"h": 262, "label": "Section 09", "items": []}, "project": {"h": 262, "label": "Section 10", "items": []}, "scenarios": {"h": 262, "label": "Section 11", "items": []}, "misconceptions": {"h": 262, "label": "Section 12", "items": []}}</script>
+<main>
+<div class="hero">
+  <div class="kicker">P02-T04 · Phase 02 — Software Engineering for Architects</div>
+  <h1><span class="grad">Python fundamentals</span></h1>
+  <div class="meta"><span class="pill"><span class="tier t-working">Working</span></span><span class="pill">Study time <b>≈ 3 h 15 min</b></span><span class="pill">File <b>p02-t04-python-fundamentals.html</b></span></div>
+  <div class="tags"><span class="tl">Prerequisites</span><a class="chip" href="p02-t01-programs-languages-and-runtimes.html">P02-T01</a><a class="chip" href="p01-t02-data-representation-and-units.html">P01-T02</a><a class="chip" href="p01-t03-operating-systems-processes-and-services.html">P01-T03</a></div>
+  <div class="tags"><span class="tl">Key concepts</span><span class="chip">Built-in types</span><span class="chip">Decimal for money and readings</span><span class="chip">Functions, modules and packages</span><span class="chip">Exceptions and context managers</span><span class="chip">Dataclasses and type hints</span><span class="chip">Arguments, logging and exit codes</span><span class="chip">Virtual environments and pip</span><span class="chip">uv</span></div>
+</div>
+<div class="content">
+<!-- 01 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 01</div><h2 id="concept">The concept from first principles</h2><p class="tagline">Writing, structuring and running a small Python program, and installing what it needs</p></div>
+<h3 id="c-lab">The lab used on this page</h3>
+<p>Every capture comes from the official <code>python:3.15-slim</code> container image (Python 3.15.3 on Debian 13.8, with pip 26.3 included), run as an ordinary user rather than root. Python 3.15 is the current release; P02-T01 explained how CPython compiles source to bytecode and runs it, so this page starts from writing the code. To follow along, start the same image with your working folder mounted:</p>
+<div class="code"><div class="code-head"><span>Start the lab</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ docker run --rm -it --user &quot;$(id -u):$(id -g)&quot; -e HOME=/tmp/me \</span>
+<span class="out">    -e UV_LINK_MODE=copy -v &quot;$PWD:/work&quot; -w /work python:3.15-slim bash</span></code></pre></div>
+<p><code>--user</code> runs the container as you rather than as root, <code>HOME</code> gives it a writable home folder, <code>-v</code> mounts the current folder at <code>/work</code>, and <code>UV_LINK_MODE=copy</code> stops a uv warning that appears when its cache and the project sit on different file systems, as they do here. The example is the next piece of <code>rvw-tools</code>, the meter-reading tools for Ribble Vale Water (RVW, the fictional north-west water company this curriculum designs for): a small command, <code>rvw_tools.usage</code>, that takes two readings of one meter and reports the average daily use. It uses one outside library, so it also shows how dependencies are installed and pinned. The build machine reaches the internet through a proxy; that setting is a build-environment detail, not a learner step.</p>
+
+<h3 id="c-types">Values and types</h3>
+<p>Every value in Python has a <dfn class="term">type</dfn>, which decides what you can do with it. Python is <em>dynamically typed</em>: a variable is a name attached to a value, and the type belongs to the value, not the name. The capture runs a short script, <code>tour.py</code>, that evaluates expressions and prints each result with its type.</p>
+<div class="code"><div class="code-head"><span>Built-in types · real capture, python:3.15-slim, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ python3 --version</span>
+<span class="out">Python 3.15.3</span>
+<span class="cmd">$ python3 tour.py</span>
+<span class="out">reading                                  -&gt; 472345                                 int</span>
+<span class="out">reading // 1000, reading % 1000          -&gt; (472, 345)                             tuple</span>
+<span class="out hl">2 ** 100                                 -&gt; 1267650600228229401496703205376        int<span class="mk">1</span></span>
+<span class="out hl">0.1 + 0.2                                -&gt; 0.30000000000000004                    float<span class="mk">2</span></span>
+<span class="out">&#x27;m³&#x27;                                     -&gt; &#x27;m³&#x27;                                   str</span>
+<span class="out hl">len(&#x27;m³&#x27;), len(&#x27;m³&#x27;.encode(&#x27;utf-8&#x27;))     -&gt; (2, 3)                                 tuple<span class="mk">3</span></span>
+<span class="out">&#x27;m³&#x27;.encode(&#x27;utf-8&#x27;)                     -&gt; b&#x27;m\xc2\xb3&#x27;                           bytes</span>
+<span class="out hl">b&#x27;RV2310&#x27; + b&#x27;4567&#x27;                      -&gt; b&#x27;RV23104567&#x27;                          bytes<span class="mk">4</span></span>
+<span class="out hl">True + True                              -&gt; 2                                      int<span class="mk">5</span></span>
+<span class="out">None is None                             -&gt; True                                   bool</span>
+<span class="out">[&#x27;RV23104567&#x27;, &#x27;RV23104568&#x27;]             -&gt; [&#x27;RV23104567&#x27;, &#x27;RV23104568&#x27;]           list</span>
+<span class="out hl">{&#x27;40012345&#x27;: &#x27;RV23104567&#x27;}               -&gt; {&#x27;40012345&#x27;: &#x27;RV23104567&#x27;}             dict<span class="mk">6</span></span>
+<span class="out hl">(472345, &#x27;2026-12-01&#x27;)                   -&gt; (472345, &#x27;2026-12-01&#x27;)                 tuple<span class="mk">7</span></span>
+<span class="out hl">{&#x27;customer&#x27;, &#x27;smart&#x27;, &#x27;customer&#x27;}        -&gt; {&#x27;customer&#x27;, &#x27;smart&#x27;}                  set<span class="mk">8</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>int</code></td><td>Whole numbers of any size: no overflow, unlike many languages. Meter registers are held as integer litres</td></tr><tr><td><span class="mk">2</span></td><td><code>float</code></td><td>A binary floating-point number. 0.1 + 0.2 is not exactly 0.3; the next section explains why</td></tr><tr><td><span class="mk">3</span></td><td><code>str</code> against <code>bytes</code></td><td>A <code>str</code> is text, a sequence of characters: <code>m³</code> is 2. Encoded as UTF-8 it is 3 bytes, because ³ takes two (P01-T02)</td></tr><tr><td><span class="mk">4</span></td><td><code>bytes</code></td><td>Raw bytes, written <code>b'…'</code>. Files and networks carry bytes; programs work in text. Convert at the edge with <code>.encode()</code> and <code>.decode()</code>, naming the encoding</td></tr><tr><td><span class="mk">5</span></td><td><code>bool</code></td><td><code>True</code> and <code>False</code> are a kind of integer (1 and 0), so <code>True + True</code> is 2. <code>None</code> means "no value" and is tested with <code>is None</code></td></tr><tr><td><span class="mk">6</span></td><td><code>list</code> and <code>dict</code></td><td>A list is an ordered, changeable sequence. A dict maps keys to values and keeps the order items were added: here, account number to meter serial</td></tr><tr><td><span class="mk">7</span></td><td><code>tuple</code></td><td>An ordered sequence that cannot be changed after it is made: a good fit for a fixed pair such as a reading and its date</td></tr><tr><td><span class="mk">8</span></td><td><code>set</code></td><td>Unordered, with no duplicates: the repeated <code>customer</code> appears once. Used for membership tests and removing repeats</td></tr></tbody></table></div>
+<p>Types split into <em>mutable</em> ones, which can be changed in place (list, dict, set), and <em>immutable</em> ones, which cannot (int, float, str, bytes, tuple). The difference matters when two names refer to the same value, and it causes one of the failures in <a href="#f-default">Section 06</a>.</p>
+<p>A few operations cover most everyday code. Strings are built with <em>f-strings</em>, such as <code>f"line {line}: {problem}"</code>, which put values straight into text, and cleaned with methods such as <code>.strip()</code>, <code>.split(",")</code> and <code>.startswith("RV")</code>. Sequences are indexed from zero and <em>sliced</em> with <code>[start:end]</code>, so <code>serial[2:4]</code> is the year digits of <code>RV23104567</code>. <code>in</code> tests membership in any collection: <code>"smart" in sources</code>. A dict's <code>.get(key, default)</code> returns a default instead of failing when the key is missing. <code>len()</code>, <code>sorted()</code>, <code>sum()</code>, <code>min()</code> and <code>max()</code> work on any sequence. Comparisons use <code>==</code> for equal values and <code>is</code> only for identity, which in practice means only for <code>None</code>.</p>
+
+<h3 id="c-decimal">Decimal for money and meter readings</h3>
+<p>A <code>float</code> stores a number as a binary fraction: a whole number multiplied by a power of two. Many decimal fractions, including 0.1, have no exact binary form, just as 1/3 has no exact decimal form, so Python stores the nearest binary value it can, accurate to about 15 or 16 significant digits. The error is tiny, but it shows up when values are added, compared or printed, and in money it shows up as a penny that does not reconcile.</p>
+<div class="code"><div class="code-head"><span>Float against Decimal · real capture, python:3.15-slim, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ python3 money.py</span>
+<span class="out">float  0.1 + 0.2       = 0.30000000000000004</span>
+<span class="out hl">float  3 * 1.10        = 3.3000000000000003<span class="mk">1</span></span>
+<span class="out">float  sum of ten 0.1  = 1.0</span>
+<span class="out hl">float  exact value of 0.1 is 0.1000000000000000055511151231257827021181583404541015625<span class="mk">2</span></span>
+<span class="out"></span>
+<span class="out">Decimal 0.1 + 0.2      = 0.3</span>
+<span class="out hl">Decimal 3 * 1.10       = 3.30<span class="mk">3</span></span>
+<span class="out hl">Reading in m³          = 472.345<span class="mk">4</span></span>
+<span class="out">Charge                 = 64.3135500</span>
+<span class="out hl">Charge, rounded to 1p  = 64.31<span class="mk">5</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>3 * 1.10</code> as float</td><td>Three items at £1.10 come to 3.3000000000000003: wrong in the 16th digit, and enough to fail an equality test</td></tr><tr><td><span class="mk">2</span></td><td>The stored value of 0.1</td><td>What a float actually holds when you write 0.1</td></tr><tr><td><span class="mk">3</span></td><td><code>Decimal</code></td><td>The <code>decimal</code> module does arithmetic in base 10, exactly, and keeps the number of decimal places: £3.30</td></tr><tr><td><span class="mk">4</span></td><td>Litres to m³</td><td>Readings are stored as whole litres, as RVW's data model requires, and converted to m³ only for display: exactly 472.345</td></tr><tr><td><span class="mk">5</span></td><td>Rounding stated</td><td><code>quantize</code> rounds to a stated number of places with a stated rule, here half up, so a charge is rounded the way the tariff says</td></tr></tbody></table></div>
+<p>The practical rule: hold money and meter readings as integers in the smallest unit (pence, litres) or as <code>Decimal</code>, never as <code>float</code>. Create a Decimal from a string or an integer, <code>Decimal("1.10")</code>, not from a float, which would copy the float's error. Round once, at a stated point, with a stated rule. Floats remain right for measurements where tiny errors do not matter, such as a pump's flow rate in a model.</p>
+<p>Dates and times need the same care. The <code>datetime</code> module has a <code>date</code> type for calendar days, as <code>usage.py</code> uses, and a <code>datetime</code> type for moments. A <code>datetime</code> can be <em>naive</em>, with no time zone, or <em>aware</em>, carrying one. RVW's data model stores every reading time in UTC (Coordinated Universal Time) and writes it with a <code>Z</code>, as in <code>2026-12-01T08:05:00Z</code>; <code>datetime.fromisoformat()</code> reads that into an aware value, and comparisons between aware values are then correct across the change to and from British Summer Time. Mixing naive and aware values raises an error, which is a useful warning rather than a nuisance.</p>
+
+<h3 id="c-code">Control flow, functions and modules</h3>
+<p>Python marks blocks of code by indentation, not braces: the lines indented under an <code>if</code>, <code>for</code> or <code>def</code> belong to it. <code>if</code>, <code>elif</code> and <code>else</code> choose between paths; <code>for</code> loops over any sequence; <code>while</code> loops until a condition fails. A <dfn class="term">function</dfn>, defined with <code>def</code>, takes arguments and returns a value; arguments can have defaults and can be passed by name. The whole of <code>usage.py</code> is below; the rest of this section explains its parts.</p>
+<div class="code"><div class="code-head"><span>rvw-tools/rvw_tools/usage.py</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="out">&quot;&quot;&quot;Average daily use between two readings of one meter.</span>
+<span class="out"></span>
+<span class="out">Usage: python -m rvw_tools.usage DATE:LITRES DATE:LITRES [--verbose]</span>
+<span class="out">&quot;&quot;&quot;</span>
+<span class="out hl">import argparse<span class="mk">1</span></span>
+<span class="out">import logging</span>
+<span class="out">import sys</span>
+<span class="out">from dataclasses import dataclass</span>
+<span class="out">from datetime import date</span>
+<span class="out">from decimal import Decimal</span>
+<span class="out"></span>
+<span class="out">from tabulate import tabulate</span>
+<span class="out"></span>
+<span class="out">log = logging.getLogger(&quot;rvw_tools.usage&quot;)</span>
+<span class="out">UNUSUAL_LITRES_A_DAY = 2000          # data model rule 2: flag, do not reject</span>
+<span class="out"></span>
+<span class="out"></span>
+<span class="out hl">class ReadingError(ValueError):<span class="mk">2</span></span>
+<span class="out">    &quot;&quot;&quot;A reading, or a pair of readings, that cannot be used.&quot;&quot;&quot;</span>
+<span class="out"></span>
+<span class="out"></span>
+<span class="out hl">@dataclass(frozen=True)<span class="mk">3</span></span>
+<span class="out">class Reading:</span>
+<span class="out">    read_on: date</span>
+<span class="out">    register_litres: int</span>
+<span class="out"></span>
+<span class="out hl">    @classmethod<span class="mk">4</span></span>
+<span class="out">    def parse(cls, text: str) -&gt; &quot;Reading&quot;:</span>
+<span class="out">        &quot;&quot;&quot;Turn &#x27;2026-11-01:472345&#x27; into a Reading, or raise ReadingError.&quot;&quot;&quot;</span>
+<span class="out">        try:</span>
+<span class="out">            day, litres = text.split(&quot;:&quot;)</span>
+<span class="out">            return cls(date.fromisoformat(day), int(litres))</span>
+<span class="out">        except ValueError as exc:</span>
+<span class="out hl">            raise ReadingError(f&quot;not DATE:LITRES: {text!r}&quot;) from exc<span class="mk">5</span></span>
+<span class="out"></span>
+<span class="out"></span>
+<span class="out hl">def average_daily_litres(earlier: Reading, later: Reading) -&gt; Decimal:<span class="mk">6</span></span>
+<span class="out">    days = (later.read_on - earlier.read_on).days</span>
+<span class="out">    if days &lt;= 0:</span>
+<span class="out">        raise ReadingError(f&quot;readings must be on different days, in order (got {days} days)&quot;)</span>
+<span class="out">    used = later.register_litres - earlier.register_litres</span>
+<span class="out">    if used &lt; 0:</span>
+<span class="out">        raise ReadingError(f&quot;later reading is lower by {-used} litres&quot;)</span>
+<span class="out">    return (Decimal(used) / days).quantize(Decimal(&quot;0.1&quot;))</span>
+<span class="out"></span>
+<span class="out"></span>
+<span class="out">def main(argv: list[str] | None = None) -&gt; int:</span>
+<span class="out hl">    parser = argparse.ArgumentParser(prog=&quot;rvw_tools.usage&quot;, description=__doc__.splitlines()[0])<span class="mk">7</span></span>
+<span class="out">    parser.add_argument(&quot;earlier&quot;, help=&quot;first reading as DATE:LITRES&quot;)</span>
+<span class="out">    parser.add_argument(&quot;later&quot;, help=&quot;second reading as DATE:LITRES&quot;)</span>
+<span class="out">    parser.add_argument(&quot;--verbose&quot;, action=&quot;store_true&quot;, help=&quot;log each step&quot;)</span>
+<span class="out">    args = parser.parse_args(argv)</span>
+<span class="out hl">    logging.basicConfig(level=logging.DEBUG if args.verbose else logging.WARNING,<span class="mk">8</span></span>
+<span class="out">                        format=&quot;%(levelname)s %(name)s: %(message)s&quot;)</span>
+<span class="out">    try:</span>
+<span class="out">        earlier, later = Reading.parse(args.earlier), Reading.parse(args.later)</span>
+<span class="out">        log.debug(&quot;parsed %s and %s&quot;, earlier, later)</span>
+<span class="out">        a_day = average_daily_litres(earlier, later)</span>
+<span class="out hl">    except ReadingError as exc:<span class="mk">9</span></span>
+<span class="out">        log.error(&quot;%s&quot;, exc)</span>
+<span class="out">        return 1</span>
+<span class="out">    if a_day &gt; UNUSUAL_LITRES_A_DAY:</span>
+<span class="out">        log.warning(&quot;%s litres a day is unusual; flag for review&quot;, a_day)</span>
+<span class="out">    rows = [[&quot;From&quot;, earlier.read_on, Decimal(earlier.register_litres) / 1000],</span>
+<span class="out">            [&quot;To&quot;, later.read_on, Decimal(later.register_litres) / 1000]]</span>
+<span class="out">    print(tabulate(rows, headers=[&quot;&quot;, &quot;Date&quot;, &quot;Register (m³)&quot;]))</span>
+<span class="out">    print(f&quot;Average use: {a_day} litres a day&quot;)</span>
+<span class="out">    return 0</span>
+<span class="out"></span>
+<span class="out"></span>
+<span class="out hl">if __name__ == &quot;__main__&quot;:<span class="mk">10</span></span>
+<span class="out">    sys.exit(main())</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td>Imports</td><td>Standard-library modules first, then <code>tabulate</code>, the one outside library, which formats tables</td></tr><tr><td><span class="mk">2</span></td><td>A custom exception</td><td>A subclass of <code>ValueError</code> for "this reading cannot be used", so callers can catch exactly that</td></tr><tr><td><span class="mk">3</span></td><td>A dataclass</td><td>A class whose fields are listed with types; Python writes the constructor, comparison and printed form. <code>frozen=True</code> makes each reading unchangeable</td></tr><tr><td><span class="mk">4</span></td><td>A class method</td><td>An alternative constructor: <code>Reading.parse("2026-11-01:472345")</code> builds a Reading from text</td></tr><tr><td><span class="mk">5</span></td><td><code>raise … from</code></td><td>Turns a low-level error (a bad date or number) into the program's own error, keeping the original as the cause</td></tr><tr><td><span class="mk">6</span></td><td>Type hints</td><td>Arguments and return value are annotated: two Readings in, a Decimal out. The result is rounded to a tenth of a litre</td></tr><tr><td><span class="mk">7</span></td><td><code>argparse</code></td><td>Declares the command's arguments; it writes the help text and rejects wrong usage</td></tr><tr><td><span class="mk">8</span></td><td><code>logging</code></td><td>Messages go to the standard error stream with a level; <code>--verbose</code> lowers the threshold to show DEBUG messages</td></tr><tr><td><span class="mk">9</span></td><td>Errors to exit codes</td><td>A known error is logged and turned into exit code 1; anything unexpected still raises and shows a traceback, the list of calls that led to the error</td></tr><tr><td><span class="mk">10</span></td><td>The entry point</td><td>This block runs only when the file is run as a program, not when it is imported, and passes <code>main()</code>'s return value to <code>sys.exit</code></td></tr></tbody></table></div>
+<p>A file of Python code is a <dfn class="term">module</dfn>; a folder of modules with an <code>__init__.py</code> file is a <dfn class="term">package</dfn>. <code>import</code> loads a module once and gives access to its names. Running <code>python -m rvw_tools.usage</code> runs a module inside a package by its import name, which is the reliable way to run code in a package. Inside the file, Python sets the special variable <code>__name__</code> to <code>"__main__"</code> when the file is the program being run and to the module's name when it is imported; that is why the last two lines run <code>main()</code> only in the first case. Keeping the work inside functions, with <code>main()</code> taking its arguments as a list, also lets P02-T07's tests call <code>main(["…", "…"])</code> directly.</p>
+<p>Two loop forms are worth recognising because they appear everywhere. <code>for line, row in enumerate(reader, start=2):</code> gives each item with its position, which is how a validator reports line numbers. A <em>comprehension</em> builds a new collection from an old one in one line: <code>bad = [r for r in rows if r["source"] == "estimated"]</code> keeps the estimated readings, and <code>{r["meter_serial"]: r for r in rows}</code> builds a dict keyed by serial. They are clearer than the equivalent loop while they stay short; once a comprehension needs a comment to be understood, a plain loop is better. Functions should do one thing, take their inputs as arguments and return a result rather than changing global variables, which is what makes them possible to test and reuse.</p>
+
+<h3 id="c-errors">Exceptions, files and context managers</h3>
+<p>Errors in Python are <dfn class="term">exceptions</dfn>: objects raised with <code>raise</code> that travel up through the calling functions until a <code>try</code>/<code>except</code> block handles them, or the program stops with a <dfn class="term">traceback</dfn>, the list of calls that led to the error. Two habits matter. Catch only the exceptions you can do something useful with, by naming their class; a bare <code>except:</code> or <code>except Exception:</code> also catches programming mistakes and hides them. And define your own exception classes for your program's own failures, as <code>ReadingError</code> does, so that a caller can tell "this reading is wrong" from "the code is wrong".</p>
+<p>A <code>try</code> statement has up to four parts: <code>try</code> holds the code that might fail; each <code>except SomeError</code> handles one kind of failure; <code>else</code> runs only if nothing failed; and <code>finally</code> runs in every case, which is where clean-up used to go before context managers. Exceptions form a family tree: <code>FileNotFoundError</code> and <code>PermissionError</code> are both kinds of <code>OSError</code>, and <code>ReadingError</code> is a kind of <code>ValueError</code>, so catching the parent catches all its children. Catch as low in the tree as you can and still handle every case you mean to.</p>
+<p>Files, network connections and locks must be released when finished, even when an exception interrupts the work. A <dfn class="term">context manager</dfn>, used with <code>with</code>, does that: <code>with open("readings.csv", encoding="utf-8", newline="") as f:</code> closes the file when the block ends, however it ends. Always name the encoding when opening text files; without it, Python uses the operating system's default, which differs between Linux, macOS and Windows (P01-T02). <code>newline=""</code> is what the <code>csv</code> module expects, so it can handle line endings itself.</p>
+
+<h3 id="c-classes">Classes, dataclasses and type hints</h3>
+<p>A <dfn class="term">class</dfn> defines a new type: its data (attributes) and the functions that belong to it (methods). For an architect reading code, classes matter mostly as the shapes of the data: a <code>Reading</code>, an <code>Account</code>, a <code>Meter</code>. Most such classes are plain records, and a <dfn class="term">dataclass</dfn> writes them with no boilerplate: list the fields with their types, and Python provides the constructor, equality and a readable printed form, as the <code>--verbose</code> output in the next capture shows. Inheritance, where one class extends another, appears here only in <code>ReadingError(ValueError)</code>.</p>
+<p>When should code be a class at all? A good rule for scripts and small tools is to start with functions and plain data, and to introduce a class when several values always travel together (a record, so a dataclass) or when some data and the operations on it must stay consistent, such as a connection that must be opened before use and closed after. A class used only to hold a group of unrelated functions adds nothing that a module does not already provide. Reading a supplier's code, deep chains of classes inheriting from classes are a sign of design borrowed from larger systems, and worth asking about.</p>
+<p><dfn class="term">Type hints</dfn> such as <code>register_litres: int</code> or <code>-&gt; Decimal</code> say what a value should be. Python does not check them when the program runs: <code>Reading(date.today(), "lots")</code> would be accepted. They are read by editors, which use them to warn and complete code, and by <em>type checkers</em> such as mypy, which read the whole program without running it and report mismatches. Validating data that comes from outside, such as a CSV (comma-separated values) file or a request to an API (P01-T12), is still the program's job (P02-T09 uses a library for it).</p>
+
+<h3 id="c-style">Readable Python</h3>
+<p>Python code is read far more often than it is written, and the community agrees on how it should look. PEP 8, one of the Python Enhancement Proposals (PEPs, the documents that record Python's design decisions and conventions), sets the style: four spaces per indent, <code>snake_case</code> for functions and variables, <code>CamelCase</code> for classes, <code>UPPER_CASE</code> for constants such as <code>UNUSUAL_LITRES_A_DAY</code>, and lines of a readable length. Nobody needs to enforce this by hand. A <em>formatter</em> rewrites code into one consistent layout automatically, and a <em>linter</em> reports likely mistakes, such as an unused import, a bare <code>except:</code> or a mutable default argument. Ruff, also from Astral, does both and is common in new projects; P02-T07 adds it to the checks a pull request must pass.</p>
+<p>Beyond layout, readable Python has a recognisable shape: a docstring (the string at the top of a module, class or function) saying what it is for; names that say what a value is, such as <code>register_litres</code> rather than <code>r</code> or <code>x</code>; constants named instead of repeated as bare numbers; and small functions with one job each. An architect reviewing code can use these as quick signals. A file that follows them is usually easier to change safely; a file that ignores them usually has deeper problems as well.</p>
+
+<h3 id="c-cli">Command-line programs: arguments, logging and exit codes</h3>
+<p>Programs that run in pipelines and schedules are judged by three things: what arguments they accept, what they write to their output and error streams, and the exit code they return. P01-T03 explained exit codes: 0 means success and anything else failure, and a scheduler or pipeline acts on that number, not on the text. <code>argparse</code> handles the first and uses exit code 2 for wrong usage; <code>logging</code> handles the second, with levels (DEBUG, INFO, WARNING, ERROR) that can be raised or lowered without changing code; and <code>main()</code> returns the third.</p>
+<p>The two output streams have different jobs. <em>Standard output</em> carries the program's result, the thing another program might read or a person might save; <em>standard error</em> carries messages about the run. <code>print</code> writes to standard output and <code>logging</code> writes to standard error by default, so <code>python -m rvw_tools.usage … &gt; result.txt</code> saves the table while warnings still appear on screen. Configure logging once, in <code>main()</code>, and give every module its own named logger, as <code>usage.py</code> does with <code>logging.getLogger("rvw_tools.usage")</code>; then one setting controls the whole program. P07-T09 later sends the same log records to a central service.</p>
+<div class="code"><div class="code-head"><span>Exit codes and log levels · real capture, python:3.15-slim, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ . .venv/bin/activate &amp;&amp; python -m rvw_tools.usage 2026-11-01:472345 2026-12-01:470000; echo &quot;exit $?&quot;</span>
+<span class="out hl">ERROR rvw_tools.usage: later reading is lower by 2345 litres<span class="mk">1</span></span>
+<span class="out">exit 1</span>
+<span class="cmd">$ . .venv/bin/activate &amp;&amp; python -m rvw_tools.usage 2026-11-01:472345 2026-11-01:472400 --verbose; echo &quot;exit $?&quot;</span>
+<span class="out hl">DEBUG rvw_tools.usage: parsed Reading(read_on=datetime.date(2026, 11, 1), register_litres=472345) and Reading(read_on=datetime.date(2026, 11, 1), register_litres=472400)<span class="mk">2</span></span>
+<span class="out hl">ERROR rvw_tools.usage: readings must be on different days, in order (got 0 days)<span class="mk">3</span></span>
+<span class="out">exit 1</span>
+<span class="cmd">$ . .venv/bin/activate &amp;&amp; python -m rvw_tools.usage 2026-11-01:472345 2026-12-01:560000; echo &quot;exit $?&quot;</span>
+<span class="out hl">WARNING rvw_tools.usage: 2921.8 litres a day is unusual; flag for review<span class="mk">4</span></span>
+<span class="out">      Date          Register (m³)</span>
+<span class="out">----  ----------  ---------------</span>
+<span class="out">From  2026-11-01          472.345</span>
+<span class="out">To    2026-12-01          560</span>
+<span class="out">Average use: 2921.8 litres a day</span>
+<span class="out">exit 0</span>
+<span class="cmd">$ . .venv/bin/activate &amp;&amp; python -m rvw_tools.usage 2026-11-01:472345; echo &quot;exit $?&quot;</span>
+<span class="out">usage: rvw_tools.usage [-h] [--verbose] earlier later</span>
+<span class="out hl">rvw_tools.usage: error: the following arguments are required: later<span class="mk">5</span></span>
+<span class="out hl">exit 2<span class="mk">6</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td>A lower reading</td><td>Rejected with exit code 1, the error at ERROR level. The data model rejects a reading lower than the meter's last</td></tr><tr><td><span class="mk">2</span></td><td><code>--verbose</code></td><td>DEBUG messages appear, including the dataclass's printed form. Without the flag they are not shown</td></tr><tr><td><span class="mk">3</span></td><td>Same-day readings</td><td>Would divide by zero days; the function refuses them first. P02-T02's reviewer asked for exactly this case</td></tr><tr><td><span class="mk">4</span></td><td>Unusual use</td><td>Above 2,000 litres a day the data model says flag, not reject: a WARNING, and exit code 0</td></tr><tr><td><span class="mk">5</span></td><td>Wrong usage</td><td><code>argparse</code> prints the usage line and the problem</td></tr><tr><td><span class="mk">6</span></td><td>Exit code 2</td><td>The usual code for "called wrongly", distinct from 1, "called correctly, but the data is bad"</td></tr></tbody></table></div>
+<h3 id="c-venv">Virtual environments, pip and pinned dependencies</h3>
+<p>Outside libraries come from the <dfn class="term">Python Package Index</dfn> (PyPI), the public repository of Python packages, and are installed with <dfn class="term">pip</dfn>, the package installer that comes with Python. Installing everything into the one Python on a machine soon breaks: two projects need different versions of the same library, and system tools that depend on Python can be damaged. A <dfn class="term">virtual environment</dfn> (venv) is a folder with its own <code>python</code> and its own installed packages, linked to a base Python; each project gets one, usually called <code>.venv</code>, and it is never committed to Git.</p>
+<div class="code"><div class="code-head"><span>A project, its venv and a pinned requirement · real capture, python:3.15-slim, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ python3 -m rvw_tools.usage 2026-11-01:472345 2026-12-01:481345</span>
+<span class="out">Traceback (most recent call last):</span>
+<span class="out">  File &quot;&lt;frozen runpy&gt;&quot;, line 201, in _run_module_as_main</span>
+<span class="out">  File &quot;&lt;frozen runpy&gt;&quot;, line 87, in _run_code</span>
+<span class="out">  File &quot;/work/rvw-tools/rvw_tools/usage.py&quot;, line 12, in &lt;module&gt;</span>
+<span class="out">    from tabulate import tabulate</span>
+<span class="out hl">ModuleNotFoundError: No module named &#x27;tabulate&#x27;<span class="mk">1</span></span>
+<span class="cmd hl">$ python3 -m venv .venv<span class="mk">2</span></span>
+<span class="cmd">$ ls .venv .venv/bin | head -12</span>
+<span class="out">.venv:</span>
+<span class="out">bin</span>
+<span class="out">include</span>
+<span class="out">lib</span>
+<span class="out">pyvenv.cfg</span>
+<span class="out"></span>
+<span class="out">.venv/bin:</span>
+<span class="out">Activate.ps1</span>
+<span class="out">activate</span>
+<span class="out">activate.csh</span>
+<span class="out">activate.fish</span>
+<span class="out">pip</span>
+<span class="cmd">$ . .venv/bin/activate &amp;&amp; which python &amp;&amp; python -c &quot;import sys; print(sys.prefix)&quot;</span>
+<span class="out hl">/work/rvw-tools/.venv/bin/python<span class="mk">3</span></span>
+<span class="out">/work/rvw-tools/.venv</span>
+<span class="cmd">$ . .venv/bin/activate &amp;&amp; pip install -e . 2&gt;&amp;1 | tail -n 1</span>
+<span class="out hl">Successfully installed rvw-tools-0.1.0 tabulate-0.10.0<span class="mk">4</span></span>
+<span class="cmd">$ . .venv/bin/activate &amp;&amp; pip freeze --exclude-editable &gt; requirements.txt &amp;&amp; cat requirements.txt</span>
+<span class="out hl">tabulate==0.10.0<span class="mk">5</span></span>
+<span class="cmd">$ . .venv/bin/activate &amp;&amp; python -m rvw_tools.usage 2026-11-01:472345 2026-12-01:481345; echo &quot;exit $?&quot;</span>
+<span class="out">      Date          Register (m³)</span>
+<span class="out">----  ----------  ---------------</span>
+<span class="out">From  2026-11-01          472.345</span>
+<span class="out">To    2026-12-01          481.345</span>
+<span class="out">Average use: 300.0 litres a day</span>
+<span class="out hl">exit 0<span class="mk">6</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td>Missing library</td><td>Run with the image's own Python, the import fails: <code>tabulate</code> is not installed there</td></tr><tr><td><span class="mk">2</span></td><td><code>python3 -m venv .venv</code></td><td>Creates the environment: its own <code>bin/python</code>, <code>bin/pip</code> and an empty package folder</td></tr><tr><td><span class="mk">3</span></td><td>Activated</td><td><code>. .venv/bin/activate</code> puts the venv first on the path, so <code>python</code> and <code>pip</code> now mean the venv's</td></tr><tr><td><span class="mk">4</span></td><td><code>pip install -e .</code></td><td>Installs this project in <em>editable</em> mode (code changes take effect without reinstalling) together with the dependencies its <code>pyproject.toml</code> declares</td></tr><tr><td><span class="mk">5</span></td><td>Pinned</td><td><code>pip freeze</code> lists exactly what is installed, with versions. Saved as <code>requirements.txt</code>, it lets anyone rebuild the same environment</td></tr><tr><td><span class="mk">6</span></td><td>Works</td><td>Same command, now inside the venv</td></tr></tbody></table></div>
+<p>The project describes itself in <code>pyproject.toml</code>, a file in TOML (a simple configuration format of sections and <code>key = value</code> lines) that every modern Python tool reads:</p>
+<div class="code"><div class="code-head"><span>rvw-tools/pyproject.toml</span><span class="lang">toml</span><button class="copy" type="button">Copy</button></div><pre><code><span class="out">[project]</span>
+<span class="out hl">name = &quot;rvw-tools&quot;<span class="mk">1</span></span>
+<span class="out">version = &quot;0.1.0&quot;</span>
+<span class="out">description = &quot;Command-line tools for Ribble Vale Water meter readings&quot;</span>
+<span class="out hl">requires-python = &quot;&gt;=3.14&quot;<span class="mk">2</span></span>
+<span class="out hl">dependencies = [&quot;tabulate&gt;=0.10&quot;]<span class="mk">3</span></span>
+<span class="out"></span>
+<span class="out">[build-system]</span>
+<span class="out">requires = [&quot;setuptools&gt;=80&quot;]</span>
+<span class="out hl">build-backend = &quot;setuptools.build_meta&quot;<span class="mk">4</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td>Name and version</td><td>How the package is known to pip and to other projects</td></tr><tr><td><span class="mk">2</span></td><td><code>requires-python</code></td><td>The Python versions the project supports; installers refuse others</td></tr><tr><td><span class="mk">3</span></td><td><code>dependencies</code></td><td>What the project needs, as ranges: "tabulate 0.10 or later". A range says what will work; it does not fix what is installed</td></tr><tr><td><span class="mk">4</span></td><td>Build backend</td><td>The tool that turns the project into an installable package, here setuptools</td></tr></tbody></table></div>
+<p>That distinction is the core of dependency management. <code>pyproject.toml</code> states <em>compatible ranges</em>; a <dfn class="term">lock file</dfn> records the <em>exact versions</em>, ideally with a hash of each file (a fingerprint of its exact contents, P01-T13), that were tested together, so the same set is installed everywhere, every time. With pip, the pinned <code>requirements.txt</code> from <code>pip freeze</code> is the simple form. The tool pip-tools produces a better one: <code>pip-compile</code> resolves a short list of top-level requirements into a full pinned file with hashes, and <code>pip install --require-hashes</code> then refuses any file whose contents differ. Python now also has a standard lock-file format, <code>pylock.toml</code>, which pip began to support experimentally in 2026 (register).</p>
+<figure class="diagram" id="dg-deps">
+<svg viewBox="0 0 960 230" role="img" aria-labelledby="dgd-t dgd-d"><title id="dgd-t">From dependency ranges to identical environments</title><desc id="dgd-d">pyproject.toml states compatible ranges. A resolver turns them into a lock file of exact versions and hashes. Every environment, on a laptop, in a pipeline and in a container image, is built from the lock file, so all three hold the same packages.</desc>
+<rect class="svg-box" x="20" y="70" width="220" height="90" rx="10"/><text class="svg-tb" x="36" y="100">pyproject.toml</text><text class="svg-tm" x="36" y="124">ranges: tabulate&gt;=0.10</text><text class="svg-tm" x="36" y="144">"what will work"</text>
+<rect class="svg-acc" x="320" y="70" width="250" height="90" rx="10"/><text class="svg-tb" x="336" y="100">Lock file</text><text class="svg-tm" x="336" y="124">tabulate==0.10.0 + sha256</text><text class="svg-tm" x="336" y="144">"what was tested"</text>
+<path class="svg-line" d="M240 115 H320" stroke-width="2"/><text class="svg-tm" x="248" y="106">resolve</text>
+<rect class="svg-box" x="680" y="20" width="260" height="50" rx="10"/><text class="svg-t" x="696" y="50">.venv on a laptop</text>
+<rect class="svg-box" x="680" y="90" width="260" height="50" rx="10"/><text class="svg-t" x="696" y="120">.venv in the pipeline</text>
+<rect class="svg-box" x="680" y="160" width="260" height="50" rx="10"/><text class="svg-t" x="696" y="190">.venv in the container image</text>
+<path class="svg-line" d="M570 115 C 620 115, 630 45, 680 45 M570 115 H680 M570 115 C 620 115, 630 185, 680 185" stroke-width="2"/><text class="svg-tm" x="588" y="106">install</text>
+</svg>
+<figcaption>Ranges are resolved once into exact versions; every environment is built from the lock file, never from the ranges.</figcaption>
+</figure>
+<p>A working pip-based routine, then, has three files and three commands. <code>pyproject.toml</code> holds the ranges. A short <code>requirements.in</code>, or the project file itself, is compiled by <code>pip-compile --generate-hashes</code> into <code>requirements.txt</code>, with every package, direct or indirect, pinned and hashed. Every environment, on a laptop, in a pipeline or in a container image, is built by <code>python -m venv .venv</code> and <code>.venv/bin/pip install --require-hashes -r requirements.txt</code>. Upgrading is a deliberate act: re-run <code>pip-compile --upgrade</code>, read what changed, run the tests and commit the new file in a pull request.</p>
+
+<h3 id="c-uv">uv: the same job as one fast tool</h3>
+<p><dfn class="term">uv</dfn>, from the company Astral, replaces pip, venv, pip-tools and Python installers with one program written in Rust, a compiled language. It manages a project from its <code>pyproject.toml</code>: <code>uv init</code> creates a project, <code>uv add</code> adds a dependency and installs it, <code>uv lock</code> writes <code>uv.lock</code>, <code>uv sync</code> makes <code>.venv</code> match the lock file exactly, and <code>uv run</code> runs a command inside that environment, syncing first. It can also download and manage Python versions itself. It is free and open source.</p>
+<div class="code"><div class="code-head"><span>A uv project · real capture, python:3.15-slim, uv 0.13.15, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ pip install --user -q uv==0.13.15 &amp;&amp; uv --version</span>
+<span class="out">uv 0.13.15 (x86_64-unknown-linux-gnu)</span>
+<span class="cmd">$ uv init rvw-demo</span>
+<span class="out">Initialized project `rvw-demo` at `/work/rvw-demo`</span>
+<span class="cmd hl">$ uv add tabulate<span class="mk">1</span></span>
+<span class="out">Using CPython 3.15.3 interpreter at: /usr/local/bin/python3.15</span>
+<span class="out">Creating virtual environment at: .venv</span>
+<span class="out">Resolved 2 packages in 668ms</span>
+<span class="out">   Building rvw-demo @ file:///work/rvw-demo</span>
+<span class="out">      Built rvw-demo @ file:///work/rvw-demo</span>
+<span class="out">Prepared 2 packages in 302ms</span>
+<span class="out">Installed 2 packages in 4ms</span>
+<span class="out"> + rvw-demo==0.1.0 (from file:///work/rvw-demo)</span>
+<span class="out"> + tabulate==0.10.0</span>
+<span class="cmd">$ cat pyproject.toml</span>
+<span class="out">[project]</span>
+<span class="out">name = &quot;rvw-demo&quot;</span>
+<span class="out">version = &quot;0.1.0&quot;</span>
+<span class="out">description = &quot;Add your description here&quot;</span>
+<span class="out">readme = &quot;README.md&quot;</span>
+<span class="out">requires-python = &quot;&gt;=3.15&quot;</span>
+<span class="out">dependencies = [</span>
+<span class="out hl">    &quot;tabulate&gt;=0.10.0&quot;,<span class="mk">2</span></span>
+<span class="out">]</span>
+<span class="out"></span>
+<span class="out">[project.scripts]</span>
+<span class="out">rvw-demo = &quot;rvw_demo:main&quot;</span>
+<span class="out"></span>
+<span class="out">[build-system]</span>
+<span class="out">requires = [&quot;uv_build&gt;=0.13.15,&lt;0.14.0&quot;]</span>
+<span class="out">build-backend = &quot;uv_build&quot;</span>
+<span class="cmd">$ grep -A 3 &quot;^name = \&quot;tabulate\&quot;&quot; uv.lock</span>
+<span class="out">name = &quot;tabulate&quot;</span>
+<span class="out">version = &quot;0.10.0&quot;</span>
+<span class="out">source = { registry = &quot;https://pypi.org/simple&quot; }</span>
+<span class="out hl">sdist = { url = &quot;https://files.pythonhosted.org/packages/46/58/8c37dea7bbf769b20d58e7ace7e5edfe65b849442b00ffcdd56be88697c6/tabulate-0.10.0.tar.gz&quot;, hash = &quot;sha256:e2cfde8f79420f6deeffdeda9aaec3b6bc5abce947655d17ac662b126e48a60d&quot;, size = 91754, upload-time = &quot;2026-03-04T18:55:34.402Z&quot; }<span class="mk">3</span></span>
+<span class="cmd">$ ls -a</span>
+<span class="out">.</span>
+<span class="out">..</span>
+<span class="out hl">.python-version<span class="mk">4</span></span>
+<span class="out">.venv</span>
+<span class="out">README.md</span>
+<span class="out">pyproject.toml</span>
+<span class="out">src</span>
+<span class="out">uv.lock</span>
+<span class="cmd">$ uv run python -c &quot;import sys, tabulate; print(sys.version.split()[0], tabulate.__version__)&quot;</span>
+<span class="out">3.15.3 0.10.0</span>
+<span class="cmd">$ uv python pin 3.14</span>
+<span class="out">Downloading cpython-3.14.11-linux-x86_64-gnu (download) (31.2MiB)</span>
+<span class="out"> Downloaded cpython-3.14.11-linux-x86_64-gnu (download)</span>
+<span class="out hl">error: The requested Python version `3.14` is incompatible with the project `requires-python` value of `&gt;=3.15`.<span class="mk">5</span></span>
+<span class="cmd">$ uv python list --only-installed</span>
+<span class="out">cpython-3.15.3-linux-x86_64-gnu     /usr/local/bin/python3.15</span>
+<span class="out">cpython-3.15.3-linux-x86_64-gnu     /usr/local/bin/python3 -&gt; python3.15</span>
+<span class="out">cpython-3.15.3-linux-x86_64-gnu     /usr/local/bin/python -&gt; python3</span>
+<span class="out">cpython-3.14.11-linux-x86_64-gnu    /tmp/learner/.local/share/uv/python/cpython-3.14-linux-x86_64-gnu/bin/python3.14</span>
+<span class="cmd">$ uv run --no-project --python 3.14 python -V</span>
+<span class="out hl">Python 3.14.11<span class="mk">6</span></span>
+<span class="cmd">$ rm -rf .venv &amp;&amp; uv lock &amp;&amp; uv sync &amp;&amp; uv run python -m rvw_tools.usage 2026-11-01:472345 2026-12-01:481345</span>
+<span class="out hl">Using CPython 3.14.11<span class="mk">7</span></span>
+<span class="out">Resolved 2 packages in 2ms</span>
+<span class="out">Using CPython 3.14.11</span>
+<span class="out">Creating virtual environment at: .venv</span>
+<span class="out">Resolved 2 packages in 1ms</span>
+<span class="out">   Building rvw-tools @ file:///work/rvw-tools</span>
+<span class="out">      Built rvw-tools @ file:///work/rvw-tools</span>
+<span class="out">Prepared 1 package in 2.26s</span>
+<span class="out">Installed 2 packages in 3ms</span>
+<span class="out"> + rvw-tools==0.1.0 (from file:///work/rvw-tools)</span>
+<span class="out"> + tabulate==0.10.0</span>
+<span class="out">      Date          Register (m³)</span>
+<span class="out">----  ----------  ---------------</span>
+<span class="out">From  2026-11-01          472.345</span>
+<span class="out">To    2026-12-01          481.345</span>
+<span class="out">Average use: 300.0 litres a day</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td><code>uv add</code></td><td>Resolves, creates <code>.venv</code> if needed, installs and records the dependency, in one step</td></tr><tr><td><span class="mk">2</span></td><td>Written to <code>pyproject.toml</code></td><td>The same standard file pip reads, so a uv project still installs with pip</td></tr><tr><td><span class="mk">3</span></td><td><code>uv.lock</code></td><td>Every package with its exact version, source and the SHA-256 hash of each file. Commit it</td></tr><tr><td><span class="mk">4</span></td><td><code>.python-version</code></td><td>The Python version the project uses, set by <code>uv python pin</code></td></tr><tr><td><span class="mk">5</span></td><td>Pin refused</td><td>uv downloaded Python 3.14 but would not pin it: this project's <code>requires-python</code> says 3.15 or later</td></tr><tr><td><span class="mk">6</span></td><td>Managed Python</td><td>uv can run any version it has downloaded, here 3.14.11, without changing the system's Python</td></tr><tr><td><span class="mk">7</span></td><td>Its own choice</td><td>For <code>rvw-tools</code>, which allows 3.14 and later, uv preferred the Python it manages over the system's 3.15. Pin the version to make the choice explicit</td></tr></tbody></table></div>
+<p>uv's main practical advantage is speed. The capture installs the same ten top-level requirements, 28 packages once resolved, three ways:</p>
+<div class="code"><div class="code-head"><span>Install time, pip against uv · real capture, python:3.15-slim, 15 Dec 2026 (one run each)</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ cat requirements-big.txt</span>
+<span class="out">fastapi</span>
+<span class="out">uvicorn</span>
+<span class="out">sqlalchemy</span>
+<span class="out">psycopg[binary]</span>
+<span class="out">httpx</span>
+<span class="out">pydantic</span>
+<span class="out">pytest</span>
+<span class="out">pyyaml</span>
+<span class="out">lxml</span>
+<span class="out">tabulate</span>
+<span class="cmd">$ python3 -m venv .venv &amp;&amp; time .venv/bin/pip install -q --no-cache-dir -r requirements-big.txt &amp;&amp; .venv/bin/pip freeze | wc -l</span>
+<span class="out hl">real 14.46s<span class="mk">1</span></span>
+<span class="out">28</span>
+<span class="cmd">$ rm -rf .venv &amp;&amp; uv venv -q &amp;&amp; uv cache clean -q &amp;&amp; time uv pip install -q -r requirements-big.txt</span>
+<span class="out hl">real 2.02s<span class="mk">2</span></span>
+<span class="cmd">$ rm -rf .venv &amp;&amp; uv venv -q &amp;&amp; time uv pip install -q -r requirements-big.txt</span>
+<span class="out hl">real 0.20s<span class="mk">3</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td>pip, no cache</td><td>14.5 seconds to download and install 28 packages</td></tr><tr><td><span class="mk">2</span></td><td>uv, empty cache</td><td>About 2 seconds for the same set: parallel downloads and a faster installer</td></tr><tr><td><span class="mk">3</span></td><td>uv, warm cache</td><td>Under a quarter of a second: uv links packages from its cache instead of copying them again</td></tr></tbody></table></div>
+<p>These are single runs on one machine, so treat them as an order of magnitude, not a benchmark. For one small dependency the difference is negligible; it grows with the number of packages and the number of times an environment is built, which is why it matters most in automated pipelines that rebuild environments on every run (continuous integration, CI, P07).</p>
+<p>In a pipeline, uv is used in a fixed form: <code>uv sync --locked</code> installs exactly what <code>uv.lock</code> records and fails if the lock file no longer matches <code>pyproject.toml</code>, so nobody can change dependencies without updating the lock file in the same pull request. <code>uv run</code> then runs the tests or the program. uv also offers a pip-compatible interface, <code>uv pip install</code> and <code>uv pip compile</code>, which is what the speed capture used, and <code>uv export</code> writes a pinned <code>requirements.txt</code> from <code>uv.lock</code> for platforms that only accept requirements files. Because both tools read the same <code>pyproject.toml</code>, a team can move from one to the other without rewriting its project, only its install commands.</p>
+
+<h3 id="key-terms">Key terms</h3>
+<dl class="defs">
+<dt>Module and package</dt><dd>A file of Python code; a folder of modules with an <code>__init__.py</code>.</dd>
+<dt>Exception</dt><dd>An error object raised and passed up the calls until handled; unhandled, it ends the program with a traceback.</dd>
+<dt>Context manager</dt><dd>Used with <code>with</code>; releases a resource, such as a file, however the block ends.</dd>
+<dt>Dataclass</dt><dd>A class for records: fields with types, and generated constructor, equality and printing.</dd>
+<dt>Type hint</dt><dd>An annotation of what a value should be, checked by tools, not at run time.</dd>
+<dt>Decimal</dt><dd>Exact base-10 arithmetic, for money and meter readings.</dd>
+<dt>Virtual environment</dt><dd>A folder with its own Python and packages, one per project.</dd>
+<dt>Lock file</dt><dd>The exact versions and file hashes of every package, tested together.</dd>
+<dt>Exit code</dt><dd>The number a program returns: 0 for success, others for kinds of failure.</dd>
+</dl>
+<h3 id="build-up">From source file to a running, reproducible program: the layers</h3>
+<ol class="chain">
+<li><span class="c-name">Module</span><span class="c-desc">Code in a <code>.py</code> file: types, functions, classes, exceptions.</span></li>
+<li><span class="c-name">Package</span><span class="c-desc">Modules in a folder, run with <code>python -m</code> and an entry point.</span></li>
+<li><span class="c-name">Project</span><span class="c-desc"><code>pyproject.toml</code>: name, Python versions, dependency ranges, build backend.</span></li>
+<li><span class="c-name">Lock</span><span class="c-desc">Exact versions and hashes: <code>requirements.txt</code> from pip, or <code>uv.lock</code>.</span></li>
+<li><span class="c-name">Environment</span><span class="c-desc">A venv built from the lock, the same on a laptop, a pipeline and a server.</span></li>
+</ol>
+<h3 id="compare">pip with venv, and uv, compared</h3>
+<div class="tw wide"><table><thead><tr><th></th><th>venv + pip (with pip-tools)</th><th>uv</th></tr></thead><tbody><tr><td>What it is</td><td>Tools included with Python, plus pip-tools from PyPI</td><td>One separate program from Astral</td></tr><tr><td>Speed (capture above)</td><td>14.5 s for 28 packages</td><td>About 2 s uncached; 0.2 s cached</td></tr><tr><td>Lock file</td><td><code>requirements.txt</code> from <code>pip freeze</code>, or from <code>pip-compile</code> with hashes</td><td><code>uv.lock</code>, with hashes, for every platform at once</td></tr><tr><td>Python versions</td><td>Installed separately (operating system, installer or image)</td><td><code>uv python install</code> and <code>uv python pin</code></td></tr><tr><td>What a pipeline needs</td><td>Python, then <code>pip install -r requirements.txt</code></td><td>uv installed, then <code>uv sync --locked</code></td></tr><tr><td>Choose it when</td><td>Nothing extra may be installed; a supplier or platform expects requirements files; teaching the basics</td><td>Teams want speed and one tool; many environments are built; the organisation allows it</td></tr></tbody></table></div>
+</section>
+<!-- 02 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 02</div><h2 id="why">Why it matters to an architect</h2><p class="tagline">Reading, reviewing and prototyping in the language of integration and AI</p></div>
+<p>Python is the language of most integration scripts, data pipelines, automation and AI work that an architect will meet, and the one this curriculum uses to build prototypes. An architect does not need to write production Python, but needs to read it well enough to review a supplier's script, judge whether a prototype could become a service, and write small tools and proofs of concept. The judgements that matter are rarely about syntax. They are whether money is calculated exactly, whether a failure is reported to the scheduler or silently ignored, whether the same code will install the same way next month, and whether the Python version it runs on will still receive security fixes.</p>
+<p>Those questions decide real outcomes: a reconciliation that is off by pennies every month, an overnight job that has been failing quietly for weeks, a build that breaks because a library released a new version, an audit finding for unsupported software. Each has a cheap answer when the code is written and an expensive one later. AI roles in particular expect a working prototype from a candidate (P02-T11 builds one), and a prototype that cannot be reinstalled on another machine is not one.</p>
+
+</section>
+<!-- 03 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 03</div><h2 id="experts">How experts think about it</h2><p class="tagline">The questions they ask of any Python code</p></div>
+<ol>
+<li><strong>Which Python version does it run on, and until when is that supported?</strong> The version is a dependency with an end date.</li>
+<li><strong>Can I rebuild exactly this environment on a clean machine?</strong> Look for a lock file or pinned requirements, not just names.</li>
+<li><strong>What happens when it fails?</strong> An exit code the scheduler can act on, and a log line a person can read.</li>
+<li><strong>How are money and quantities represented?</strong> Integers in the smallest unit or Decimal; a float in a financial calculation is a finding.</li>
+<li><strong>Where do its inputs come from, and who checks them?</strong> Type hints do not; validation at the edge does.</li>
+</ol>
+<p>The beginner's mistake is to judge a script by whether it worked once on the author's laptop. Experienced architects judge it by whether it fails loudly, installs reproducibly and can be read by the next person.</p>
+<div class="callout frame" id="expert-frame"><div class="clabel">Expert frame</div>
+<p>A Python project is a recipe card plus a shopping list. The code is the recipe. <code>pyproject.toml</code> is the shopping list written as "flour, about 500 g, any brand"; the lock file is the receipt from the shop, naming the exact brand and batch that were bought and worked. The virtual environment is the kitchen counter where only this recipe's ingredients are laid out.</p>
+<p class="limit"><b>Where the analogy breaks:</b> a receipt does not check what is in the bag; a lock file with hashes does. If anyone swaps a package for a different file with the same name and version, the hash will not match and the install will stop.</p>
+</div>
+
+</section>
+<!-- 04 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 04</div><h2 id="examples">Worked examples</h2><p class="tagline">An exact charge, a supplier's script, and a reproducible handover</p></div>
+<h3 id="ex-bill">Calculating a charge exactly</h3>
+<p>A customer's readings are 472,345 litres on 1 November and 481,345 litres on 1 December. Take an illustrative tariff of £2.0417 per m³ used plus a standing charge of £0.3123 a day. The tariff says the bill total is rounded to the nearest penny, half up.</p>
+<div class="tw"><table><thead><tr><th>Step</th><th>Calculation (Decimal)</th><th>Result</th></tr></thead><tbody><tr><td>Use</td><td>(481,345 − 472,345) litres ÷ 1,000</td><td>9.000 m³</td></tr><tr><td>Volume charge</td><td>9.000 × £2.0417</td><td>£18.3753</td></tr><tr><td>Standing charge</td><td>30 days × £0.3123</td><td>£9.3690</td></tr><tr><td>Total, rounded once</td><td>£18.3753 + £9.3690 = £27.7443, rounded</td><td><strong>£27.74</strong></td></tr><tr><td>Total if each line is rounded first</td><td>£18.38 + £9.37</td><td>£27.75</td></tr></tbody></table></div>
+<p>The two methods differ by a penny. Neither is wrong as arithmetic; only one matches the tariff, and over 1.9 million customers a penny a bill is £19,000. The code must round exactly where the rule says, once, with the rule named: <code>total.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)</code>. With floats, the same sum is 27.744300000000003 before rounding: harmless here, but a value that sits exactly on a half-penny can round the wrong way, which is why the rule is Decimal throughout, not "float and round at the end".</p>
+
+<h3 id="ex-review">Reading a supplier's script</h3>
+<p>A supplier hands over a script that sends a monthly usage summary to RVW's billing partner. The architect is asked whether it can go into the overnight schedule. Read as a reviewer, it has six findings, in order of importance.</p>
+<div class="code"><div class="code-head"><span>summary.py from the supplier · worked example</span><span class="lang">python</span><button class="copy" type="button">Copy</button></div><pre><code><span class="out">import csv, requests</span>
+<span class="out"></span>
+<span class="out hl">API_KEY = &quot;rvwk_live_example_do_not_use&quot;<span class="mk">1</span></span>
+<span class="out"></span>
+<span class="out">def total(rows):</span>
+<span class="out hl">    t = 0.0<span class="mk">2</span></span>
+<span class="out">    for r in rows:</span>
+<span class="out">        t = t + float(r[&quot;charge&quot;])</span>
+<span class="out">    return round(t, 2)</span>
+<span class="out"></span>
+<span class="out hl">def main():<span class="mk">6</span></span>
+<span class="out">    try:</span>
+<span class="out hl">        rows = list(csv.DictReader(open(&quot;readings.csv&quot;)))<span class="mk">3</span></span>
+<span class="out hl">        requests.post(&quot;https://billing.example/api&quot;, json={&quot;total&quot;: total(rows)},<span class="mk">4</span></span>
+<span class="out">                      headers={&quot;X-Key&quot;: API_KEY})</span>
+<span class="out hl">    except:<span class="mk">5</span></span>
+<span class="out">        print(&quot;something went wrong&quot;)</span>
+<span class="out"></span>
+<span class="out">main()</span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td>A key in the code</td><td>Blocking: a credential committed to source (P02-T02). Read it from the environment or a secret store (P04-T11), and revoke this one</td></tr><tr><td><span class="mk">2</span></td><td>Money as float</td><td>Blocking: sum the charges as <code>Decimal</code> and round once with a stated rule. <code>round()</code> on a float rounds half to even, which may not be the tariff's rule</td></tr><tr><td><span class="mk">3</span></td><td>File opened without <code>with</code> or an encoding</td><td>The file may not be closed, and its encoding depends on the machine it runs on</td></tr><tr><td><span class="mk">4</span></td><td>No timeout, no status check</td><td>A slow or failing billing service hangs the job or is ignored (P02-T06)</td></tr><tr><td><span class="mk">5</span></td><td>Bare <code>except:</code></td><td>Blocking: every failure, including bugs, prints one line and the script ends with exit code 0, so the scheduler records success</td></tr><tr><td><span class="mk">6</span></td><td>No entry point, no requirements</td><td>Runs on import; <code>requests</code> is not declared or pinned anywhere, so nobody can rebuild its environment</td></tr></tbody></table></div>
+<p>The answer to "can it go into the schedule?" is "not yet": three findings are blocking, and none is about style. Each fix is a few lines, and <code>usage.py</code> in <a href="#c-code">Section 01</a> shows the pattern for most of them.</p>
+
+<h3 id="ex-handover">Making a script reproducible for handover</h3>
+<p>An RVW analyst has a working script, run by hand each month, that the team now wants to keep. Making it something another person can install and run takes about an hour:</p>
+<ol>
+<li><strong>Give it a project file.</strong> A <code>pyproject.toml</code> with a name, <code>requires-python = "&gt;=3.15"</code>, and the libraries it imports as dependencies.</li>
+<li><strong>Lock the dependencies.</strong> In a fresh venv, install and run it, then <code>pip freeze &gt; requirements.txt</code>; or <code>uv lock</code> for a uv project. Commit the lock file, not the venv.</li>
+<li><strong>Give it an entry point.</strong> Move the work into <code>main()</code> and end with the <code>if __name__ == "__main__"</code> block, so it can be run with <code>python -m</code> and tested.</li>
+<li><strong>Make failure visible.</strong> Replace <code>print</code> for problems with <code>logging</code>, and return a non-zero exit code on any failure.</li>
+<li><strong>Prove it.</strong> On a clean machine or container, follow only the README: create the venv, install from the lock file, run it. If any step needs the author, the handover is not finished.</li>
+</ol>
+
+</section>
+<!-- 05 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 05</div><h2 id="decision">Making the decision</h2><p class="tagline">Choosing a Python version and a way to manage dependencies</p></div>
+<ol>
+<li><strong>Choose the Python version first.</strong> Pick the newest release your libraries and platform support, and note its end-of-support date: each version receives fixes for five years (register).</li>
+<li><strong>Use a virtual environment for every project,</strong> never the system Python. On Debian and Ubuntu, pip refuses to install into the system Python for this reason.</li>
+<li><strong>Declare ranges, lock exact versions.</strong> Ranges in <code>pyproject.toml</code>; exact versions with hashes in a lock file that is committed and used by every install.</li>
+<li><strong>Pick one tool per repository</strong> and write its commands in the README: venv and pip (with pip-tools for hashes), or uv. Mixing them in one project produces two sources of truth.</li>
+<li><strong>Prefer uv where environments are built often</strong> (pipelines, many developers, containers) and the organisation allows the tool; prefer pip where nothing extra may be installed or a platform expects requirements files.</li>
+<li><strong>Update deliberately.</strong> Re-lock on a schedule, review what changed, and let the tests decide (P02-T07).</li>
+</ol>
+<p><em>Worked:</em> RVW's pipelines rebuild Python environments about 120 times a working day across its teams. With a dependency set like the capture's, pip took 14.5 seconds and uv about 2 seconds without a cache: about 12.5 seconds saved per build, 25 minutes of pipeline time a day, and about 104 hours over 250 working days. That is a real saving in waiting time and runner cost, not a reason on its own to change a tool that works. For the Python version, 3.15 is supported until October 2031 and 3.14 until October 2030; a new service should start on 3.15 so that its first forced upgrade is five years away, not four.</p>
+
+</section>
+<!-- 06 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 06</div><h2 id="fails">How it fails</h2><p class="tagline">What you see, what is happening, how to confirm and fix it</p></div>
+<div class="fcard" id="f-float"><div class="fcard-head"><span class="fname">Totals are a penny out, now and then</span><span class="badge b-silent">Silent</span></div><div class="fgrid"><div><span class="fl">What you see</span><p>A monthly reconciliation between the billing system and a Python report differs by a penny or two on a few accounts, never the same ones.</p></div><div><span class="fl">What is actually happening</span><p>The report sums charges as floats and rounds at the end. Most decimal fractions are stored inexactly, and values that should land exactly on a half-penny land just above or below it, so they round differently from the billing system, which uses exact decimal arithmetic.</p></div><div><span class="fl">How to confirm</span><p>Search the code for <code>float(</code>, <code>round(</code> and arithmetic on money columns. Recalculate one disputed account with <code>Decimal</code> and the tariff's rounding rule and compare.</p></div><div><span class="fl">Fix</span><p>Parse amounts with <code>Decimal(text)</code>, keep them as Decimal throughout, and round once with <code>quantize</code> and the stated rule.</p></div><div class="wide"><span class="fl">Prevention</span><p>Make "no float for money or readings" a review rule, and add a test with a value that falls exactly on a half-penny.</p></div></div></div><div class="fcard" id="f-venv"><div class="fcard-head"><span class="fname">Works when you run it, fails when the scheduler does</span><span class="badge b-loud">Loud</span></div><div class="fgrid"><div><span class="fl">What you see</span><p>The script runs perfectly from a terminal. Run by the scheduler at 02:00, it fails at once with <code>ModuleNotFoundError: No module named 'tabulate'</code>, or with a syntax error on code that is plainly valid.</p></div><div><span class="fl">What is actually happening</span><p>The terminal had the virtual environment activated, so <code>python</code> meant <code>.venv/bin/python</code>. The scheduler starts a fresh shell with no activation, so <code>python3</code> means the system's interpreter: a different version, without the project's libraries.</p></div><div><span class="fl">How to confirm</span><p>In the job, log <code>sys.executable</code> and <code>sys.version</code>, or run <code>which python3</code> in the scheduler's environment. It names the system path, not the venv.</p></div><div><span class="fl">Fix</span><p>Call the venv's interpreter by its full path in the job, such as <code>/srv/rvw-tools/.venv/bin/python -m rvw_tools.usage</code>, or use <code>uv run</code> with the project folder set.</p></div><div class="wide"><span class="fl">Prevention</span><p>Never rely on activation outside an interactive shell. In containers, put the venv's <code>bin</code> first on <code>PATH</code> in the image itself.</p></div></div></div><div class="fcard" id="f-naive"><div class="fcard-head"><span class="fname">Readings are an hour out, twice a year</span><span class="badge b-gradual">Gradual</span></div><div class="fgrid"><div><span class="fl">What you see</span><p>Around the end of March and the end of October, some readings appear out of order or an hour off, and a few are rejected as lower than the previous one.</p></div><div><span class="fl">What is actually happening</span><p>The code parses times without a time zone (<em>naive</em> datetimes) and treats them as local UK time. When the clocks change, one hour in spring does not exist and one hour in autumn happens twice, so local times stop sorting in the order the readings were taken.</p></div><div><span class="fl">How to confirm</span><p>Find where times are parsed: <code>datetime.strptime</code> or <code>fromisoformat</code> on text without an offset, or <code>datetime.now()</code> with no zone. Replay the readings from the last Sunday in October in UTC and compare.</p></div><div><span class="fl">Fix</span><p>Parse and store every time as an aware UTC <code>datetime</code>, as RVW's data model requires, and convert to UK time only for display.</p></div><div class="wide"><span class="fl">Prevention</span><p>Reject times without an offset at the edge, as the project's <code>Z</code> rule does, and add a test with readings either side of a clock change.</p></div></div></div><div class="fcard" id="f-default"><div class="fcard-head"><span class="fname">A list fills up with readings from earlier calls</span><span class="badge b-silent">Silent</span></div><div class="fgrid"><div><span class="fl">What you see</span><p>A function that collects warnings returns warnings from previous calls as well as its own, and the list grows for as long as the program runs.</p></div><div><span class="fl">What is actually happening</span><p>The function was written <code>def check(row, warnings=[]):</code>. A default value is created once, when the function is defined, so every call that omits the argument shares the same list and appends to it.</p></div><div><span class="fl">How to confirm</span><p>Call the function twice without the argument and print the result: the second call shows the first call's items.</p></div><div><span class="fl">Fix</span><p>Default to <code>None</code> and create a new list inside: <code>if warnings is None: warnings = []</code>.</p></div><div class="wide"><span class="fl">Prevention</span><p>Never use a mutable value (list, dict, set) as a default argument. Linters flag it automatically.</p></div></div></div>
+</section>
+<!-- 07 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 07</div><h2 id="antipatterns">Anti-patterns</h2><p class="tagline">Habits that look reasonable and cost time, quality or money</p></div>
+<div class="ap"><div class="ap-label">Shared interpreter</div><div class="ap-title">Installing into the system Python</div><p class="ap-row"><b>Assumption:</b> one Python for everything is simpler: install packages once with <code>sudo pip</code> and every script can use them.</p><p class="ap-row"><b>Damage:</b> projects fight over versions; an upgrade for one breaks another; operating-system tools that use Python can be damaged. Debian and Ubuntu now refuse such installs outright, so teams add <code>--break-system-packages</code> and the damage follows.</p><p class="ap-fix"><b>Fix:</b> one virtual environment per project, built from its lock file; in containers, a venv or a dedicated image per service.</p></div><div class="ap"><div class="ap-label">Script as system</div><div class="ap-title">One long script that grew into a service</div><p class="ap-row"><b>Assumption:</b> it works, so adding the next feature to the same file is the fastest way forward.</p><p class="ap-row"><b>Damage:</b> a 2,000-line file with no functions, global variables and hard-coded paths cannot be tested, reviewed or safely changed, and only its author can run it. Every change risks every feature.</p><p class="ap-fix"><b>Fix:</b> split it into a package of modules with functions that take inputs and return results, a <code>main()</code> entry point, a project file and a lock file, one piece at a time.</p></div><div class="ap"><div class="ap-label">Hints as checks</div><div class="ap-title">Treating type hints as validation</div><p class="ap-row"><b>Assumption:</b> the function is annotated <code>register_litres: int</code>, so bad data cannot reach it.</p><p class="ap-row"><b>Damage:</b> Python does not check hints at run time. A CSV value of "72000.5" or "" flows through until it fails somewhere far from its source, or is silently accepted.</p><p class="ap-fix"><b>Fix:</b> validate every input at the edge (file, API, queue) and turn bad input into a clear error; use type checkers for the code, and validation for the data.</p></div>
+</section>
+<!-- 08 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 08</div><h2 id="assess">How to assess and investigate</h2><p class="tagline">Reviewing a Python repository, one question per step</p></div>
+<p>Asked to review a Python repository, or to judge whether a prototype can become a service, an architect can work through these steps without running the code first.</p>
+<ol class="diag">
+<li><p class="dq">Which Python, and until when?</p><code>requires-python</code> in <code>pyproject.toml</code>, <code>.python-version</code>, the Dockerfile's base image<p class="dread"><b>Judge:</b> a supported version with at least a year of fixes left, stated in one place. No version stated is a finding.</p></li>
+<li><p class="dq">Can the environment be rebuilt exactly?</p><code>uv.lock</code>, or a <code>requirements.txt</code> with <code>==</code> pins and ideally hashes; the README's install steps<p class="dread"><b>Judge:</b> a committed lock file used by the pipeline. Names without versions, or no file at all, mean the next install may differ.</p></li>
+<li><p class="dq">How does it start?</p>The entry point: <code>[project.scripts]</code>, a <code>__main__</code> block, or the command in the Dockerfile or scheduler<p class="dread"><b>Judge:</b> one documented way to run it. Code that runs on import cannot be tested.</p></li>
+<li><p class="dq">What happens on failure?</p>Search for <code>except</code>, <code>sys.exit</code>, <code>print(</code> and <code>logging</code><p class="dread"><b>Judge:</b> named exceptions, logging with levels, non-zero exit codes. Bare <code>except:</code> and print-only error handling are findings.</p></li>
+<li><p class="dq">Are money and quantities exact?</p>Search for <code>float(</code> and arithmetic on amounts<p class="dread"><b>Judge:</b> Decimal or integer units throughout, one rounding point with a named rule.</p></li>
+<li><p class="dq">What does it trust?</p>Where input is read (files, APIs, environment) and where it is checked; any secrets in the code<p class="dread"><b>Judge:</b> input validated at the edge; configuration and secrets from the environment, never in the repository.</p></li>
+</ol>
+
+</section>
+<!-- 09 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 09</div><h2 id="security-cost">Security, cost and compliance</h2><p class="tagline">Dependencies, upgrades and exact arithmetic</p></div>
+<p><strong>Security.</strong> Every dependency is code that runs with your program's permissions, and PyPI is open to anyone. Attackers publish packages with names one typo away from popular ones (<em>typosquatting</em>), or take over a real package's account. Defences, in order: depend on few, well-maintained packages; review each new dependency before adding it; install only from a lock file with hashes, so a changed file is refused; and where policy requires, install from an internal mirror of approved packages. PyPI shows, for packages built in public pipelines, a signed record of where each file was built (an <em>attestation</em>); pip 26.3 is one. Run programs as an ordinary user, never root, as the captures do. P07-T06 covers the software supply chain in full.</p>
+<p><strong>Cost.</strong> Python, pip, pip-tools and uv are free and open source; the costs are people's time and pipeline time. From <a href="#decision">Section 05</a>, uv's faster installs saved about 104 hours of pipeline time a year at RVW's build volume, which is worth having but small beside the cost of one failed overnight job or one unreproducible handover. The larger costs are upgrades: each Python version is supported for five years, so every service needs a planned upgrade at least that often, and a stack of pinned libraries needs regular, tested updates.</p>
+<p><strong>Compliance.</strong> Cyber Essentials, the UK government-backed baseline security scheme, requires software, including language runtimes, to be supported and updated; a service on a Python version past its end of support fails that requirement (register). Licences matter too: most Python libraries use permissive licences, but some impose conditions on redistribution, and P07 adds a licence check to the pipeline. Financial calculations that feed bills are subject to regulatory scrutiny in a regulated utility, which is a further reason for exact arithmetic and a stated rounding rule.</p>
+
+</section>
+<!-- 10 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 10</div><h2 id="project">Hands-on project</h2><p class="tagline">Write the first rvw-tools command: check a readings file</p></div>
+<div class="project"><span class="tag">Project · 75 minutes · £0</span>
+<h3 id="proj">rvw-tools v0: check a readings file</h3>
+<p class="pmeta">Needs: Docker and the lab image from <a href="#c-lab">Section 01</a>, or Python 3.15 on your machine. Work in your <code>rvw-tools</code> repository from P02-T02, on a branch.</p>
+<ol class="psteps">
+<li>Create the project: a <code>pyproject.toml</code> like the one in <a href="#c-venv">Section 01</a> (no dependencies are needed this time), a package folder <code>rvw_tools/</code> with <code>__init__.py</code>, and a virtual environment: <code>python3 -m venv .venv</code>, <code>. .venv/bin/activate</code>, <code>pip install -e .</code>. Add <code>.venv/</code> to <code>.gitignore</code>. (With uv instead: <code>uv sync</code> creates the venv, and <code>uv run</code> replaces activation.)</li>
+<li>Save the sample file below as <code>readings_sample.csv</code>. Write <code>rvw_tools/check.py</code> with a <code>main(argv)</code> that takes the file name with <code>argparse</code> and opens the file with <code>with open(…, encoding="utf-8", newline="")</code> and <code>csv.DictReader</code>.
+<div class="code"><div class="code-head"><span>readings_sample.csv</span><span class="lang">csv</span><button class="copy" type="button">Copy</button></div><pre><code><span class="out">account_number,meter_serial,register_litres,read_at</span>
+<span class="out">40012345,RV23104567,463345,2026-10-02T08:15:00Z</span>
+<span class="out">40012345,RV23104567,472345,2026-11-01T08:10:00Z</span>
+<span class="out">40012346,RV22000001,118200,2026-11-01T09:00:00Z</span>
+<span class="out">4001234,RV22000002,51000,2026-11-01T09:05:00Z</span>
+<span class="out">40012347,rv22000003,9800,2026-11-01T09:10:00Z</span>
+<span class="out">40012348,RV22000004,72000.5,2026-11-01T09:15:00Z</span>
+<span class="out">40012349,RV22000005,30500,2026-11-01 09:20</span>
+<span class="out">40012346,RV22000001,117900,2026-12-01T09:00:00Z</span>
+<span class="out">40012350,RV22000006,8800,2099-01-01T00:00:00Z</span>
+<span class="out">40012345,RV23104567,481345,2026-12-01T08:05:00Z</span></code></pre></div></li>
+<li>Check each row against the data model's rules: <code>account_number</code> is 8 digits starting with 4; <code>meter_serial</code> is <code>RV</code> and 8 digits; <code>register_litres</code> is a whole number from 0 to 99,999,999; <code>read_at</code> is an ISO 8601 time (the international date-and-time format) in UTC ending in <code>Z</code>, and not in the future; and a reading is not lower than the previous valid reading for the same meter. (Ignore register wrap-around for v0.)</li>
+<li>Print one line per problem with its line number in the file, then a summary. Exit with 1 if any row is invalid, 0 if all are valid, and 2 if the file cannot be read or its header is wrong. Use <code>logging</code> for the last case and <code>print</code> for the report.</li>
+<li>Hold the register as an <code>int</code>; if you show m³, use <code>Decimal</code>. Use one function per rule or a function that returns a list of problems for a row, so that P02-T07 can test them.</li>
+<li>Run it on the sample, on a file with only the first three data rows, and on a file name that does not exist, and check <code>echo $?</code> each time. A correct solution produces the result below (the wording of your messages may differ; the line numbers, the count and the exit codes should not):
+<div class="code"><div class="code-head"><span>Expected results · real capture of the reference solution, python:3.15-slim, 15 Dec 2026</span><span class="lang">shell</span><button class="copy" type="button">Copy</button></div><pre><code><span class="cmd">$ python3 -m rvw_tools.check readings_sample.csv; echo &quot;exit $?&quot;</span>
+<span class="out hl">line 5: account_number &#x27;4001234&#x27; is not 8 digits starting with 4<span class="mk">1</span></span>
+<span class="out">line 6: meter_serial &#x27;rv22000003&#x27; is not RV and 8 digits</span>
+<span class="out">line 7: register_litres &#x27;72000.5&#x27; is not a whole number</span>
+<span class="out">line 8: read_at &#x27;2026-11-01 09:20&#x27; is not UTC with Z</span>
+<span class="out hl">line 9: register_litres 117900 is lower than the previous 118200<span class="mk">2</span></span>
+<span class="out">line 10: read_at 2099-01-01T00:00:00Z is in the future</span>
+<span class="out hl">6 of 10 rows invalid<span class="mk">3</span></span>
+<span class="out">exit 1</span>
+<span class="cmd">$ python3 -m rvw_tools.check good.csv; echo &quot;exit $?&quot;</span>
+<span class="out hl">all 3 rows valid<span class="mk">4</span></span>
+<span class="out">exit 0</span>
+<span class="cmd">$ python3 -m rvw_tools.check missing.csv; echo &quot;exit $?&quot;</span>
+<span class="out">ERROR rvw_tools.check: cannot read missing.csv: No such file or directory</span>
+<span class="out hl">exit 2<span class="mk">5</span></span></code></pre></div><div class="tw"><table><thead><tr><th>#</th><th>Line</th><th>Meaning</th></tr></thead><tbody><tr><td><span class="mk">1</span></td><td>Line numbers</td><td>Line 1 is the header, so the first data row is line 2</td></tr><tr><td><span class="mk">2</span></td><td>Lower reading</td><td>Meter RV22000001 read 118,200 on 1 November and 117,900 on 1 December: rejected</td></tr><tr><td><span class="mk">3</span></td><td>Summary and exit 1</td><td>Six of the ten data rows break a rule</td></tr><tr><td><span class="mk">4</span></td><td>Clean file</td><td>Exit code 0</td></tr><tr><td><span class="mk">5</span></td><td>Unreadable file</td><td>Logged at ERROR; exit code 2, not 1, because the problem is the call, not the data</td></tr></tbody></table></div></li>
+<li>Commit on a branch, push and open a pull request. The description says which rules are checked and which are not yet (wrap-around, duplicates).</li>
+</ol>
+<div class="deliv"><b>Deliverable:</b> a pull request in <code>rvw-tools</code> containing <code>pyproject.toml</code>, <code>rvw_tools/check.py</code> and the sample file, with the three runs and their exit codes pasted into the description.</div>
+</div>
+<p>The expected results come from running a reference solution on the sample file in the lab image on 15 December 2026; the reference code is kept in the build record, not on this page.</p>
+
+</section>
+<!-- 11 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 11</div><h2 id="scenarios">Real-world scenarios</h2><p class="tagline">Composite cases, each with a lesson of its own</p></div>
+<div class="scen-card"><div class="sh"><span class="sector">Insurance</span><span class="st">The audit finding nobody planned for</span></div><div class="sb"><p><b>Situation:</b> an insurer's claims team ran a set of Python jobs that moved data between its claims system and its data warehouse. They had worked for years without change.</p><p><b>First reading:</b> a routine security audit was a formality for jobs that were stable and internal.</p><p><b>Real cause:</b> the jobs ran on a Python version that had reached its end of support two years earlier, on a server image pinned to it. The audit recorded unsupported software on a system handling personal data. Upgrading needed new versions of four libraries, one of which had changed its interface.</p><p><b>The numbers:</b> one Python version two years past end of support; four libraries to upgrade; eleven jobs to retest; nine weeks of work, unplanned.</p><p class="lesson"><b>Lesson:</b> a Python version is a dependency with an end date. Record it, watch its support window, and plan the upgrade before it lapses, while the change is small.</p></div></div><div class="scen-card"><div class="sh"><span class="sector">Telecoms</span><span class="st">One letter wrong</span></div><div class="sb"><p><b>Situation:</b> a developer at a telecoms company added a date-parsing library to an internal tool, typing the install command from memory. The tool passed its tests and went to the build server.</p><p><b>First reading:</b> the new dependency was the popular library the developer intended.</p><p><b>Real cause:</b> the name was one letter different: a typosquatted package that worked like the real one and also sent the build server's environment variables, including a deployment token, to an outside address. The company's security team found it from an alert on unusual outbound traffic.</p><p><b>The numbers:</b> one character; one token exposed for six days before it was revoked; every service built on that server rebuilt and its secrets rotated.</p><p class="lesson"><b>Lesson:</b> add dependencies deliberately, by checking the package page, and install only from a reviewed lock file with hashes; restrict what build servers can reach and what secrets they hold.</p></div></div><div class="scen-card"><div class="sh"><span class="sector">Higher education</span><span class="st">Only one person could run it</span></div><div class="sb"><p><b>Situation:</b> a university's planning analyst wrote a Python notebook that combined student applications with accommodation data. It became the monthly input to the university's capacity report.</p><p><b>First reading:</b> the university had a reliable process, because the report had been produced every month for two years.</p><p><b>Real cause:</b> the process was one person running cells in order on their own laptop, with libraries installed over time and never recorded. When the analyst left, nobody could reproduce the environment; the new library versions gave slightly different figures, and nobody could say which were right.</p><p><b>The numbers:</b> two years of monthly runs; no lock file; three weeks to rebuild and reconcile; one report delayed past a governing-body deadline.</p><p class="lesson"><b>Lesson:</b> when a script or notebook becomes a process, give it the handover treatment: a project file, a lock file, an entry point, a README, and a second person who has run it.</p></div></div>
+</section>
+<!-- 12 -->
+<section class="sec" style="--h:262"><div class="sec-head"><div class="num">Section 12</div><h2 id="misconceptions">Common misconceptions</h2><p class="tagline">Plausible, and wrong</p></div>
+<div class="myth"><div class="belief"><span class="fl">Belief</span>A virtual environment is a kind of container or virtual machine.</div><div class="reality"><span class="fl">Reality</span>It is only a folder with its own Python executable and installed packages, linked to a base Python on the same machine. It isolates libraries, not the operating system, files or network. Containers (P01-T04) and virtual machines isolate much more.</div></div><div class="myth"><div class="belief"><span class="fl">Belief</span>requirements.txt is a lock file.</div><div class="reality"><span class="fl">Reality</span>Only if every line pins an exact version, ideally with hashes, including indirect dependencies. A file listing names such as <code>requests</code> installs whatever is newest on the day.</div></div><div class="myth"><div class="belief"><span class="fl">Belief</span>Floats are fine for money if you round at the end.</div><div class="reality"><span class="fl">Reality</span>Rounding at the end hides most errors but not all: values that should sit exactly on a rounding boundary can fall either side of it. Use Decimal or integer pence throughout.</div></div><div class="myth"><div class="belief"><span class="fl">Belief</span>Type hints make Python check types when the program runs.</div><div class="reality"><span class="fl">Reality</span>They are annotations for tools and readers. Python ignores them at run time; a type checker reads them before the program runs, and input still needs validation.</div></div><div class="myth"><div class="belief"><span class="fl">Belief</span>uv installs from a different place than pip, so it is a different ecosystem.</div><div class="reality"><span class="fl">Reality</span>Both install the same packages from PyPI and read the same <code>pyproject.toml</code>. uv is a different installer and project manager; a uv project can still be installed with pip.</div></div>
+</section>
+</div>
+
+<div class="foot">
+  <span>Solution Architecture · AI &amp; Integration · P02-T04 Python fundamentals</span>
+  <span><a href="sa_curriculum.html#p02-t04">Syllabus entry</a> · <a href="p02-t04-python-fundamentals-questions.html">Question bank</a> · <a href="p02-t05-data-formats.html">Next: P02-T05 Data formats</a></span>
+</div>
+</main>
+<a class="iconbtn totop" href="#" aria-label="Back to top">↑ Top</a>
+<script>
+(function(){
+  var root=document.documentElement;
+  try{var t=localStorage.getItem('plan-theme'); if(t) root.setAttribute('data-theme',t);}catch(e){}
+  function setLabel(){var b=document.getElementById('themebtn'); if(b) b.innerHTML=root.getAttribute('data-theme')==='light'?'☾<span class="bl"> Dark</span>':'☀<span class="bl"> Light</span>';}
+  document.addEventListener('DOMContentLoaded',function(){
+    setLabel();
+    document.getElementById('themebtn').addEventListener('click',function(){
+      var n=root.getAttribute('data-theme')==='light'?'dark':'light'; root.setAttribute('data-theme',n);
+      try{localStorage.setItem('plan-theme',n);}catch(e){} setLabel();
+    });
+    var stick=document.querySelector('.stick');
+    function setH(){root.style.setProperty('--stickh',stick.offsetHeight+'px');}
+    setH(); window.addEventListener('resize',setH);
+    var subs=JSON.parse(document.getElementById('subdata').textContent);
+    var row=document.getElementById('secrow'), subrow=document.getElementById('subrow');
+    var bar=document.getElementById('progress'), top=document.querySelector('.totop');
+    var h2s=[].slice.call(document.querySelectorAll('main h2[id]')).filter(function(h){return subs[h.id]!==undefined;});
+    var cur2=null, cur3=null;
+    function center(container,el){var r=el.getBoundingClientRect(),c=container.getBoundingClientRect();
+      if(r.left<c.left+30||r.right>c.right-30) container.scrollLeft+=r.left-c.left-c.width/2+r.width/2;}
+    function renderSub(id){
+      var d=subs[id]; subrow.innerHTML=''; subrow.style.setProperty('--h',d.h);
+      var lead=document.createElement('span'); lead.className='lead'; lead.textContent=d.label; subrow.appendChild(lead);
+      d.items.forEach(function(it){var a=document.createElement('a'); a.href='#'+it[1]; a.textContent=it[0]; a.dataset.id=it[1]; subrow.appendChild(a);});
+      subrow.style.display=d.items.length?'':'none'; subrow.scrollLeft=0; setH();
+    }
+    function spy(){
+      var h=document.documentElement, p=h.scrollTop/(h.scrollHeight-h.clientHeight||1);
+      bar.style.width=(p*100).toFixed(2)+'%'; top.classList.toggle('show',h.scrollTop>900);
+      var y=window.scrollY+stick.offsetHeight+24, a2=null;
+      for(var i=0;i<h2s.length;i++){ if(h2s[i].getBoundingClientRect().top+window.scrollY<=y) a2=h2s[i]; else break; }
+      if(!a2) a2=h2s[0];
+      if(a2!==cur2){ cur2=a2; cur3=null;
+        row.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        var l=row.querySelector('a[data-id="'+a2.id+'"]'); if(l){l.classList.add('active'); center(row,l);}
+        renderSub(a2.id);
+      }
+      var d=subs[cur2.id], a3=null;
+      for(var j=0;j<d.items.length;j++){var el=document.getElementById(d.items[j][1]); if(el && el.getBoundingClientRect().top+window.scrollY<=y) a3=d.items[j][1];}
+      if(a3!==cur3){ cur3=a3; subrow.querySelectorAll('a.active').forEach(function(a){a.classList.remove('active');});
+        if(a3){var s3=subrow.querySelector('a[data-id="'+a3+'"]'); if(s3){s3.classList.add('active'); center(subrow,s3);}} }
+    }
+    window.addEventListener('scroll',spy,{passive:true}); spy();
+    /* section bars: wheel scrolls sideways, drag to scroll; touch and the scrollbar work natively */
+    [row,subrow].forEach(function(r){
+      r.addEventListener('wheel',function(e){
+        if(r.scrollWidth<=r.clientWidth) return;
+        var d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+        if(!d) return; e.preventDefault(); r.scrollLeft+=d;
+      },{passive:false});
+      var down=false,moved=false,sx=0,sl=0;
+      r.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse'||e.button!==0) return; down=true;moved=false;sx=e.clientX;sl=r.scrollLeft;});
+      window.addEventListener('pointermove',function(e){ if(!down) return; var dx=e.clientX-sx;
+        if(!moved&&Math.abs(dx)>5){moved=true;r.classList.add('dragging');} if(moved) r.scrollLeft=sl-dx;});
+      window.addEventListener('pointerup',function(){ if(!down) return; down=false;
+        if(moved){setTimeout(function(){r.classList.remove('dragging');},0);} });
+      r.addEventListener('click',function(e){ if(moved){e.preventDefault();e.stopPropagation();moved=false;} },true);
+    });
+  });
+})();
+</script>
+<script>(function(){
+  /* Script-bound reveals: one mechanism per file. Never add an inline onclick to .toggle-btn. */
+  document.addEventListener('DOMContentLoaded',function(){
+    document.querySelectorAll('.toggle-btn').forEach(function(b){
+      var shown=b.textContent, panel=document.getElementById(b.getAttribute('aria-controls'));
+      if(!panel) return;
+      b.addEventListener('click',function(){
+        var open=b.getAttribute('aria-expanded')==='true';
+        b.setAttribute('aria-expanded',open?'false':'true'); panel.hidden=open;
+        b.textContent=open?shown:shown.replace(/^Show/,'Hide');
+      });
+    });
+    document.querySelectorAll('.code .copy').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=b.closest('.code').querySelector('pre').innerText;
+        function done(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy';},1400);}
+        if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){});}
+        else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');done();}catch(e){}a.remove();}
+      });
+    });
+    window.addEventListener('beforeprint',function(){document.querySelectorAll('.cq-answer[hidden]').forEach(function(p){p.dataset.wasHidden='1';p.hidden=false;});});
+    window.addEventListener('afterprint',function(){document.querySelectorAll('.cq-answer[data-was-hidden]').forEach(function(p){p.hidden=true;delete p.dataset.wasHidden;});});
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+$ python3 money.py
+float  0.1 + 0.2       = 0.30000000000000004
+float  3 * 1.10        = 3.3000000000000003
+float  sum of ten 0.1  = 1.0
+float  exact value of 0.1 is 0.1000000000000000055511151231257827021181583404541015625
+
+Decimal 0.1 + 0.2      = 0.3
+Decimal 3 * 1.10       = 3.30
+Reading in m³          = 472.345
+Charge                 = 64.3135500
+Charge, rounded to 1p  = 64.31
