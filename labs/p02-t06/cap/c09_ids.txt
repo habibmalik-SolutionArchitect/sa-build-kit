@@ -1,0 +1,10 @@
+$ python fault.py none
+fault set: {"mode": "none"}
+$ python ids.py
+INFO    httpx HTTP Request: GET http://rvw-mock:8080/v1/readings?limit=1 "HTTP/1.1 200 OK"
+INFO    rvw.client GET /v1/readings -> 200 rid=f8d5c739-3efc-4cc1-8ad9-26cab97fe1de
+INFO    httpx HTTP Request: GET http://rvw-mock:8080/v1/readings?limit=500 "HTTP/1.1 422 Unprocessable Content"
+INFO    rvw.client GET /v1/readings -> 422 rid=ba70a7bf-6bf4-46b3-9a72-471720bfacd4
+$ docker logs rvw-mock 2>&1 | tail -n 2
+00:17:16.782 conn=10 GET /v1/readings?limit=1 200 0ms rid=f8d5c739-3efc-4cc1-8ad9-26cab97fe1de
+00:17:16.784 conn=10 GET /v1/readings?limit=500 422 0ms rid=ba70a7bf-6bf4-46b3-9a72-471720bfacd4

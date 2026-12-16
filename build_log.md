@@ -2052,3 +2052,57 @@ Left as they are, by decision or for later:
 - RVW-203's overlap with the T02 and T04 reviews is deferred to the phase outputs (the learner's decision, 15 Dec 2026).
 - The cross-file judgement calls are recorded for the phase outputs: break-fix candidates that now duplicate page cards, the `RVWT-` backlog prefix, ADR numbering, the hero-chip hue and the bank layer mix.
 - GitHub pull request 3 in `rvw-tools` stays open.
+
+## 2026-12-16 · P02-T06 topic page · `p02-t06-calling-apis-from-code.html`
+
+- **Scope of this session:** the topic page only, at the learner's request ("content file only"). The question bank and the register rows are the next steps and are not started.
+- **Template and length:** template v1.3-SA, phase hue 262. Sections 01–12, ending at Common misconceptions; no build footer. 4,471 prose words (`tools/wordcount.py`; first full draft 3,993, then four paragraphs added to Section 01). Hero estimate ≈ 3.5 h. Prerequisites P02-T04, P02-T05, P01-T08, P01-T09, P01-T12 and P01-T13 (build plan §6). Next topic P02-T07.
+- **Scope (build plan §6, all items):**
+  - HTTP clients in Python: httpx throughout; requests and `urllib` named where they differ (no default timeout; requests follows redirects, httpx does not).
+  - Sessions and connection reuse (`httpx.Client`); `AsyncClient` and concurrency limits at a paragraph.
+  - Credentials in code: API key header and bearer token, from the environment, never in URLs or logs; `User-Agent`, `Accept`, `json=`.
+  - Timeouts: connect, read, write and pool; httpx's 5 s defaults; a total deadline by streaming.
+  - Retries: the P01-T12 contract applied in code, exponential backoff with full jitter, `Retry-After` (seconds or HTTP date), idempotency keys reused across attempts, a retry budget.
+  - Pagination: offset, page number, cursor and `Link` header; the first-page bug; drift under offset paging.
+  - Error handling: `raise_for_status`, the httpx exception hierarchy, problem details, a truncated body.
+  - Rate limits from the client: 429 and `Retry-After`, pacing, the IETF RateLimit draft.
+  - Request IDs: an event hook that sends and logs `X-Request-ID`; what to log and not log.
+- **Not repeated:** P01-T12's retry contract, `Retry-After`, idempotency keys and the timeout chain are applied and linked; P01-T08's connection costs and pooled-idle card are linked, not restated.
+- **Defer:** OAuth flows (P06), circuit breakers and resilience patterns (P08), traces (P07), tests of the client (P02-T07), secret stores and managed identity (P04-T11, P04-T07).
+- **Sections:**
+  - Worked examples: sizing the billing partner's bulk read (2,000,000 readings: 12.3 min with reuse, 20.3 min without, 33.3 min at a 10 requests/s limit; illustrative 12 ms round trip from P01-T08 and 25 ms a page); fitting retries inside a 20 s deadline (23.5 s worst case → 13.5 s), with the one diagram; reviewing an invented supplier client (five findings).
+  - Decision: six steps, with the backoff totals (4 attempts: worst 3.5 s, average 1.75 s; 6 attempts: 15.5 s).
+  - Failure cards: total time under a read timeout (`f-trickle`); first page only (`f-firstpage`); offset drift (`f-drift`); an error read as an empty result (`f-silent`); a budget spent on 429 (`f-429`).
+  - Anti-patterns: every page at once; everything, every night; retry until it works.
+  - Scenarios: logistics (a token that expired after 60 minutes); energy (a provider's page cap read as the end); local government (polling 900 gauges every 15 s: 5.2 million requests a day).
+  - Five misconceptions.
+- **Distinct from P01 and P02-T01 to T05:** checked against P01-T08 (pooled connections, open-call-close), P01-T09 ("retry three times", layered retries), P01-T12 (504 and work done anyway, retry storm ignoring `Retry-After`, the 502s when quiet, the 504 misconception) and P01-T15. Within the page, the first-page card was narrowed so that the energy scenario alone teaches "page length is not the end"; a first anti-patterns draft ("the library handles it") repeated two misconceptions and was replaced; the timeout misconception no longer restates `f-trickle`.
+- **Lab (16 Dec 2026):**
+  - The D2 mock, `labs/p02-t06/lab/mock/rvw_mock.py`, standard library only, in `python:3.15-slim` (digest `b70a7fb3…`) as container `rvw-mock` on network `p02t06`. 1,234 readings, accounts 40012000–40013233 on 1 December 2026, 300 litres a day (reading 41 of the data-model formula), synthetic serials except 40012345 → RV23104567, UUIDv7 `reading_id` from seeded bits.
+  - Client: `python:3.15-slim` (Python 3.15.3) as uid 1001, venv from `requirements.in`: httpx 0.29.0 (26 November 2026), httpcore 1.0.9, anyio 4.16.0, certifi 2026.11.20, h11 0.16.0, idna 3.22. Docker Engine 29.10.1.
+  - httpx 0.29.0 defaults read from the installed library: `Timeout(5.0)`, `Limits(max_connections=100, max_keepalive_connections=20, keepalive_expiry=5.0)`, `follow_redirects=False`, transport `retries=0`; `raise_for_status` raises on a 301.
+- **Captures** (real, `labs/p02-t06/cap/`, from one pass of `capture_host.sh`, then c11 and c10 re-run after their rate limit was tightened):
+  - c00 environment; c01 first call, 401 problem, missing variable; c02 20 calls with and without a client (20 against 1 connections, 0.236 against 0.075 s).
+  - c03 hang with the default (ReadTimeout 5.1 s), with `timeout=None` (killed at 20 s, exit 124), connect timeout (3.1 s); c04 trickle (200 after 23.1 s under a 5 s read timeout) and the 8 s deadline.
+  - c05 retries (two 503s then 200; 429 with `Retry-After: 3`; four attempts then give up; 422 not retried; POST replayed with the same idempotency key); c06 30 calls in an outage: 120 requests without a budget, 37 with.
+  - c07 pagination: first page 50; cursor 25 requests; link 13; offset with five arrivals per page: 135 duplicates, 140 missed; cursor: none duplicated, 5 missed.
+  - c08 errors: silent 0 readings and exit 0; checked 503 with problem and request ID; truncated last page (`RemoteProtocolError`). c09 request IDs in the client's and the mock's logs.
+  - c10 the project's reference solution under a rate limit and a 503 (1,234 readings, 26 requests, 1 retry, 12 scheduled waits), an outage (exit 1, nothing written), no key (exit 2). c11 the same fetch with the first version of `retrying.py` (`key_v1/`), which gave up after seven pages.
+- **Fixes and findings during capture:**
+  - The first c02 run showed the shared client slower (0.871 against 0.320 s): the mock wrote headers and body separately, so each reused connection waited about 40 ms for a delayed ACK. The mock now sets `disable_nagle_algorithm`; all captures were re-run.
+  - A connect timeout could not be shown against an unused address: the sandbox answered port 80 itself with 403 (`private_dest_ip`), and an internal network failed at once with "Network is unreachable". The mock now holds a listener on port 8081 whose queue is full, so connection attempts are ignored and the client's connect timeout decides.
+  - The first version of `retrying.py` counted waits the server asked for (429 with `Retry-After`) against the retry budget, and the project's fetch gave up on a healthy, rate-limited API. Kept as c11 and failure card `f-429`; the module now exempts scheduled waits and counts them separately.
+  - Mock: 429 given its own problem title; the `none` fault no longer appears in its log; the insert fault applies to both list endpoints; capture labels for the counting read ("check").
+- **Project:** `rvw-tools fetch`, 75 minutes, £0 (the plan sets no time). The expected output is the real run of the reference solution in `labs/p02-t06/key/`. Lab 2 extends it (plan §7).
+- **Optional real API:** the Environment Agency flood-monitoring API, named on the page as a place to practise: open data under the Open Government Licence, no registration, `_limit` and `_offset` paging (readings default 500 items, hard limit 10,000), checked today on its reference page. Not run: the page's captures come from the mock only.
+- **Sources checked 16 Dec 2026:** PyPI for httpx, requests 2.34.2, httpcore, certifi, tenacity 9.2.1, anyio, h11 and idna; the IETF datatracker (draft-ietf-httpapi-ratelimit-headers-12, 20 November 2026, Internet-Draft); the Environment Agency flood-monitoring API reference.
+- **Checks:**
+  - First-use sweep in reading order. Fixed: HTTP and API (hero chips), TLS, URL, JSON, ID, UTC, RFC, OAuth 2.0, HTML, TCP, semaphore, idempotent, IETF, PDF (example reworded), watermark, UK GDPR.
+  - The deadline example first used P01-T12's bill endpoint, whose own work takes up to 12 s, which would not leave the 20 s for the readings call; it now uses an account-summary endpoint.
+  - Marker check by script: 20 code blocks, 15 marker tables, every marker in a table in order. Four source listings first carried markers with no table; those markers were removed. The c00 markers were renumbered into reading order.
+  - Headless Chromium at 1440 px and 390 px: no script errors (fonts request only), no horizontal scroll, no duplicate ids, all anchors and sub-navigation ids resolve, no SVG overflow. The diagram was inspected and two labels moved.
+  - `tools/check_layout.py`: 72 files, 0 problems. The page rebuilds byte for byte from `labs/p02-t06/` (SHA-256 `6161d6ca5848ea510d3d94b2cbd8f5fa98f9f03e44765264cb2bede6340a0748`).
+- **Open:**
+  - The question-bank link has no target until the bank is built; the next-topic link (P02-T07) has none until that page is built.
+  - Register rows not yet applied: httpx 0.29.0 and its defaults, requests' lack of a default timeout, the RateLimit draft, the Environment Agency API as the optional real UK open-data API (plan §5.3), and "Used in" additions (Python, Docker, Official runtime images, and "Azure inter-region round-trip latency" for the 12 ms North Europe figure).
+  - Independent review of P02-T06 to T11 after T11 (plan §8 step 4).

@@ -1,0 +1,12 @@
+$ python fault.py hang n=1
+fault set: {"mode": "hang", "n": 1}
+$ python timeouts.py default
+ReadTimeout: timed out
+elapsed 5.1 s
+$ python fault.py hang n=1
+fault set: {"mode": "hang", "n": 1}
+$ timeout 20 python timeouts.py none; echo "exit code $?"
+exit code 124
+$ python timeouts.py connect
+ConnectTimeout: timed out
+elapsed 3.1 s

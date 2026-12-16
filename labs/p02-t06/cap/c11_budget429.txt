@@ -1,0 +1,11 @@
+$ python fault.py reset
+fault set: {"mode": "reset"}
+$ python fault.py ratelimit capacity=2 refill=1
+fault set: {"mode": "ratelimit", "capacity": 2, "refill": 1}
+$ python -m rvw_tools.fetch --out readings.jsonl 2>&1 | tail -n 5; ls readings*
+INFO    rvw.client attempt 1: 429 Too Many Requests; retrying in 1.00 s
+INFO    rvw_tools.fetch page 7: 100 readings rid=32edb27c-ed3e-4992-b46b-a025a28a69a7
+WARNING rvw.client giving up (budget spent): 429 Too Many Requests
+ERROR   rvw_tools.fetch fetch failed, nothing written: Client error '429 Too Many Requests' for url 'http://rvw-mock:8080/v1/readings?limit=100&cursor=eyJhZnRlciI6ICIwMWEyMzBhZS1lNTEwLTc4N2ItYjI0NS02NzJiY2FkNDliMTkifQ'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429
+ls: cannot access 'readings*': No such file or directory

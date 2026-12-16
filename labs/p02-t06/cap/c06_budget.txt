@@ -1,0 +1,6 @@
+$ python fault.py fail status=503 n=100000
+fault set: {"mode": "fail", "status": 503, "n": 100000}
+$ python retry_demo.py outage
+no budget : 120 requests for 30 calls (90 retries), 55.3 s
+10% budget:  37 requests for 30 calls (7 retries), 2.4 s
+elapsed 57.8 s

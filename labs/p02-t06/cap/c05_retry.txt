@@ -1,0 +1,33 @@
+$ python fault.py fail status=503 n=2
+fault set: {"mode": "fail", "status": 503, "n": 2}
+$ python retry_demo.py get
+INFO    attempt 1: 503 Service Unavailable; retrying in 0.06 s
+INFO    attempt 2: 503 Service Unavailable; retrying in 0.50 s
+result: 200 50 readings
+elapsed 0.6 s
+$ python fault.py fail status=429 retry_after=3 n=1
+fault set: {"mode": "fail", "status": 429, "retry_after": 3, "n": 1}
+$ python retry_demo.py get
+INFO    attempt 1: 429 Too Many Requests; retrying in 3.00 s
+result: 200 50 readings
+elapsed 3.1 s
+$ python fault.py fail status=503 n=10
+fault set: {"mode": "fail", "status": 503, "n": 10}
+$ python retry_demo.py get
+INFO    attempt 1: 503 Service Unavailable; retrying in 0.06 s
+INFO    attempt 2: 503 Service Unavailable; retrying in 0.50 s
+INFO    attempt 3: 503 Service Unavailable; retrying in 1.02 s
+WARNING giving up (4 attempt(s)): 503 Service Unavailable
+result: 503 0 readings
+elapsed 1.7 s
+$ python fault.py none
+fault set: {"mode": "none"}
+$ python retry_demo.py bad
+result: 422 [{'field': 'limit', 'message': 'must be 1 to 100'}]
+elapsed 0.1 s
+$ python fault.py fail status=503 n=1 after_commit=true
+fault set: {"mode": "fail", "status": 503, "n": 1, "after_commit": true}
+$ python retry_demo.py post
+INFO    attempt 1: 503 Service Unavailable; retrying in 0.06 s
+result: 200 replayed: true reading_id 01a27c34-cb35…
+elapsed 0.1 s

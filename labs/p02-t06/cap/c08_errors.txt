@@ -1,0 +1,15 @@
+$ python fault.py fail status=503 n=1
+fault set: {"mode": "fail", "status": 503, "n": 1}
+$ python errors.py silent; echo "exit code $?"
+exported 0 readings
+exit code 0
+$ python fault.py fail status=503 n=1
+fault set: {"mode": "fail", "status": 503, "n": 1}
+$ python errors.py checked; echo "exit code $?"
+503 Service unavailable: Injected fault (lab). (request id 243e9e54-bc90-4181-805e-da18201919da)
+exit code 1
+$ python fault.py truncate n=100
+fault set: {"mode": "truncate", "n": 100}
+$ python errors.py truncated; echo "exit code $?"
+RemoteProtocolError: peer closed connection without sending complete message body (received 8266 bytes, expected 16532)
+exit code 1

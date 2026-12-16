@@ -1,0 +1,11 @@
+$ python first_call.py
+GET http://rvw-mock:8080/v1/readings?limit=2
+200 application/json request id 608956c3-0905-46aa-a0d6-2f1b1f5a3d77
+  40012000 RV23012000 481000 2026-12-01T07:53:30Z
+  40012001 RV23012001 481001 2026-12-01T07:53:32Z
+next_cursor: eyJhZnRlciI6ICIwMWEyMzA5OS05N2YwLTdkYjgtYmY0Ny0wNzdlODdlNTUwMTYifQ
+Link next  : /v1/readings?limit=2&cursor=eyJhZnRlciI6ICIwMWEyMzA5OS05N2YwLTdkYjgtYmY0Ny0wNzdlODdlNTUwMTYifQ
+$ python -c "import httpx; r = httpx.get(\"http://rvw-mock:8080/v1/readings\"); print(r.status_code, r.json())"
+401 {'type': 'https://api.rvw.example/problems/missing-credentials', 'title': 'Missing credentials', 'status': 401, 'detail': 'Send X-API-Key or Authorization: Bearer.'}
+$ env -u RVW_API_KEY python first_call.py 2>&1 | tail -n 1
+KeyError: 'RVW_API_KEY'

@@ -1,0 +1,10 @@
+$ python fault.py trickle chunk=100 gap=1 n=1
+fault set: {"mode": "trickle", "chunk": 100, "gap": 1, "n": 1}
+$ python timeouts.py trickle
+status 200 2330 bytes
+elapsed 23.1 s
+$ python fault.py trickle chunk=100 gap=1 n=1
+fault set: {"mode": "trickle", "chunk": 100, "gap": 1, "n": 1}
+$ python timeouts.py deadline
+TimeoutError: no complete response within 8 s
+elapsed 8.1 s

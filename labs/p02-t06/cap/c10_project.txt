@@ -1,0 +1,50 @@
+$ python fault.py ratelimit capacity=2 refill=1
+fault set: {"mode": "ratelimit", "capacity": 2, "refill": 1}
+$ python fault.py fail status=503 n=1
+fault set: {"mode": "fail", "status": 503, "n": 1}
+$ python -m rvw_tools.fetch --out readings.jsonl; echo "exit code $?"
+INFO    rvw.client attempt 1: 503 Service Unavailable; retrying in 0.04 s
+INFO    rvw_tools.fetch page 1: 100 readings rid=23ae5b96-8d50-4853-a6a1-b4b6f5ca21ff
+INFO    rvw.client attempt 1: 429 Too Many Requests; retrying in 1.00 s
+INFO    rvw_tools.fetch page 2: 100 readings rid=74634296-0940-400a-b3ba-a7a782b6bff9
+INFO    rvw.client attempt 1: 429 Too Many Requests; retrying in 1.00 s
+INFO    rvw_tools.fetch page 3: 100 readings rid=e786c8ee-e105-4bd4-a501-239070cf4450
+INFO    rvw.client attempt 1: 429 Too Many Requests; retrying in 1.00 s
+INFO    rvw_tools.fetch page 4: 100 readings rid=5017bc06-4b75-42b6-8e33-37f90046b314
+INFO    rvw.client attempt 1: 429 Too Many Requests; retrying in 1.00 s
+INFO    rvw_tools.fetch page 5: 100 readings rid=9faff214-3471-45b5-a135-82ddf2936128
+INFO    rvw.client attempt 1: 429 Too Many Requests; retrying in 1.00 s
+INFO    rvw_tools.fetch page 6: 100 readings rid=a250d5ec-d06f-4903-8693-9d82112e97d4
+INFO    rvw.client attempt 1: 429 Too Many Requests; retrying in 1.00 s
+INFO    rvw_tools.fetch page 7: 100 readings rid=5357d429-3b8f-4315-a3e9-a1310397a85b
+INFO    rvw.client attempt 1: 429 Too Many Requests; retrying in 1.00 s
+INFO    rvw_tools.fetch page 8: 100 readings rid=ff993466-f89b-4c01-9774-4d6281d0a82f
+INFO    rvw.client attempt 1: 429 Too Many Requests; retrying in 1.00 s
+INFO    rvw_tools.fetch page 9: 100 readings rid=e35d324d-a94e-4cb8-934a-429b04f9219e
+INFO    rvw.client attempt 1: 429 Too Many Requests; retrying in 1.00 s
+INFO    rvw_tools.fetch page 10: 100 readings rid=7fc55101-744b-42ae-a207-07a366f1a833
+INFO    rvw.client attempt 1: 429 Too Many Requests; retrying in 1.00 s
+INFO    rvw_tools.fetch page 11: 100 readings rid=3dbc957d-330d-4ac4-8803-d27682732b1c
+INFO    rvw.client attempt 1: 429 Too Many Requests; retrying in 1.00 s
+INFO    rvw_tools.fetch page 12: 100 readings rid=4af51ffc-b4f1-4cde-bca1-7c45fb0fb42b
+INFO    rvw.client attempt 1: 429 Too Many Requests; retrying in 1.00 s
+INFO    rvw_tools.fetch page 13: 34 readings rid=228fc7c5-4982-414d-ac13-62092f1f11d9
+INFO    rvw_tools.fetch wrote 1234 readings to readings.jsonl: 26 requests, 1 retries after failures, 12 waits the server asked for
+exit code 0
+$ wc -l readings.jsonl && head -n 1 readings.jsonl | cut -c 1-100
+1234 readings.jsonl
+{"reading_id": "01a23099-9020-7e08-927c-768e47b4df30", "account_number": "40012000", "meter_serial":
+$ python fault.py fail status=503 n=1000
+fault set: {"mode": "fail", "status": 503, "n": 1000}
+$ python -m rvw_tools.fetch --out later.jsonl; echo "exit code $?"; ls later*
+INFO    rvw.client attempt 1: 503 Service Unavailable; retrying in 0.15 s
+INFO    rvw.client attempt 2: 429 Too Many Requests; retrying in 1.00 s
+INFO    rvw.client attempt 3: 503 Service Unavailable; retrying in 0.86 s
+WARNING rvw.client giving up (4 attempt(s)): 503 Service Unavailable
+ERROR   rvw_tools.fetch fetch failed, nothing written: Server error '503 Service Unavailable' for url 'http://rvw-mock:8080/v1/readings?limit=100'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503
+exit code 1
+ls: cannot access 'later*': No such file or directory
+$ env -u RVW_API_KEY python -m rvw_tools.fetch --out later.jsonl; echo "exit code $?"
+ERROR   rvw_tools.fetch missing environment variable 'RVW_API_KEY'
+exit code 2

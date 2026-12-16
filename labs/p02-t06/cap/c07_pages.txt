@@ -1,0 +1,30 @@
+$ python fault.py none
+fault set: {"mode": "none"}
+$ python pages.py first
+first : 50 readings; next_cursor present: True
+$ python pages.py cursor
+cursor: 25 requests
+        1235 received, 1235 distinct, 0 duplicates
+$ python pages.py link
+link  : 13 requests
+        1235 received, 1235 distinct, 0 duplicates
+$ python fault.py reset
+fault set: {"mode": "reset"}
+$ python fault.py insert per_page=5
+fault set: {"mode": "insert", "per_page": 5}
+$ python pages.py offset
+offset: 28 requests, total now 1369
+        1369 received, 1234 distinct, 135 duplicates
+check : 14 requests
+        1374 received, 1374 distinct, 0 duplicates
+        missed by this read: 140 readings
+$ python fault.py reset
+fault set: {"mode": "reset"}
+$ python fault.py insert per_page=5
+fault set: {"mode": "insert", "per_page": 5}
+$ python pages.py cursor-live
+cursor: 28 requests
+        1369 received, 1369 distinct, 0 duplicates
+check : 14 requests
+        1374 received, 1374 distinct, 0 duplicates
+        missed by this read: 5 readings
